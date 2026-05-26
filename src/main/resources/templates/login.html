@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+     ============================================================ -->
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Đăng nhập - IECMS WMS</title>
+    <meta name="description" content="Đăng nhập vào Hệ thống Quản lý Kho Nội bộ IECMS">
+    <meta name="theme-color" content="#0066B3">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        /* ===================== LOGIN PAGE STYLES (Clean Minimalist) ===================== */
+        :root {
+            --login-primary: #0066B3;
+            --login-primary-dark: #004E8C;
+            --login-bg: #F8FAFC;
+            --login-text: #1E293B;
+            --login-text-muted: #64748B;
+            --login-border: #E2E8F0;
+            --login-danger: #EF4444;
+            --login-success: #22C55E;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--login-bg);
+            color: var(--login-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .login-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* — LEFT: Brand Panel — */
+        .login-brand-panel {
+            width: 40%;
+            background: linear-gradient(135deg, #0F1A2C 0%, #0066B3 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: #FFFFFF;
+        }
+
+        .brand-logo-box {
+            width: 64px;
+            height: 64px;
+            background: var(--login-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 12px rgba(0, 102, 179, 0.3);
+        }
+
+        .brand-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 0.25rem;
+        }
+
+        .brand-features {
+            margin-top: 2.5rem;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .brand-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.8125rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 0.85rem;
+        }
+
+        .brand-feature-item i {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        /* — RIGHT: Form Panel — */
+        .login-form-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: #FFFFFF;
+            border: 1px solid var(--login-border);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .login-card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--login-text);
+            margin-bottom: 0.25rem;
+        }
+
+        .login-card-subtitle {
+            font-size: 0.8125rem;
+            color: var(--login-text-muted);
+            margin-bottom: 1.75rem;
+        }
+
+        /* — Form Controls — */
+        .login-form .form-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--login-text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .login-form .form-control {
+            font-size: 0.875rem;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--login-border);
+            border-radius: 6px;
+            transition: border-color 0.15s ease;
+        }
+
+        .login-form .form-control:focus {
+            border-color: var(--login-primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 179, 0.1);
+            outline: none;
+        }
+
+        .login-form .input-group-text {
+            background: #F8FAFC;
+            border: 1px solid var(--login-border);
+            border-right: none;
+            border-radius: 6px 0 0 6px;
+            color: var(--login-text-muted);
+        }
+
+        .login-form .input-group .form-control {
+            border-left: none;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .login-form .input-group:focus-within .input-group-text {
+            border-color: var(--login-primary);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.65rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 6px;
+            background: var(--login-primary);
+            border: none;
+            color: #FFFFFF;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-login:hover {
+            background: var(--login-primary-dark);
+        }
+
+        /* — Alert Styles — */
+        .login-alert {
+            font-size: 0.8125rem;
+            border-radius: 6px;
+            padding: 0.65rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border: none;
+        }
+
+        .login-alert-error {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .login-alert-success {
+            background: #DCFCE7;
+            color: #15803D;
+        }
+
+        /* — Password Toggle — */
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--login-text-muted);
+            cursor: pointer;
+            z-index: 5;
+        }
+
+        .password-toggle:hover {
+            color: var(--login-primary);
+        }
+
+        /* — Footer — */
+        .login-footer {
+            text-align: center;
+            margin-top: 1.75rem;
+            font-size: 0.75rem;
+            color: var(--login-text-muted);
+        }
+
+        /* — Responsive — */
+        @media (max-width: 991.98px) {
+            .login-brand-panel {
+                display: none;
+            }
+            .login-form-panel {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .login-card {
+                padding: 2rem 1.5rem;
+                border-radius: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="login-wrapper">
+
+    <!-- ===================== LEFT: Brand Panel ===================== -->
+    <div class="login-brand-panel">
+        <div class="brand-logo-box">IE</div>
+        <h1 class="brand-title">IECMS WMS</h1>
+        <p class="brand-subtitle">Hệ thống Quản lý Kho Nội bộ</p>
+
+        <div class="brand-features">
+            <div class="brand-feature-item">
+                <i class="bi bi-box-seam"></i>
+                <span>Quản lý sản phẩm & SKU toàn diện</span>
+            </div>
+            <div class="brand-feature-item">
+                <i class="bi bi-arrow-left-right"></i>
+                <span>Theo dõi nhập/xuất kho theo thời gian thực</span>
+            </div>
+            <div class="brand-feature-item">
+                <i class="bi bi-clipboard-check"></i>
+                <span>Kiểm kê & điều chỉnh tồn kho chính xác</span>
+            </div>
+            <div class="brand-feature-item">
+                <i class="bi bi-graph-up"></i>
+                <span>Báo cáo phân tích & hiệu suất vận hành</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== RIGHT: Login Form ===================== -->
+    <div class="login-form-panel">
+        <div class="login-card">
+            <!-- Mobile-only brand header -->
+            <div class="text-center d-lg-none mb-4">
+                <div class="brand-logo-box mx-auto"
+                     style="width:56px;height:56px;font-size:1.25rem;border-radius:12px;">IE</div>
+                <h2 class="login-card-title mt-2" style="font-size:1.25rem;">IECMS WMS</h2>
+            </div>
+
+            <h2 class="login-card-title d-none d-lg-block">Đăng nhập</h2>
+            <p class="login-card-subtitle">Vui lòng nhập thông tin tài khoản để tiếp tục</p>
+
+            <div th:if="${param.error}" class="login-alert login-alert-error mb-3" style="display: flex;">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span>Email hoặc mật khẩu không chính xác. Vui lòng thử lại!</span>
+            </div>
+
+            <div th:if="${param.logout}" class="login-alert login-alert-success mb-3" style="display: flex;">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Bạn đã đăng xuất thành công!</span>
+            </div>
+
+            <div th:if="${param.expired}" class="login-alert login-alert-error mb-3" style="display: flex;">
+                <i class="bi bi-clock-history"></i>
+                <span>Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</span>
+            </div>
+
+            <div th:if="${param.disabled}" class="login-alert login-alert-error mb-3" style="display: flex;">
+                <i class="bi bi-shield-slash-fill"></i>
+                <span>Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản trị viên!</span>
+            </div>
+
+            <div th:if="${param.forgotSuccess}" class="login-alert login-alert-success mb-3" style="display: flex;">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Mật khẩu mới đã được gửi tới email của bạn (Vui lòng kiểm tra email hoặc console IDE).</span>
+            </div>
+
+            <div th:if="${param.forgotError}" class="login-alert login-alert-error mb-3" style="display: flex;">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span>Email không tồn tại trong hệ thống. Vui lòng kiểm tra lại!</span>
+            </div>
+
+
+
+            <!-- ===== Login Form ===== -->
+            <form class="login-form" id="staticLoginForm" th:action="@{/login}" method="POST">
+
+                <!-- Username -->
+                <div class="mb-3">
+                    <label for="username" class="form-label">Tên đăng nhập</label>
+                    <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-person"></i>
+                            </span>
+                        <input type="email" id="username" name="username" class="form-control"
+                               placeholder="Nhập tên đăng nhập" autocomplete="username" required>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-4">
+                    <label for="password" class="form-label">Mật khẩu</label>
+                    <div class="input-group position-relative">
+                            <span class="input-group-text">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                        <input type="password" id="password" name="password" class="form-control"
+                               placeholder="Nhập mật khẩu" autocomplete="current-password" required
+                               style="padding-right: 2.5rem;">
+                        <button type="button" class="password-toggle" onclick="togglePassword()"
+                                aria-label="Hiện/ẩn mật khẩu">
+                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                        </button>
+                    </div>
+                    <div class="text-end mt-2">
+                        <a href="#" class="text-primary fw-600" style="font-size: 0.8rem; text-decoration: none;"
+                           data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Quên mật khẩu?</a>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn btn-login">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Đăng nhập
+                </button>
+            </form>
+
+            <!-- ==================== MODAL: FORGOT PASSWORD ==================== -->
+            <div class="modal fade" id="forgotPasswordModal" tabindex="-1"
+                 aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                        <div class="modal-header border-0 pb-0" style="padding: 1.5rem 1.5rem 0.5rem 1.5rem;">
+                            <h5 class="modal-title fw-700 text-dark" id="forgotPasswordModalLabel">Khôi phục mật
+                                khẩu</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" style="padding: 1rem 1.5rem 1.5rem 1.5rem;">
+                            <p class="text-muted"
+                               style="font-size: 0.85rem; line-height: 1.5; margin-bottom: 1.25rem;">
+                                Nhập địa chỉ email đăng ký của bạn. Hệ thống sẽ tự động tạo một mật khẩu khôi phục
+                                ngẫu nhiên và gửi trực tiếp qua hộp thư điện tử (Email Notification) cho bạn.
+                            </p>
+
+                            <form id="forgotPasswordForm" method="POST" th:action="@{/forgot-password}">
+                                <div class="mb-3">
+                                    <label for="forgotEmail" class="form-label fw-600 text-dark"
+                                           style="font-size: 0.8rem; display: block; text-align: left;">Địa chỉ Email
+                                        đăng ký <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="forgotEmail" name="email" required
+                                           placeholder="Ví dụ: nguyenvana@wms.com"
+                                           style="font-size: 0.875rem; border-radius: 10px; padding: 0.65rem 0.9rem;">
+                                </div>
+                                <div class="d-flex justify-content-end gap-2 mt-4">
+                                    <button type="button" class="btn btn-light px-4 fw-600" data-bs-dismiss="modal"
+                                            style="font-size: 0.85rem; border-radius: 10px;">Hủy bỏ</button>
+                                    <button type="submit" class="btn btn-primary px-4 fw-600" id="btnSubmitForgot"
+                                            style="font-size: 0.85rem; border-radius: 10px; background-color: var(--login-primary); border: none;">Khôi
+                                        phục</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                <span>© 2026 IECMS WMS — Warehouse Management System</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== JavaScript ===================== -->
+<!-- Bootstrap 5.3 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+<script>
+    // Toggle password visibility
+    function togglePassword() {
+        const input = document.getElementById('password');
+        const icon = document.getElementById('togglePasswordIcon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('bi-eye', 'bi-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('bi-eye-slash', 'bi-eye');
+        }
+    }
+</script>
+</body>
+</html>
