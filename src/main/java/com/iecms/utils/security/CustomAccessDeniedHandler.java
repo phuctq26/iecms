@@ -1,4 +1,4 @@
-package com.iecms.security;
+package com.iecms.utils.security;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,10 +20,22 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if(auth != null) {
             Set<String> roles = AuthorityUtils.authorityListToSet(auth.getAuthorities());
-            if (roles.contains("ROLE_ADMIN")) response.sendRedirect("/admin/dashboard");
-            else if (roles.contains("ROLE_MANAGER")) response.sendRedirect("/manager/dashboard");
-            else if (roles.contains("ROLE_STAFF")) response.sendRedirect("/staff/dashboard");
-            else if (roles.contains("ROLE_COORDINATOR")) response.sendRedirect("/coordinator/dashboard");
+            if (roles.contains("ADMIN")){
+                response.sendRedirect("/admin/dashboard");
+                return;
+            }
+            else if (roles.contains("MANAGER")){
+                response.sendRedirect("/manager/dashboard");
+                return;
+            }
+            else if (roles.contains("STAFF")){
+                response.sendRedirect("/staff/dashboard");
+                return;
+            }
+            else if (roles.contains("COORDINATOR")){
+                response.sendRedirect("/coordinator/dashboard");
+                return;
+            }
         }
             response.sendRedirect("/login");
 

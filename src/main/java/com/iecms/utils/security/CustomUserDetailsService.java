@@ -1,4 +1,4 @@
-package com.iecms.security;
+package com.iecms.utils.security;
 
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
@@ -22,7 +22,8 @@ public class CustomUserDetailsService implements UserDetailsService {
         if (userOpt.isEmpty()) throw new UsernameNotFoundException("Không tìm thấy email: " + email);
         // Lay ra role them tien to ROLE_
         User user = userOpt.get();
-        String authorities = "ROLE_" + user.getRole().getName();
+//        String authorities = "ROLE_" + user.getRole().getName();
+        String authorities = user.getRole().getName();
 
         // Tra ve kieu UserDetails
         return org.springframework.security.core.userdetails.User.builder()
