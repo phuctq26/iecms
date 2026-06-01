@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- ============================================================
+     SIDEBAR — STAFF (Warehouse Staff)
+     Sử dụng: th:replace="~{fragments/sidebar-staff :: sidebar-staff}"
+     ============================================================ -->
+<nav th:fragment="sidebar-staff" class="sidebar" id="sidebar">
+
+    <!-- CSS/JS for Fragment self-containment -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script th:src="@{/js/sidebar.js}"></script>
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+        <div class="brand-icon">IE</div>
+        <div class="brand-text">
+            <span class="brand-name">IECMS</span>
+            <span class="brand-subtitle">Warehouse Management</span>
+        </div>
+    </div>
+
+    <!-- Menu -->
+    <div class="sidebar-menu">
+        <ul class="sidebar-nav">
+
+            <!-- Tác vụ của tôi (Dashboard) -->
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activePage == 'staff-dashboard'} ? 'active'" th:href="@{/staff/dashboard}">
+                    <i class="fa-solid fa-list-check nav-icon"></i>
+                    <span class="nav-text">Tác vụ của tôi</span>
+                </a>
+            </li>
+
+            <!-- Nhận hàng (PO) -->
+            <li class="nav-item">
+                <a class="nav-link"
+                   th:classappend="${activePage != null and activePage.startsWith('staff-po')} ? 'active'"
+                   data-bs-toggle="collapse" href="#submenu-staff-po" role="button"
+                   th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-po')}"
+                   aria-controls="submenu-staff-po">
+                    <i class="fa-solid fa-file-import nav-icon"></i>
+                    <span class="nav-text">Nhận hàng (PO)</span>
+                    <i class="fa-solid fa-chevron-right submenu-arrow"></i>
+                </a>
+                <div class="collapse sidebar-submenu"
+                     th:classappend="${activePage != null and activePage.startsWith('staff-po')} ? 'show'"
+                     id="submenu-staff-po">
+                    <ul class="sidebar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-po-receiving'} ? 'active'" th:href="@{/staff/purchase-orders/receiving}">
+                                <span class="sub-dot"></span>
+                                <span class="nav-text">PO Sẵn sàng nhận</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <!-- Xuất hàng (SO) -->
+            <li class="nav-item">
+                <a class="nav-link"
+                   th:classappend="${activePage != null and activePage.startsWith('staff-so')} ? 'active'"
+                   data-bs-toggle="collapse" href="#submenu-staff-so" role="button"
+                   th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-so')}"
+                   aria-controls="submenu-staff-so">
+                    <i class="fa-solid fa-file-export nav-icon"></i>
+                    <span class="nav-text">Xuất hàng (SO)</span>
+                    <i class="fa-solid fa-chevron-right submenu-arrow"></i>
+                </a>
+                <div class="collapse sidebar-submenu"
+                     th:classappend="${activePage != null and activePage.startsWith('staff-so')} ? 'show'"
+                     id="submenu-staff-so">
+                    <ul class="sidebar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-so-picking'} ? 'active'" th:href="@{/staff/sale-orders/picking}">
+                                <span class="sub-dot"></span>
+                                <span class="nav-text">Tác vụ Xuất hàng</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <!-- Kiểm kê hàng -->
+            <li class="nav-item">
+                <a class="nav-link"
+                   th:classappend="${activePage != null and activePage.startsWith('staff-check')} ? 'active'"
+                   data-bs-toggle="collapse" href="#submenu-staff-check" role="button"
+                   th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-check')}"
+                   aria-controls="submenu-staff-check">
+                    <i class="fa-solid fa-clipboard-check nav-icon"></i>
+                    <span class="nav-text">Kiểm kê hàng</span>
+                    <i class="fa-solid fa-chevron-right submenu-arrow"></i>
+                </a>
+                <div class="collapse sidebar-submenu"
+                     th:classappend="${activePage != null and activePage.startsWith('staff-check')} ? 'show'"
+                     id="submenu-staff-check">
+                    <ul class="sidebar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-check-counting'} ? 'active'" th:href="@{/staff/cycle-counts/counting}">
+                                <span class="sub-dot"></span>
+                                <span class="nav-text">Đợt kiểm kê cần đếm</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <!-- Thông báo -->
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'" th:href="@{/notifications}">
+                    <i class="fa-solid fa-bell nav-icon"></i>
+                    <span class="nav-text">Thông báo</span>
+                </a>
+            </li>
+
+        </ul>
+    </div>
+</nav>
+
+</body>
+</html>

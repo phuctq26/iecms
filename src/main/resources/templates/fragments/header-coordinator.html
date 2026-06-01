@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- ============================================================
+     HEADER — COORDINATOR (Business Coordinator)
+     Sử dụng: th:replace="~{fragments/header-coordinator :: header-coordinator}"
+     Model cần truyền: pageTitle (String)
+     ============================================================ -->
+<header th:fragment="header-coordinator" class="header" id="header">
+
+    <!-- Header Left -->
+    <div class="header-left">
+        <button class="sidebar-toggle" id="sidebarToggle" type="button"
+                aria-label="Toggle sidebar" title="Thu gọn/mở rộng menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="d-none d-md-inline-block fw-600" th:text="${pageTitle} ?: 'Tổng quan Điều phối viên'">Tổng quan Điều phối viên</span>
+    </div>
+
+    <!-- Header Right -->
+    <div class="header-right">
+
+        <!-- Notification Dropdown -->
+        <div class="header-notification dropdown">
+            <button class="btn-icon" id="notificationDropdown"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                    aria-expanded="false" aria-label="Thông báo">
+                <i class="fa-solid fa-bell"></i>
+                <span class="notification-badge" th:text="${unreadCount}" th:if="${unreadCount != null and unreadCount > 0}">0</span>
+            </button>
+
+            <div class="dropdown-menu dropdown-menu-end notification-dropdown"
+                 aria-labelledby="notificationDropdown">
+                <div class="dropdown-header-custom">
+                    <h6>Thông báo</h6>
+                    <button class="mark-all-read" type="button" id="markAllReadBtn">
+                        Đánh dấu tất cả đã đọc
+                    </button>
+                </div>
+
+                <ul class="notification-list" id="notificationList">
+                    <li th:each="notif : ${recentNotifications}"
+                        th:classappend="${!notif.read} ? 'unread'">
+                        <a class="notification-item" th:href="${notif.link} ?: '#'">
+                            <div class="notif-icon" th:classappend="${notif.iconBg} ?: 'bg-primary'">
+                                <i th:class="${notif.icon} ?: 'bi bi-bell'"></i>
+                            </div>
+                            <div class="notif-body">
+                                <div class="notif-text" th:text="${notif.message}">Thông báo mới</div>
+                                <div class="notif-time" th:text="${notif.timeAgo}">Vừa xong</div>
+                            </div>
+                        </a>
+                    </li>
+                    <li th:if="${recentNotifications == null or #lists.isEmpty(recentNotifications)}"
+                        class="text-center py-4 text-muted" style="font-size: 0.85rem; list-style: none;">
+                        <i class="bi bi-bell-slash d-block mb-2" style="font-size: 1.5rem;"></i>
+                        Không có thông báo mới
+                    </li>
+                </ul>
+
+                <div class="dropdown-footer-custom">
+                    <a th:href="@{/notifications}">Xem tất cả thông báo →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="vr mx-1 opacity-25 d-none d-sm-block" style="height: 28px;"></div>
+
+        <!-- User Dropdown -->
+        <div class="dropdown">
+            <button class="header-user dropdown-toggle" id="userDropdown"
+                    data-bs-toggle="dropdown" aria-expanded="false" type="button">
+                <div class="user-avatar">
+                    <span th:text="${#strings.substring(#authentication.name, 0, 1).toUpperCase()}">B</span>
+                </div>
+                <div class="user-info d-none d-sm-block">
+                    <div class="user-name" th:text="${#authentication.name}">Business Coordinator</div>
+                    <div class="user-role">
+                        <span>Điều phối viên</span>
+                    </div>
+                </div>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
+                <li>
+                    <div class="dropdown-header">
+                        <small class="text-muted">Đăng nhập bởi</small>
+                        <div class="fw-600" th:text="${#authentication.name}">Business Coordinator</div>
+                    </div>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" th:href="@{/profile}">
+                        <i class="fa-solid fa-user me-2"></i> Hồ sơ cá nhân
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" th:href="@{/change-password}">
+                        <i class="fa-solid fa-key me-2"></i> Đổi mật khẩu
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="post" th:action="@{/logout}" class="d-inline w-100">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="fa-solid fa-right-from-bracket me-2"></i> Đăng xuất
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+</header>
+
+</body>
+</html>
