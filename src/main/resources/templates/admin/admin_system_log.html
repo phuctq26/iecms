@@ -17,8 +17,163 @@
         <div th:replace="~{fragments/header-admin :: header-admin}"></div>
 
         <!-- Content Area -->
-        <main class="content-area">
-            Đây là trang system log của admin
+        <main class="content-area fade-in">
+
+
+            <div class="page-breadcrumb animate__animated animate__fadeIn">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Tổng quan</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Nhật ký Hệ thống</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title">Nhật ký Hoạt động Hệ thống</h1>
+            </div>
+
+
+            <div class="content-body">
+
+                <div class="card mb-4 slide-up">
+                    <div class="card-body">
+                        <form method="GET" class="row g-3 align-items-end" th:action="@{/admin/system-log}">
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <label for="startDate" class="form-label">Từ ngày</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-calendar-event"></i></span>
+                                    <input type="date" class="form-control border-start-0" id="startDate" name="startDate" th:value="${param.startDate}">
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <label for="endDate" class="form-label">Đến ngày</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-calendar-event"></i></span>
+                                    <input type="date" class="form-control border-start-0" id="endDate" name="endDate" th:value="${param.endDate}">
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="actionType" class="form-label">Loại hành động</label>
+                                <input type="text" class="form-control" id="actionType" name="type" placeholder="ABC_EXAMPLE" th:value="${param.type}">
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="performedBy" class="form-label">Tài khoản thực hiện</label>
+                                <input type="text" class="form-control" id="performedBy" name="performedBy" placeholder="Email..." th:value="${param.performedBy}">
+                            </div>
+
+                            <div class="col-12 col-md-2 d-grid">
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-filter"></i> Lọc nhật ký</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+
+                <div class="card table-card slide-up" style="animation-delay: 0.05s;">
+                    <div class="card-header d-flex align-items-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-list-columns-reverse" style="color: var(--primary);"></i>
+                            <span>Danh sách lịch sử thao tác hệ thống</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+<!--                                    <th style="width: 80px;">ID</th>-->
+                                    <th style="width: 170px;">Thời gian</th>
+                                    <th>Tài khoản thực hiện</th>
+                                    <th style="width: 150px;">Hành động</th>
+                                    <th>Đối tượng tác động</th>
+                                    <th>Mô tả chi tiết</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+
+
+                                <tr th:each="log : ${logs}">
+<!--                                    <td class="fw-600 text-secondary" th:text="${log.id}">7</td>-->
+
+                                    <td class="fw-600 text-secondary"
+                                        th:text="${log.createdAt != null} ? ${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')} : '-'">
+                                        22/05/2026 14:30:12
+                                    </td>
+
+                                    <td th:text="${log.performedBy != null} ? ${log.performedBy.email} : 'Hệ thống'">
+                                        admin@wms.com
+                                    </td>
+
+                                    <td>
+                                            <span class="badge"
+                                                  th:classappend="${log.isSuccess} ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'"
+                                                  style="font-size: 0.75rem;"
+                                                  th:text="${log.actionType}">
+                                                USER_UPDATE
+                                            </span>
+                                    </td>
+
+                                    <td>
+                                        <code class="text-dark bg-light px-1 rounded"
+                                              th:text="${log.targetUser != null and !log.targetUser.isEmpty()} ? ${log.targetUser} : '-'">
+                                            phuc.tq@wms.com
+                                        </code>
+                                    </td>
+
+                                    <td class="fw-500" th:text="${log.detail}">
+                                        Mô tả chi tiết hành động.
+                                    </td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(logs)}">
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="bi bi-inbox me-2"></i> Không có dữ liệu nhật ký hệ thống nào phù hợp.
+                                    </td>
+                                </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+                <nav aria-label="Page navigation" class="mt-4 slide-up" th:if="${totalPages > 0}"
+                     th:with="maxVisiblePages=5,
+              halfWindow=${maxVisiblePages / 2},
+              calculatedStart=${currentPage - halfWindow},
+              calculatedEnd=${currentPage + halfWindow},
+              startPage=${calculatedStart < 0 ? 0 : (calculatedEnd >= totalPages ? (totalPages - maxVisiblePages < 0 ? 0 : totalPages - maxVisiblePages) : calculatedStart)},
+              endPage=${calculatedEnd >= totalPages ? totalPages - 1 : (calculatedStart < 0 ? (maxVisiblePages - 1 >= totalPages ? totalPages - 1 : maxVisiblePages - 1) : calculatedEnd)}">
+
+                    <ul class="pagination justify-content-end mb-0">
+                        <li class="page-item" th:if="${startPage > 0}">
+                            <a class="page-link" th:href="@{/admin/system-log(page=0, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}"><i class="bi bi-chevron-double-left"></i></a>
+                        </li>
+
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/system-log(page=${currentPage - 1}, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}"><i class="bi bi-chevron-left"></i></a>
+                        </li>
+
+                        <li class="page-item disabled" th:if="${startPage > 0}"><span class="page-link">...</span></li>
+
+                        <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}" th:classappend="${currentPage == i} ? 'active'">
+                            <a class="page-link" th:href="@{/admin/system-log(page=${i}, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}" th:text="${i + 1}">1</a>
+                        </li>
+
+                        <li class="page-item disabled" th:if="${endPage < totalPages - 1}"><span class="page-link">...</span></li>
+
+                        <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/system-log(page=${currentPage + 1}, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}"><i class="bi bi-chevron-right"></i></a>
+                        </li>
+
+                        <li class="page-item" th:if="${endPage < totalPages - 1}">
+                            <a class="page-link" th:href="@{/admin/system-log(page=${totalPages - 1}, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}"><i class="bi bi-chevron-double-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
         </main>
     </div>
 </div>
