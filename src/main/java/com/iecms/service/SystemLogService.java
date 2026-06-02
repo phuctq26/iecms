@@ -24,7 +24,6 @@ public class SystemLogService {
         LocalDateTime startDateTime = null;
         LocalDateTime endDateTime = null;
 
-        // Ép kiểu từ chuỗi "yyyy-MM-dd" sang LocalDateTime để truy vấn chính xác mốc thời gian
         if (startDateStr != null && !startDateStr.isEmpty()) {
             startDateTime = LocalDate.parse(startDateStr).atStartOfDay(); // 00:00:00
         }
@@ -33,5 +32,9 @@ public class SystemLogService {
         }
 
         return systemLogRepo.filterSystemLogs(startDateTime, endDateTime, actionType, performedBy, pageable);
+    }
+
+    public void saveSystemLog(SystemLog log){
+        systemLogRepo.save(log);
     }
 }
