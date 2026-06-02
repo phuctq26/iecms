@@ -1,0 +1,26 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>System Logs</title>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar-admin :: sidebar-admin}"></div>
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-panel">
+        <!-- Header -->
+        <div th:replace="~{fragments/header-admin :: header-admin}"></div>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            Đây là trang system log của admin
+        </main>
+    </div>
+</div>
+</body>
+</html>
