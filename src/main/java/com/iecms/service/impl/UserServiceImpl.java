@@ -10,10 +10,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+
     private final UserRepository userRepo;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
@@ -23,23 +26,60 @@ public class UserServiceImpl implements UserService {
     public void processForgotPassword(String email) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
-
         String newPassword = generateRandomPassword();
-
-        String encodePassword = passwordEncoder.encode(newPassword);
-        user.setPasswordHash(encodePassword);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepo.save(user);
-
         emailService.sendNewPasswordToEmail(email, newPassword);
     }
 
-    private String generateRandomPassword(){
+    @Override
+    public List<User> findAll() {
+        return userRepo.findAll();
+    }
+
+    @Override
+    public Optional<User> findById(int id) {
+        return userRepo.findById(id);
+    }
+
+    @Override
+    @Transactional
+    public User save(User user) {
+        return userRepo.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void deleteById(int id) {
+        userRepo.deleteById(id);
+    }
+
+    @Override
+    public long countTotal() {
+        return userRepo.count();
+    }
+
+    @Override
+    public long countActive() {
+        return userRepo.findAll().stream().filter(User::isActive).count();
+    }
+
+    @Override
+    public long countInactive() {
+        return userRepo.findAll().stream().filter(u -> !u.isActive()).count();
+    }
+
+    @Override
+    public long countForcePasswordChange() {
+        return userRepo.findAll().stream().filter(User::isForcePasswordChange).count();
+    }
+
+    private String generateRandomPassword() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
         SecureRandom random = new SecureRandom();
-        StringBuilder sb = new StringBuilder("");
-        for(int i = 0; i < 8; i++){
-            int index = random.nextInt(characters.length());
-            sb.append(characters.charAt(index));
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i++) {
+            sb.append(characters.charAt(random.nextInt(characters.length())));
         }
         return sb.toString();
     }
