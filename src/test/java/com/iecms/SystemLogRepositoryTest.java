@@ -19,6 +19,7 @@ public class SystemLogRepositoryTest {
     @Autowired
     private RoleRepository roleRepository;
 
+
     @Test
     void shouldSaveSystemLog() {
 
