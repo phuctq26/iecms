@@ -1,7 +1,5 @@
 package com.iecms.service.impl;
 
-import com.iecms.dto.ChangePasswordForm;
-import com.iecms.dto.ProfileUpdateForm;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.EmailService;
@@ -12,10 +10,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+
     private final UserRepository userRepo;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
@@ -25,57 +26,61 @@ public class UserServiceImpl implements UserService {
     public void processForgotPassword(String email) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
-
         String newPassword = generateRandomPassword();
-
-        String encodePassword = passwordEncoder.encode(newPassword);
-        user.setPasswordHash(encodePassword);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepo.save(user);
-
         emailService.sendNewPasswordToEmail(email, newPassword);
     }
 
     @Override
-    @Transactional
-    public void updateProfile(String email, ProfileUpdateForm form) {
-        User user = userRepo.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
-        user.setPhone((form.getPhone()!=null && !form.getPhone().isBlank())? form.getPhone().trim() : null);
-        user.setFullName(form.getFullName().trim());
+    public List<User> findAll() {
+        return userRepo.findAll();
+    }
+
+    @Override
+    public Optional<User> findById(int id) {
+        return userRepo.findById(id);
     }
 
     @Override
     @Transactional
-    public void changePassword(String email, ChangePasswordForm form) {
-        User user = userRepo.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
-        // Kiem tra xem mat khau hien tai da dung chua
-        if(!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())){
-            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác");
-        }
-        //Kiem tra xem mat khau moi co trung mat khau hien tai khong
-        if(passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash())){
-            throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
-        }
-        // Kiem tra xem mat khau moi va xac nhan mat khau co khop khong
-        if(!form.getNewPassword().equals(form.getConfirmPassword())){
-            throw new IllegalArgumentException("Mật khẩu xác nhận không khớp với mật khẩu mới");
-        }
-        user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
-
+    public User save(User user) {
+        return userRepo.save(user);
     }
 
+    @Override
+    @Transactional
+    public void deleteById(int id) {
+        userRepo.deleteById(id);
+    }
 
-    private String generateRandomPassword(){
+    @Override
+    public long countTotal() {
+        return userRepo.count();
+    }
+
+    @Override
+    public long countActive() {
+        return userRepo.findAll().stream().filter(User::isActive).count();
+    }
+
+    @Override
+    public long countInactive() {
+        return userRepo.findAll().stream().filter(u -> !u.isActive()).count();
+    }
+
+    @Override
+    public long countForcePasswordChange() {
+        return userRepo.findAll().stream().filter(User::isForcePasswordChange).count();
+    }
+
+    private String generateRandomPassword() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
         SecureRandom random = new SecureRandom();
         StringBuilder sb = new StringBuilder();
-        for(int i = 0; i < 8; i++){
-            int index = random.nextInt(characters.length());
-            sb.append(characters.charAt(index));
+        for (int i = 0; i < 8; i++) {
+            sb.append(characters.charAt(random.nextInt(characters.length())));
         }
         return sb.toString();
     }
-
-
 }

@@ -1,0 +1,917 @@
+/* =============================================================
+   IECMS WMS — Admin Content Pages (admin-content.css)
+   Chứa các component dùng chung cho toàn bộ trang admin:
+     - Page Header & Breadcrumb
+     - Stats Cards
+     - Content Card (header, toolbar, footer)
+     - Data Table (user-table)
+     - User Info Cell & Avatar
+     - Role / Status Badges
+     - Action Buttons
+     - Empty State
+     - Modal overrides
+   Phụ thuộc: style.css (CSS custom properties)
+   ============================================================= */
+
+/* =============================================================
+   1. PAGE HEADER & BREADCRUMB
+   ============================================================= */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.page-header .page-title {
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.page-header .breadcrumb {
+    margin: 0;
+    font-size: var(--font-size-xs);
+}
+
+/* =============================================================
+   2. STATS CARDS
+   ============================================================= */
+.stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.stat-card .stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.stat-card .stat-value {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.stat-card .stat-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+/* =============================================================
+   3. CONTENT CARD
+   ============================================================= */
+.content-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+/* --- Card Header --- */
+.content-card-header {
+    padding: var(--space-5) var(--space-6);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    background: var(--card-bg);
+}
+
+.content-card-header h5 {
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* --- Toolbar (Search + Filter + Actions) --- */
+.toolbar {
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--border-color);
+    background: #FAFBFC;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.toolbar .search-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 360px;
+}
+
+.toolbar .search-wrapper .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    pointer-events: none;
+}
+
+.toolbar .search-wrapper input {
+    padding-left: 36px;
+    font-size: var(--font-size-sm);
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+    height: 38px;
+}
+
+.toolbar .search-wrapper input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12);
+}
+
+/* --- Card Footer / Pagination --- */
+.table-footer {
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--border-color);
+    background: #FAFBFC;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.table-footer .result-info {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+/* =============================================================
+   4. DATA TABLE
+   ============================================================= */
+.user-table-wrapper {
+    overflow-x: auto;
+}
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.user-table thead th {
+    background: #F8FAFC;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.user-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.15s ease;
+}
+
+.user-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.user-table tbody tr:hover {
+    background-color: rgba(var(--primary-rgb), 0.03);
+}
+
+.user-table tbody td {
+    padding: 14px 16px;
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+/* =============================================================
+   5. USER INFO CELL & AVATAR
+   ============================================================= */
+.user-info-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar-sm {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    flex-shrink: 0;
+    letter-spacing: -0.5px;
+}
+
+.user-name-block .u-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+}
+
+.user-name-block .u-email {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+/* =============================================================
+   6. ROLE & STATUS BADGES
+   ============================================================= */
+
+/* Role Badge */
+.badge-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.badge-role.admin   { background: var(--danger-light);  color: #B91C1C; }
+.badge-role.manager { background: var(--warning-light); color: #92400E; }
+.badge-role.staff   { background: var(--primary-light); color: var(--primary-dark); }
+.badge-role.default { background: #F1F5F9;              color: var(--text-secondary); }
+
+/* Status Badge */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.badge-status.active   { background: var(--success-light); color: #15803D; }
+.badge-status.inactive { background: var(--danger-light);  color: #B91C1C; }
+
+.badge-status .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.badge-status.active   .status-dot { background: var(--success); }
+.badge-status.inactive .status-dot { background: var(--danger); }
+
+/* =============================================================
+   7. ACTION BUTTONS
+   ============================================================= */
+.action-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    color: var(--text-secondary);
+}
+
+/* View */
+.btn-action:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* Edit */
+.btn-action.edit:hover {
+    color: var(--warning);
+    border-color: var(--warning);
+    background: var(--warning-light);
+}
+
+/* Delete */
+.btn-action.delete:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+    background: var(--danger-light);
+}
+
+/* =============================================================
+   8. EMPTY STATE
+   ============================================================= */
+.empty-state {
+    text-align: center;
+    padding: 64px 24px;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: block;
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
+}
+
+/* =============================================================
+   9. MODAL OVERRIDES
+   ============================================================= */
+.modal-content {
+    border-radius: var(--radius-lg);
+    border: none;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-color);
+    padding: var(--space-5) var(--space-6);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-color);
+    padding: var(--space-4) var(--space-6);
+}
+
+/* =============================================================
+   10. BREADCRUMB & PAGE ACTIONS
+   ============================================================= */
+.breadcrumb-link {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.breadcrumb-link:hover {
+    color: var(--primary-dark);
+}
+
+.btn-page-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: #ffffff;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    padding: 9px 18px;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+}
+
+/* Ghi đè màu kế thừa từ .app-wrapper a { color: var(--primary) } trong style.css */
+.app-wrapper .btn-page-action,
+.app-wrapper .btn-page-action:visited {
+    color: #ffffff;
+}
+
+.btn-page-action:hover,
+.app-wrapper .btn-page-action:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: #ffffff;
+}
+
+/* =============================================================
+   11. FLASH ALERTS (success / error)
+   ============================================================= */
+.alert-success-custom {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--success);
+    background: var(--success-light);
+    color: #15803D;
+    font-size: var(--font-size-sm);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.alert-error-custom {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--danger);
+    background: var(--danger-light);
+    color: #B91C1C;
+    font-size: var(--font-size-sm);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+/* =============================================================
+   12. STAT ICON — Color Variants
+   ============================================================= */
+.stat-icon--primary  { background: var(--primary-light); color: var(--primary); }
+.stat-icon--success  { background: var(--success-light); color: var(--success); }
+.stat-icon--danger   { background: var(--danger-light);  color: var(--danger);  }
+.stat-icon--warning  { background: var(--warning-light); color: var(--warning); }
+
+/* =============================================================
+   13. CARD HEADER — COUNT BADGE & SECTION ICON
+   ============================================================= */
+.card-header-icon {
+    color: var(--primary);
+}
+
+.card-count-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: var(--radius-full);
+    margin-left: var(--space-2);
+}
+
+/* =============================================================
+   14. FILTER SELECTS IN CARD HEADER
+   ============================================================= */
+.filter-select {
+    width: auto;
+    font-size: var(--font-size-sm);
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+/* =============================================================
+   15. TABLE COLUMN HELPERS
+   ============================================================= */
+.col-stt {
+    width: 48px;
+    text-align: center;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.col-actions {
+    text-align: center;
+    width: 120px;
+}
+
+.col-date {
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.col-phone {
+    color: var(--text-secondary);
+}
+
+/* =============================================================
+   16. TOOLBAR — RESULT LABEL & RESET BUTTON
+   ============================================================= */
+.result-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+.btn-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-xs);
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-reset:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* =============================================================
+   17. MODAL — CONFIRM DELETE
+   ============================================================= */
+.modal-dialog-sm {
+    max-width: 420px;
+}
+
+.modal-warning-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--danger-light);
+    color: var(--danger);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-title-text {
+    font-size: var(--font-size-md);
+    font-weight: 700;
+}
+
+.modal-subtitle-text {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.modal-body-text {
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+}
+
+.delete-name-highlight {
+    color: var(--danger);
+}
+
+/* =============================================================
+   18. PAGINATION CHEVRON
+   ============================================================= */
+.pagination-chevron {
+    font-size: 0.65rem;
+}
+
+/* =============================================================
+   19. MODAL BUTTONS
+   ============================================================= */
+.btn-modal-cancel {
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+}
+
+.btn-modal-danger {
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-modal-danger:hover {
+    background: var(--danger-hover, #DC2626);
+    border-color: var(--danger-hover, #DC2626);
+    color: #ffffff;
+}
+
+/* =============================================================
+   20. PAGE BREADCRUMB (matches reference design)
+   ============================================================= */
+.page-breadcrumb {
+    margin-bottom: var(--space-6);
+}
+
+.page-breadcrumb .breadcrumb {
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-xs);
+}
+
+.page-breadcrumb-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.page-breadcrumb .page-title {
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* =============================================================
+   21. FILTER CARD
+   ============================================================= */
+.filter-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.filter-card .form-label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.filter-search-icon {
+    background: transparent;
+    border-right: none;
+    color: var(--text-muted);
+}
+
+.filter-search-input {
+    border-left: none;
+}
+
+.filter-search-input:focus {
+    border-color: var(--border-color);
+    box-shadow: none;
+}
+
+.btn-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--primary);
+    background: transparent;
+    color: var(--primary);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-filter:hover {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+/* =============================================================
+   22. TABLE CARD (Bootstrap overrides)
+   ============================================================= */
+.table-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.table-card .table thead th {
+    background: #F8FAFC;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 16px;
+    white-space: nowrap;
+}
+
+.table-card .table tbody td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.table-card .table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-card .table-hover tbody tr:hover {
+    background-color: rgba(var(--primary-rgb), 0.03);
+}
+
+/* Column width helpers */
+.th-id      { width: 80px; }
+.th-actions { width: 150px; text-align: center; }
+.td-id      { font-weight: 600; color: var(--text-secondary); }
+
+/* =============================================================
+   23. TABLE — USER INFO CELL
+   ============================================================= */
+.td-user-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.td-user-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Small avatar variant for table rows */
+.user-avatar--sm {
+    width: 30px;
+    height: 30px;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+}
+
+/* =============================================================
+   24. ROLE BADGES
+   ============================================================= */
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.role-badge--admin       { background: var(--danger-light);  color: #B91C1C; }
+.role-badge--manager     { background: var(--primary-light); color: var(--primary-dark); }
+.role-badge--staff       { background: var(--info-light);    color: #0369A1; }
+.role-badge--coordinator { background: var(--warning-light); color: #92400E; }
+.role-badge--default     { background: #F1F5F9;              color: var(--text-secondary); }
+
+/* =============================================================
+   25. STATUS BADGES (used by style.css and reference design)
+   ============================================================= */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.badge-completed { background: var(--success-light); color: #15803D; }
+.badge-rejected  { background: var(--danger-light);  color: #B91C1C; }
+
+/* =============================================================
+   26. TABLE — ACTION BUTTONS (icon only)
+   ============================================================= */
+.td-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn-icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+}
+
+.btn-icon-action--edit:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.btn-icon-action--log:hover {
+    color: #0369A1;
+    border-color: var(--info);
+    background: var(--info-light);
+}
+
+.btn-icon-action--lock:hover {
+    color: #92400E;
+    border-color: var(--warning);
+    background: var(--warning-light);
+}
+
+.btn-icon-action--unlock:hover {
+    color: #15803D;
+    border-color: var(--success);
+    background: var(--success-light);
+}
+
+/* =============================================================
+   27. TABLE — EMPTY STATE
+   ============================================================= */
+.table-empty-state {
+    text-align: center;
+    padding: 64px 24px;
+}
+
+.table-empty-state i {
+    font-size: 3rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: block;
+}
+
+.table-empty-state p {
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
+}
+
+/* =============================================================
+   28. LOCK MODAL
+   ============================================================= */
+.lock-modal-body {
+    padding: 0 var(--space-6) var(--space-5);
+}
+
+.lock-modal-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 1.8rem;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lock-modal-icon--lock   { background: var(--warning-light); color: var(--warning); }
+.lock-modal-icon--unlock { background: var(--success-light); color: var(--success); }
+
+/* =============================================================
+   29. SYSTEM LOGS & GENERAL UTILITIES (0 inline CSS)
+   ============================================================= */
+.delay-05s {
+    animation-delay: 0.05s;
+}
+
+.delay-1s {
+    animation-delay: 0.1s;
+}
+
+.icon-primary {
+    color: var(--primary);
+}
+
+.th-time {
+    width: 170px;
+}
+
+.th-action-type {
+    width: 150px;
+}
+
+.badge-action-type {
+    font-size: 0.75rem;
+}
+
