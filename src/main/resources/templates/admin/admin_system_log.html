@@ -149,23 +149,23 @@
                                         <tr th:each="log : ${logs}">
                                             <td class="td-id" th:text="${log.id}">7</td>
                                             <td class="fw-600 text-secondary"
-                                                th:text="${log.createdAt != null} ? ${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')} : '-'">
+                                                th:text="${log.createdAt != null ? #temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss') : '-'}">
                                                 22/05/2026 14:30:12
                                             </td>
                                             <td
-                                                th:text="${log.performedBy != null} ? ${log.performedBy.email} : 'Hệ thống'">
+                                                th:text="${log.performedBy != null ? log.performedBy.email : 'Hệ thống'}">
                                                 admin@wms.com
                                             </td>
                                             <td>
                                                 <span class="badge-status"
-                                                    th:classappend="${log.isSuccess} ? 'badge-completed' : 'badge-rejected'"
+                                                    th:classappend="${log.isSuccess ? 'badge-completed' : 'badge-rejected'}"
                                                     th:text="${log.actionType}">
                                                     USER_UPDATE
                                                 </span>
                                             </td>
                                             <td>
                                                 <code class="text-dark bg-light px-1 rounded"
-                                                    th:text="${log.targetUser != null and !log.targetUser.isEmpty()} ? ${log.targetUser} : '-'">
+                                                    th:text="${log.targetUser != null and !log.targetUser.isEmpty() ? log.targetUser : '-'}">
                                                     phuc.tq@wms.com
                                                 </code>
                                             </td>
@@ -189,45 +189,45 @@
                     </div>
 
                     <!-- Pagination -->
-                    <nav aria-label="Page navigation" class="mt-4 slide-up delay-1s" th:if="${totalPages > 0}"
+                    <nav aria-label="Page navigation" class="mt-4 slide-up delay-1s" th:if="${totalPages gt 0}"
                         th:with="maxVisiblePages=5,
                        halfWindow=${maxVisiblePages / 2},
                        calculatedStart=${currentPage - halfWindow},
                        calculatedEnd=${currentPage + halfWindow},
-                       startPage=${calculatedStart < 0 ? 0 : (calculatedEnd >= totalPages ? (totalPages - maxVisiblePages < 0 ? 0 : totalPages - maxVisiblePages) : calculatedStart)},
-                       endPage=${calculatedEnd >= totalPages ? totalPages - 1 : (calculatedStart < 0 ? (maxVisiblePages - 1 >= totalPages ? totalPages - 1 : maxVisiblePages - 1) : calculatedEnd)}">
+                       startPage=${calculatedStart lt 0 ? 0 : (calculatedEnd ge totalPages ? (totalPages - maxVisiblePages lt 0 ? 0 : totalPages - maxVisiblePages) : calculatedStart)},
+                       endPage=${calculatedEnd ge totalPages ? totalPages - 1 : (calculatedStart lt 0 ? (maxVisiblePages - 1 ge totalPages ? totalPages - 1 : maxVisiblePages - 1) : calculatedEnd)}">
                         <ul class="pagination justify-content-end mb-0">
-                            <li class="page-item" th:if="${startPage > 0}">
+                            <li class="page-item" th:if="${startPage gt 0}">
                                 <a class="page-link"
                                     th:href="@{/admin/system-log(page=0, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}">
                                     <i class="bi bi-chevron-double-left"></i>
                                 </a>
                             </li>
-                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
                                 <a class="page-link"
                                     th:href="@{/admin/system-log(page=${currentPage - 1}, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             </li>
-                            <li class="page-item disabled" th:if="${startPage > 0}">
+                            <li class="page-item disabled" th:if="${startPage gt 0}">
                                 <span class="page-link">...</span>
-                            </li>
+                                </li>
                             <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
-                                th:classappend="${currentPage == i} ? 'active'">
+                                th:classappend="${currentPage == i ? 'active' : ''}">
                                 <a class="page-link"
                                     th:href="@{/admin/system-log(page=${i}, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}"
                                     th:text="${i + 1}">1</a>
                             </li>
-                            <li class="page-item disabled" th:if="${endPage < totalPages - 1}">
+                            <li class="page-item disabled" th:if="${endPage lt totalPages - 1}">
                                 <span class="page-link">...</span>
                             </li>
-                            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                            <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
                                 <a class="page-link"
                                     th:href="@{/admin/system-log(page=${currentPage + 1}, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
-                            <li class="page-item" th:if="${endPage < totalPages - 1}">
+                            <li class="page-item" th:if="${endPage lt totalPages - 1}">
                                 <a class="page-link"
                                     th:href="@{/admin/system-log(page=${totalPages - 1}, startDate=${param.startDate}, endDate=${param.endDate}, type=${param.type}, performedBy=${param.performedBy})}">
                                     <i class="bi bi-chevron-double-right"></i>

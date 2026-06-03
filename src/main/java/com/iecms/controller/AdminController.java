@@ -104,13 +104,32 @@ public class AdminController {
         return "admin/admin-user-form";
     }
 
+    private User getCurrentAdmin(java.security.Principal principal) {
+        if (principal != null) {
+            return userRepository.findByEmail(principal.getName()).orElse(null);
+        }
+        return null;
+    }
+
     @PostMapping("/users/create")
     public String createUser(@ModelAttribute("user") User user, 
                              @RequestParam("roleName") String roleName, 
                              @RequestParam("password") String password, 
+                             java.security.Principal principal,
                              RedirectAttributes ra) {
         try {
             userService.createUser(user, roleName, password);
+            
+            // Ghi log
+            com.iecms.entity.SystemLog log = com.iecms.entity.SystemLog.builder()
+                    .performedBy(getCurrentAdmin(principal))
+                    .actionType("QUẢN TRỊ")
+                    .targetUser(user.getEmail())
+                    .detail("Tạo tài khoản mới với vai trò " + roleName)
+                    .isSuccess(true)
+                    .build();
+            systemLogService.saveSystemLog(log);
+
             ra.addFlashAttribute("successMessage", "Tạo tài khoản thành công!");
             return "redirect:/admin/users";
         } catch (Exception e) {
@@ -139,7 +158,7 @@ public class AdminController {
     // TOGGLE STATUS (Khoá / Mở khoá)
     // ============================================================
     @PostMapping("/users/{id}/toggle-status")
-    public String toggleUserStatus(@PathVariable int id, RedirectAttributes ra) {
+    public String toggleUserStatus(@PathVariable int id, java.security.Principal principal, RedirectAttributes ra) {
         User user = userService.findById(id).orElse(null);
         if (user == null) {
             ra.addFlashAttribute("errorMessage", "Không tìm thấy tài khoản với ID: " + id);
@@ -148,6 +167,17 @@ public class AdminController {
         boolean nowActive = !user.isActive();
         user.setActive(nowActive);
         userService.save(user);
+
+        // Ghi log
+        com.iecms.entity.SystemLog log = com.iecms.entity.SystemLog.builder()
+                .performedBy(getCurrentAdmin(principal))
+                .actionType("QUẢN TRỊ")
+                .targetUser(user.getEmail())
+                .detail(nowActive ? "Mở khóa tài khoản" : "Khóa tài khoản")
+                .isSuccess(true)
+                .build();
+        systemLogService.saveSystemLog(log);
+
         ra.addFlashAttribute("successMessage",
                 nowActive ? "Đã mở khóa tài khoản: " + user.getFullName()
                         : "Đã khóa tài khoản: " + user.getFullName());
@@ -158,9 +188,21 @@ public class AdminController {
     // DELETE
     // ============================================================
     @PostMapping("/users/{id}/delete")
-    public String deleteUser(@PathVariable int id, RedirectAttributes ra) {
+    public String deleteUser(@PathVariable int id, java.security.Principal principal, RedirectAttributes ra) {
         try {
-            userService.deleteById(id);
+            User user = userService.findById(id).orElse(null);
+            if (user != null) {
+                userService.deleteById(id);
+                // Ghi log
+                com.iecms.entity.SystemLog log = com.iecms.entity.SystemLog.builder()
+                        .performedBy(getCurrentAdmin(principal))
+                        .actionType("QUẢN TRỊ")
+                        .targetUser(user.getEmail())
+                        .detail("Xóa tài khoản")
+                        .isSuccess(true)
+                        .build();
+                systemLogService.saveSystemLog(log);
+            }
             ra.addFlashAttribute("successMessage", "Xoá tài khoản thành công!");
         } catch (Exception e) {
             ra.addFlashAttribute("errorMessage", "Không thể xoá tài khoản: " + e.getMessage());

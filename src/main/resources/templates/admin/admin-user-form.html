@@ -57,7 +57,7 @@
 
             
             <li class="nav-item">
-                <a class="nav-link" href="admin-dashboard.html">
+                <a class="nav-link" th:href="@{/admin/dashboard}">
                     <i class="fa-solid fa-gauge-high nav-icon"></i>
                     <span class="nav-text">Tổng quan</span>
                 </a>
@@ -73,13 +73,13 @@
                 <div class="collapse sidebar-submenu show" id="submenu-admin-users">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" href="admin-users.html">
+                            <a class="nav-link" th:href="@{/admin/users}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Danh sách Tài khoản</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link active" href="admin-user-form.html">
+                            <a class="nav-link active" th:href="@{/admin/users/create}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Tạo Tài khoản mới</span>
                             </a>
@@ -90,7 +90,7 @@
 
             
             <li class="nav-item">
-                <a class="nav-link" href="admin-system-log.html">
+                <a class="nav-link" th:href="@{/admin/system-log}">
                     <i class="fa-solid fa-receipt nav-icon"></i>
                     <span class="nav-text">System Log</span>
                 </a>
@@ -323,8 +323,8 @@
         <div class="page-breadcrumb animate__animated animate__fadeIn">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="admin-dashboard.html">Tổng quan</a></li>
-                    <li class="breadcrumb-item"><a href="admin-users.html">Quản lý Tài khoản</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Tổng quan</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/users}">Quản lý Tài khoản</a></li>
                     <li class="breadcrumb-item active" aria-current="page">Tạo mới</li>
                 </ol>
             </nav>
@@ -410,7 +410,7 @@
                                 <button type="submit" class="btn btn-primary px-4">
                                     <i class="bi bi-check-circle-fill"></i> Lưu tài khoản
                                 </button>
-                                <a href="admin-users.html" class="btn btn-light px-4">
+                                <a th:href="@{/admin/users}" class="btn btn-light px-4">
                                     Hủy bỏ
                                 </a>
                             </div>
@@ -594,7 +594,7 @@
                 Chuyển Vai trò Demo
             </li>
             <li>
-                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="admin-dashboard.html" style="border-radius: 8px;">
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" th:href="@{/admin/dashboard}" style="border-radius: 8px;">
                     <span class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;font-size:0.8rem;">A</span>
                     <span>Quản trị viên (Admin)</span>
                 </a>
@@ -660,3 +660,4 @@ document.addEventListener("DOMContentLoaded", function() {
 
 </body>
 </html>
+

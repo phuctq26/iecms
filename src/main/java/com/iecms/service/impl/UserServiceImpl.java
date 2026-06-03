@@ -91,11 +91,41 @@ public class UserServiceImpl implements UserService {
 
     private String generateRandomPassword() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
-        SecureRandom random = new SecureRandom();
+        java.security.SecureRandom random = new java.security.SecureRandom();
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 8; i++) {
             sb.append(characters.charAt(random.nextInt(characters.length())));
         }
         return sb.toString();
+    }
+
+    @Override
+    @Transactional
+    public void updateProfile(String email, com.iecms.dto.ProfileUpdateForm form) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
+        user.setFullName(form.getFullName());
+        user.setPhone(form.getPhone());
+        userRepo.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(String email, com.iecms.dto.ChangePasswordForm form) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
+
+        if (!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác");
+        }
+        if (form.getNewPassword().equals(form.getCurrentPassword())) {
+            throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu cũ");
+        }
+        if (!form.getNewPassword().equals(form.getConfirmPassword())) {
+            throw new IllegalArgumentException("Xác nhận mật khẩu không khớp");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
+        userRepo.save(user);
     }
 }

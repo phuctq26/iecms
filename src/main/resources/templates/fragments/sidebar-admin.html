@@ -35,7 +35,7 @@
 
             <!-- Tổng quan -->
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'admin-dashboard'} ? 'active'" th:href="@{/admin/dashboard}">
+                <a class="nav-link" th:classappend="${activePage == 'admin-dashboard' ? 'active' : ''}" th:href="@{/admin/dashboard}">
                     <i class="fa-solid fa-gauge-high nav-icon"></i>
                     <span class="nav-text">Tổng quan</span>
                 </a>
@@ -44,7 +44,7 @@
             <!-- Quản lý Tài khoản -->
             <li class="nav-item">
                 <a class="nav-link"
-                   th:classappend="${activePage != null and activePage.startsWith('admin-users')} ? 'active'"
+                   th:classappend="${activePage != null and activePage.startsWith('admin-users') ? 'active' : ''}"
                    data-bs-toggle="collapse" href="#submenu-admin-users" role="button"
                    th:attr="aria-expanded=${activePage != null and activePage.startsWith('admin-users')}"
                    aria-controls="submenu-admin-users">
@@ -53,17 +53,17 @@
                     <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                 </a>
                 <div class="collapse sidebar-submenu"
-                     th:classappend="${activePage != null and activePage.startsWith('admin-users')} ? 'show'"
+                     th:classappend="${activePage != null and activePage.startsWith('admin-users') ? 'show' : ''}"
                      id="submenu-admin-users">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'admin-users-list'} ? 'active'" th:href="@{/admin/users}">
+                            <a class="nav-link" th:classappend="${activePage == 'admin-users-list' ? 'active' : ''}" th:href="@{/admin/users}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Danh sách Tài khoản</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'admin-users-create'} ? 'active'" th:href="@{/admin/users/create}">
+                            <a class="nav-link" th:classappend="${activePage == 'admin-users-create' ? 'active' : ''}" th:href="@{/admin/users/create}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Tạo Tài khoản mới</span>
                             </a>
@@ -74,7 +74,7 @@
 
             <!-- System Log -->
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'admin-system-log'} ? 'active'" th:href="@{/admin/system-log}">
+                <a class="nav-link" th:classappend="${activePage == 'admin-system-log' ? 'active' : ''}" th:href="@{/admin/system-log}">
                     <i class="fa-solid fa-receipt nav-icon"></i>
                     <span class="nav-text">System Log</span>
                 </a>
@@ -88,3 +88,4 @@
 
 </body>
 </html>
+

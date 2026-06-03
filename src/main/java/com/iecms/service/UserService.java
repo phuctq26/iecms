@@ -34,4 +34,10 @@ public interface UserService {
 
     /** Tạo user mới với rawPassword */
     void createUser(User user, String roleName, String rawPassword);
+
+    /** Cập nhật thông tin profile */
+    void updateProfile(String email, com.iecms.dto.ProfileUpdateForm form);
+
+    /** Đổi mật khẩu */
+    void changePassword(String email, com.iecms.dto.ChangePasswordForm form);
 }
