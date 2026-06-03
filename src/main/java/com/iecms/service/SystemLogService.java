@@ -2,7 +2,7 @@ package com.iecms.service;
 
 import com.iecms.entity.SystemLog;
 import com.iecms.repository.SystemLogRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -13,12 +13,13 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Service
+@RequiredArgsConstructor
 public class SystemLogService {
 
-    @Autowired
-    private SystemLogRepository systemLogRepo;
+    private final SystemLogRepository systemLogRepo;
 
-    public Page<SystemLog> getFilteredSystemLogs(String startDateStr, String endDateStr, String actionType, String performedBy, int page, int size) {
+    public Page<SystemLog> getFilteredSystemLogs(String startDateStr, String endDateStr, String actionType,
+            String performedBy, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
         LocalDateTime startDateTime = null;
@@ -34,7 +35,7 @@ public class SystemLogService {
         return systemLogRepo.filterSystemLogs(startDateTime, endDateTime, actionType, performedBy, pageable);
     }
 
-    public void saveSystemLog(SystemLog log){
+    public void saveSystemLog(SystemLog log) {
         systemLogRepo.save(log);
     }
 }
