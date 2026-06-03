@@ -31,4 +31,7 @@ public interface UserService {
 
     /** Đếm số user cần đổi mật khẩu */
     long countForcePasswordChange();
+
+    /** Tạo user mới với rawPassword */
+    void createUser(User user, String roleName, String rawPassword);
 }

@@ -1,6 +1,7 @@
 package com.iecms.service.impl;
 
 import com.iecms.entity.User;
+import com.iecms.repository.RoleRepository;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.EmailService;
 import com.iecms.service.UserService;
@@ -18,8 +19,22 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepo;
+    private final RoleRepository roleRepo;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+
+    @Override
+    @Transactional
+    public void createUser(User user, String roleName, String rawPassword) {
+        if (userRepo.findByEmail(user.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("Email đã tồn tại trong hệ thống.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(rawPassword));
+        user.setRole(roleRepo.findByName(roleName).orElseThrow(() -> new IllegalArgumentException("Role không hợp lệ")));
+        user.setActive(true);
+        user.setForcePasswordChange(false);
+        userRepo.save(user);
+    }
 
     @Override
     @Transactional

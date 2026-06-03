@@ -2,6 +2,7 @@ package com.iecms.controller;
 
 import com.iecms.entity.Role;
 import com.iecms.entity.User;
+import com.iecms.repository.RoleRepository;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.SystemLogService;
 import com.iecms.service.UserService;
@@ -21,6 +22,7 @@ public class AdminController {
 
     private final UserService userService;
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final SystemLogService systemLogService;
 
     // ============================================================
@@ -67,10 +69,7 @@ public class AdminController {
         model.addAttribute("forceChangeCount", userService.countForcePasswordChange());
 
         // Danh sách role cho dropdown filter
-        model.addAttribute("allRoles", userRepository.findAll(Sort.by("id")).stream()
-                .map(User::getRole)
-                .distinct()
-                .toList());
+        model.addAttribute("allRoles", roleRepository.findAll());
 
         model.addAttribute("activePage", "admin-users-list");
         model.addAttribute("pageTitle", "Danh sách Tài khoản");
@@ -100,7 +99,24 @@ public class AdminController {
     public String createUserForm(Model model) {
         model.addAttribute("activePage", "admin-users-create");
         model.addAttribute("pageTitle", "Tạo Tài khoản mới");
-        return "admin/admin_user_create";
+        model.addAttribute("user", new User());
+        model.addAttribute("allRoles", roleRepository.findAll());
+        return "admin/admin-user-form";
+    }
+
+    @PostMapping("/users/create")
+    public String createUser(@ModelAttribute("user") User user, 
+                             @RequestParam("roleName") String roleName, 
+                             @RequestParam("password") String password, 
+                             RedirectAttributes ra) {
+        try {
+            userService.createUser(user, roleName, password);
+            ra.addFlashAttribute("successMessage", "Tạo tài khoản thành công!");
+            return "redirect:/admin/users";
+        } catch (Exception e) {
+            ra.addFlashAttribute("errorMessage", "Lỗi: " + e.getMessage());
+            return "redirect:/admin/users/create";
+        }
     }
 
     // ============================================================
