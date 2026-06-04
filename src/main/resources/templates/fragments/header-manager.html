@@ -16,7 +16,7 @@
                 aria-label="Toggle sidebar" title="Thu gọn/mở rộng menu">
             <i class="fa-solid fa-bars"></i>
         </button>
-        <span class="d-none d-md-inline-block fw-600" th:text="${pageTitle} ?: 'Tổng quan Quản lý'">Tổng quan Quản lý</span>
+        <span class="d-none d-md-inline-block fw-600" th:text="${pageTitle ?: 'Tổng quan Quản lý'}">Tổng quan Quản lý</span>
     </div>
 
     <!-- Header Right -->
@@ -28,7 +28,7 @@
                     data-bs-toggle="dropdown" data-bs-auto-close="outside"
                     aria-expanded="false" aria-label="Thông báo">
                 <i class="fa-solid fa-bell"></i>
-                <span class="notification-badge" th:text="${unreadCount}" th:if="${unreadCount != null and unreadCount > 0}">0</span>
+                <span class="notification-badge" th:text="${unreadCount}" th:if="${unreadCount != null and unreadCount gt 0}">0</span>
             </button>
 
             <div class="dropdown-menu dropdown-menu-end notification-dropdown"
@@ -42,10 +42,10 @@
 
                 <ul class="notification-list" id="notificationList">
                     <li th:each="notif : ${recentNotifications}"
-                        th:classappend="${!notif.read} ? 'unread'">
-                        <a class="notification-item" th:href="${notif.link} ?: '#'">
-                            <div class="notif-icon" th:classappend="${notif.iconBg} ?: 'bg-primary'">
-                                <i th:class="${notif.icon} ?: 'bi bi-bell'"></i>
+                        th:classappend="${!notif.read ? 'unread' : ''}">
+                        <a class="notification-item" th:href="${notif.link ?: '#'}">
+                            <div class="notif-icon" th:classappend="${notif.iconBg ?: 'bg-primary'}">
+                                <i th:class="${notif.icon ?: 'bi bi-bell'}"></i>
                             </div>
                             <div class="notif-body">
                                 <div class="notif-text" th:text="${notif.message}">Thông báo mới</div>
@@ -118,3 +118,6 @@
 
 </body>
 </html>
+
+
+

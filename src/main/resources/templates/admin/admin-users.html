@@ -174,10 +174,7 @@
                                     <!-- Vai trò -->
                                     <td>
                                         <span class="role-badge"
-                                              th:classappend="${user.role.name.equalsIgnoreCase('ADMIN')}       ? 'role-badge--admin'
-                                                            : (${user.role.name.equalsIgnoreCase('MANAGER')}   ? 'role-badge--manager'
-                                                            : (${user.role.name.equalsIgnoreCase('STAFF')}     ? 'role-badge--staff'
-                                                            : (${user.role.name.equalsIgnoreCase('COORDINATOR')} ? 'role-badge--coordinator' : 'role-badge--default')))"
+                                              th:classappend="${user.role.name.equalsIgnoreCase('ADMIN') ? 'role-badge--admin' : (user.role.name.equalsIgnoreCase('MANAGER') ? 'role-badge--manager' : (user.role.name.equalsIgnoreCase('STAFF') ? 'role-badge--staff' : (user.role.name.equalsIgnoreCase('COORDINATOR') ? 'role-badge--coordinator' : 'role-badge--default')))}"
                                               th:text="${user.role.name}">ROLE</span>
                                     </td>
 
@@ -211,12 +208,12 @@
                                             <!-- Khoá / Mở khoá -->
                                             <button type="button"
                                                     class="btn-icon-action btn-lock-toggle"
-                                                    th:classappend="${user.isActive} ? 'btn-icon-action--lock' : 'btn-icon-action--unlock'"
-                                                    th:title="${user.isActive} ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
+                                                    th:classappend="${user.isActive ? 'btn-icon-action--lock' : 'btn-icon-action--unlock'}"
+                                                    th:title="${user.isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}"
                                                     th:data-id="${user.id}"
                                                     th:data-name="${user.fullName}"
                                                     th:data-active="${user.isActive}">
-                                                <i th:class="${user.isActive} ? 'bi bi-lock' : 'bi bi-unlock-fill'"></i>
+                                                <i th:class="${user.isActive ? 'bi bi-lock' : 'bi bi-unlock-fill'}"></i>
                                             </button>
 
                                         </div>
@@ -230,23 +227,23 @@
             </div>
 
             <!-- Pagination -->
-            <nav th:if="${totalPages != null and totalPages > 1}"
+            <nav th:if="${totalPages != null and totalPages gt 1}"
                  aria-label="Phân trang"
                  class="mt-2">
                 <ul class="pagination justify-content-end mb-0">
-                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
                         <a class="page-link" th:href="@{/admin/users(page=${currentPage - 1})}">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                     </li>
                     <li class="page-item"
                         th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
-                        th:classappend="${i == currentPage} ? 'active'">
+                        th:classappend="${i == currentPage ? 'active' : ''}">
                         <a class="page-link"
                            th:href="@{/admin/users(page=${i})}"
                            th:text="${i + 1}">1</a>
                     </li>
-                    <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
                         <a class="page-link" th:href="@{/admin/users(page=${currentPage + 1})}">
                             <i class="bi bi-chevron-right"></i>
                         </a>
@@ -299,3 +296,5 @@
 
 </body>
 </html>
+
+
