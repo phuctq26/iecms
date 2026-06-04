@@ -1,0 +1,254 @@
+
+
+/* 1. PAGE ENTRY ANIMATIONS */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease forwards;
+}
+
+.slide-up {
+    animation: slideUp 0.35s ease forwards;
+}
+
+/* 2. PAGE BREADCRUMB & TITLE */
+.page-breadcrumb {
+    margin-bottom: 1.5rem;
+}
+
+.page-breadcrumb .breadcrumb {
+    margin-bottom: 0.25rem;
+    font-size: var(--font-size-sm, 0.8125rem);
+}
+
+.page-breadcrumb .breadcrumb-item a {
+    color: var(--text-muted, #94A3B8);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.page-breadcrumb .breadcrumb-item a:hover {
+    color: var(--primary, #0066B3);
+}
+
+.page-breadcrumb .breadcrumb-item.active {
+    color: var(--text-secondary, #64748B);
+}
+
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary, #1E293B);
+    margin: 0.25rem 0 0;
+    line-height: 1.3;
+}
+
+/* 3. CONTENT BODY */
+.content-body {
+    /* Wrapper inside content-area for page-specific layout */
+}
+
+/* 4. CARD OVERRIDES (matching design system) */
+.card {
+    border: 1px solid var(--border-color, #E2E8F0);
+    border-radius: var(--radius-lg, 0.75rem);
+    box-shadow: var(--shadow-card, 0 1px 3px rgba(0,0,0,0.06));
+    background: var(--card-bg, #FFFFFF);
+}
+
+.card-header {
+    background: #FAFBFC;
+    border-bottom: 1px solid var(--border-color, #E2E8F0);
+    border-radius: var(--radius-lg, 0.75rem) var(--radius-lg, 0.75rem) 0 0 !important;
+    padding: 1rem 1.25rem;
+    font-size: var(--font-size-sm, 0.8125rem);
+    font-weight: 600;
+    color: var(--text-primary, #1E293B);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* 5. FLASH ALERT HELPERS (Success / Error alerts rendered by Thymeleaf flash attributes) */
+.alert-flash-success {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--success-light, #DCFCE7);
+    color: #15803D;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+}
+
+.alert-flash-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--danger-light, #FEE2E2);
+    color: #DC2626;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+}
+
+/* 5b. ADDITIONAL UTILITIES (To replace inline styles) */
+.card-header-icon {
+    color: var(--primary);
+    font-size: 1.1rem;
+}
+
+.profile-banner {
+    background: #F8FAFC;
+    border-radius: 12px;
+    border: 1px solid var(--border-color, #E2E8F0);
+}
+
+.user-avatar-custom {
+    width: 80px;
+    height: 80px;
+    font-size: 2.25rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border-radius: 20px;
+    flex-shrink: 0;
+}
+
+.badge-custom-size {
+    font-size: 0.75rem;
+}
+
+.badge-status-dot {
+    font-size: 0.5rem;
+    vertical-align: middle;
+}
+
+.form-text-small {
+    font-size: 0.72rem;
+}
+
+.info-banner {
+    background: var(--primary-light);
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    color: var(--primary);
+}
+
+.global-error-alert {
+    font-size: 0.8125rem;
+}
+
+/* 6. FORM LABEL UTILITIES */
+.form-label {
+    font-size: var(--font-size-sm, 0.8125rem);
+    color: var(--text-primary, #1E293B);
+    margin-bottom: 0.375rem;
+}
+
+/* 7. PASSWORD FIELD — Eye Toggle Button
+   (Used only on change-password, but scoped here for reuse)*/
+.pw-field-wrapper {
+    position: relative;
+}
+
+.pw-field-wrapper .form-control {
+    /* Extra padding on right so text doesn't overlap eye button */
+    padding-right: 2.75rem;
+    /* Suppress Bootstrap's own background-image validation icon
+       so it doesn't clash with the eye button */
+    background-image: none !important;
+}
+
+.pw-field-wrapper .form-control.is-invalid {
+    border-color: #EF4444;
+    box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.12);
+    background-image: none !important;
+}
+
+.btn-toggle-pw {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    font-size: 1rem;
+    z-index: 5;
+    transition: color 0.15s ease;
+    /* Don't participate in tab order — accessibility */
+    outline: none;
+}
+
+.btn-toggle-pw:hover {
+    color: var(--primary, #0066B3);
+}
+
+.btn-toggle-pw:focus-visible {
+    outline: 2px solid var(--primary, #0066B3);
+    outline-offset: -2px;
+    border-radius: 0 4px 4px 0;
+}
+
+/* 8. VALIDATION ERROR MESSAGESv*/
+
+/* Client-side error (shown/hidden by JS via .visible class) */
+.field-error {
+    display: none;
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    color: #DC2626;
+    align-items: flex-start;
+    gap: 0.3rem;
+    line-height: 1.45;
+}
+
+.field-error.visible {
+    display: flex;
+}
+
+.field-error i {
+    font-size: 0.85rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Server-side error       */
+.invalid-feedback {
+    font-size: 0.8125rem;
+    color: #DC2626;
+    margin-top: 0.35rem;
+    display: none;
+    align-items: flex-start;
+    gap: 0.3rem;
+    line-height: 1.45;
+}
+
+/* Auto-show Thymeleaf-rendered errors (has content),
+   but exclude #confirmError which JS controls separately */
+.invalid-feedback:not(:empty):not(#confirmError) {
+    display: flex;
+}
+
+.invalid-feedback i {
+    font-size: 0.85rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+}

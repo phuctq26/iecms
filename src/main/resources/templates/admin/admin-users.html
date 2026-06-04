@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -200,7 +199,7 @@
                                             </a>
 
                                             <!-- Nhật ký hoạt động -->
-                                            <a th:href="@{/admin/system-log(email=${user.email})}"
+                                            <a th:href="@{/admin/system-log(performedBy=${user.email})}"
                                                class="btn-icon-action btn-icon-action--log"
                                                title="Nhật ký hoạt động">
                                                 <i class="bi bi-clock-history"></i>
@@ -291,8 +290,8 @@
 </div>
 
 <!-- SCRIPTS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script th:src="@{/js/sidebar.js}"></script>
+<!--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>-->
+<!--<script th:src="@{/js/sidebar.js}"></script>-->
 <script th:src="@{/js/admin-user-list.js}"></script>
 
 </body>

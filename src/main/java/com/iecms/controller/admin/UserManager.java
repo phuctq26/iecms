@@ -1,13 +1,13 @@
-package com.iecms.controller;
+package com.iecms.controller.admin;
 
-import com.iecms.entity.Role;
+import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
-import com.iecms.repository.RoleRepository;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.SystemLogService;
 import com.iecms.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -18,22 +18,10 @@ import java.util.List;
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
-public class AdminController {
-
+public class UserManager {
     private final UserService userService;
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
     private final SystemLogService systemLogService;
-
-    // ============================================================
-    // DASHBOARD
-    // ============================================================
-    @GetMapping("/dashboard")
-    public String adminPage(Model model) {
-        model.addAttribute("activePage", "admin-dashboard");
-        model.addAttribute("pageTitle", "Tổng quan Quản trị");
-        return "admin/admin_dashboard";
-    }
 
     // ============================================================
     // USER LIST
@@ -69,11 +57,14 @@ public class AdminController {
         model.addAttribute("forceChangeCount", userService.countForcePasswordChange());
 
         // Danh sách role cho dropdown filter
-        model.addAttribute("allRoles", roleRepository.findAll());
+        model.addAttribute("allRoles", userRepository.findAll(Sort.by("id")).stream()
+                .map(User::getRole)
+                .distinct()
+                .toList());
 
         model.addAttribute("activePage", "admin-users-list");
         model.addAttribute("pageTitle", "Danh sách Tài khoản");
-        return "admin/admin-users";
+        return "admin/admin_user_list";
     }
 
     // ============================================================
@@ -99,45 +90,7 @@ public class AdminController {
     public String createUserForm(Model model) {
         model.addAttribute("activePage", "admin-users-create");
         model.addAttribute("pageTitle", "Tạo Tài khoản mới");
-        model.addAttribute("user", new User());
-        model.addAttribute("allRoles", roleRepository.findAll());
-        return "admin/admin-user-form";
-    }
-
-
-    private User getCurrentAdmin(java.security.Principal principal) {
-        if (principal != null) {
-            return userRepository.findByEmail(principal.getName()).orElse(null);
-        }
-        return null;
-    }
-
-    @PostMapping("/users/create")
-
-    public String createUser(@ModelAttribute("user") User user,
-                             @RequestParam("roleName") String roleName, 
-                             @RequestParam("password") String password, 
-                             java.security.Principal principal,
-                             RedirectAttributes ra) {
-        try {
-            userService.createUser(user, roleName, password);
-            
-            // Ghi log
-            com.iecms.entity.SystemLog log = com.iecms.entity.SystemLog.builder()
-                    .performedBy(getCurrentAdmin(principal))
-                    .actionType("QUẢN TRỊ")
-                    .targetUser(user.getEmail())
-                    .detail("Tạo tài khoản mới với vai trò " + roleName)
-                    .isSuccess(true)
-                    .build();
-            systemLogService.saveSystemLog(log);
-
-            ra.addFlashAttribute("successMessage", "Tạo tài khoản thành công!");
-            return "redirect:/admin/users";
-        } catch (Exception e) {
-            ra.addFlashAttribute("errorMessage", "Lỗi: " + e.getMessage());
-            return "redirect:/admin/users/create";
-        }
+        return "admin/admin_user_create";
     }
 
     // ============================================================
@@ -160,7 +113,7 @@ public class AdminController {
     // TOGGLE STATUS (Khoá / Mở khoá)
     // ============================================================
     @PostMapping("/users/{id}/toggle-status")
-    public String toggleUserStatus(@PathVariable int id, java.security.Principal principal, RedirectAttributes ra) {
+    public String toggleUserStatus(@PathVariable int id, Authentication authentication, RedirectAttributes ra) {
         User user = userService.findById(id).orElse(null);
         if (user == null) {
             ra.addFlashAttribute("errorMessage", "Không tìm thấy tài khoản với ID: " + id);
@@ -170,15 +123,22 @@ public class AdminController {
         user.setActive(nowActive);
         userService.save(user);
 
-        // Ghi log
-        com.iecms.entity.SystemLog log = com.iecms.entity.SystemLog.builder()
-                .performedBy(getCurrentAdmin(principal))
-                .actionType("QUẢN TRỊ")
-                .targetUser(user.getEmail())
-                .detail(nowActive ? "Mở khóa tài khoản" : "Khóa tài khoản")
-                .isSuccess(true)
-                .build();
-        systemLogService.saveSystemLog(log);
+        // Lưu System Log
+        try {
+            User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+            systemLogService.saveSystemLog(SystemLog.builder()
+                    .performedBy(performedBy)
+                    .actionType("USER_UPDATE")
+                    .targetUser(user.getEmail())
+                    .detail(String.format("Admin %s đã %s tài khoản: %s", 
+                            performedBy != null ? performedBy.getFullName() : authentication.getName(),
+                            nowActive ? "mở khóa" : "khóa", 
+                            user.getEmail()))
+                    .isSuccess(true)
+                    .build());
+        } catch (Exception e) {
+            // Ignore logging exception
+        }
 
         ra.addFlashAttribute("successMessage",
                 nowActive ? "Đã mở khóa tài khoản: " + user.getFullName()
@@ -190,51 +150,51 @@ public class AdminController {
     // DELETE
     // ============================================================
     @PostMapping("/users/{id}/delete")
-    public String deleteUser(@PathVariable int id, java.security.Principal principal, RedirectAttributes ra) {
-
+    public String deleteUser(@PathVariable int id, Authentication authentication, RedirectAttributes ra) {
+        User targetUser = userService.findById(id).orElse(null);
+        if (targetUser == null) {
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy tài khoản với ID: " + id);
+            return "redirect:/admin/users";
+        }
+        String targetEmail = targetUser.getEmail();
         try {
-            User user = userService.findById(id).orElse(null);
-            if (user != null) {
-                userService.deleteById(id);
-                // Ghi log
-                com.iecms.entity.SystemLog log = com.iecms.entity.SystemLog.builder()
-                        .performedBy(getCurrentAdmin(principal))
-                        .actionType("QUẢN TRỊ")
-                        .targetUser(user.getEmail())
-                        .detail("Xóa tài khoản")
+            userService.deleteById(id);
+
+            // Lưu System Log
+            try {
+                User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+                systemLogService.saveSystemLog(SystemLog.builder()
+                        .performedBy(performedBy)
+                        .actionType("USER_UPDATE")
+                        .targetUser(targetEmail)
+                        .detail(String.format("Admin %s đã xóa tài khoản: %s", 
+                                performedBy != null ? performedBy.getFullName() : authentication.getName(),
+                                targetEmail))
                         .isSuccess(true)
-                        .build();
-                systemLogService.saveSystemLog(log);
+                        .build());
+            } catch (Exception logEx) {
+                // Ignore logging exception
             }
 
             ra.addFlashAttribute("successMessage", "Xoá tài khoản thành công!");
         } catch (Exception e) {
-
+            // Lưu System Log thất bại
+            try {
+                User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+                systemLogService.saveSystemLog(SystemLog.builder()
+                        .performedBy(performedBy)
+                        .actionType("USER_UPDATE")
+                        .targetUser(targetEmail)
+                        .detail(String.format("Admin %s đã xóa tài khoản: %s thất bại. Chi tiết: %s", 
+                                performedBy != null ? performedBy.getFullName() : authentication.getName(),
+                                targetEmail, e.getMessage()))
+                        .isSuccess(false)
+                        .build());
+            } catch (Exception logEx) {
+                // Ignore logging exception
+            }
             ra.addFlashAttribute("errorMessage", "Không thể xoá tài khoản: " + e.getMessage());
         }
         return "redirect:/admin/users";
-    }
-
-    // ============================================================
-    // SYSTEM LOG
-    // ============================================================
-    @GetMapping("/system-log")
-    public String showSystemLogPage(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false, name = "type") String actionType,
-            @RequestParam(required = false) String performedBy,
-            Model model) {
-        model.addAttribute("activePage", "admin-system-log");
-
-        var logPage = systemLogService.getFilteredSystemLogs(startDate, endDate, actionType, performedBy, page, size);
-
-        model.addAttribute("logs", logPage.getContent());
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", logPage.getTotalPages());
-
-        return "admin/admin-system-log";
     }
 }

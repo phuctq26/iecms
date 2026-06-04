@@ -1,5 +1,7 @@
 package com.iecms.service;
 
+import com.iecms.dto.ChangePasswordForm;
+import com.iecms.dto.ProfileUpdateForm;
 import com.iecms.entity.User;
 
 import java.util.List;
@@ -32,12 +34,7 @@ public interface UserService {
     /** Đếm số user cần đổi mật khẩu */
     long countForcePasswordChange();
 
-    /** Tạo user mới với rawPassword */
-    void createUser(User user, String roleName, String rawPassword);
+    void updateProfile(String email, ProfileUpdateForm form);
 
-    /** Cập nhật thông tin profile */
-    void updateProfile(String email, com.iecms.dto.ProfileUpdateForm form);
-
-    /** Đổi mật khẩu */
-    void changePassword(String email, com.iecms.dto.ChangePasswordForm form);
+    void changePassword(String email, ChangePasswordForm form);
 }
