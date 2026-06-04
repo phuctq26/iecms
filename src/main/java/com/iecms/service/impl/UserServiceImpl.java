@@ -1,5 +1,7 @@
 package com.iecms.service.impl;
 
+import com.iecms.dto.ChangePasswordForm;
+import com.iecms.dto.ProfileUpdateForm;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.EmailService;
@@ -82,5 +84,42 @@ public class UserServiceImpl implements UserService {
             sb.append(characters.charAt(random.nextInt(characters.length())));
         }
         return sb.toString();
+    }
+    @Override
+    @Transactional
+    public void updateProfile(String email, ProfileUpdateForm form) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
+        user.setFullName(form.getFullName().trim());
+        // Phone có thể null hoặc rỗng — chuẩn hóa về null để tránh lưu chuỗi rỗng
+        String phone = form.getPhone();
+        user.setPhone((phone != null && !phone.isBlank()) ? phone.trim() : null);
+        // Không cần gọi userRepo.save() vì @Transactional + JPA dirty-checking tự commit
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(String email, ChangePasswordForm form) {
+        // [1] Tải user trước — fail-fast nếu email không tồn tại
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
+
+        // [2] Xác minh mật khẩu hiện tại — luôn phải check trước các rule khác
+        if (!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác");
+        }
+
+        // [3] Mật khẩu mới không được trùng với mật khẩu cũ
+        if (passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
+        }
+
+        // [4] Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng validate)
+        if (!form.getNewPassword().equals(form.getConfirmPassword())) {
+            throw new IllegalArgumentException("Mật khẩu xác nhận không khớp với mật khẩu mới");
+        }
+
+        // [5] Encode & lưu — dirty-checking tự commit trong @Transactional
+        user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
     }
 }
