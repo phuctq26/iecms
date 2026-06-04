@@ -1,12 +1,34 @@
 package com.iecms.service;
 
-import com.iecms.dto.ChangePasswordForm;
-import com.iecms.dto.ProfileUpdateForm;
+import com.iecms.entity.User;
+
+import java.util.List;
+import java.util.Optional;
 
 public interface UserService {
     void processForgotPassword(String email);
 
-    void updateProfile(String email, ProfileUpdateForm form);
+    /** Lấy toàn bộ danh sách user */
+    List<User> findAll();
 
-    void changePassword(String email, ChangePasswordForm form);
+    /** Tìm user theo id */
+    Optional<User> findById(int id);
+
+    /** Lưu (tạo mới / cập nhật) user */
+    User save(User user);
+
+    /** Xoá user theo id */
+    void deleteById(int id);
+
+    /** Đếm tổng số user */
+    long countTotal();
+
+    /** Đếm số user đang hoạt động */
+    long countActive();
+
+    /** Đếm số user bị khoá */
+    long countInactive();
+
+    /** Đếm số user cần đổi mật khẩu */
+    long countForcePasswordChange();
 }
