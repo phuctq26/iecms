@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
-
+<html xmlns:th="http://www.thymeleaf.org"
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -95,14 +94,14 @@
                                     <label for="actionType" class="form-label">Loại hành động</label>
                                     <select class="form-select" id="actionType" name="type">
                                         <option value="">Tất cả nhóm</option>
-                                        <option value="XÁC THỰC"
-                                            th:selected="${param.type != null and param.type[0] == 'XÁC THỰC'}">Xác thực
+                                        <option value="LOGIN"
+                                            th:selected="${param.type != null and param.type[0] == 'LOGIN'}">Xác thực
                                             & Phiên làm việc</option>
-                                        <option value="TỰ PHỤC VỤ"
-                                            th:selected="${param.type != null and param.type[0] == 'TỰ PHỤC VỤ'}">Người
+                                        <option value="UPDATE"
+                                            th:selected="${param.type != null and param.type[0] == 'UPDATE'}">Người
                                             dùng tự phục vụ</option>
-                                        <option value="QUẢN TRỊ"
-                                            th:selected="${param.type != null and param.type[0] == 'QUẢN TRỊ'}">Quản trị
+                                        <option value="USER"
+                                            th:selected="${param.type != null and param.type[0] == 'USER'}">Quản trị
                                             tài khoản</option>
                                     </select>
                                 </div>
