@@ -21,17 +21,6 @@ public class AdminController {
 
     private final UserService userService;
     private final UserRepository userRepository;
-    private final SystemLogService systemLogService;
-
-    // ============================================================
-    // DASHBOARD
-    // ============================================================
-    @GetMapping("/dashboard")
-    public String adminPage(Model model) {
-        model.addAttribute("activePage", "admin-dashboard");
-        model.addAttribute("pageTitle", "Tổng quan Quản trị");
-        return "admin/admin_dashboard";
-    }
 
     // ============================================================
     // USER LIST
@@ -150,28 +139,5 @@ public class AdminController {
             ra.addFlashAttribute("errorMessage", "Không thể xoá tài khoản: " + e.getMessage());
         }
         return "redirect:/admin/users";
-    }
-
-    // ============================================================
-    // SYSTEM LOG
-    // ============================================================
-    @GetMapping("/system-log")
-    public String showSystemLogPage(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false, name = "type") String actionType,
-            @RequestParam(required = false) String performedBy,
-            Model model) {
-        model.addAttribute("activePage", "admin-system-log");
-
-        var logPage = systemLogService.getFilteredSystemLogs(startDate, endDate, actionType, performedBy, page, size);
-
-        model.addAttribute("logs", logPage.getContent());
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", logPage.getTotalPages());
-
-        return "admin/admin_system_log";
     }
 }
