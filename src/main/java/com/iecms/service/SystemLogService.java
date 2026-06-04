@@ -8,9 +8,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -26,10 +28,10 @@ public class SystemLogService {
         LocalDateTime endDateTime = null;
 
         if (startDateStr != null && !startDateStr.isEmpty()) {
-            startDateTime = LocalDate.parse(startDateStr).atStartOfDay(); // 00:00:00
+            startDateTime = LocalDate.parse(startDateStr).atStartOfDay();
         }
         if (endDateStr != null && !endDateStr.isEmpty()) {
-            endDateTime = LocalDate.parse(endDateStr).atTime(LocalTime.MAX); // 23:59:59.999999
+            endDateTime = LocalDate.parse(endDateStr).atTime(LocalTime.MAX);
         }
 
         return systemLogRepo.filterSystemLogs(startDateTime, endDateTime, actionType, performedBy, pageable);
@@ -38,4 +40,17 @@ public class SystemLogService {
     public void saveSystemLog(SystemLog log) {
         systemLogRepo.save(log);
     }
-}
+
+    /** Đếm số lượt đăng nhập thành công trong ngày hôm nay */
+    public long countTodayLogins() {
+        LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
+        LocalDateTime endOfDay   = LocalDate.now().atTime(LocalTime.MAX);
+        return systemLogRepo.countTodayLogins(startOfDay, endOfDay);
+    }
+
+    /** Lấy danh sách log gần nhất, giới hạn số bản ghi */
+    public List<SystemLog> getRecentLogs(int limit) {
+        Pageable pageable = PageRequest.of(0, limit);
+        return systemLogRepo.findRecentLogs(pageable);
+    }
+}

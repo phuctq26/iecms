@@ -9,9 +9,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Repository
 public interface SystemLogRepository extends JpaRepository<SystemLog, Integer> {
+
     @Query(value = "SELECT l FROM SystemLog l LEFT JOIN FETCH l.performedBy WHERE " +
             "(:startDate IS NULL OR l.createdAt >= :startDate) AND " +
             "(:endDate IS NULL OR l.createdAt <= :endDate) AND " +
@@ -29,4 +31,16 @@ public interface SystemLogRepository extends JpaRepository<SystemLog, Integer> {
             @Param("performedBy") String performedBy,
             Pageable pageable
     );
-}
+
+    /** Đếm số lượt LOGIN (thành công) trong ngày hôm nay */
+    @Query("SELECT COUNT(l) FROM SystemLog l WHERE l.actionType = 'LOGIN' AND l.isSuccess = true " +
+           "AND l.createdAt >= :startOfDay AND l.createdAt <= :endOfDay")
+    long countTodayLogins(
+            @Param("startOfDay") LocalDateTime startOfDay,
+            @Param("endOfDay")   LocalDateTime endOfDay
+    );
+
+    /** Lấy N log gần nhất (JOIN FETCH để tránh LazyInitializationException) */
+    @Query("SELECT l FROM SystemLog l LEFT JOIN FETCH l.performedBy ORDER BY l.createdAt DESC")
+    List<SystemLog> findRecentLogs(Pageable pageable);
+}

@@ -63,17 +63,22 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public long countActive() {
-        return userRepo.findAll().stream().filter(User::isActive).count();
+        return userRepo.countByIsActive(true);
     }
 
     @Override
     public long countInactive() {
-        return userRepo.findAll().stream().filter(u -> !u.isActive()).count();
+        return userRepo.countByIsActive(false);
     }
 
     @Override
     public long countForcePasswordChange() {
         return userRepo.findAll().stream().filter(User::isForcePasswordChange).count();
+    }
+
+    @Override
+    public java.util.List<Object[]> countGroupByRole() {
+        return userRepo.countGroupByRole();
     }
 
     private String generateRandomPassword() {

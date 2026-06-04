@@ -37,4 +37,7 @@ public interface UserService {
     void updateProfile(String email, ProfileUpdateForm form);
 
     void changePassword(String email, ChangePasswordForm form);
+
+    /** Trả về mảng [roleName, count] được group theo từng role */
+    java.util.List<Object[]> countGroupByRole();
 }
