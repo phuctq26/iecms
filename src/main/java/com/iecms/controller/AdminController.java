@@ -73,7 +73,7 @@ public class AdminController {
 
         model.addAttribute("activePage", "admin-users-list");
         model.addAttribute("pageTitle", "Danh sách Tài khoản");
-        return "admin/admin_user_list";
+        return "admin/admin-users";
     }
 
     // ============================================================
@@ -104,6 +104,7 @@ public class AdminController {
         return "admin/admin-user-form";
     }
 
+
     private User getCurrentAdmin(java.security.Principal principal) {
         if (principal != null) {
             return userRepository.findByEmail(principal.getName()).orElse(null);
@@ -112,7 +113,8 @@ public class AdminController {
     }
 
     @PostMapping("/users/create")
-    public String createUser(@ModelAttribute("user") User user, 
+
+    public String createUser(@ModelAttribute("user") User user,
                              @RequestParam("roleName") String roleName, 
                              @RequestParam("password") String password, 
                              java.security.Principal principal,
@@ -189,6 +191,7 @@ public class AdminController {
     // ============================================================
     @PostMapping("/users/{id}/delete")
     public String deleteUser(@PathVariable int id, java.security.Principal principal, RedirectAttributes ra) {
+
         try {
             User user = userService.findById(id).orElse(null);
             if (user != null) {
@@ -203,8 +206,10 @@ public class AdminController {
                         .build();
                 systemLogService.saveSystemLog(log);
             }
+
             ra.addFlashAttribute("successMessage", "Xoá tài khoản thành công!");
         } catch (Exception e) {
+
             ra.addFlashAttribute("errorMessage", "Không thể xoá tài khoản: " + e.getMessage());
         }
         return "redirect:/admin/users";
@@ -230,6 +235,6 @@ public class AdminController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", logPage.getTotalPages());
 
-        return "admin/admin_system_log";
+        return "admin/admin-system-log";
     }
 }

@@ -175,7 +175,7 @@
                                     <!-- Vai trò -->
                                     <td>
                                         <span class="role-badge"
-                                              th:classappend="${user.role.name.equalsIgnoreCase('ADMIN') ? 'role-badge--admin' : (user.role.name.equalsIgnoreCase('MANAGER') ? 'role-badge--manager' : (user.role.name.equalsIgnoreCase('STAFF') ? 'role-badge--staff' : (user.role.name.equalsIgnoreCase('COORDINATOR') ? 'role-badge--coordinator' : 'role-badge--default')))}">
+                                              th:classappend="${user.role.name.equalsIgnoreCase('ADMIN') ? 'role-badge--admin' : (user.role.name.equalsIgnoreCase('MANAGER') ? 'role-badge--manager' : (user.role.name.equalsIgnoreCase('STAFF') ? 'role-badge--staff' : (user.role.name.equalsIgnoreCase('COORDINATOR') ? 'role-badge--coordinator' : 'role-badge--default')))}"
                                               th:text="${user.role.name}">ROLE</span>
                                     </td>
 
