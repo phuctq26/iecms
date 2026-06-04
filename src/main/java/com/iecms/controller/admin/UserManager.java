@@ -1,9 +1,7 @@
-package com.iecms.controller;
+package com.iecms.controller.admin;
 
-import com.iecms.entity.Role;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
-import com.iecms.service.SystemLogService;
 import com.iecms.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -17,8 +15,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
-public class AdminController {
-
+public class UserManager {
     private final UserService userService;
     private final UserRepository userRepository;
 
