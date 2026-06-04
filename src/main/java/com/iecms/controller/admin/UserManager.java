@@ -1,10 +1,13 @@
 package com.iecms.controller.admin;
 
+import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
+import com.iecms.service.SystemLogService;
 import com.iecms.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +21,7 @@ import java.util.List;
 public class UserManager {
     private final UserService userService;
     private final UserRepository userRepository;
+    private final SystemLogService systemLogService;
 
     // ============================================================
     // USER LIST
@@ -109,7 +113,7 @@ public class UserManager {
     // TOGGLE STATUS (Khoá / Mở khoá)
     // ============================================================
     @PostMapping("/users/{id}/toggle-status")
-    public String toggleUserStatus(@PathVariable int id, RedirectAttributes ra) {
+    public String toggleUserStatus(@PathVariable int id, Authentication authentication, RedirectAttributes ra) {
         User user = userService.findById(id).orElse(null);
         if (user == null) {
             ra.addFlashAttribute("errorMessage", "Không tìm thấy tài khoản với ID: " + id);
@@ -118,6 +122,24 @@ public class UserManager {
         boolean nowActive = !user.isActive();
         user.setActive(nowActive);
         userService.save(user);
+
+        // Lưu System Log
+        try {
+            User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+            systemLogService.saveSystemLog(SystemLog.builder()
+                    .performedBy(performedBy)
+                    .actionType("USER_UPDATE")
+                    .targetUser(user.getEmail())
+                    .detail(String.format("Admin %s đã %s tài khoản: %s", 
+                            performedBy != null ? performedBy.getFullName() : authentication.getName(),
+                            nowActive ? "mở khóa" : "khóa", 
+                            user.getEmail()))
+                    .isSuccess(true)
+                    .build());
+        } catch (Exception e) {
+            // Ignore logging exception
+        }
+
         ra.addFlashAttribute("successMessage",
                 nowActive ? "Đã mở khóa tài khoản: " + user.getFullName()
                         : "Đã khóa tài khoản: " + user.getFullName());
@@ -128,11 +150,49 @@ public class UserManager {
     // DELETE
     // ============================================================
     @PostMapping("/users/{id}/delete")
-    public String deleteUser(@PathVariable int id, RedirectAttributes ra) {
+    public String deleteUser(@PathVariable int id, Authentication authentication, RedirectAttributes ra) {
+        User targetUser = userService.findById(id).orElse(null);
+        if (targetUser == null) {
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy tài khoản với ID: " + id);
+            return "redirect:/admin/users";
+        }
+        String targetEmail = targetUser.getEmail();
         try {
             userService.deleteById(id);
+
+            // Lưu System Log
+            try {
+                User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+                systemLogService.saveSystemLog(SystemLog.builder()
+                        .performedBy(performedBy)
+                        .actionType("USER_UPDATE")
+                        .targetUser(targetEmail)
+                        .detail(String.format("Admin %s đã xóa tài khoản: %s", 
+                                performedBy != null ? performedBy.getFullName() : authentication.getName(),
+                                targetEmail))
+                        .isSuccess(true)
+                        .build());
+            } catch (Exception logEx) {
+                // Ignore logging exception
+            }
+
             ra.addFlashAttribute("successMessage", "Xoá tài khoản thành công!");
         } catch (Exception e) {
+            // Lưu System Log thất bại
+            try {
+                User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+                systemLogService.saveSystemLog(SystemLog.builder()
+                        .performedBy(performedBy)
+                        .actionType("USER_UPDATE")
+                        .targetUser(targetEmail)
+                        .detail(String.format("Admin %s đã xóa tài khoản: %s thất bại. Chi tiết: %s", 
+                                performedBy != null ? performedBy.getFullName() : authentication.getName(),
+                                targetEmail, e.getMessage()))
+                        .isSuccess(false)
+                        .build());
+            } catch (Exception logEx) {
+                // Ignore logging exception
+            }
             ra.addFlashAttribute("errorMessage", "Không thể xoá tài khoản: " + e.getMessage());
         }
         return "redirect:/admin/users";
