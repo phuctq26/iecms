@@ -3,13 +3,14 @@ package com.iecms.controller.admin;
 import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
+import com.iecms.repository.RoleRepository;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.SystemLogService;
 import com.iecms.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -22,6 +23,7 @@ import java.util.List;
 public class UserManager {
     private final UserService userService;
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final SystemLogService systemLogService;
 
     // ============================================================
@@ -32,21 +34,23 @@ public class UserManager {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String role,
             @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             Model model) {
 
-        // Lấy toàn bộ danh sách rồi filter trên server
-        List<User> users = userService.findAll().stream()
-                .filter(u -> keyword == null || keyword.isBlank()
-                        || u.getFullName().toLowerCase().contains(keyword.toLowerCase())
-                        || u.getEmail().toLowerCase().contains(keyword.toLowerCase()))
-                .filter(u -> role == null || role.isBlank()
-                        || u.getRole().getName().equalsIgnoreCase(role))
-                .filter(u -> status == null || status.isBlank()
-                        || (status.equals("active") && u.isActive())
-                        || (status.equals("inactive") && !u.isActive()))
-                .toList();
+        Boolean isActive = null;
+        if ("active".equalsIgnoreCase(status)) {
+            isActive = true;
+        } else if ("inactive".equalsIgnoreCase(status)) {
+            isActive = false;
+        }
 
-        model.addAttribute("users", users);
+        // Lấy danh sách đã được lọc và phân trang từ DB
+        org.springframework.data.domain.Page<User> userPage = userService.findFilteredUsers(keyword, role, isActive, page, size);
+
+        model.addAttribute("users", userPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", userPage.getTotalPages());
         model.addAttribute("keyword", keyword);
         model.addAttribute("roleFilter", role);
         model.addAttribute("statusFilter", status);
@@ -57,11 +61,8 @@ public class UserManager {
         model.addAttribute("inactiveUsers", userService.countInactive());
         model.addAttribute("forceChangeCount", userService.countForcePasswordChange());
 
-        // Danh sách role cho dropdown filter
-        model.addAttribute("allRoles", userRepository.findAll(Sort.by("id")).stream()
-                .map(User::getRole)
-                .distinct()
-                .toList());
+        // Danh sách role cho dropdown filter — query thẳng bảng role (vài bản ghi, không scan users)
+        model.addAttribute("allRoles", roleRepository.findAll());
 
         model.addAttribute("activePage", "admin-users-list");
         model.addAttribute("pageTitle", "Danh sách Tài khoản");
@@ -124,21 +125,21 @@ public class UserManager {
         user.setActive(nowActive);
         userService.save(user);
 
-        // Lưu System Log
+        // Ghi System Log khoá/mở khoá tài khoản
         try {
-            User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+            User performedBy = userRepository.findByEmailWithRole(authentication.getName()).orElse(null);
             systemLogService.saveLog(SystemLog.builder()
                     .performedBy(performedBy)
-                    .action(SystemAction.builder().name("UPDATE_UPDATE").build())
+                    .action(SystemAction.builder().name("USER_STATUS_CHANGE").build())
                     .targetUser(user.getEmail())
-                    .detail(String.format("Admin %s đã %s tài khoản: %s", 
+                    .detail(String.format("Admin %s đã %s tài khoản: %s",
                             performedBy != null ? performedBy.getFullName() : authentication.getName(),
-                            nowActive ? "mở khóa" : "khóa", 
+                            nowActive ? "mở khóa" : "khóa",
                             user.getEmail()))
                     .isSuccess(true)
                     .build());
         } catch (Exception e) {
-            // Ignore logging exception
+            // bỏ qua lỗi log, không ảnh hưởng thành phần chính
         }
 
         ra.addFlashAttribute("successMessage",
@@ -161,40 +162,36 @@ public class UserManager {
         try {
             userService.deleteById(id);
 
-            // Lưu System Log
+            // Ghi log xóa thành công
             try {
-                User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+                User performedBy = userRepository.findByEmailWithRole(authentication.getName()).orElse(null);
                 systemLogService.saveLog(SystemLog.builder()
                         .performedBy(performedBy)
-                        .action(SystemAction.builder().name("UPDATE_UPDATE").build())
+                        .action(SystemAction.builder().name("USER_DELETE").build())
                         .targetUser(targetEmail)
-                        .detail(String.format("Admin %s đã xóa tài khoản: %s", 
+                        .detail(String.format("Admin %s đã xóa tài khoản: %s",
                                 performedBy != null ? performedBy.getFullName() : authentication.getName(),
                                 targetEmail))
                         .isSuccess(true)
                         .build());
-            } catch (Exception logEx) {
-                // Ignore logging exception
-            }
+            } catch (Exception logEx) { /* bỏ qua lỗi log */ }
 
-            ra.addFlashAttribute("successMessage", "Xoá tài khoản thành công!");
+            ra.addFlashAttribute("successMessage", "Xoà tài khoản thành công!");
         } catch (Exception e) {
-            // Lưu System Log thất bại
+            // Ghi log xóa thất bại
             try {
-                User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
+                User performedBy = userRepository.findByEmailWithRole(authentication.getName()).orElse(null);
                 systemLogService.saveLog(SystemLog.builder()
                         .performedBy(performedBy)
-                        .action(SystemAction.builder().name("UPDATE_UPDATE").build())
+                        .action(SystemAction.builder().name("USER_DELETE").build())
                         .targetUser(targetEmail)
-                        .detail(String.format("Admin %s đã xóa tài khoản: %s thất bại. Chi tiết: %s", 
+                        .detail(String.format("Admin %s xóa tài khoản %s thất bại: %s",
                                 performedBy != null ? performedBy.getFullName() : authentication.getName(),
                                 targetEmail, e.getMessage()))
                         .isSuccess(false)
                         .build());
-            } catch (Exception logEx) {
-                // Ignore logging exception
-            }
-            ra.addFlashAttribute("errorMessage", "Không thể xoá tài khoản: " + e.getMessage());
+            } catch (Exception logEx) { /* bỏ qua lỗi log */ }
+            ra.addFlashAttribute("errorMessage", "Không thể xoà tài khoản: " + e.getMessage());
         }
         return "redirect:/admin/users";
     }

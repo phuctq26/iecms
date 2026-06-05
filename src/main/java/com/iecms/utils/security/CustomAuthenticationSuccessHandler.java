@@ -1,5 +1,6 @@
 package com.iecms.utils.security;
 
+import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
@@ -32,18 +33,28 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
         String email = authentication.getName();
         Set<String> roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
 
-        // ── Ghi log đăng nhập thành công ─────────────────────────────────
-        Optional<User> userOpt = userRepository.findByEmail(email);
-        SystemLog loginLog = SystemLog.builder()
-                .performedBy(userOpt.orElse(null))
-                .actionType("LOGIN")
-                .targetUser(email)
-                .detail("Đăng nhập thành công — Role: " + String.join(", ", roles))
-                .isSuccess(true)
-                .build();
-        systemLogService.saveSystemLog(loginLog);
+        try {
+            Optional<User> userOpt = userRepository.findByEmailWithRole(email);
+            String roleName = userOpt.map(u -> u.getRole().getName()).orElse("UNKNOWN");
 
-        // ── Redirect theo role ────────────────────────────────────────────
+            SystemLog loginLog = SystemLog.builder()
+                    .performedBy(userOpt.orElse(null))
+                    .action(SystemAction.builder().name("LOGIN").build()) // saveLog() sẽ tự resolve FK
+                    .targetUser(email)
+                    .detail(String.format("Người dùng %s (%s) đăng nhập thành công — Vai trò: %s",
+                            userOpt.map(User::getFullName).orElse(email), email, roleName))
+                    .isSuccess(true)
+                    .build();
+
+            // Dùng saveLog() của SystemLogService — tự tìm/tạo SystemAction trong DB
+            systemLogService.saveLog(loginLog);
+
+        } catch (Exception e) {
+            System.err.println("Error saving successful login log: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        // ── Redirect theo role ─────────────────────────────────────────────
         if      (roles.contains("ADMIN"))       response.sendRedirect("/admin/dashboard");
         else if (roles.contains("MANAGER"))     response.sendRedirect("/manager/dashboard");
         else if (roles.contains("STAFF"))       response.sendRedirect("/staff/dashboard");

@@ -845,6 +845,12 @@
     background: var(--success-light);
 }
 
+.btn-icon-action--delete:hover {
+    color: #B91C1C;
+    border-color: var(--danger);
+    background: var(--danger-light);
+}
+
 /* =============================================================
    27. TABLE — EMPTY STATE
    ============================================================= */

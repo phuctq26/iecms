@@ -36,7 +36,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<User> findAll() {
-        return userRepo.findAll();
+        // JOIN FETCH role → chỉ 1 câu SQL, loại bỏ hoàn toàn N+1 query
+        return userRepo.findAllWithRole();
     }
 
     @Override
@@ -73,7 +74,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public long countForcePasswordChange() {
-        return userRepo.findAll().stream().filter(User::isForcePasswordChange).count();
+        // DB tự đếm bằng SELECT COUNT, không load entity nào về Java
+        return userRepo.countByForcePasswordChange(true);
     }
 
     @Override
@@ -126,5 +128,11 @@ public class UserServiceImpl implements UserService {
 
         // [5] Encode & lưu — dirty-checking tự commit trong @Transactional
         user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive, int page, int size) {
+        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
+        return userRepo.findFilteredUsers(keyword, role, isActive, pageable);
     }
 }

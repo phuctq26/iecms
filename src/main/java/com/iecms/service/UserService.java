@@ -40,4 +40,7 @@ public interface UserService {
 
     /** Trả về mảng [roleName, count] được group theo từng role */
     java.util.List<Object[]> countGroupByRole();
+
+    /** Tìm kiếm, lọc và phân trang tài khoản */
+    org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive, int page, int size);
 }

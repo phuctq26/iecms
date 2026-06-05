@@ -99,7 +99,7 @@
                         <i class="fa-solid fa-right-to-bracket kpi-card__icon"></i>
                     </div>
                     <div class="kpi-card__body">
-                        <span class="kpi-card__label">Lượt truy cập hôm nay</span>
+                        <span class="kpi-card__label">Số người đăng nhập hôm nay</span>
                         <span class="kpi-card__value" th:text="${todayLogins}">0</span>
                     </div>
                 </div>
@@ -175,18 +175,20 @@
                             <li th:each="log : ${recentLogs}" class="recent-log-item">
                                 <!-- Icon theo loại hành động -->
                                 <div class="recent-log-icon-wrap"
-                                     th:classappend="${log.actionType == 'LOGIN'}      ? 'rli--login'
-                                                  : (${log.actionType == 'LOGOUT'}     ? 'rli--logout'
-                                                  : (${log.actionType == 'LOCK_USER'}  ? 'rli--lock'
-                                                  : (${log.actionType == 'UNLOCK_USER'} ? 'rli--unlock'
-                                                  : (${log.actionType == 'DELETE_USER'} ? 'rli--delete'
+                                     th:with="actionName=${log.action != null ? log.action.name : ''}"
+                                     th:classappend="${actionName == 'LOGIN'}              ? 'rli--login'
+                                                  : (${actionName == 'LOGOUT'}           ? 'rli--logout'
+                                                  : (${actionName == 'USER_STATUS_CHANGE'} ? 'rli--lock'
+                                                  : (${actionName == 'USER_CREATE'}      ? 'rli--unlock'
+                                                  : (${actionName == 'USER_DELETE'}      ? 'rli--delete'
                                                   : 'rli--default'))))">
-                                    <i th:class="${log.actionType == 'LOGIN'}       ? 'fa-solid fa-right-to-bracket'
-                                              : (${log.actionType == 'LOGOUT'}      ? 'fa-solid fa-right-from-bracket'
-                                              : (${log.actionType == 'LOCK_USER'}   ? 'fa-solid fa-lock'
-                                              : (${log.actionType == 'UNLOCK_USER'} ? 'fa-solid fa-lock-open'
-                                              : (${log.actionType == 'DELETE_USER'} ? 'fa-solid fa-user-minus'
-                                              : 'fa-solid fa-gear'))))"></i>
+                                    <i th:with="actionName=${log.action != null ? log.action.name : ''}"
+                                       th:class="${actionName == 'LOGIN'}               ? 'fa-solid fa-right-to-bracket'
+                                             : (${actionName == 'LOGOUT'}              ? 'fa-solid fa-right-from-bracket'
+                                             : (${actionName == 'USER_STATUS_CHANGE'}  ? 'fa-solid fa-user-pen'
+                                             : (${actionName == 'USER_CREATE'}         ? 'fa-solid fa-user-plus'
+                                             : (${actionName == 'USER_DELETE'}         ? 'fa-solid fa-user-minus'
+                                             : 'fa-solid fa-gear'))))"></i>
                                 </div>
                                 <!-- Nội dung log -->
                                 <div class="recent-log-content">
@@ -198,8 +200,8 @@
                                 <div class="recent-log-meta">
                                     <span class="recent-log-time"
                                           th:text="${#temporals.format(log.createdAt, 'HH:mm dd/MM')}">00:00</span>
-                                    <span th:if="${log.isSuccess}"   class="badge-status badge-completed">OK</span>
-                                    <span th:unless="${log.isSuccess}" class="badge-status badge-rejected">Lỗi</span>
+                                    <span th:if="${log.success}"   class="badge-status badge-completed">OK</span>
+                                    <span th:unless="${log.success}" class="badge-status badge-rejected">Lỗi</span>
                                 </div>
                             </li>
                         </ul>
