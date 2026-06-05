@@ -35,7 +35,7 @@
 
             <!-- Tác vụ của tôi (Dashboard) -->
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'staff-dashboard' ? 'active' : ''}" th:href="@{/staff/dashboard}">
+                <a class="nav-link" th:classappend="${activePage == 'staff-dashboard'} ? 'active'" th:href="@{/staff/dashboard}">
                     <i class="fa-solid fa-list-check nav-icon"></i>
                     <span class="nav-text">Tác vụ của tôi</span>
                 </a>
@@ -44,7 +44,7 @@
             <!-- Nhận hàng (PO) -->
             <li class="nav-item">
                 <a class="nav-link"
-                   th:classappend="${activePage != null and activePage.startsWith('staff-po') ? 'active' : ''}"
+                   th:classappend="${activePage != null and activePage.startsWith('staff-po')} ? 'active'"
                    data-bs-toggle="collapse" href="#submenu-staff-po" role="button"
                    th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-po')}"
                    aria-controls="submenu-staff-po">
@@ -53,11 +53,11 @@
                     <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                 </a>
                 <div class="collapse sidebar-submenu"
-                     th:classappend="${activePage != null and activePage.startsWith('staff-po') ? 'show' : ''}"
+                     th:classappend="${activePage != null and activePage.startsWith('staff-po')} ? 'show'"
                      id="submenu-staff-po">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-po-receiving' ? 'active' : ''}" th:href="@{/staff/purchase-orders/receiving}">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-po-receiving'} ? 'active'" th:href="@{/staff/purchase-orders/receiving}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">PO Sẵn sàng nhận</span>
                             </a>
@@ -69,7 +69,7 @@
             <!-- Xuất hàng (SO) -->
             <li class="nav-item">
                 <a class="nav-link"
-                   th:classappend="${activePage != null and activePage.startsWith('staff-so') ? 'active' : ''}"
+                   th:classappend="${activePage != null and activePage.startsWith('staff-so')} ? 'active'"
                    data-bs-toggle="collapse" href="#submenu-staff-so" role="button"
                    th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-so')}"
                    aria-controls="submenu-staff-so">
@@ -78,11 +78,11 @@
                     <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                 </a>
                 <div class="collapse sidebar-submenu"
-                     th:classappend="${activePage != null and activePage.startsWith('staff-so') ? 'show' : ''}"
+                     th:classappend="${activePage != null and activePage.startsWith('staff-so')} ? 'show'"
                      id="submenu-staff-so">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-so-picking' ? 'active' : ''}" th:href="@{/staff/sale-orders/picking}">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-so-picking'} ? 'active'" th:href="@{/staff/sale-orders/picking}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Tác vụ Xuất hàng</span>
                             </a>
@@ -94,7 +94,7 @@
             <!-- Kiểm kê hàng -->
             <li class="nav-item">
                 <a class="nav-link"
-                   th:classappend="${activePage != null and activePage.startsWith('staff-check') ? 'active' : ''}"
+                   th:classappend="${activePage != null and activePage.startsWith('staff-check')} ? 'active'"
                    data-bs-toggle="collapse" href="#submenu-staff-check" role="button"
                    th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-check')}"
                    aria-controls="submenu-staff-check">
@@ -103,11 +103,11 @@
                     <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                 </a>
                 <div class="collapse sidebar-submenu"
-                     th:classappend="${activePage != null and activePage.startsWith('staff-check') ? 'show' : ''}"
+                     th:classappend="${activePage != null and activePage.startsWith('staff-check')} ? 'show'"
                      id="submenu-staff-check">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-check-counting' ? 'active' : ''}" th:href="@{/staff/cycle-counts/counting}">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-check-counting'} ? 'active'" th:href="@{/staff/cycle-counts/counting}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Đợt kiểm kê cần đếm</span>
                             </a>
@@ -120,7 +120,7 @@
 
             <!-- Thông báo -->
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'notifications' ? 'active' : ''}" th:href="@{/notifications}">
+                <a class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'" th:href="@{/notifications}">
                     <i class="fa-solid fa-bell nav-icon"></i>
                     <span class="nav-text">Thông báo</span>
                 </a>
@@ -132,4 +132,3 @@
 
 </body>
 </html>
-
