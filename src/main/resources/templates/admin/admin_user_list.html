@@ -222,31 +222,9 @@
                                             <button type="button"
                                                     th:if="${user.email == #authentication.name}"
                                                     class="btn-icon-action"
-                                                    style="opacity: 0.5; cursor: not-allowed;"
                                                     disabled
                                                     title="Không thể tự khóa tài khoản của chính mình">
                                                 <i th:class="${user.isActive} ? 'bi bi-lock' : 'bi bi-unlock-fill'"></i>
-                                            </button>
-
-                                            <!-- Xoá tài khoản -->
-                                            <form th:action="@{/admin/users/{id}/delete(id=${user.id})}"
-                                                  method="POST"
-                                                  style="display: inline;"
-                                                  th:if="${user.email != #authentication.name}"
-                                                  th:onsubmit="return confirm('Bạn có chắc chắn muốn xoá tài khoản ' + [[${user.fullName}]] + '? Hành động này không thể hoàn tác!');">
-                                                <button type="submit"
-                                                        class="btn-icon-action btn-icon-action--delete"
-                                                        title="Xóa tài khoản">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
-                                            <button type="button"
-                                                    th:if="${user.email == #authentication.name}"
-                                                    class="btn-icon-action"
-                                                    style="opacity: 0.5; cursor: not-allowed;"
-                                                    disabled
-                                                    title="Không thể tự xóa tài khoản của chính mình">
-                                                <i class="bi bi-trash"></i>
                                             </button>
 
                                         </div>

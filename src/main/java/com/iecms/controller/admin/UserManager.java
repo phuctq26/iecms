@@ -139,7 +139,6 @@ public class UserManager {
                     .isSuccess(true)
                     .build());
         } catch (Exception e) {
-            // bỏ qua lỗi log, không ảnh hưởng thành phần chính
         }
 
         ra.addFlashAttribute("successMessage",
@@ -148,51 +147,4 @@ public class UserManager {
         return "redirect:/admin/users";
     }
 
-    // ============================================================
-    // DELETE
-    // ============================================================
-    @PostMapping("/users/{id}/delete")
-    public String deleteUser(@PathVariable int id, Authentication authentication, RedirectAttributes ra) {
-        User targetUser = userService.findById(id).orElse(null);
-        if (targetUser == null) {
-            ra.addFlashAttribute("errorMessage", "Không tìm thấy tài khoản với ID: " + id);
-            return "redirect:/admin/users";
-        }
-        String targetEmail = targetUser.getEmail();
-        try {
-            userService.deleteById(id);
-
-            // Ghi log xóa thành công
-            try {
-                User performedBy = userRepository.findByEmailWithRole(authentication.getName()).orElse(null);
-                systemLogService.saveLog(SystemLog.builder()
-                        .performedBy(performedBy)
-                        .action(SystemAction.builder().name("USER_DELETE").build())
-                        .targetUser(targetEmail)
-                        .detail(String.format("Admin %s đã xóa tài khoản: %s",
-                                performedBy != null ? performedBy.getFullName() : authentication.getName(),
-                                targetEmail))
-                        .isSuccess(true)
-                        .build());
-            } catch (Exception logEx) { /* bỏ qua lỗi log */ }
-
-            ra.addFlashAttribute("successMessage", "Xoà tài khoản thành công!");
-        } catch (Exception e) {
-            // Ghi log xóa thất bại
-            try {
-                User performedBy = userRepository.findByEmailWithRole(authentication.getName()).orElse(null);
-                systemLogService.saveLog(SystemLog.builder()
-                        .performedBy(performedBy)
-                        .action(SystemAction.builder().name("USER_DELETE").build())
-                        .targetUser(targetEmail)
-                        .detail(String.format("Admin %s xóa tài khoản %s thất bại: %s",
-                                performedBy != null ? performedBy.getFullName() : authentication.getName(),
-                                targetEmail, e.getMessage()))
-                        .isSuccess(false)
-                        .build());
-            } catch (Exception logEx) { /* bỏ qua lỗi log */ }
-            ra.addFlashAttribute("errorMessage", "Không thể xoà tài khoản: " + e.getMessage());
-        }
-        return "redirect:/admin/users";
-    }
 }

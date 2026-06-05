@@ -52,12 +52,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
-    public void deleteById(int id) {
-        userRepo.deleteById(id);
-    }
-
-    @Override
     public long countTotal() {
         return userRepo.count();
     }

@@ -19,9 +19,6 @@ public interface UserService {
     /** Lưu (tạo mới / cập nhật) user */
     User save(User user);
 
-    /** Xoá user theo id */
-    void deleteById(int id);
-
     /** Đếm tổng số user */
     long countTotal();
 
