@@ -35,7 +35,7 @@
 
             <!-- Tổng quan -->
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'coordinator-dashboard' ? 'active' : ''}" th:href="@{/coordinator/dashboard}">
+                <a class="nav-link" th:classappend="${activePage == 'coordinator-dashboard'} ? 'active'" th:href="@{/coordinator/dashboard}">
                     <i class="fa-solid fa-chart-pie nav-icon"></i>
                     <span class="nav-text">Tổng quan</span>
                 </a>
@@ -44,7 +44,7 @@
             <!-- Đơn Nhập Kho (PO) -->
             <li class="nav-item">
                 <a class="nav-link"
-                   th:classappend="${activePage != null and activePage.startsWith('coordinator-po') ? 'active' : ''}"
+                   th:classappend="${activePage != null and activePage.startsWith('coordinator-po')} ? 'active'"
                    data-bs-toggle="collapse" href="#submenu-coord-po" role="button"
                    th:attr="aria-expanded=${activePage != null and activePage.startsWith('coordinator-po')}"
                    aria-controls="submenu-coord-po">
@@ -53,23 +53,23 @@
                     <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                 </a>
                 <div class="collapse sidebar-submenu"
-                     th:classappend="${activePage != null and activePage.startsWith('coordinator-po') ? 'show' : ''}"
+                     th:classappend="${activePage != null and activePage.startsWith('coordinator-po')} ? 'show'"
                      id="submenu-coord-po">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'coordinator-po-create' ? 'active' : ''}" th:href="@{/coordinator/purchase-orders/create}">
+                            <a class="nav-link" th:classappend="${activePage == 'coordinator-po-create'} ? 'active'" th:href="@{/coordinator/purchase-orders/create}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Tạo PO mới</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'coordinator-po-list' ? 'active' : ''}" th:href="@{/coordinator/purchase-orders}">
+                            <a class="nav-link" th:classappend="${activePage == 'coordinator-po-list'} ? 'active'" th:href="@{/coordinator/purchase-orders}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Danh sách PO của tôi</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'coordinator-po-suppliers' ? 'active' : ''}" th:href="@{/coordinator/suppliers}">
+                            <a class="nav-link" th:classappend="${activePage == 'coordinator-po-suppliers'} ? 'active'" th:href="@{/coordinator/suppliers}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Danh mục Nhà cung cấp</span>
                             </a>
@@ -81,7 +81,7 @@
             <!-- Đơn Xuất Kho (SO) -->
             <li class="nav-item">
                 <a class="nav-link"
-                   th:classappend="${activePage != null and activePage.startsWith('coordinator-so') ? 'active' : ''}"
+                   th:classappend="${activePage != null and activePage.startsWith('coordinator-so')} ? 'active'"
                    data-bs-toggle="collapse" href="#submenu-coord-so" role="button"
                    th:attr="aria-expanded=${activePage != null and activePage.startsWith('coordinator-so')}"
                    aria-controls="submenu-coord-so">
@@ -90,23 +90,23 @@
                     <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                 </a>
                 <div class="collapse sidebar-submenu"
-                     th:classappend="${activePage != null and activePage.startsWith('coordinator-so') ? 'show' : ''}"
+                     th:classappend="${activePage != null and activePage.startsWith('coordinator-so')} ? 'show'"
                      id="submenu-coord-so">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'coordinator-so-create' ? 'active' : ''}" th:href="@{/coordinator/sale-orders/create}">
+                            <a class="nav-link" th:classappend="${activePage == 'coordinator-so-create'} ? 'active'" th:href="@{/coordinator/sale-orders/create}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Tạo SO mới</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'coordinator-so-list' ? 'active' : ''}" th:href="@{/coordinator/sale-orders}">
+                            <a class="nav-link" th:classappend="${activePage == 'coordinator-so-list'} ? 'active'" th:href="@{/coordinator/sale-orders}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Danh sách SO của tôi</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'coordinator-so-partners' ? 'active' : ''}" th:href="@{/coordinator/partners}">
+                            <a class="nav-link" th:classappend="${activePage == 'coordinator-so-partners'} ? 'active'" th:href="@{/coordinator/partners}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Danh mục Đối tác</span>
                             </a>
@@ -117,7 +117,7 @@
 
             <!-- Danh mục & Tồn kho -->
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'coordinator-catalog' ? 'active' : ''}" th:href="@{/coordinator/catalog}">
+                <a class="nav-link" th:classappend="${activePage == 'coordinator-catalog'} ? 'active'" th:href="@{/coordinator/catalog}">
                     <i class="fa-solid fa-warehouse nav-icon"></i>
                     <span class="nav-text">Danh mục &amp; Tồn kho</span>
                 </a>
@@ -127,7 +127,7 @@
 
             <!-- Thông báo -->
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'notifications' ? 'active' : ''}" th:href="@{/notifications}">
+                <a class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'" th:href="@{/notifications}">
                     <i class="fa-solid fa-bell nav-icon"></i>
                     <span class="nav-text">Thông báo</span>
                 </a>
@@ -139,4 +139,3 @@
 
 </body>
 </html>
-
