@@ -22,8 +22,9 @@ public class SystemLog {
     @JoinColumn(name = "performed_by")
     private User performedBy;
 
-    @Column(name = "action_type", nullable = false, length = 255)
-    private String actionType;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "action_id")
+    private SystemAction action;
 
     @Column(name = "target_user", length = 255)
     private String targetUser;

@@ -1,5 +1,6 @@
 package com.iecms.controller.admin;
 
+import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
@@ -126,9 +127,9 @@ public class UserManager {
         // Lưu System Log
         try {
             User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
-            systemLogService.saveSystemLog(SystemLog.builder()
+            systemLogService.saveLog(SystemLog.builder()
                     .performedBy(performedBy)
-                    .actionType("USER_UPDATE")
+                    .action(SystemAction.builder().name("UPDATE_UPDATE").build())
                     .targetUser(user.getEmail())
                     .detail(String.format("Admin %s đã %s tài khoản: %s", 
                             performedBy != null ? performedBy.getFullName() : authentication.getName(),
@@ -163,9 +164,9 @@ public class UserManager {
             // Lưu System Log
             try {
                 User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
-                systemLogService.saveSystemLog(SystemLog.builder()
+                systemLogService.saveLog(SystemLog.builder()
                         .performedBy(performedBy)
-                        .actionType("USER_UPDATE")
+                        .action(SystemAction.builder().name("UPDATE_UPDATE").build())
                         .targetUser(targetEmail)
                         .detail(String.format("Admin %s đã xóa tài khoản: %s", 
                                 performedBy != null ? performedBy.getFullName() : authentication.getName(),
@@ -181,9 +182,9 @@ public class UserManager {
             // Lưu System Log thất bại
             try {
                 User performedBy = userRepository.findByEmail(authentication.getName()).orElse(null);
-                systemLogService.saveSystemLog(SystemLog.builder()
+                systemLogService.saveLog(SystemLog.builder()
                         .performedBy(performedBy)
-                        .actionType("USER_UPDATE")
+                        .action(SystemAction.builder().name("UPDATE_UPDATE").build())
                         .targetUser(targetEmail)
                         .detail(String.format("Admin %s đã xóa tài khoản: %s thất bại. Chi tiết: %s", 
                                 performedBy != null ? performedBy.getFullName() : authentication.getName(),
