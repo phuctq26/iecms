@@ -42,7 +42,7 @@ public class SystemLogRepositoryTest {
 
         SystemLog log = SystemLog.builder()
                 .performedBy(user)
-                .actionType("CREATE_USER")
+                .action(SystemAction.builder().name("CREATE_USER").build())
                 .detail("Created user")
                 .isSuccess(true)
                 .build();
