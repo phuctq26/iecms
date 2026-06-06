@@ -821,6 +821,12 @@
     text-decoration: none;
 }
 
+.btn-icon-action:disabled,
+.btn-icon-action.disabled {
+    opacity: 0.5;
+    cursor: not-allowed !important;
+}
+
 .btn-icon-action--edit:hover {
     color: var(--primary);
     border-color: var(--primary);
@@ -843,6 +849,12 @@
     color: #15803D;
     border-color: var(--success);
     background: var(--success-light);
+}
+
+.btn-icon-action--delete:hover {
+    color: #B91C1C;
+    border-color: var(--danger);
+    background: var(--danger-light);
 }
 
 /* =============================================================
