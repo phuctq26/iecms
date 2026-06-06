@@ -1,9 +1,9 @@
-package com.iecms.config;
+package com.iecms.utils.config;
 
 
-import com.iecms.security.CustomAccessDeniedHandler;
-import com.iecms.security.CustomAuthenticationFailureHandler;
-import com.iecms.security.CustomAuthenticationSuccessHandler;
+import com.iecms.utils.security.CustomAccessDeniedHandler;
+import com.iecms.utils.security.CustomAuthenticationFailureHandler;
+import com.iecms.utils.security.CustomAuthenticationSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -30,10 +30,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
                         .requestMatchers("/login", "/forgot-password").permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/manager/**").hasRole("MANAGER")
-                        .requestMatchers("/staff/**").hasRole("STAFF")
-                        .requestMatchers("/coordinator/**").hasRole("COORDINATOR")
+                        .requestMatchers("/admin/**").hasAuthority("ADMIN")
+                        .requestMatchers("/manager/**").hasAuthority("MANAGER")
+                        .requestMatchers("/staff/**").hasAuthority("STAFF")
+                        .requestMatchers("/coordinator/**").hasAuthority("COORDINATOR")
                         .anyRequest().authenticated()
 
 

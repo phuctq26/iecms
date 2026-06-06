@@ -1,4 +1,4 @@
-package com.iecms.security;
+package com.iecms.utils.security;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,10 +17,10 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         Set<String> roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
 
-        if(roles.contains("ROLE_ADMIN")) response.sendRedirect("/admin/dashboard");
-        else if(roles.contains("ROLE_MANAGER")) response.sendRedirect("/manager/dashboard");
-        else if(roles.contains("ROLE_STAFF")) response.sendRedirect("/staff/dashboard");
-        else if(roles.contains("ROLE_COORDINATOR")) response.sendRedirect("/coordinator/dashboard");
+        if(roles.contains("ADMIN")) response.sendRedirect("/admin/dashboard");
+        else if(roles.contains("MANAGER")) response.sendRedirect("/manager/dashboard");
+        else if(roles.contains("STAFF")) response.sendRedirect("/staff/dashboard");
+        else if(roles.contains("COORDINATOR")) response.sendRedirect("/coordinator/dashboard");
 
     }
 }

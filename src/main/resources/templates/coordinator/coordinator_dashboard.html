@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Coordinator Dashboard</title>
+</head>
+<body>
+    <div class="app-wrapper" id="appWrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/sidebar-coordinator :: sidebar-coordinator}"></div>
+        
+        <!-- Sidebar Backdrop for Mobile -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-panel">
+            <!-- Header -->
+            <div th:replace="~{fragments/header-coordinator :: header-coordinator}"></div>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                Đây là trang dashboard của coordinator
+            </main>
+        </div>
+    </div>
+</body>
+</html>

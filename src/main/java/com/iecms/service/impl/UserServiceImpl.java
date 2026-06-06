@@ -1,0 +1,125 @@
+package com.iecms.service.impl;
+
+import com.iecms.dto.ChangePasswordForm;
+import com.iecms.dto.ProfileUpdateForm;
+import com.iecms.entity.User;
+import com.iecms.repository.UserRepository;
+import com.iecms.service.EmailService;
+import com.iecms.service.UserService;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.security.SecureRandom;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+
+    private final UserRepository userRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
+
+    @Override
+    @Transactional
+    public void processForgotPassword(String email) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
+        String newPassword = generateRandomPassword();
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepo.save(user);
+        emailService.sendNewPasswordToEmail(email, newPassword);
+    }
+
+    @Override
+    public List<User> findAll() {
+        return userRepo.findAll();
+    }
+
+    @Override
+    public Optional<User> findById(int id) {
+        return userRepo.findById(id);
+    }
+
+    @Override
+    @Transactional
+    public User save(User user) {
+        return userRepo.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void deleteById(int id) {
+        userRepo.deleteById(id);
+    }
+
+    @Override
+    public long countTotal() {
+        return userRepo.count();
+    }
+
+    @Override
+    public long countActive() {
+        return userRepo.findAll().stream().filter(User::isActive).count();
+    }
+
+    @Override
+    public long countInactive() {
+        return userRepo.findAll().stream().filter(u -> !u.isActive()).count();
+    }
+
+    @Override
+    public long countForcePasswordChange() {
+        return userRepo.findAll().stream().filter(User::isForcePasswordChange).count();
+    }
+
+    private String generateRandomPassword() {
+        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i++) {
+            sb.append(characters.charAt(random.nextInt(characters.length())));
+        }
+        return sb.toString();
+    }
+    @Override
+    @Transactional
+    public void updateProfile(String email, ProfileUpdateForm form) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
+        user.setFullName(form.getFullName().trim());
+        // Phone có thể null hoặc rỗng — chuẩn hóa về null để tránh lưu chuỗi rỗng
+        String phone = form.getPhone();
+        user.setPhone((phone != null && !phone.isBlank()) ? phone.trim() : null);
+        // Không cần gọi userRepo.save() vì @Transactional + JPA dirty-checking tự commit
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(String email, ChangePasswordForm form) {
+        // [1] Tải user trước — fail-fast nếu email không tồn tại
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
+
+        // [2] Xác minh mật khẩu hiện tại — luôn phải check trước các rule khác
+        if (!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác");
+        }
+
+        // [3] Mật khẩu mới không được trùng với mật khẩu cũ
+        if (passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
+        }
+
+        // [4] Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng validate)
+        if (!form.getNewPassword().equals(form.getConfirmPassword())) {
+            throw new IllegalArgumentException("Mật khẩu xác nhận không khớp với mật khẩu mới");
+        }
+
+        // [5] Encode & lưu — dirty-checking tự commit trong @Transactional
+        user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
+    }
+}
