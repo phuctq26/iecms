@@ -88,7 +88,7 @@ public class UserManager {
     // ============================================================
     // CREATE FORM
     // ============================================================
-    @GetMapping("/users/create")
+    @GetMapping("/users/create-old-backup")
     public String createUserForm(Model model) {
         model.addAttribute("activePage", "admin-users-create");
         model.addAttribute("pageTitle", "Tạo Tài khoản mới");

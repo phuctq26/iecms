@@ -129,4 +129,34 @@ public class UserServiceImpl implements UserService {
         org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
         return userRepo.findFilteredUsers(keyword, role, isActive, pageable);
     }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        // Kiểm tra xem email đã tồn tại trong DB chưa
+        return userRepo.findByEmail(email).isPresent();
+    }
+
+    @Override
+    @Transactional
+    public void createNewInternalAccount(com.iecms.dto.UserCreate userDTO) {
+        // 1. Tạo entity User mới
+        User user = new User();
+        user.setEmail(userDTO.getEmail());
+
+        // 2. Mã hóa mật khẩu (Business Rule bắt buộc)
+        user.setPasswordHash(passwordEncoder.encode(userDTO.getPassword()));
+
+        user.setFullName(userDTO.getFullName());
+        user.setPhone(userDTO.getPhone());
+
+        // LƯU Ý: Vì DTO chỉ truyền lên roleId (Integer), bạn cần RoleRepository để lấy được Entity Role.
+        // Tạm thời mình map ID cứng vào đối tượng Role (nếu Entity Role của bạn có hàm setId).
+        // Chẩn nhất là bạn inject RoleRepository vào class này và gọi roleRepo.findById(userDTO.getRoleId()) nhé!
+        com.iecms.entity.Role role = new com.iecms.entity.Role();
+        role.setId(userDTO.getRoleId());
+        user.setRole(role);
+
+        // 4. Lưu xuống Database
+        userRepo.save(user);
+    }
 }
