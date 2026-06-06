@@ -2,25 +2,221 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan Quản trị — IECMS Admin</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+    <!-- IECMS Design System -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <!-- IECMS Admin Page Components -->
+    <link th:href="@{/css/admin-content.css}" rel="stylesheet">
+    <!-- Dashboard-specific styles -->
+    <link th:href="@{/css/admin-dashboard.css}" rel="stylesheet">
 </head>
 <body>
-    <div class="app-wrapper" id="appWrapper">
-        <!-- Sidebar -->
-        <div th:replace="~{fragments/sidebar-admin :: sidebar-admin}"></div>
-        
-        <!-- Sidebar Backdrop for Mobile -->
-        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-        <div class="main-panel">
-            <!-- Header -->
-            <div th:replace="~{fragments/header-admin :: header-admin}"></div>
+<div class="app-wrapper" id="appWrapper">
 
-            <!-- Content Area -->
-            <main class="content-area">
-                Đây là trang dashboard của admin
-            </main>
-        </div>
+    <!-- SIDEBAR -->
+    <div th:replace="~{fragments/sidebar-admin :: sidebar-admin}"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- MAIN PANEL -->
+    <div class="main-panel">
+
+        <!-- HEADER -->
+        <div th:replace="~{fragments/header-admin :: header-admin}"></div>
+
+        <!-- CONTENT -->
+        <main class="content-area">
+
+            <!-- Page Breadcrumb & Title -->
+            <div class="page-breadcrumb">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item active" aria-current="page">
+                            <i class="fa-solid fa-gauge-high me-1"></i>Tổng quan
+                        </li>
+                    </ol>
+                </nav>
+                <div class="page-breadcrumb-actions">
+                    <h1 class="page-title">Tổng quan Quản trị</h1>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 KPI CARDS — Thống kê tài khoản & truy cập
+                 ═══════════════════════════════════════════════════════════ -->
+            <div class="dashboard-kpi-grid">
+
+                <!-- Tổng tài khoản -->
+                <div class="kpi-card kpi-card--total">
+                    <div class="kpi-card__icon-wrap">
+                        <i class="fa-solid fa-users kpi-card__icon"></i>
+                    </div>
+                    <div class="kpi-card__body">
+                        <span class="kpi-card__label">Tổng tài khoản</span>
+                        <span class="kpi-card__value" th:text="${totalUsers}">0</span>
+                    </div>
+                </div>
+
+                <!-- Đang hoạt động -->
+                <div class="kpi-card kpi-card--active">
+                    <div class="kpi-card__icon-wrap">
+                        <i class="fa-solid fa-circle-check kpi-card__icon"></i>
+                    </div>
+                    <div class="kpi-card__body">
+                        <span class="kpi-card__label">Đang hoạt động</span>
+                        <span class="kpi-card__value" th:text="${activeUsers}">0</span>
+                    </div>
+                </div>
+
+                <!-- Bị khoá -->
+                <div class="kpi-card kpi-card--inactive">
+                    <div class="kpi-card__icon-wrap">
+                        <i class="fa-solid fa-user-lock kpi-card__icon"></i>
+                    </div>
+                    <div class="kpi-card__body">
+                        <span class="kpi-card__label">Bị khoá</span>
+                        <span class="kpi-card__value" th:text="${inactiveUsers}">0</span>
+                    </div>
+                </div>
+
+                <!-- Lượt truy cập hôm nay -->
+                <div class="kpi-card kpi-card--today">
+                    <div class="kpi-card__icon-wrap">
+                        <i class="fa-solid fa-right-to-bracket kpi-card__icon"></i>
+                    </div>
+                    <div class="kpi-card__body">
+                        <span class="kpi-card__label">Số người đăng nhập hôm nay</span>
+                        <span class="kpi-card__value" th:text="${todayLogins}">0</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 ROW 2: Thống kê theo Role + Hoạt động gần đây
+                 ═══════════════════════════════════════════════════════════ -->
+            <div class="dashboard-secondary-grid">
+
+                <!-- Bảng thống kê theo Role -->
+                <div class="card dashboard-card">
+                    <div class="dashboard-card__header">
+                        <i class="fa-solid fa-id-badge me-2"></i>
+                        <span>Số lượng theo Vai trò</span>
+                    </div>
+                    <div class="dashboard-card__body">
+                        <div th:if="${roleStats == null or roleStats.isEmpty()}" class="dashboard-empty-state">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <p>Không có dữ liệu.</p>
+                        </div>
+                        <table th:unless="${roleStats == null or roleStats.isEmpty()}"
+                               class="table table-hover dashboard-role-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Vai trò</th>
+                                    <th class="text-end">Số lượng</th>
+                                    <th>Tỉ lệ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="entry : ${roleStats}">
+                                    <td>
+                                        <span class="role-badge"
+                                              th:classappend="${entry.key.equalsIgnoreCase('ADMIN')}       ? 'role-badge--admin'
+                                                           : (${entry.key.equalsIgnoreCase('MANAGER')}   ? 'role-badge--manager'
+                                                           : (${entry.key.equalsIgnoreCase('STAFF')}     ? 'role-badge--staff'
+                                                           : (${entry.key.equalsIgnoreCase('COORDINATOR')} ? 'role-badge--coordinator' : 'role-badge--default')))"
+                                              th:text="${entry.key}">ROLE</span>
+                                    </td>
+                                    <td class="text-end fw-semibold" th:text="${entry.value}">0</td>
+                                    <td>
+                                        <div class="role-progress-wrap">
+                                            <div class="role-progress-bar"
+                                                 th:style="'width: ' + (${totalUsers} > 0 ? ${#numbers.formatDecimal(entry.value * 100.0 / totalUsers, 1, 1)} : 0) + '%'"></div>
+                                            <span class="role-progress-pct"
+                                                  th:text="${totalUsers} > 0 ? ${#numbers.formatDecimal(entry.value * 100.0 / totalUsers, 1, 1)} + '%' : '0%'">0%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Hoạt động gần đây -->
+                <div class="card dashboard-card">
+                    <div class="dashboard-card__header">
+                        <i class="fa-solid fa-clock-rotate-left me-2"></i>
+                        <span>Hoạt động gần đây</span>
+                        <a th:href="@{/admin/system-log}" class="dashboard-card__header-link ms-auto">
+                            Xem tất cả <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="dashboard-card__body p-0">
+                        <div th:if="${recentLogs == null or recentLogs.isEmpty()}" class="dashboard-empty-state">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <p>Chưa có hoạt động nào.</p>
+                        </div>
+                        <ul th:unless="${recentLogs == null or recentLogs.isEmpty()}"
+                            class="recent-log-list">
+                            <li th:each="log : ${recentLogs}" class="recent-log-item">
+                                <!-- Icon theo loại hành động -->
+                                <div class="recent-log-icon-wrap"
+                                     th:with="actionName=${log.action != null ? log.action.name : ''}"
+                                     th:classappend="${actionName == 'LOGIN'}              ? 'rli--login'
+                                                  : (${actionName == 'LOGOUT'}           ? 'rli--logout'
+                                                  : (${actionName == 'USER_STATUS_CHANGE'} ? 'rli--lock'
+                                                  : (${actionName == 'USER_CREATE'}      ? 'rli--unlock'
+                                                  : (${actionName == 'USER_DELETE'}      ? 'rli--delete'
+                                                  : 'rli--default'))))">
+                                    <i th:with="actionName=${log.action != null ? log.action.name : ''}"
+                                       th:class="${actionName == 'LOGIN'}               ? 'fa-solid fa-right-to-bracket'
+                                             : (${actionName == 'LOGOUT'}              ? 'fa-solid fa-right-from-bracket'
+                                             : (${actionName == 'USER_STATUS_CHANGE'}  ? 'fa-solid fa-user-pen'
+                                             : (${actionName == 'USER_CREATE'}         ? 'fa-solid fa-user-plus'
+                                             : (${actionName == 'USER_DELETE'}         ? 'fa-solid fa-user-minus'
+                                             : 'fa-solid fa-gear'))))"></i>
+                                </div>
+                                <!-- Nội dung log -->
+                                <div class="recent-log-content">
+                                    <span class="recent-log-actor"
+                                          th:text="${log.performedBy != null ? log.performedBy.email : 'Hệ thống'}">user@example.com</span>
+                                    <span class="recent-log-detail" th:text="${log.detail}">Chi tiết</span>
+                                </div>
+                                <!-- Thời gian + trạng thái -->
+                                <div class="recent-log-meta">
+                                    <span class="recent-log-time"
+                                          th:text="${#temporals.format(log.createdAt, 'HH:mm dd/MM')}">00:00</span>
+                                    <span th:if="${log.success}"   class="badge-status badge-completed">OK</span>
+                                    <span th:unless="${log.success}" class="badge-status badge-rejected">Lỗi</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+            <!-- end dashboard-secondary-grid -->
+
+        </main>
     </div>
+</div>
+
+<!-- SCRIPTS -->
+<script th:src="@{/js/admin-dashboard.js}"></script>
+
 </body>
 </html>

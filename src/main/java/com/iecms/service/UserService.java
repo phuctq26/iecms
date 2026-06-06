@@ -19,9 +19,6 @@ public interface UserService {
     /** Lưu (tạo mới / cập nhật) user */
     User save(User user);
 
-    /** Xoá user theo id */
-    void deleteById(int id);
-
     /** Đếm tổng số user */
     long countTotal();
 
@@ -37,4 +34,10 @@ public interface UserService {
     void updateProfile(String email, ProfileUpdateForm form);
 
     void changePassword(String email, ChangePasswordForm form);
+
+    /** Trả về mảng [roleName, count] được group theo từng role */
+    java.util.List<Object[]> countGroupByRole();
+
+    /** Tìm kiếm, lọc và phân trang tài khoản */
+    org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive, int page, int size);
 }
