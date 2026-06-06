@@ -64,4 +64,17 @@ public class SystemLogService {
         log.setAction(action);
         systemLogRepo.save(log);
     }
+
+    /** Đếm số lượt đăng nhập thành công trong ngày hôm nay */
+    public long countTodayLogins() {
+        LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
+        LocalDateTime endOfDay   = LocalDate.now().atTime(LocalTime.MAX);
+        return systemLogRepo.countTodayLogins(startOfDay, endOfDay);
+    }
+
+    /** Lấy danh sách log gần nhất */
+    public List<SystemLog> getRecentLogs(int limit) {
+        Pageable pageable = PageRequest.of(0, limit);
+        return systemLogRepo.findRecentLogs(pageable);
+    }
 }

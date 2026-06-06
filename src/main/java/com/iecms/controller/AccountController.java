@@ -23,11 +23,10 @@ public class AccountController {
     private final UserService userService;
     private final UserRepository userRepo;
 
-
     // List ra thong tin profile cua user
     @GetMapping("/profile")
     public String showProfile(Authentication authentication, Model model) {
-        User user = userRepo.findByEmail(authentication.getName())
+        User user = userRepo.findByEmailWithRole(authentication.getName())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin người dùng"));
 
         ProfileUpdateForm form = new ProfileUpdateForm();
@@ -44,13 +43,13 @@ public class AccountController {
     // Cap nhat thong tin user
     @PostMapping("/profile/update")
     public String updateProfile(@Valid @ModelAttribute("profileForm") ProfileUpdateForm form,
-                                BindingResult bindingResult,
-                                Authentication authentication,
-                                Model model,
-                                RedirectAttributes redirectAttributes) {
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
-            User user = userRepo.findByEmail(authentication.getName())
+            User user = userRepo.findByEmailWithRole(authentication.getName())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin người dùng"));
             model.addAttribute("userProfile", user);
             model.addAttribute("userRole", user.getRole().getName());
@@ -69,11 +68,10 @@ public class AccountController {
         return "redirect:/profile";
     }
 
-
     // Hien thi form doi mat khau
     @GetMapping("/change-password")
-    public String showChangePassword(Authentication authentication,Model model) {
-        User user = userRepo.findByEmail(authentication.getName())
+    public String showChangePassword(Authentication authentication, Model model) {
+        User user = userRepo.findByEmailWithRole(authentication.getName())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin người dùng"));
         model.addAttribute("passwordForm", new ChangePasswordForm());
         model.addAttribute("userRole", user.getRole().getName());
@@ -83,12 +81,12 @@ public class AccountController {
 
     @PostMapping("/change-password")
     public String changePassword(@Valid @ModelAttribute("passwordForm") ChangePasswordForm form,
-                                 BindingResult bindingResult,
-                                 Authentication authentication,
-                                 RedirectAttributes redirectAttributes, Model model) {
+            BindingResult bindingResult,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes, Model model) {
 
         if (bindingResult.hasErrors()) {
-            User user = userRepo.findByEmail(authentication.getName())
+            User user = userRepo.findByEmailWithRole(authentication.getName())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin người dùng"));
             model.addAttribute("userRole", user.getRole().getName());
             model.addAttribute("pageTitle", "Đổi mật khẩu");
@@ -110,7 +108,7 @@ public class AccountController {
             } else {
                 bindingResult.reject("globalError", errorMessage);
             }
-            User user = userRepo.findByEmail(authentication.getName())
+            User user = userRepo.findByEmailWithRole(authentication.getName())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin người dùng"));
             model.addAttribute("userRole", user.getRole().getName());
             model.addAttribute("pageTitle", "Đổi mật khẩu");
@@ -118,7 +116,7 @@ public class AccountController {
             return "common/change-password";
         } catch (Exception e) {
             bindingResult.reject("globalError", "Đã xảy ra lỗi không xác định. Vui lòng thử lại!");
-            User user = userRepo.findByEmail(authentication.getName())
+            User user = userRepo.findByEmailWithRole(authentication.getName())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thông tin người dùng"));
             model.addAttribute("userRole", user.getRole().getName());
             model.addAttribute("pageTitle", "Đổi mật khẩu");

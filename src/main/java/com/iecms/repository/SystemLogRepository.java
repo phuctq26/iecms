@@ -27,8 +27,25 @@ public interface SystemLogRepository extends JpaRepository<SystemLog, Integer> {
     Page<SystemLog> filterSystemLogs(
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate,
-            @Param("actionTypes") List<String> actionTypes, // Nhớ đổi sang List<String> ở đây
+            @Param("actionTypes") List<String> actionTypes,
             @Param("performedBy") String performedBy,
             Pageable pageable
     );
+
+    /** Đếm số người (tài khoản khác nhau) đăng nhập thành công trong ngày hôm nay (từ bảng system_logs + system_actions) */
+    @Query("SELECT COUNT(DISTINCT l.performedBy) FROM SystemLog l " +
+           "JOIN l.action a " +
+           "WHERE a.name = 'LOGIN' AND l.isSuccess = true " +
+           "AND l.createdAt >= :startOfDay AND l.createdAt <= :endOfDay")
+    long countTodayLogins(
+            @Param("startOfDay") LocalDateTime startOfDay,
+            @Param("endOfDay")   LocalDateTime endOfDay
+    );
+
+    /** Lấy N log gần nhất (JOIN FETCH để tránh LazyInitializationException) */
+    @Query("SELECT l FROM SystemLog l " +
+           "LEFT JOIN FETCH l.performedBy " +
+           "LEFT JOIN FETCH l.action " +
+           "ORDER BY l.createdAt DESC")
+    List<SystemLog> findRecentLogs(Pageable pageable);
 }
