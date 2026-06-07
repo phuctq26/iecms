@@ -8,6 +8,7 @@ import com.iecms.repository.RoleRepository;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.SystemLogService;
 import com.iecms.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -107,8 +108,8 @@ public class UserManager {
             return "redirect:/admin/users";
         }
 
-        // Đổ dữ liệu thật từ User sang UserCreate (DTO)
-        UserCreate userDTO = new UserCreate();
+
+        com.iecms.dto.UserUpdate userDTO = new com.iecms.dto.UserUpdate();
         userDTO.setFullName(user.getFullName());
         userDTO.setEmail(user.getEmail());
         userDTO.setPhone(user.getPhone());
@@ -122,7 +123,6 @@ public class UserManager {
         model.addAttribute("roles", roleRepository.findAll()); // Phải truyền list roles ra để đổ vào Select box
         model.addAttribute("activePage", "admin-users-list");
 
-        // Sửa lại cho đúng tên file HTML
         return "admin/admin_user_form";
     }
     // ============================================================
@@ -166,8 +166,18 @@ public class UserManager {
     // ============================================================
     @PostMapping("/users/{id}/update")
     public String updateUser(@PathVariable int id,
-                             @ModelAttribute("userDTO") com.iecms.dto.UserCreate userDTO,
+                             @Valid @ModelAttribute("userDTO") com.iecms.dto.UserUpdate userDTO,
+                             org.springframework.validation.BindingResult result,
+                             org.springframework.ui.Model model,
                              RedirectAttributes ra) {
+
+        // Bắt lỗi validate: Trả lại màn hình form kèm lỗi màu đỏ
+        if (result.hasErrors()) {
+            model.addAttribute("editId", id);
+            model.addAttribute("roles", roleRepository.findAll());
+            model.addAttribute("activePage", "admin-users-list");
+            return "admin/admin_user_form";
+        }
 
         // 1. Tìm tài khoản cũ trong Database
         User existingUser = userService.findById(id).orElse(null);

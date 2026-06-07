@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-
     <title>IECMS WMS</title>
     <meta name="description" content="Hệ thống Quản lý Kho Nội bộ IECMS">
     <meta name="robots" content="noindex, nofollow">
@@ -73,14 +72,11 @@
                                         <div class="col-12 col-md-6">
                                             <label for="email" class="form-label">Email đăng nhập <span class="text-danger">*</span></label>
                                             <input type="email" class="form-control" th:field="*{email}"
-                                                   placeholder="Ví dụ: username@gmail.com"
+                                                   placeholder="Ví dụ: username@domain.com"
                                                    required
-                                                   pattern="^[a-zA-Z0-9._%+\-]+@gmail\.com$"
                                                    autocomplete="off"
                                                    th:readonly="${editId != null}">
-
                                             <small class="text-muted d-block mt-1" th:if="${editId != null}">Email không được thay đổi sau khi tạo.</small>
-
                                             <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
                                         </div>
 
@@ -108,7 +104,7 @@
                                         <div class="col-12" id="passwordFieldContainer" th:if="${editId == null}">
                                             <label for="password" class="form-label">Mật khẩu ban đầu <span class="text-danger">*</span></label>
                                             <div class="input-group">
-                                                <input type="password" class="form-control" th:field="*{password}" placeholder="Nhập mật khẩu nội bộ" autocomplete="new-password">
+                                                <input type="password" class="form-control" th:field="*{password}" placeholder="Nhập mật khẩu" autocomplete="new-password">
                                                 <button class="btn btn-outline-secondary" type="button" id="togglePassword">
                                                     <i class="bi bi-eye"></i>
                                                 </button>

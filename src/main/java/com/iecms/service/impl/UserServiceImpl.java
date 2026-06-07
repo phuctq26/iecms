@@ -76,7 +76,6 @@ public class UserServiceImpl implements UserService {
     public java.util.List<Object[]> countGroupByRole() {
         return userRepo.countGroupByRole();
     }
-
     private String generateRandomPassword() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
         SecureRandom random = new SecureRandom();
@@ -86,6 +85,7 @@ public class UserServiceImpl implements UserService {
         }
         return sb.toString();
     }
+
     @Override
     @Transactional
     public void updateProfile(String email, ProfileUpdateForm form) {
@@ -145,16 +145,14 @@ public class UserServiceImpl implements UserService {
 
         // 2. Mã hóa mật khẩu (Business Rule bắt buộc)
         user.setPasswordHash(passwordEncoder.encode(userDTO.getPassword()));
-
         user.setFullName(userDTO.getFullName());
         user.setPhone(userDTO.getPhone());
 
-        // LƯU Ý: Vì DTO chỉ truyền lên roleId (Integer), bạn cần RoleRepository để lấy được Entity Role.
-        // Tạm thời mình map ID cứng vào đối tượng Role (nếu Entity Role của bạn có hàm setId).
-        // Chẩn nhất là bạn inject RoleRepository vào class này và gọi roleRepo.findById(userDTO.getRoleId()) nhé!
+        // Gắn Role (Quyền)
         com.iecms.entity.Role role = new com.iecms.entity.Role();
         role.setId(userDTO.getRoleId());
         user.setRole(role);
+        user.setActive(true);
 
         // 4. Lưu xuống Database
         userRepo.save(user);
