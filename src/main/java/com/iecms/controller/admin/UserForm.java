@@ -33,13 +33,13 @@ public class UserForm {
     public String showCreateForm(Model model) {
         log.info("Admin đang truy cập trang giao diện tạo mới tài khoản nhân viên.");
 
-        // BỎ LUÔN lệnh IF, ép buộc tạo mới DTO truyền xuống View để đảm bảo 100% không bị Null
         model.addAttribute("userDTO", new UserCreate());
 
         List<Role> roles = roleService.getAllActiveRoles();
         model.addAttribute("roles", roles);
         model.addAttribute("activePage", "admin-users-create");
 
+        model.addAttribute("pageTitle", "Tạo tài khoản nhân viên");
         return "admin/admin_user_form";
     }
 
@@ -81,7 +81,7 @@ public class UserForm {
             model.addAttribute("roles",roleService.getAllActiveRoles());
             model.addAttribute("activePage", "admin-users-create");
 
-            // QUAN TRỌNG: Trả lại object user xuống View để người dùng không bị mất data vừa gõ
+            // Trả lại object user xuống View để người dùng không bị mất data vừa gõ
             model.addAttribute("userDTO", user);
             return "admin/admin_user_form";
         }
