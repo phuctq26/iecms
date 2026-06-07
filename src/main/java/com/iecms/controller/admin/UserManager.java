@@ -1,5 +1,6 @@
 package com.iecms.controller.admin;
 
+import com.iecms.dto.UserCreate;
 import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
@@ -105,12 +106,25 @@ public class UserManager {
             ra.addFlashAttribute("errorMessage", "Không tìm thấy tài khoản với ID: " + id);
             return "redirect:/admin/users";
         }
-        model.addAttribute("user", user);
-        model.addAttribute("activePage", "admin-users-list");
-        model.addAttribute("pageTitle", "Chỉnh sửa Tài khoản");
-        return "admin/admin_user_edit";
-    }
 
+        // Đổ dữ liệu thật từ User sang UserCreate (DTO)
+        UserCreate userDTO = new UserCreate();
+        userDTO.setFullName(user.getFullName());
+        userDTO.setEmail(user.getEmail());
+        userDTO.setPhone(user.getPhone());
+        if (user.getRole() != null) {
+            userDTO.setRoleId(user.getRole().getId());
+        }
+
+        // Truyền dữ liệu ra View
+        model.addAttribute("userDTO", userDTO);
+        model.addAttribute("editId", id); // Biến này dùng để báo cho giao diện biết là đang ở chế độ Edit
+        model.addAttribute("roles", roleRepository.findAll()); // Phải truyền list roles ra để đổ vào Select box
+        model.addAttribute("activePage", "admin-users-list");
+
+        // Sửa lại cho đúng tên file HTML
+        return "admin/admin_user_form";
+    }
     // ============================================================
     // TOGGLE STATUS (Khoá / Mở khoá)
     // ============================================================
@@ -147,4 +161,30 @@ public class UserManager {
         return "redirect:/admin/users";
     }
 
+    // ============================================================
+    // CẬP NHẬT TÀI KHOẢN (UPDATE)
+    // ============================================================
+    @PostMapping("/users/{id}/update")
+    public String updateUser(@PathVariable int id,
+                             @ModelAttribute("userDTO") com.iecms.dto.UserCreate userDTO,
+                             RedirectAttributes ra) {
+
+        // 1. Tìm tài khoản cũ trong Database
+        User existingUser = userService.findById(id).orElse(null);
+        if (existingUser == null) {
+            ra.addFlashAttribute("errorMessage", "Tài khoản không tồn tại.");
+            return "redirect:/admin/users";
+        }
+
+        // 2. Chỉ cập nhật những trường được phép (Họ tên và SĐT)
+        existingUser.setFullName(userDTO.getFullName());
+        existingUser.setPhone(userDTO.getPhone());
+
+        // 3. Lưu đè lại vào Database
+        userService.save(existingUser);
+
+        // 4. Trả về thông báo thành công và chuyển hướng về danh sách
+        ra.addFlashAttribute("successMessage", "Cập nhật thông tin tài khoản thành công!");
+        return "redirect:/admin/users";
+    }
 }
