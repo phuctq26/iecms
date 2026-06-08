@@ -47,5 +47,4 @@ public class Supplier {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-
 }
