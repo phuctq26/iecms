@@ -23,7 +23,6 @@ public class SystemLogService {
     private final SystemLogRepository systemLogRepo;
     private final SystemActionRepository systemActionRepo;
 
-    // SỬA TẠI ĐÂY: Đổi String actionType sang List<String> actionTypes
     public Page<SystemLog> getFilteredSystemLogs(String startDateStr, String endDateStr, List<String> actionTypes,
                                                  String performedBy, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
@@ -38,7 +37,6 @@ public class SystemLogService {
             endDateTime = LocalDate.parse(endDateStr).atTime(LocalTime.MAX); // 23:59:59.999999
         }
 
-        // Nếu mảng truyền xuống rỗng hoặc chỉ chứa chuỗi trống (do tùy chọn "Tất cả"), chuyển nó về null để Query nhận diện
         if (actionTypes != null && (actionTypes.isEmpty() || (actionTypes.size() == 1 && actionTypes.get(0).isEmpty()))) {
             actionTypes = null;
         }
