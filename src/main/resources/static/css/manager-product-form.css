@@ -1,0 +1,482 @@
+/* =============================================================
+   IECMS WMS — manager-product-form.css
+   Trang: Tạo / Chỉnh sửa Biến thể SKU (Manager)
+   Phụ thuộc: style.css, admin-content.css (CSS custom properties)
+   ============================================================= */
+
+/* =============================================================
+   1. FORM SECTION CARD
+   ============================================================= */
+.form-section-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    margin-bottom: var(--space-6);
+    overflow: hidden;
+}
+
+.form-section-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--border-color);
+    background: #FAFBFC;
+    gap: var(--space-3);
+}
+
+.form-section-card__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.form-section-card__title i {
+    color: var(--primary);
+    font-size: 1rem;
+}
+
+.form-section-card__body {
+    padding: var(--space-6);
+}
+
+/* =============================================================
+   2. COLUMN DIVIDER (Desktop)
+   ============================================================= */
+@media (min-width: 992px) {
+    .col-divider-right {
+        border-right: 1px solid var(--border-color);
+    }
+}
+
+/* =============================================================
+   3. FORM LABEL OVERRIDES
+   ============================================================= */
+.form-label-sm {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-2);
+    display: block;
+}
+
+/* =============================================================
+   4. COLOR SEARCH DROPDOWN
+   ============================================================= */
+.color-search-wrapper {
+    position: relative;
+}
+
+.color-search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1050;
+    width: 100%;
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+.color-search-result-item {
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    transition: background 0.15s ease;
+}
+
+.color-search-result-item:hover {
+    background-color: var(--primary-light);
+    color: var(--primary);
+}
+
+.color-search-results .empty-msg {
+    padding: 10px 16px;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* =============================================================
+   5. SELECTED COLOR TAGS
+   ============================================================= */
+.selected-color-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary);
+    color: #ffffff;
+    border-radius: var(--radius-full);
+    padding: 4px 12px;
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+}
+
+.selected-color-tag .tag-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s ease;
+    background: none;
+    border: none;
+    color: #ffffff;
+    padding: 0;
+    line-height: 1;
+}
+
+.selected-color-tag .tag-remove:hover {
+    opacity: 1;
+}
+
+/* =============================================================
+   6. SIZE GROUP CARD
+   ============================================================= */
+.size-group-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+    background: var(--card-bg);
+}
+
+.size-group-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    cursor: pointer;
+}
+
+.size-group-card__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.size-group-card__label i {
+    color: var(--primary);
+}
+
+.size-group-card__body {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-top: 1px solid var(--border-color);
+}
+
+/* =============================================================
+   7. SIZE CHECKBOXES (btn-check style)
+   ============================================================= */
+.size-checkbox {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    pointer-events: none;
+}
+
+.size-badge-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    padding: 5px 12px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.size-badge-label:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+.size-checkbox:checked + .size-badge-label {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(var(--primary-rgb), 0.35);
+    transform: translateY(-1px);
+}
+
+/* =============================================================
+   8. CUSTOM SIZE TAGS
+   ============================================================= */
+.custom-size-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border: 1px solid rgba(var(--primary-rgb), 0.25);
+    border-radius: var(--radius-full);
+    padding: 4px 10px;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+}
+
+.custom-size-tag .tag-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--primary);
+    opacity: 0.7;
+    background: none;
+    border: none;
+    padding: 0;
+    line-height: 1;
+    transition: opacity 0.15s ease;
+}
+
+.custom-size-tag .tag-remove:hover {
+    opacity: 1;
+}
+
+/* =============================================================
+   9. DEFAULTS PANEL (Right Column)
+   ============================================================= */
+.defaults-panel-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: var(--space-4);
+}
+
+.defaults-info-box {
+    background: var(--primary-light);
+    border: 1px solid rgba(var(--primary-rgb), 0.2);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-xs);
+    color: var(--primary-dark);
+    line-height: 1.5;
+}
+
+.defaults-info-box i {
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+/* =============================================================
+   10. VARIANTS TABLE
+   ============================================================= */
+.variants-table-wrapper {
+    overflow-x: auto;
+}
+
+.variants-table {
+    width: 100%;
+    font-size: var(--font-size-sm);
+    border-collapse: collapse;
+}
+
+.variants-table thead th {
+    background: #F8FAFC;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.variants-table tbody td {
+    padding: 10px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.variants-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.variants-table tbody tr:hover {
+    background-color: rgba(var(--primary-rgb), 0.02);
+}
+
+/* Variant badge in first column */
+.variant-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+/* Input overrides inside table */
+.variants-table .form-control,
+.variants-table .form-select {
+    font-size: var(--font-size-xs);
+    padding: 5px 10px;
+    height: auto;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.variants-table .form-control:focus,
+.variants-table .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.12);
+}
+
+/* =============================================================
+   11. VARIANTS EMPTY STATE
+   ============================================================= */
+.variants-empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    background: #FAFBFC;
+}
+
+.variants-empty-state i {
+    font-size: 2.5rem;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: var(--space-3);
+}
+
+.variants-empty-state p {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: 380px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* =============================================================
+   12. DELETE BUTTON IN TABLE
+   ============================================================= */
+.btn-row-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-row-delete:hover {
+    border-color: var(--danger);
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+/* =============================================================
+   13. FORM ACTION BUTTONS (bottom bar)
+   ============================================================= */
+.form-action-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-5);
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--border-color);
+}
+
+/* =============================================================
+   14. ACTIVE STATUS SWITCH
+   ============================================================= */
+.status-switch-label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.status-switch-label.is-active {
+    color: var(--success);
+}
+
+.status-switch-label.is-locked {
+    color: var(--danger);
+}
+
+/* =============================================================
+   15. CLEAR ALL BUTTON (Bỏ chọn tất cả)
+   ============================================================= */
+.btn-clear-variants {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    padding: 5px 12px;
+    border: 1px solid var(--danger);
+    background: transparent;
+    color: var(--danger);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-clear-variants:hover {
+    background: var(--danger-light);
+}
+
+/* =============================================================
+   16. ANIMATIONS
+   ============================================================= */
+.fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =============================================================
+   17. RESPONSIVE
+   ============================================================= */
+@media (max-width: 767.98px) {
+    .form-section-card__body {
+        padding: var(--space-4);
+    }
+
+    .form-action-bar {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .form-action-bar .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
