@@ -27,6 +27,6 @@ public class SkuListDTO {
 
     /** Tiện ích: trả về text hiển thị tiếng Việt */
     public String getStockStatusLabel() {
-        return "LOW".equals(stockStatus) ? "Cảnh báo tồn thấp" : "An toàn";
+        return "LOW".equals(stockStatus) ? "Dưới định mức" : "An toàn";
     }
 }
