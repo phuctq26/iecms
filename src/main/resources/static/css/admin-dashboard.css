@@ -1,0 +1,362 @@
+/* =============================================================
+   IECMS WMS — Admin Dashboard (admin-dashboard.css)
+   Các component riêng của trang Tổng quan Quản trị:
+     - KPI Cards Grid
+     - Secondary Grid (Role Stats + Recent Logs)
+     - Dashboard Card
+     - Role Progress Bar
+     - Recent Log List
+   Phụ thuộc: style.css (CSS custom properties), admin-content.css
+   ============================================================= */
+
+/* =============================================================
+   1. KPI CARDS GRID
+   ============================================================= */
+.dashboard-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+}
+
+@media (max-width: 1100px) {
+    .dashboard-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Base KPI Card --- */
+.kpi-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5) var(--space-5);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 0.22s ease, transform 0.22s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+.kpi-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+}
+
+/* --- KPI Icon Wrap --- */
+.kpi-card__icon-wrap {
+    width: 54px;
+    height: 54px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.kpi-card:hover .kpi-card__icon-wrap {
+    transform: scale(1.08);
+}
+
+/* --- KPI Body --- */
+.kpi-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.kpi-card__label {
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.kpi-card__value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- KPI Card Color Variants --- */
+/* Total (primary blue) */
+.kpi-card--total::before          { background: var(--primary); }
+.kpi-card--total .kpi-card__icon-wrap {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* Active (success green) */
+.kpi-card--active::before         { background: var(--success); }
+.kpi-card--active .kpi-card__icon-wrap {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+/* Inactive (danger red) */
+.kpi-card--inactive::before       { background: var(--danger); }
+.kpi-card--inactive .kpi-card__icon-wrap {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+/* Today logins (purple / accent) */
+.kpi-card--today::before          { background: #7C3AED; }
+.kpi-card--today .kpi-card__icon-wrap {
+    background: #EDE9FE;
+    color: #7C3AED;
+}
+
+/* =============================================================
+   2. SECONDARY GRID (Role Stats + Recent Logs)
+   ============================================================= */
+.dashboard-secondary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: var(--space-5);
+    align-items: start;
+}
+
+@media (max-width: 960px) {
+    .dashboard-secondary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =============================================================
+   3. DASHBOARD CARD (shared shell)
+   ============================================================= */
+.dashboard-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.dashboard-card__header {
+    display: flex;
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border-color);
+    background: var(--card-bg);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    gap: 0;
+}
+
+.dashboard-card__header i {
+    color: var(--primary);
+}
+
+.dashboard-card__header-link {
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--primary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s ease;
+}
+
+.dashboard-card__header-link:hover {
+    color: var(--primary-dark);
+}
+
+.dashboard-card__body {
+    padding: var(--space-4);
+    background: var(--card-bg);
+}
+
+/* =============================================================
+   4. ROLE TABLE & PROGRESS BAR
+   ============================================================= */
+.dashboard-role-table thead th {
+    background: #F8FAFC;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-color);
+    padding: 10px 14px;
+    white-space: nowrap;
+}
+
+.dashboard-role-table tbody td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    font-size: var(--font-size-sm);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dashboard-role-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dashboard-role-table tbody tr:hover {
+    background: rgba(var(--primary-rgb), 0.03);
+}
+
+/* Progress bar column */
+.role-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 100px;
+}
+
+.role-progress-bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--primary);
+    opacity: 0.75;
+    transition: width 0.4s ease;
+    min-width: 4px;
+}
+
+.role-progress-pct {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    min-width: 36px;
+    text-align: right;
+}
+
+/* =============================================================
+   5. RECENT LOG LIST
+   ============================================================= */
+.recent-log-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.recent-log-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.15s ease;
+}
+
+.recent-log-item:last-child {
+    border-bottom: none;
+}
+
+.recent-log-item:hover {
+    background: rgba(var(--primary-rgb), 0.03);
+}
+
+/* Log icon wrapper */
+.recent-log-icon-wrap {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Icon color variants */
+.rli--login   { background: #EDE9FE; color: #7C3AED; }
+.rli--logout  { background: #F1F5F9; color: var(--text-secondary); }
+.rli--lock    { background: var(--danger-light);  color: var(--danger); }
+.rli--unlock  { background: var(--success-light); color: var(--success); }
+.rli--delete  { background: #FEF2F2; color: #B91C1C; }
+.rli--default { background: var(--primary-light); color: var(--primary); }
+
+/* Log content */
+.recent-log-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.recent-log-actor {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.recent-log-detail {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Log metadata (time + status) */
+.recent-log-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.recent-log-time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* =============================================================
+   6. DASHBOARD EMPTY STATE
+   ============================================================= */
+.dashboard-empty-state {
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--text-muted);
+}
+
+.dashboard-empty-state i {
+    font-size: 2.2rem;
+    margin-bottom: var(--space-3);
+    display: block;
+    opacity: 0.45;
+}
+
+.dashboard-empty-state p {
+    font-size: var(--font-size-sm);
+    margin: 0;
+    color: var(--text-secondary);
+}

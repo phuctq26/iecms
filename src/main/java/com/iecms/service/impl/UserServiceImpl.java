@@ -36,7 +36,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<User> findAll() {
-        return userRepo.findAll();
+        // JOIN FETCH role → chỉ 1 câu SQL, loại bỏ hoàn toàn N+1 query
+        return userRepo.findAllWithRole();
     }
 
     @Override
@@ -51,31 +52,30 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
-    public void deleteById(int id) {
-        userRepo.deleteById(id);
-    }
-
-    @Override
     public long countTotal() {
         return userRepo.count();
     }
 
     @Override
     public long countActive() {
-        return userRepo.findAll().stream().filter(User::isActive).count();
+        return userRepo.countByIsActive(true);
     }
 
     @Override
     public long countInactive() {
-        return userRepo.findAll().stream().filter(u -> !u.isActive()).count();
+        return userRepo.countByIsActive(false);
     }
 
     @Override
     public long countForcePasswordChange() {
-        return userRepo.findAll().stream().filter(User::isForcePasswordChange).count();
+        // DB tự đếm bằng SELECT COUNT, không load entity nào về Java
+        return userRepo.countByForcePasswordChange(true);
     }
 
+    @Override
+    public java.util.List<Object[]> countGroupByRole() {
+        return userRepo.countGroupByRole();
+    }
     private String generateRandomPassword() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
         SecureRandom random = new SecureRandom();
@@ -85,6 +85,7 @@ public class UserServiceImpl implements UserService {
         }
         return sb.toString();
     }
+
     @Override
     @Transactional
     public void updateProfile(String email, ProfileUpdateForm form) {
@@ -121,5 +122,39 @@ public class UserServiceImpl implements UserService {
 
         // [5] Encode & lưu — dirty-checking tự commit trong @Transactional
         user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive, int page, int size) {
+        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
+        return userRepo.findFilteredUsers(keyword, role, isActive, pageable);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        // Kiểm tra xem email đã tồn tại trong DB chưa
+        return userRepo.findByEmail(email).isPresent();
+    }
+
+    @Override
+    @Transactional
+    public void createNewInternalAccount(com.iecms.dto.UserCreate userDTO) {
+        // 1. Tạo entity User mới
+        User user = new User();
+        user.setEmail(userDTO.getEmail());
+
+        // 2. Mã hóa mật khẩu (Business Rule bắt buộc)
+        user.setPasswordHash(passwordEncoder.encode(userDTO.getPassword()));
+        user.setFullName(userDTO.getFullName());
+        user.setPhone(userDTO.getPhone());
+
+        // Gắn Role (Quyền)
+        com.iecms.entity.Role role = new com.iecms.entity.Role();
+        role.setId(userDTO.getRoleId());
+        user.setRole(role);
+        user.setActive(true);
+
+        // 4. Lưu xuống Database
+        userRepo.save(user);
     }
 }

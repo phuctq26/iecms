@@ -30,7 +30,7 @@ public class User {
     @Column(name="phone", length=20)
     private String phone;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
 
