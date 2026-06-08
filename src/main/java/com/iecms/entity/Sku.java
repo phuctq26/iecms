@@ -51,7 +51,7 @@ public class Sku {
     private String imageUrl;
 
     @Column(name = "is_active", nullable = false)
-    private boolean active;
+    private boolean isActive;
 
     @Version
     @Column(name = "version", nullable = false)
