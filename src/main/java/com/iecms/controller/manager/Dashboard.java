@@ -12,6 +12,7 @@ public class Dashboard {
     public String managerPage(Model model) {
         model.addAttribute("activePage", "manager-dashboard");
         model.addAttribute("pageTitle", "Tổng quan Kho & Vận hành");
+
         return "manager/manager_dashboard";
     }
 }

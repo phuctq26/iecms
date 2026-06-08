@@ -2,6 +2,7 @@ package com.iecms.service;
 
 import com.iecms.dto.ChangePasswordForm;
 import com.iecms.dto.ProfileUpdateForm;
+import com.iecms.dto.UserCreate;
 import com.iecms.entity.User;
 
 import java.util.List;
@@ -9,6 +10,9 @@ import java.util.Optional;
 
 public interface UserService {
     void processForgotPassword(String email);
+
+    boolean existsByEmail(String email);
+    void createNewInternalAccount(UserCreate userDTO);
 
     /** Lấy toàn bộ danh sách user */
     List<User> findAll();

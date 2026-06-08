@@ -1,5 +1,6 @@
 package com.iecms.controller.admin;
 
+import com.iecms.dto.UserCreate;
 import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
@@ -7,6 +8,7 @@ import com.iecms.repository.RoleRepository;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.SystemLogService;
 import com.iecms.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -88,7 +90,7 @@ public class UserManager {
     // ============================================================
     // CREATE FORM
     // ============================================================
-    @GetMapping("/users/create")
+    @GetMapping("/users/create-old-backup")
     public String createUserForm(Model model) {
         model.addAttribute("activePage", "admin-users-create");
         model.addAttribute("pageTitle", "Tạo Tài khoản mới");
@@ -105,12 +107,24 @@ public class UserManager {
             ra.addFlashAttribute("errorMessage", "Không tìm thấy tài khoản với ID: " + id);
             return "redirect:/admin/users";
         }
-        model.addAttribute("user", user);
-        model.addAttribute("activePage", "admin-users-list");
-        model.addAttribute("pageTitle", "Chỉnh sửa Tài khoản");
-        return "admin/admin_user_edit";
-    }
 
+
+        com.iecms.dto.UserUpdate userDTO = new com.iecms.dto.UserUpdate();
+        userDTO.setFullName(user.getFullName());
+        userDTO.setEmail(user.getEmail());
+        userDTO.setPhone(user.getPhone());
+        if (user.getRole() != null) {
+            userDTO.setRoleId(user.getRole().getId());
+        }
+
+        // Truyền dữ liệu ra View
+        model.addAttribute("userDTO", userDTO);
+        model.addAttribute("editId", id); // Biến này dùng để báo cho giao diện biết là đang ở chế độ Edit
+        model.addAttribute("roles", roleRepository.findAll()); // Phải truyền list roles ra để đổ vào Select box
+        model.addAttribute("activePage", "admin-users-list");
+
+        return "admin/admin_user_form";
+    }
     // ============================================================
     // TOGGLE STATUS (Khoá / Mở khoá)
     // ============================================================
@@ -147,4 +161,40 @@ public class UserManager {
         return "redirect:/admin/users";
     }
 
+    // ============================================================
+    // CẬP NHẬT TÀI KHOẢN (UPDATE)
+    // ============================================================
+    @PostMapping("/users/{id}/update")
+    public String updateUser(@PathVariable int id,
+                             @Valid @ModelAttribute("userDTO") com.iecms.dto.UserUpdate userDTO,
+                             org.springframework.validation.BindingResult result,
+                             org.springframework.ui.Model model,
+                             RedirectAttributes ra) {
+
+        // Bắt lỗi validate: Trả lại màn hình form kèm lỗi màu đỏ
+        if (result.hasErrors()) {
+            model.addAttribute("editId", id);
+            model.addAttribute("roles", roleRepository.findAll());
+            model.addAttribute("activePage", "admin-users-list");
+            return "admin/admin_user_form";
+        }
+
+        // 1. Tìm tài khoản cũ trong Database
+        User existingUser = userService.findById(id).orElse(null);
+        if (existingUser == null) {
+            ra.addFlashAttribute("errorMessage", "Tài khoản không tồn tại.");
+            return "redirect:/admin/users";
+        }
+
+        // 2. Chỉ cập nhật những trường được phép (Họ tên và SĐT)
+        existingUser.setFullName(userDTO.getFullName());
+        existingUser.setPhone(userDTO.getPhone());
+
+        // 3. Lưu đè lại vào Database
+        userService.save(existingUser);
+
+        // 4. Trả về thông báo thành công và chuyển hướng về danh sách
+        ra.addFlashAttribute("successMessage", "Cập nhật thông tin tài khoản thành công!");
+        return "redirect:/admin/users";
+    }
 }

@@ -76,7 +76,6 @@ public class UserServiceImpl implements UserService {
     public java.util.List<Object[]> countGroupByRole() {
         return userRepo.countGroupByRole();
     }
-
     private String generateRandomPassword() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
         SecureRandom random = new SecureRandom();
@@ -86,6 +85,7 @@ public class UserServiceImpl implements UserService {
         }
         return sb.toString();
     }
+
     @Override
     @Transactional
     public void updateProfile(String email, ProfileUpdateForm form) {
@@ -128,5 +128,33 @@ public class UserServiceImpl implements UserService {
     public org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive, int page, int size) {
         org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
         return userRepo.findFilteredUsers(keyword, role, isActive, pageable);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        // Kiểm tra xem email đã tồn tại trong DB chưa
+        return userRepo.findByEmail(email).isPresent();
+    }
+
+    @Override
+    @Transactional
+    public void createNewInternalAccount(com.iecms.dto.UserCreate userDTO) {
+        // 1. Tạo entity User mới
+        User user = new User();
+        user.setEmail(userDTO.getEmail());
+
+        // 2. Mã hóa mật khẩu (Business Rule bắt buộc)
+        user.setPasswordHash(passwordEncoder.encode(userDTO.getPassword()));
+        user.setFullName(userDTO.getFullName());
+        user.setPhone(userDTO.getPhone());
+
+        // Gắn Role (Quyền)
+        com.iecms.entity.Role role = new com.iecms.entity.Role();
+        role.setId(userDTO.getRoleId());
+        user.setRole(role);
+        user.setActive(true);
+
+        // 4. Lưu xuống Database
+        userRepo.save(user);
     }
 }
