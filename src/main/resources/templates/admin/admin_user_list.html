@@ -210,20 +210,12 @@
 
                                             <!-- Khoá / Mở khoá -->
                                             <button type="button"
-                                                    th:if="${user.email != #authentication.name}"
                                                     class="btn-icon-action btn-lock-toggle"
                                                     th:classappend="${user.isActive} ? 'btn-icon-action--lock' : 'btn-icon-action--unlock'"
                                                     th:title="${user.isActive} ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
                                                     th:data-id="${user.id}"
                                                     th:data-name="${user.fullName}"
                                                     th:data-active="${user.isActive}">
-                                                <i th:class="${user.isActive} ? 'bi bi-lock' : 'bi bi-unlock-fill'"></i>
-                                            </button>
-                                            <button type="button"
-                                                    th:if="${user.email == #authentication.name}"
-                                                    class="btn-icon-action"
-                                                    disabled
-                                                    title="Không thể tự khóa tài khoản của chính mình">
                                                 <i th:class="${user.isActive} ? 'bi bi-lock' : 'bi bi-unlock-fill'"></i>
                                             </button>
 
@@ -238,48 +230,25 @@
             </div>
 
             <!-- Pagination -->
-            <nav aria-label="Page navigation" class="mt-4" th:if="${totalPages != null and totalPages > 0}"
-                 th:with="maxVisiblePages=5,
-                   halfWindow=${maxVisiblePages / 2},
-                   calculatedStart=${currentPage - halfWindow},
-                   calculatedEnd=${currentPage + halfWindow},
-                   startPage=${calculatedStart < 0 ? 0 : (calculatedEnd >= totalPages ? (totalPages - maxVisiblePages < 0 ? 0 : totalPages - maxVisiblePages) : calculatedStart)},
-                   endPage=${calculatedEnd >= totalPages ? totalPages - 1 : (calculatedStart < 0 ? (maxVisiblePages - 1 >= totalPages ? totalPages - 1 : maxVisiblePages - 1) : calculatedEnd)}">
+            <nav th:if="${totalPages != null and totalPages > 1}"
+                 aria-label="Phân trang"
+                 class="mt-2">
                 <ul class="pagination justify-content-end mb-0">
-                    <li class="page-item" th:if="${startPage > 0}">
-                        <a class="page-link"
-                           th:href="@{/admin/users(page=0, keyword=${param.keyword}, role=${param.role}, status=${param.status})}">
-                            <i class="bi bi-chevron-double-left"></i>
-                        </a>
-                    </li>
                     <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                        <a class="page-link"
-                           th:href="@{/admin/users(page=${currentPage - 1}, keyword=${param.keyword}, role=${param.role}, status=${param.status})}">
+                        <a class="page-link" th:href="@{/admin/users(page=${currentPage - 1})}">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                     </li>
-                    <li class="page-item disabled" th:if="${startPage > 0}">
-                        <span class="page-link">...</span>
-                    </li>
-                    <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
-                        th:classappend="${currentPage == i} ? 'active'">
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:classappend="${i == currentPage} ? 'active'">
                         <a class="page-link"
-                           th:href="@{/admin/users(page=${i}, keyword=${param.keyword}, role=${param.role}, status=${param.status})}"
+                           th:href="@{/admin/users(page=${i})}"
                            th:text="${i + 1}">1</a>
                     </li>
-                    <li class="page-item disabled" th:if="${endPage < totalPages - 1}">
-                        <span class="page-link">...</span>
-                    </li>
                     <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
-                        <a class="page-link"
-                           th:href="@{/admin/users(page=${currentPage + 1}, keyword=${param.keyword}, role=${param.role}, status=${param.status})}">
+                        <a class="page-link" th:href="@{/admin/users(page=${currentPage + 1})}">
                             <i class="bi bi-chevron-right"></i>
-                        </a>
-                    </li>
-                    <li class="page-item" th:if="${endPage < totalPages - 1}">
-                        <a class="page-link"
-                           th:href="@{/admin/users(page=${totalPages - 1}, keyword=${param.keyword}, role=${param.role}, status=${param.status})}">
-                            <i class="bi bi-chevron-double-right"></i>
                         </a>
                     </li>
                 </ul>
@@ -322,6 +291,8 @@
         </div>
     </div>
 </div>
+
+
 <script th:src="@{/js/admin-user-list.js}"></script>
 
 </body>
