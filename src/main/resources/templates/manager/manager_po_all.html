@@ -127,14 +127,11 @@
                                     </td>
 
                                     <td class="text-center">
-                                        <span th:if="${po.status.name() == 'PENDING'}"
-                                              class="badge bg-warning text-dark">PENDING</span>
+                                        <span th:if="${po.status.name() == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
                                         <span th:if="${po.status.name() == 'APPROVED'}" class="badge bg-primary">APPROVED</span>
-                                        <span th:if="${po.status.name() == 'RECEIVING'}"
-                                              class="badge bg-info text-dark">RECEIVING</span>
+                                        <span th:if="${po.status.name() == 'RECEIVING'}" class="badge bg-info text-dark">RECEIVING</span>
                                         <span th:if="${po.status.name() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
-                                        <span th:if="${po.status.name() == 'REJECTED'}"
-                                              class="badge bg-danger">REJECTED</span>
+                                        <span th:if="${po.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
                                     </td>
 
                                     <td>
@@ -148,12 +145,21 @@
                                     </td>
 
                                     <td style="font-size: 0.85rem; padding-right: 20px;">
+                                        <div th:if="${po.status.name() == 'PENDING'}" class="text-warning">
+                                            <i class="fa-solid fa-circle-exclamation me-1"></i> Đang chờ phê duyệt
+                                        </div>
+                                        <div th:if="${po.status.name() == 'APPROVED'}" class="text-primary">
+                                            <i class="fa-solid fa-circle-check me-1"></i> Đã được chấp thuận
+                                        </div>
+                                        <div th:if="${po.status.name() == 'RECEIVING'}" class="text-primary">
+                                            <i class="fa-solid fa-hourglass-start me-1"></i> Đang vận chuyển / Sẵn sàng nhận hàng
+                                        </div>
+                                        <div th:if="${po.status.name() == 'COMPLETED'}" class="text-success">
+                                            <i class="fa-solid fa-circle-check me-1"></i> Đã nhận hàng thành công
+                                        </div>
                                         <div th:if="${po.status.name() == 'REJECTED'}" class="text-danger">
                                             <i class="fa-solid fa-circle-xmark me-1"></i> Lý do: <span
                                                 th:text="${po.rejectReason}">...</span>
-                                        </div>
-                                        <div th:if="${po.status.name() != 'REJECTED'}" class="text-muted">
-                                            <i class="fa-solid fa-circle-info me-1"></i> Hệ thống đã ghi nhận đơn
                                         </div>
 
                                         <div class="d-none po-metadata"
