@@ -1,0 +1,50 @@
+/* ── Bảng: Thumbnail ảnh SKU ── */
+.sku-img-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: var(--content-bg);
+    box-shadow: var(--shadow-sm);
+    font-size: 1.1rem;
+}
+
+/* ── Bảng: Badge biến thể (Size / Color) ── */
+.sku-variant-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    background-color: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin-right: 3px;
+}
+
+/* ── Bảng: Chiều rộng cột ── */
+.sku-col-stock     { width: 130px; }
+.sku-col-threshold { width: 140px; }
+.sku-col-action    { width: 150px; }
+
+/* ── Bảng: Icon action ── */
+.sku-action-icon { font-size: 1rem; }
+
+/* ── Trạng thái rỗng ── */
+.sku-empty-icon { font-size: 2.5rem; opacity: 0.4; }
+
+/* ── Modal toggle trạng thái ── */
+.sku-modal-sm   { max-width: 420px; }
+.sku-modal-content {
+    border-radius: var(--radius-lg);
+    border: none;
+    box-shadow: var(--shadow-lg);
+}
+.sku-modal-icon-bg {
+    width: 56px;
+    height: 56px;
+}
+.sku-modal-icon { font-size: 1.8rem; }
+.sku-modal-text { font-size: 0.85rem; }
