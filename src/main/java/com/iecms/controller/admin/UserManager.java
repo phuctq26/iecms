@@ -1,6 +1,5 @@
 package com.iecms.controller.admin;
 
-import com.iecms.dto.UserCreate;
 import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
@@ -12,12 +11,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.util.List;
 
 @Controller
 @RequestMapping("/admin")
