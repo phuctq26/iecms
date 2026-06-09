@@ -1,0 +1,57 @@
+package com.iecms.controller.manager;
+
+import com.iecms.entity.PurchaseOrder;
+import com.iecms.service.POService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
+
+@Controller("manager_purchase-orders")
+@RequestMapping("/manager/purchase-orders")
+@RequiredArgsConstructor
+public class POList {
+
+    private final POService poService;
+    private static final int PAGE_SIZE = 10;
+
+    @GetMapping
+    public String showPOList(Model model, @RequestParam(defaultValue = "0") int page) {
+        model.addAttribute("pageTitle", "Tất cả Purchase Orders");
+
+        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersPaged(page, PAGE_SIZE);
+
+        model.addAttribute("purchaseOrders", poPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", poPage.getTotalPages());
+        model.addAttribute("totalItems", poPage.getTotalElements());
+
+        return "manager/manager_po_all";
+    }
+
+    @GetMapping("/search")
+    public String filterPO(Model model,
+                           @RequestParam(defaultValue = "0") int page,
+                           @RequestParam(required = false) String searchQuery,
+                           @RequestParam(required = false) String statusFilter) {
+
+        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(searchQuery, statusFilter, page, PAGE_SIZE);
+
+        model.addAttribute("pageTitle", "Kết quả lọc Purchase Orders");
+        model.addAttribute("purchaseOrders", poPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", poPage.getTotalPages());
+        model.addAttribute("totalItems", poPage.getTotalElements());
+
+        model.addAttribute("searchQuery", searchQuery);
+        model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("isFiltered", true);
+
+        return "manager/manager_po_all";
+    }
+}

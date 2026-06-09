@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/manager")
 public class Dashboard {
     @GetMapping("dashboard")
-    public String managerPage(Model model) {
+    public String showDashboard(Model model) {
         model.addAttribute("activePage", "manager-dashboard");
         model.addAttribute("pageTitle", "Tổng quan Kho & Vận hành");
 
