@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -40,5 +41,23 @@ public class ManagerProductController {
         model.addAttribute("pageTitle", "Danh sách Sản phẩm");
 
         return "manager/manager_products";
+    }
+
+    @PostMapping("/products/toggle-status")
+    public String toggleProductStatus(@RequestParam("productId") Integer productId) {
+
+        // 1. Lấy sản phẩm từ Database ra (giả định service của bạn có hàm findById)
+        Product product = productService.findById(productId);
+
+        if (product != null) {
+            // 2. Đảo ngược trạng thái hiện tại: (đang true thì thành false, đang false thì thành true)
+            product.setActive(!product.isActive());
+
+            // 3. Lưu bản ghi mới xuống Database
+            productService.save(product);
+        }
+
+        // 4. Redirect để load lại giao diện danh sách sản phẩm ngay lập tức
+        return "redirect:/manager/products";
     }
 }
