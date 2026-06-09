@@ -1,5 +1,6 @@
 package com.iecms.controller.manager;
 
+import com.iecms.dto.SkuDetailDTO;
 import com.iecms.dto.SkuListDTO;
 import com.iecms.entity.StorageZone;
 import com.iecms.repository.StorageZoneRepository;
@@ -44,6 +45,26 @@ public class ManagerSkuController {
         model.addAttribute("activePage", "manager-skus-list");
         model.addAttribute("pageTitle", "Quản lý Biến thể SKU");
         return "manager/sku-list";
+    }
+
+    @GetMapping("/{id}")
+    public String skuDetail(@PathVariable int id, Model model) {
+        try {
+            // 1. Gọi Service lấy DTO
+            SkuDetailDTO sku = skuService.getSkuDetail(id);
+
+            // 2. Truyền DTO sang giao diện Thymeleaf
+            model.addAttribute("sku", sku);
+
+            // 3. Thiết lập thông số điều hướng sidebar và tiêu đề
+            model.addAttribute("activePage", "manager-skus-list");
+            model.addAttribute("pageTitle", "Chi tiết SKU — " + sku.getCode());
+
+            return "manager/sku-detail";
+        } catch (EntityNotFoundException e) {
+            // Nếu không có ID tương ứng, tự động redirect về trang danh sách
+            return "redirect:/manager/skus";
+        }
     }
 
 

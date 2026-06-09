@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface SkuRepository extends JpaRepository<Sku, Integer> {
@@ -39,5 +40,13 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                                @Param("zoneId") Integer zoneId,
                                @Param("stockStatus") String stockStatus,
                                Pageable pageable);
+
+    @Query("SELECT s FROM Sku s " +
+            "JOIN FETCH s.product p " +
+            "JOIN FETCH s.size sz " +
+            "JOIN FETCH s.color c " +
+            "LEFT JOIN FETCH s.storageZone z " +
+            "WHERE s.id = :id")
+    Optional<Sku> findByIdWithRelations(@Param("id") int id);
 
 }
