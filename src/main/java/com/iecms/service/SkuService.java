@@ -29,13 +29,14 @@ public class SkuService {
         private final SalesOrderItemRepository salesOrderItemRepository;
         private final PurchaseOrderItemRepository purchaseOrderItemRepository;
 
-        public Page<SkuListDTO> findSkusFiltered(String keyword, Integer zoneId, String stockStatus,
+        public Page<SkuListDTO> findSkusFiltered(String keyword, Integer zoneId, String stockStatus, Boolean active,
                         Pageable pageable) {
                 // 1. Lấy trang thực thể SKU từ DB kèm các bộ lọc
                 Page<Sku> skuPage = skuRepository.findSkusFiltered(
                                 (keyword != null && keyword.isBlank()) ? null : keyword,
                                 zoneId,
                                 (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus,
+                                active,
                                 pageable);
                 // 2. Chuyển đổi Page<Sku> sang Page<SkuListDTO>
                 return skuPage.map(sku -> mapToListDTO(sku));
@@ -93,6 +94,14 @@ public class SkuService {
                                 })
                                 .collect(Collectors.toList());
 
+            // Sắp xếp giảm dần theo tỷ lệ chấp nhận, nếu bằng nhau thì theo tổng kỳ vọng
+            suppliers.sort((s1, s2) -> {
+                int cmp = Double.compare(s2.getAcceptanceRate(), s1.getAcceptanceRate());
+                if (cmp != 0) {
+                    return cmp;
+                }
+                return Long.compare(s2.getTotalExpected(), s1.getTotalExpected());
+            });
                 // 4. Nhật ký kho gần đây (top 5)
                 List<SkuDetailDTO.InventoryLogInfo> logs = inventoryLogRepository.findTop5BySkuId(skuId)
                                 .stream()
