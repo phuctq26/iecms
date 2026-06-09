@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Dashboard</title>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-panel">
+        <!-- Header -->
+        <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
+        <!-- Content Area -->
+        <main class="content-area fade-in">
+
+
+            <div class="page-breadcrumb animate__animated animate__fadeIn">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}"><i
+                                class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
+                        <li class="breadcrumb-item">Đơn Nhập Kho</li>
+                        <li class="breadcrumb-item active" aria-current="page">Tất cả PO</li>
+                    </ol>
+                </nav>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="page-title"><i class="fa-solid fa-list-check me-2 text-primary"></i> Nhật ký Đơn đặt hàng
+                        Nhập Kho (PO)</h1>
+                    <a href="manager-po-pending.html" class="btn btn-warning text-dark fw-semibold"
+                       style="border-radius: 8px;">
+                        <i class="fa-solid fa-stamp me-1"></i> Đến Trang Duyệt PO
+                    </a>
+                </div>
+            </div>
+
+
+            <div class="content-body">
+
+
+                <div class="card mb-4 shadow-sm slide-up" style="border-radius: 12px; border: none;">
+                    <div class="card-body p-4">
+                        <form id="poSearchForm" method="GET" th:action="@{/manager/purchase-orders/search}" class="row g-3 align-items-end">
+                            <div class="col-12 col-md-5">
+                                <label for="searchQuery" class="form-label fw-600">Tìm kiếm đơn hàng</label>
+                                <div class="input-group">
+            <span class="input-group-text bg-transparent border-end-0 text-muted">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+                                    <input type="text" name="searchQuery" th:value="${searchQuery}" class="form-control border-start-0" id="searchQuery" placeholder="Nhập mã PO hoặc tên nhà cung cấp..." style="border-radius: 0 8px 8px 0;">
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-8 col-md-4">
+                                <label for="statusFilter" class="form-label fw-600">Trạng thái đơn hàng</label>
+                                <select class="form-select" name="statusFilter" id="statusFilter" style="border-radius: 8px;">
+                                    <option value="">Tất cả trạng thái</option>
+                                    <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">PENDING (Chờ duyệt)</option>
+                                    <option value="APPROVED" th:selected="${statusFilter == 'APPROVED'}">APPROVED (Sẵn sàng nhận)</option>
+                                    <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị từ chối)</option>
+                                    <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED (Hoàn thành nhập kho)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-sm-4 col-md-3 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-grow-1" id="btnFilter" style="background-color: #0066B3; border: none; border-radius: 8px;">
+                                    <i class="fa-solid fa-filter me-1"></i> Lọc dữ liệu
+                                </button>
+                                <a th:href="@{/manager/purchase-orders}" class="btn btn-light border" id="btnResetFilter" style="border-radius: 8px; line-height: 24px;">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+
+                <div class="card shadow-sm border-0 slide-up" style="border-radius: 12px; overflow: hidden;">
+                    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+                <span class="fw-bold text-dark m-0" style="font-size: 1.1rem;">
+                    <i class="fa-solid fa-database text-primary me-2"></i> Toàn bộ lịch sử PO đầu vào
+                </span>
+                        <span class="text-muted" style="font-size: 0.85rem;">Dữ liệu read-only dành cho Manager</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="poTable">
+                                <thead class="table-light">
+                                <tr>
+                                    <th style="width: 140px; padding-left: 20px;">Mã đơn PO</th>
+                                    <th>Nhà cung cấp</th>
+                                    <th>Người tạo đơn</th>
+                                    <th>Ngày tạo đơn</th>
+                                    <th class="text-center" style="width: 120px;">Trạng thái</th>
+                                    <th class="text-center" style="width: 180px;">Thao tác</th>
+                                    <th style="width: 250px; padding-right: 20px;">Kết quả / Ghi chú</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="po : ${purchaseOrders}"
+                                    th:data-status="${po.status}"
+                                    th:data-search="${po.code + ' ' + po.supplier.name}"
+                                    class="po-row">
+
+                                    <td style="padding-left: 20px;">
+                                        <a href="#" class="po-code-link"
+                                           data-bs-toggle="modal" data-bs-target="#poDetailsModal"
+                                           style="text-decoration: none; color: #0066B3; font-weight: bold;"
+                                           th:text="${po.code}">PO-2026-0001</a>
+                                    </td>
+
+                                    <td>
+                                        <div class="fw-semibold text-dark" th:text="${po.supplier.name}">Xưởng dệt kim
+                                            Phong Phú
+                                        </div>
+                                        <small class="text-muted" th:text="'ID: ' + ${po.supplier.id}">SUP-001</small>
+                                    </td>
+
+                                    <td th:text="${po.createdBy.email}">coordinator</td>
+
+                                    <td th:text="${#temporals.format(po.createdAt, 'dd/MM/yyyy HH:mm')}">18/05/2026
+                                        10:15
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span th:if="${po.status.name() == 'PENDING'}"
+                                              class="badge bg-warning text-dark">PENDING</span>
+                                        <span th:if="${po.status.name() == 'APPROVED'}" class="badge bg-primary">APPROVED</span>
+                                        <span th:if="${po.status.name() == 'RECEIVING'}"
+                                              class="badge bg-info text-dark">RECEIVING</span>
+                                        <span th:if="${po.status.name() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
+                                        <span th:if="${po.status.name() == 'REJECTED'}"
+                                              class="badge bg-danger">REJECTED</span>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex flex-column gap-1 align-items-stretch">
+                                            <button type="button" class="btn btn-sm btn-outline-primary btn-view-po"
+                                                    data-bs-toggle="modal" data-bs-target="#poDetailsModal"
+                                                    style="border-radius: 6px; padding: 2px 8px; font-size: 0.8rem;">
+                                                <i class="fa-solid fa-eye me-1"></i> Xem chi tiết
+                                            </button>
+                                        </div>
+                                    </td>
+
+                                    <td style="font-size: 0.85rem; padding-right: 20px;">
+                                        <div th:if="${po.status.name() == 'REJECTED'}" class="text-danger">
+                                            <i class="fa-solid fa-circle-xmark me-1"></i> Lý do: <span
+                                                th:text="${po.rejectReason}">...</span>
+                                        </div>
+                                        <div th:if="${po.status.name() != 'REJECTED'}" class="text-muted">
+                                            <i class="fa-solid fa-circle-info me-1"></i> Hệ thống đã ghi nhận đơn
+                                        </div>
+
+                                        <div class="d-none po-metadata"
+                                             th:data-code="${po.code}"
+                                             th:data-supplier-name="${po.supplier.name}"
+                                             th:data-created-date="${#temporals.format(po.createdAt, 'dd/MM/yyyy HH:mm')}"
+                                             th:data-status="${po.status}"
+                                             th:data-reject-reason="${po.rejectReason}">
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <nav aria-label="Page navigation" class="mt-4 slide-up delay-1s" th:if="${totalPages > 0}"
+                     th:with="maxVisiblePages=5,
+       halfWindow=${maxVisiblePages / 2},
+       calculatedStart=${currentPage - halfWindow},
+       calculatedEnd=${currentPage + halfWindow},
+       startPage=${calculatedStart < 0 ? 0 : (calculatedEnd >= totalPages ? (totalPages - maxVisiblePages < 0 ? 0 : totalPages - maxVisiblePages) : calculatedStart)},
+       endPage=${calculatedEnd >= totalPages ? totalPages - 1 : (calculatedStart < 0 ? (maxVisiblePages - 1 >= totalPages ? totalPages - 1 : maxVisiblePages - 1) : calculatedEnd)}">
+
+                    <ul class="pagination justify-content-end mb-0">
+
+                        <li class="page-item" th:if="${startPage > 0}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=0, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=0)}">
+                                <i class="fa-solid fa-angles-left"></i>
+                            </a>
+                        </li>
+
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link" th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${currentPage - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=${currentPage - 1})}">
+                                <i class="fa-solid fa-angle-left"></i>
+                            </a>
+                        </li>
+
+                        <li class="page-item disabled" th:if="${startPage > 0}">
+                            <span class="page-link">...</span>
+                        </li>
+
+                        <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}" th:classappend="${currentPage == i} ? 'active'">
+                            <a class="page-link"
+                               th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${i}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=${i})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+
+                        <li class="page-item disabled" th:if="${endPage < totalPages - 1}">
+                            <span class="page-link">...</span>
+                        </li>
+
+                        <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                            <a class="page-link" th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${currentPage + 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=${currentPage + 1})}">
+                                <i class="fa-solid fa-angle-right"></i>
+                            </a>
+                        </li>
+
+                        <li class="page-item" th:if="${endPage < totalPages - 1}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${totalPages - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=${totalPages - 1})}">
+                                <i class="fa-solid fa-angles-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+
+                <div class="modal fade" id="poDetailsModal" tabindex="-1" aria-labelledby="poDetailsModalLabel"
+                     aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content"
+                             style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                            <div class="modal-header bg-light py-3 border-bottom">
+                                <h5 class="modal-title fw-bold text-dark" id="poDetailsModalLabel">
+                                    <i class="fa-solid fa-file-invoice text-primary me-2"></i> Chi tiết Đơn nhập kho
+                                    <span id="modalPoCode" class="text-primary"></span>
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="row g-3 mb-4">
+                                    <div class="col-12 col-md-6">
+                                        <div class="text-muted small">Nhà cung cấp</div>
+                                        <div class="fw-bold text-dark fs-6" id="modalPoSupplier"></div>
+                                        <span class="badge bg-light text-secondary border font-monospace mt-1"
+                                              id="modalPoSupplierCode"></span>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="text-muted small">Ngày tạo đơn</div>
+                                        <div class="fw-semibold text-dark" id="modalPoDate"></div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="text-muted small">Trạng thái</div>
+                                        <div>
+                                            <span class="badge-status" id="modalPoStatus"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="alert alert-danger border-0 mb-4" id="modalPoRejectAlert"
+                                     style="display: none; background: rgba(254, 226, 226, 0.8); border-radius: 8px;">
+                                    <strong class="text-danger"><i class="fa-solid fa-circle-xmark me-1"></i> Lý do từ
+                                        chối:</strong>
+                                    <div class="text-danger mt-1 text-wrap" id="modalPoRejectReason"
+                                         style="line-height: 1.4;"></div>
+                                </div>
+
+                                <h6 class="fw-bold text-dark mb-3"><i
+                                        class="fa-solid fa-boxes-stacked me-2 text-primary"></i> Danh sách mặt hàng đặt
+                                </h6>
+                                <div class="table-responsive border rounded mb-3"
+                                     style="border-radius: 8px; overflow: hidden;">
+                                    <table class="table align-middle mb-0">
+                                        <thead class="table-light">
+                                        <tr>
+                                            <th>Sản phẩm / Biến thể</th>
+                                            <th>Mã SKU</th>
+                                            <th class="text-center" style="width: 120px;">Số lượng đặt</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="modalPoItemsBody">
+
+                                        </tbody>
+                                    </table>
+                                </div>
+
+
+                                <div class="card bg-light border-0 p-3 mt-3" id="modalPoReceiptSummary"
+                                     style="display: none; border-radius: 8px;">
+                                    <h6 class="fw-bold text-success mb-2"><i
+                                            class="fa-solid fa-truck-ramp-box me-2"></i> Kết quả thực tế nhận hàng</h6>
+                                    <div class="row text-center g-2 mt-1">
+                                        <div class="col-6 col-sm-4 text-start">
+                                            <div class="text-muted small">Thực nhận</div>
+                                            <div class="fw-bold text-success fs-5" id="modalPoActualQty">0</div>
+                                        </div>
+                                        <div class="col-6 col-sm-4 text-start">
+                                            <div class="text-muted small">Lỗi hỏng</div>
+                                            <div class="fw-bold text-danger fs-5" id="modalPoDefectiveQty">0</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-top bg-light">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                                        style="border-radius: 8px;">Đóng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel"
+                     aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="border-radius: 12px; border: none; overflow: hidden;">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title fw-bold" id="rejectModalLabel">
+                                    <i class="fa-solid fa-comment-slash me-2"></i> Từ chối đơn đặt hàng PO
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                            </div>
+                            <form method="POST" id="rejectPoForm" action="#">
+                                <div class="modal-body p-4">
+
+                                    <input type="hidden" name="poCode" id="rejectModalPoCode" value="">
+
+
+                                    <div class="alert alert-warning border-0"
+                                         style="background-color: rgba(254, 243, 199, 0.5); color: #92400e; border-radius: 8px;">
+                                        <i class="fa-solid fa-circle-exclamation me-2"></i>
+                                        Để đảm bảo tính minh bạch khi ghi nhận nhật ký hệ thống (Audit Log), vui lòng
+                                        nhập lý do từ chối.
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="rejectReasonInput" class="form-label fw-bold text-dark">Lý do từ
+                                            chối nhập kho:</label>
+                                        <textarea class="form-control border-secondary-subtle" id="rejectReasonInput"
+                                                  name="reason" rows="4"
+                                                  placeholder="Ví dụ: Số lượng hàng đặt vượt định mức tiêu thụ hoặc nhà cung cấp tăng giá đột xuất..."
+                                                  style="border-radius: 8px;"></textarea>
+                                        <div class="form-text text-muted mt-2 d-flex justify-content-between">
+                                            <span>Vui lòng điền lý do từ chối.</span>
+                                            <span id="charCountSpan"
+                                                  class="fw-semibold text-danger">Đang để trống</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer bg-light border-top">
+                                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"
+                                            style="border-radius: 8px;">Đóng
+                                    </button>
+                                    <button type="submit" class="btn btn-danger px-4" id="confirmRejectBtn"
+                                            style="border-radius: 8px;">
+                                        <i class="fa-solid fa-ban me-1"></i> Xác nhận Từ chối
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -816,14 +816,29 @@
     flex-shrink: 0;
 }
 
-/* Màu xanh lá cho Trạng thái Hoàn thành / An toàn / Đang hoạt động */
+/* Status Variants */
+.badge-pending,
+.badge-warning    { background: var(--warning-light); color: #B45309; }
+.badge-pending::before,
+.badge-warning::before { background: var(--warning); }
+
+.badge-approved   { background: var(--primary-light); color: var(--primary); }
+.badge-approved::before { background: var(--primary); }
+
+.badge-picking,
+.badge-in-progress { background: var(--info-light); color: #0284C7; }
+.badge-picking::before,
+.badge-in-progress::before { background: var(--info); }
+
 .badge-completed  { background: var(--success-light); color: #15803D; }
 .badge-completed::before { background: var(--success); }
 
-/* Màu đỏ cho Trạng thái Từ chối / Hủy bỏ / Dưới định mức / Ngừng hoạt động */
 .badge-rejected,
 .badge-exception,
 .badge-cancelled  { background: var(--danger-light); color: #DC2626; }
 .badge-rejected::before,
 .badge-exception::before,
 .badge-cancelled::before { background: var(--danger); }
+
+.badge-counted    { background: #F3E8FF; color: #7C3AED; }
+.badge-counted::before { background: #7C3AED; }
