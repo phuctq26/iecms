@@ -794,3 +794,51 @@
         display: none;
     }
 }
+/* =============================================================
+   11. STATUS BADGES
+   ============================================================= */
+.badge-status {
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+/* Status Variants */
+.badge-pending,
+.badge-warning    { background: var(--warning-light); color: #B45309; }
+.badge-pending::before,
+.badge-warning::before { background: var(--warning); }
+
+.badge-approved   { background: var(--primary-light); color: var(--primary); }
+.badge-approved::before { background: var(--primary); }
+
+.badge-picking,
+.badge-in-progress { background: var(--info-light); color: #0284C7; }
+.badge-picking::before,
+.badge-in-progress::before { background: var(--info); }
+
+.badge-completed  { background: var(--success-light); color: #15803D; }
+.badge-completed::before { background: var(--success); }
+
+.badge-rejected,
+.badge-exception,
+.badge-cancelled  { background: var(--danger-light); color: #DC2626; }
+.badge-rejected::before,
+.badge-exception::before,
+.badge-cancelled::before { background: var(--danger); }
+
+.badge-counted    { background: #F3E8FF; color: #7C3AED; }
+.badge-counted::before { background: #7C3AED; }

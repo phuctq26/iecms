@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"  lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title th:text="'IECMS — ' + ${pageTitle}">IECMS — Danh sách SKU</title>
+    <meta name="description" content="Danh sách quản lý biến thể SKU trong kho hàng IECMS">
+    <meta name="robots" content="noindex, nofollow">
+    <link th:href="@{/css/sku.css}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-wrapper" id="appWrapper">
+
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+
+        <!-- Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-panel">
+
+            <!-- Header -->
+            <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
+            <!-- Content -->
+            <main class="content-area fade-in">
+
+                <!-- Breadcrumb & Page Title -->
+                <div class="page-breadcrumb">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a th:href="@{/manager/dashboard}">Tổng quan</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Danh sách Biến thể SKU</li>
+                        </ol>
+                    </nav>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h1 class="page-title">Quản lý Biến thể SKU</h1>
+                        <a th:href="@{/manager/skus/create}" class="btn btn-primary shadow-sm" style="color: white;">
+                            <i class="bi bi-plus-lg me-1"></i> Thêm Biến thể SKU
+                        </a>
+                    </div>
+                </div>
+
+                <div class="content-body">
+                    <!-- Success Message Alert -->
+                    <div th:if="${successMessage}"
+                        class="alert alert-success alert-dismissible fade show mb-4 shadow-sm" role="alert"
+                        style="border-radius: 8px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 1.2rem;"></i>
+                            <span th:text="${successMessage}">Thao tác thành công</span>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Error Message Alert -->
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm"
+                        role="alert" style="border-radius: 8px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 1.2rem;"></i>
+                            <span th:text="${errorMessage}">Thao tác thất bại</span>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <!-- ── Bộ lọc tìm kiếm ── -->
+                    <div class="card mb-4 slide-up">
+                        <div class="card-body">
+                            <form method="GET" th:action="@{/manager/skus}" class="row g-3 align-items-end">
+
+                                <!-- Tìm kiếm theo mã SKU / tên sản phẩm -->
+                                <div class="col-12 col-md-4">
+                                    <label for="searchQuery" class="form-label">Tìm kiếm SKU / Sản phẩm</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                            <i class="bi bi-search"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-start-0" id="searchQuery"
+                                            name="query" placeholder="Nhập mã SKU hoặc tên sản phẩm..."
+                                            th:value="${query}">
+                                    </div>
+                                </div>
+
+                                <!-- Lọc theo trạng thái tồn kho -->
+                                <div class="col-12 col-sm-6 col-md-3">
+                                    <label for="stockStatus" class="form-label">Trạng thái tồn kho</label>
+                                    <select class="form-select" id="stockStatus" name="stockStatus">
+                                        <option value="" th:selected="${selectedStockStatus == ''}">Tất cả trạng thái
+                                        </option>
+                                        <option value="SAFE" th:selected="${selectedStockStatus == 'SAFE'}">Tồn kho an
+                                            toàn</option>
+                                        <option value="LOW" th:selected="${selectedStockStatus == 'LOW'}">Dưới ngưỡng
+                                            tối thiểu</option>
+                                    </select>
+                                </div>
+
+                                <!-- Lọc theo phân khu -->
+                                <div class="col-12 col-sm-6 col-md-3">
+                                    <label for="zoneFilter" class="form-label">Phân khu lưu kho</label>
+                                    <select class="form-select" id="zoneFilter" name="zone">
+                                        <option value="" th:selected="${selectedZone == null}">Tất cả phân khu</option>
+                                        <option th:each="z : ${zones}" th:value="${z.id}" th:text="${z.name}"
+                                            th:selected="${selectedZone != null and selectedZone == z.id}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Nút Lọc -->
+                                <div class="col-12 col-md-2 d-grid">
+                                    <button type="submit" class="btn btn-light text-primary border-primary">
+                                        <i class="bi bi-funnel-fill"></i> Lọc dữ liệu
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- ── Bảng danh sách SKU ── -->
+                    <div class="card table-card slide-up">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle text-nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>Mã SKU</th>
+                                            <th>Ảnh</th>
+                                            <th>Sản phẩm cha</th>
+                                            <th>Thuộc tính biến thể</th>
+                                            <th class="text-end sku-col-stock">Tồn thực tế</th>
+                                            <th class="text-end sku-col-threshold">Ngưỡng tối thiểu</th>
+                                            <th>Phân khu</th>
+                                            <th>Trạng thái tồn kho</th>
+                                            <th>Trạng thái hoạt động</th>
+                                            <th class="text-center sku-col-action">Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        <!-- Trường hợp không có dữ liệu -->
+                                        <tr th:if="${skuPage.totalElements == 0}">
+                                            <td colspan="10" class="text-center text-muted py-5">
+                                                <i class="bi bi-inbox sku-empty-icon d-block mb-2"></i>
+                                                Không tìm thấy biến thể SKU nào phù hợp với bộ lọc.
+                                            </td>
+                                        </tr>
+
+                                        <!-- Danh sách SKU -->
+                                        <!--                                <tr th:each="sku : ${skuPage.content}">-->
+                                        <tr th:each="sku : ${skuPage.content}" class="position-relative">
+
+                                            <!-- Mã SKU -->
+                                            <td class="fw-700">
+                                                <!--                                        <a th:href="@{/manager/skus/{id}(id=${sku.id})}" class="text-primary"-->
+                                                <!--                                           th:text="${sku.code}">SKU-001</a>-->
+                                                <a th:href="@{/manager/skus/{id}(id=${sku.id})}"
+                                                    class="text-primary stretched-link"
+                                                    th:text="${sku.code}">SKU-001</a>
+                                            </td>
+
+                                            <!-- Ảnh SKU -->
+                                            <td>
+                                                <div class="sku-img-placeholder overflow-hidden" style="padding: 0;">
+                                                    <img th:if="${sku.imageUrl != null and !sku.imageUrl.isEmpty()}"
+                                                        th:src="${sku.imageUrl}" alt="SKU Image"
+                                                        style="width: 100%; height: 100%; object-fit: contain;" />
+                                                    <i th:unless="${sku.imageUrl != null and !sku.imageUrl.isEmpty()}"
+                                                        class="bi bi-box text-primary"></i>
+                                                </div>
+                                            </td>
+
+                                            <!-- Sản phẩm cha -->
+                                            <td>
+                                                <div class="fw-600 text-dark" th:text="${sku.productName}">Tên sản phẩm
+                                                </div>
+                                                <small class="text-muted" th:text="${sku.productCode}">PROD-001</small>
+                                            </td>
+
+                                            <!-- Thuộc tính biến thể (Size + Color) -->
+                                            <td>
+                                                <span class="sku-variant-badge"
+                                                    th:text="'Size: ' + ${sku.sizeName}">Size: M</span>
+                                                <span class="sku-variant-badge"
+                                                    th:text="'Màu: ' + ${sku.colorName}">Màu: Trắng</span>
+                                            </td>
+
+                                            <!-- Tồn thực tế -->
+                                            <td class="text-end fw-700"
+                                                th:classappend="${sku.stockStatus == 'LOW'} ? 'text-danger' : 'text-success'"
+                                                th:text="${#numbers.formatInteger(sku.stockQuantity, 1, 'COMMA')}">0
+                                            </td>
+
+                                            <!-- Ngưỡng tối thiểu -->
+                                            <td class="text-end text-secondary"
+                                                th:text="${#numbers.formatInteger(sku.minimumThreshold, 1, 'COMMA')}">0
+                                            </td>
+
+                                            <!-- Phân khu -->
+                                            <td th:text="${sku.zoneName}">Khu A</td>
+
+                                            <!-- Trạng thái tồn kho -->
+                                            <td>
+                                                <span th:if="${sku.stockStatus == 'SAFE'}"
+                                                    class="badge-status badge-completed"
+                                                    th:text="${sku.stockStatusLabel}">An toàn</span>
+                                                <span th:if="${sku.stockStatus == 'LOW'}"
+                                                    class="badge-status badge-rejected"
+                                                    th:text="${sku.stockStatusLabel}">Cảnh báo tồn thấp</span>
+                                            </td>
+
+                                            <!-- Trạng thái hoạt động -->
+                                            <td>
+                                                <span th:if="${sku.active}" class="badge-status badge-completed">Đang
+                                                    hoạt động</span>
+                                                <span th:unless="${sku.active}"
+                                                    class="badge-status badge-rejected">Ngừng hoạt động</span>
+                                            </td>
+
+                                            <!-- Hành động -->
+                                            <td class="position-relative" style="z-index: 2;">
+                                                <div class="d-flex justify-content-center gap-2">
+                                                    <a th:href="@{/manager/skus/{id}(id=${sku.id})}"
+                                                        class="btn btn-sm btn-light p-1" title="Xem chi tiết">
+                                                        <i class="bi bi-eye text-primary sku-action-icon"></i>
+                                                    </a>
+                                                    <a th:href="@{/manager/skus/{id}/edit(id=${sku.id})}"
+                                                        class="btn btn-sm btn-light p-1" title="Chỉnh sửa">
+                                                        <i class="bi bi-pencil text-primary sku-action-icon"></i>
+                                                    </a>
+
+                                                    <button class="btn btn-sm btn-light p-1 btn-toggle-sku-status"
+                                                        th:attr="data-id=${sku.id},
+                                                                 data-code=${sku.code},
+                                                                 data-active=${sku.active}"
+                                                        th:title="${sku.active} ? 'Tạm khóa' : 'Kích hoạt'">
+                                                        <i th:if="${sku.active}"
+                                                            class="bi bi-toggle-on text-success sku-action-icon"></i>
+                                                        <i th:unless="${sku.active}"
+                                                            class="bi bi-toggle-off text-muted sku-action-icon"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Phân trang ── -->
+                    <nav aria-label="Phân trang SKU" class="mt-4 slide-up" th:if="${skuPage.totalPages > 1}">
+                        <ul class="pagination justify-content-end mb-0">
+
+                            <!-- Trang trước -->
+                            <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
+                                <a class="page-link"
+                                    th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, page=${skuPage.number - 1})}"
+                                    aria-label="Trang trước">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+
+                            <!-- Số trang -->
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, skuPage.totalPages - 1)}"
+                                th:classappend="${i == skuPage.number} ? 'active'">
+                                <a class="page-link"
+                                    th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, page=${i})}"
+                                    th:text="${i + 1}">1</a>
+                            </li>
+
+                            <!-- Trang sau -->
+                            <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
+                                <a class="page-link"
+                                    th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, page=${skuPage.number + 1})}"
+                                    aria-label="Trang sau">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <!-- ── Modal xác nhận Toggle trạng thái SKU ── -->
+                    <div class="modal fade" id="skuStatusModal" tabindex="-1" aria-labelledby="skuStatusModalLabel"
+                        aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered sku-modal-sm">
+                            <div class="modal-content sku-modal-content">
+                                <div class="modal-header border-0 pb-0">
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body text-center pt-0 px-4">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3 sku-modal-icon-bg"
+                                        id="skuStatusModalIconBg">
+                                        <i class="bi sku-modal-icon" id="skuStatusModalIcon"></i>
+                                    </div>
+                                    <h5 class="modal-title fw-700 mb-2" id="skuStatusModalTitle">Thay đổi trạng thái
+                                    </h5>
+                                    <p class="text-secondary mb-4 sku-modal-text" id="skuStatusModalText"></p>
+                                    <form id="skuStatusForm" method="POST" th:action="@{#}">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                        <input type="hidden" id="statusSkuId" name="skuId" value="">
+                                        <div class="d-grid gap-2">
+                                            <button type="submit" class="btn" id="skuStatusConfirmBtn">Xác nhận</button>
+                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy
+                                                bỏ</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script th:src="@{/js/sku.js}"></script>
+</body>
+
+</html>
