@@ -44,7 +44,8 @@ public class UserManagerController {
         }
 
         // Lấy danh sách đã được lọc và phân trang từ DB
-        org.springframework.data.domain.Page<User> userPage = userService.findFilteredUsers(keyword, role, isActive, page, size);
+        org.springframework.data.domain.Page<User> userPage = userService.findFilteredUsers(keyword, role, isActive,
+                page, size);
 
         model.addAttribute("users", userPage.getContent());
         model.addAttribute("currentPage", page);
@@ -57,9 +58,11 @@ public class UserManagerController {
         model.addAttribute("totalUsers", userService.countTotal());
         model.addAttribute("activeUsers", userService.countActive());
         model.addAttribute("inactiveUsers", userService.countInactive());
-        model.addAttribute("forceChangeCount", userService.countForcePasswordChange());
+        // model.addAttribute("forceChangeCount",
+        // userService.countForcePasswordChange());
 
-        // Danh sách role cho dropdown filter — query thẳng bảng role (vài bản ghi, không scan users)
+        // Danh sách role cho dropdown filter — query thẳng bảng role (vài bản ghi,
+        // không scan users)
         model.addAttribute("allRoles", roleRepository.findAll());
 
         model.addAttribute("activePage", "admin-users-list");
@@ -104,7 +107,6 @@ public class UserManagerController {
             return "redirect:/admin/users";
         }
 
-
         com.iecms.dto.UserUpdate userDTO = new com.iecms.dto.UserUpdate();
         userDTO.setFullName(user.getFullName());
         userDTO.setEmail(user.getEmail());
@@ -121,6 +123,7 @@ public class UserManagerController {
 
         return "admin/admin_user_form";
     }
+
     // ============================================================
     // TOGGLE STATUS (Khoá / Mở khoá)
     // ============================================================
@@ -162,10 +165,10 @@ public class UserManagerController {
     // ============================================================
     @PostMapping("/users/{id}/update")
     public String updateUser(@PathVariable int id,
-                             @Valid @ModelAttribute("userDTO") com.iecms.dto.UserUpdate userDTO,
-                             org.springframework.validation.BindingResult result,
-                             org.springframework.ui.Model model,
-                             RedirectAttributes ra) {
+            @Valid @ModelAttribute("userDTO") com.iecms.dto.UserUpdate userDTO,
+            org.springframework.validation.BindingResult result,
+            org.springframework.ui.Model model,
+            RedirectAttributes ra) {
 
         // Bắt lỗi validate: Trả lại màn hình form kèm lỗi màu đỏ
         if (result.hasErrors()) {

@@ -61,14 +61,15 @@ public class UserService {
         return userRepo.countByIsActive(false);
     }
 
-    public long countForcePasswordChange() {
-        // DB tự đếm bằng SELECT COUNT, không load entity nào về Java
-        return userRepo.countByForcePasswordChange(true);
-    }
+    // public long countForcePasswordChange() {
+    // // DB tự đếm bằng SELECT COUNT, không load entity nào về Java
+    // return userRepo.countByForcePasswordChange(true);
+    // }
 
     public java.util.List<Object[]> countGroupByRole() {
         return userRepo.countGroupByRole();
     }
+
     private String generateRandomPassword() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
         SecureRandom random = new SecureRandom();
@@ -102,7 +103,8 @@ public class UserService {
             user.setPhone(newPhone);
         }
 
-        // Nếu không có thay đổi gì thì kết thúc sớm, không cần update DB và không lưu log thừa
+        // Nếu không có thay đổi gì thì kết thúc sớm, không cần update DB và không lưu
+        // log thừa
         if (changes.isEmpty()) {
             return;
         }
@@ -111,7 +113,8 @@ public class UserService {
         String detail = String.format("Người dùng %s đã thực hiện hành động: %s.",
                 user.getEmail(), String.join(", ", changes));
 
-        // 5. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên rollback để đảm bảo tính toàn vẹn dữ liệu)
+        // 5. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
+        // rollback để đảm bảo tính toàn vẹn dữ liệu)
         SystemLog log = SystemLog.builder()
                 .performedBy(user)
                 .action(SystemAction.builder().name("USER_UPDATE").build())
@@ -121,7 +124,6 @@ public class UserService {
                 .build();
 
         systemLogService.saveLog(log);
-
 
     }
 
@@ -141,7 +143,8 @@ public class UserService {
             throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
         }
 
-        // [4] Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng validate)
+        // [4] Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng
+        // validate)
         if (!form.getNewPassword().equals(form.getConfirmPassword())) {
             throw new IllegalArgumentException("Mật khẩu xác nhận không khớp với mật khẩu mới");
         }
@@ -149,8 +152,9 @@ public class UserService {
         // [5] Encode & lưu — dirty-checking tự commit trong @Transactional
         user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
 
-        // [6]. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên rollback để đảm bảo tính toàn vẹn dữ liệu)
-        String detail = "Người dùng " + email+" đã đổi mật khẩu thành công";
+        // [6]. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
+        // rollback để đảm bảo tính toàn vẹn dữ liệu)
+        String detail = "Người dùng " + email + " đã đổi mật khẩu thành công";
         SystemLog log = SystemLog.builder()
                 .performedBy(user)
                 .action(SystemAction.builder().name("USER_UPDATE").build())
@@ -161,10 +165,10 @@ public class UserService {
 
         systemLogService.saveLog(log);
 
-
     }
 
-    public org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive, int page, int size) {
+    public org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive,
+            int page, int size) {
         org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
         return userRepo.findFilteredUsers(keyword, role, isActive, pageable);
     }
