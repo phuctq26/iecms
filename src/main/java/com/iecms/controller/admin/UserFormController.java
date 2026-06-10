@@ -17,14 +17,14 @@ import java.util.List;
 
 @Controller
 @RequestMapping("/admin/users")
-public class UserForm {
+public class UserFormController {
 
-    private static final Logger log = LoggerFactory.getLogger(UserForm.class);
+    private static final Logger log = LoggerFactory.getLogger(UserFormController.class);
 
     private final UserService userService;
     private final RoleService roleService;
 
-    public UserForm(UserService userService, RoleService roleService) {
+    public UserFormController(UserService userService, RoleService roleService) {
         this.userService = userService;
         this.roleService = roleService;
     }

@@ -19,7 +19,7 @@ import java.util.List;
 @Controller("coordinator_catalog")
 @RequestMapping("/coordinator")
 @RequiredArgsConstructor
-public class CoordinatorCatalogController {
+public class CatalogController {
     private final int PAGE_SIZE = 10;
 
     private final SkuService skuService;

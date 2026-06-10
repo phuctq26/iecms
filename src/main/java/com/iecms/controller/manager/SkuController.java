@@ -19,7 +19,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/manager/skus")
 @RequiredArgsConstructor
-public class ManagerSkuController {
+public class SkuController {
 
     private static final int PAGE_SIZE = 10;
     private final SkuService skuService;
