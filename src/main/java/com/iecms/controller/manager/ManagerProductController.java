@@ -72,4 +72,26 @@ public class ManagerProductController {
         // 4. Redirect để load lại giao diện danh sách sản phẩm ngay lập tức
         return "redirect:/manager/products";
     }
+
+    @GetMapping("/product-detail")   //manager_product_detail
+    public String productDetailPage(@RequestParam("id") Integer id, Model model) {
+
+        // 1. Dùng Service để tìm sản phẩm theo ID vừa được gửi lên từ nút bấm
+        Product product = productService.findById(id);
+
+        // 2. Nếu không tìm thấy thì tự động đẩy người dùng về lại trang danh sách
+        if (product == null) {
+            return "redirect:/manager/products";
+        }
+
+        // 3. Nếu tìm thấy, nhét dữ liệu sản phẩm vào Model để giao diện HTML dùng
+        model.addAttribute("product", product);
+
+        // Cập nhật tên thanh Header/Menu nếu cần
+        model.addAttribute("activePage", "manager-products-list");
+        model.addAttribute("pageTitle", "Chi tiết Sản phẩm");
+
+        // 4. Trả về đúng tên file HTML giao diện chi tiết (tính từ thư mục templates)
+        return "manager/manager_product_detail";
+    }
 }

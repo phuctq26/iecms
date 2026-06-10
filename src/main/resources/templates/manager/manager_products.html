@@ -43,8 +43,8 @@
                 </nav>
                 <div class="d-flex justify-content-between align-items-center">
                     <h2 class="page-title">Danh sách Sản phẩm</h2>
-                    <a href="manager-product-form.html" class="btn btn-primary">
-                        <i class="bi bi-plus-circle-fill"></i> Thêm Sản phẩm mới
+                    <a href="manager-product-form.html" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle-fill">Thêm Sản phẩm mới</i>
                     </a>
                 </div>
             </div>
@@ -116,7 +116,7 @@
                                     <td th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy')}">15/05/2026</td>
                                     <td>
                                         <div class="d-flex justify-content-center gap-2">
-                                            <a href="#" class="btn btn-sm btn-light p-1" title="Xem chi tiết">
+                                            <a th:href="@{/manager/product-detail(id=${product.id})}" class="btn btn-sm btn-light p-1" title="Xem chi tiết">
                                                 <i class="bi bi-eye text-primary" style="font-size: 1rem;"></i>
                                             </a>
                                             <a href="#" class="btn btn-sm btn-light p-1" title="Chỉnh sửa">
