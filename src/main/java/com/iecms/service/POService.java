@@ -66,6 +66,7 @@ public class POService {
                 .supplierCode(po.getSupplier().getCode())
                 .createdAt(po.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
                 .createdBy(po.getCreatedBy().getEmail())
+                .receivedBy(po.getReceivedBy() != null ? po.getReceivedBy().getEmail() : "N/A")
                 .status(po.getStatus().name())
                 .rejectReason(po.getRejectReason())
                 .totalExpectedQty(totalExpectedQty)

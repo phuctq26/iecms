@@ -22,7 +22,8 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}" style="text-decoration:none;"><i class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/manager/purchase-orders}" style="text-decoration:none;">Đơn Nhập Kho</a></li>
+                        <li class="breadcrumb-item">Đơn Nhập Kho</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/manager/purchase-orders}" style="text-decoration:none;">Tất cả PO</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Chi tiết đơn hàng</li>
                     </ol>
                 </nav>
@@ -66,6 +67,12 @@
                             <div class="col-6 col-md-3">
                                 <div class="text-muted small">Người tạo đơn</div>
                                 <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${poDetail.createdBy}">Nguyen</div>
+                            </div>
+                            <div class="col-6 col-md-3" th:if="${poDetail.status == 'RECEIVING' || poDetail.status == 'COMPLETED'}">
+                                <div class="text-muted small">Người tiếp nhận kho</div>
+                                <div class="fw-semibold text-success fs-6 mt-1">
+                                    <i class="fa-solid fa-user-check me-1"></i> <span th:text="${poDetail.receivedBy}">Hoang</span>
+                                </div>
                             </div>
                         </div>
 
