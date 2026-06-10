@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
 
 <head>
@@ -65,300 +65,382 @@
                     </div>
                 </div>
 
-                <!-- ── Flash Messages ── -->
-                <div th:if="${successMessage}" class="alert-success-custom">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span th:text="${successMessage}"></span>
+                <!-- ── Flash Messages (Toasts) ── -->
+                <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                    <div class="toast-body">
+                        <div class="toast-content-wrapper">
+                            <i class="fa-solid fa-circle-check toast-icon"></i>
+                            <div class="toast-text">
+                                <h6 class="toast-title">Thành công</h6>
+                                <p class="toast-message" th:text="${successMessage}"></p>
+                            </div>
+                        </div>
+                        <div class="toast-action-bar">
+                            <button type="button" class="btn-success-toast-close"
+                                onclick="closeToast('successToast')">Đóng</button>
+                        </div>
+                    </div>
                 </div>
-                <div th:if="${errorMessage}" class="alert-error-custom">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span th:text="${errorMessage}"></span>
+
+                <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
+                    <div class="toast-body">
+                        <div class="toast-content-wrapper">
+                            <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                            <div class="toast-text">
+                                <h6 class="toast-title">Thất bại</h6>
+                                <p class="toast-message" th:text="${errorMessage}"></p>
+                            </div>
+                        </div>
+                        <div class="toast-action-bar">
+                            <button type="button" class="btn-error-toast-close"
+                                onclick="closeToast('errorToast')">Đóng</button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ══════════════════════════════════════════════════════════
                  FORM CHÍNH
                  ══════════════════════════════════════════════════════════ -->
-                <form method="POST" class="needs-validation"
-                    th:action="${editMode} ? @{/manager/skus/{id}/update(id=${skuId})} : @{/manager/skus/create}"
-                    id="sku-form" novalidate>
+                <form method="POST" class="needs-validation" th:action="@{/manager/products/create}" id="sku-form"
+                    th:object="${productCreateForm}" enctype="multipart/form-data" novalidate>
 
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                    <input type="hidden" id="id" name="id" th:value="${skuId}">
 
                     <!-- ══════════════════════════════════════════════════════
-                     CARD 1 — Thiết lập Thuộc tính & Biến thể
+                     CARD 1 — Thông tin Sản phẩm (Nhập tay)
                      ══════════════════════════════════════════════════════ -->
                     <div class="form-section-card">
                         <div class="form-section-card__header">
                             <h2 class="form-section-card__title">
-                                <i class="bi bi-gear-fill"></i>
-                                Thiết lập Thuộc tính &amp; Biến thể
+                                <i class="bi bi-box-seam-fill"></i>
+                                Thông tin Sản phẩm
                             </h2>
                         </div>
                         <div class="form-section-card__body">
-                            <div class="row g-5">
+                            <div class="row g-4">
 
-                                <!-- ── Cột trái: Sản phẩm & Thuộc tính ── -->
-                                <div class="col-12 col-lg-7 col-divider-right pe-lg-5">
+                                <div class="col-12 col-md-8">
+                                    <label for="productName" class="form-label fw-semibold">
+                                        Tên sản phẩm <span class="text-danger">*</span>
+                                    </label>
 
-                                    <!-- Chọn sản phẩm -->
-                                    <div class="mb-4">
-                                        <label for="productId" class="form-label fw-semibold">
-                                            Sản phẩm liên kết
-                                            <span class="text-danger">*</span>
-                                        </label>
-                                        <select class="form-select" id="productId" name="productId" required>
-                                            <option value="">-- Chọn sản phẩm --</option>
-                                            <!--
-                                            Thymeleaf: th:each="product : ${products}"
-                                            Dưới đây là dữ liệu tĩnh để demo giao diện
-                                        -->
-                                            <option th:each="product : ${products}" th:value="${product.id}"
-                                                th:text="${product.code} + ' - ' + ${product.name}"
-                                                th:data-code="${product.code}"
-                                                th:selected="${selectedProductId != null and selectedProductId == product.id}">
-                                            </option>
-                                        </select>
-                                        <div class="invalid-feedback">Vui lòng chọn sản phẩm liên kết.</div>
+                                    <input type="text" class="form-control"
+                                        th:classappend="${#fields.hasErrors('productName')} ? 'is-invalid' : ''"
+                                        id="productName" name="productName" th:value="*{productName}"
+                                        placeholder="Nhập tên sản phẩm..." required>
+
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('productName')}"
+                                        th:errors="*{productName}">
+                                        Vui lòng nhập tên sản phẩm.
                                     </div>
 
-                                    <!-- KHỐI THUỘC TÍNH (ẩn mặc định, hiện khi chọn SP) -->
-                                    <div id="attributes-section" class="d-none">
-
-                                        <!-- ── Chọn màu sắc ── -->
-                                        <div class="mb-5">
-                                            <label class="form-label-sm">
-                                                <i class="bi bi-palette-fill me-1 text-primary"></i>
-                                                Chọn Màu sắc
-                                            </label>
-
-                                            <!-- Thanh tìm kiếm -->
-                                            <div class="color-search-wrapper mb-3">
-                                                <div class="input-group">
-                                                    <span class="input-group-text bg-white border-end-0">
-                                                        <i class="bi bi-search text-muted"></i>
-                                                    </span>
-                                                    <input type="text" class="form-control border-start-0"
-                                                        id="color-search-input" placeholder="Gõ tên màu để chọn..."
-                                                        autocomplete="off">
-                                                    <button class="btn btn-primary px-3 fw-semibold" type="button"
-                                                        id="btn-add-custom-color">
-                                                        <i class="bi bi-plus-lg me-1"></i>Thêm mới
-                                                    </button>
-                                                </div>
-
-                                                <!-- Dropdown gợi ý -->
-                                                <div class="color-search-results d-none" id="color-search-results">
-                                                </div>
-                                            </div>
-
-                                            <!-- Tags màu đã chọn -->
-                                            <div class="d-flex flex-wrap gap-2" id="selected-colors-container"></div>
-                                        </div>
-
-                                        <!-- ── Chọn Kích cỡ (Size) ── -->
-                                        <div id="sizes-section">
-                                            <label class="form-label-sm mb-3">
-                                                <i class="bi bi-rulers me-1 text-primary"></i>
-                                                Chọn Kích cỡ (Size)
-                                            </label>
-
-                                            <!-- Bảng Size chữ -->
-                                            <div class="size-group-card">
-                                                <div class="size-group-card__header">
-                                                    <span class="size-group-card__label">
-                                                        <i class="bi bi-alphabet-uppercase"></i>
-                                                        Bảng Size chữ (S, M, L…)
-                                                    </span>
-                                                    <div class="form-check form-switch mb-0">
-                                                        <input class="form-check-input" type="checkbox" role="switch"
-                                                            id="toggle-size-letter" checked>
-                                                    </div>
-                                                </div>
-                                                <div class="size-group-card__body" id="collapse-size-letter">
-                                                    <div class="d-flex flex-wrap gap-2" id="letter-sizes-container">
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Bảng Size số -->
-                                            <div class="size-group-card">
-                                                <div class="size-group-card__header">
-                                                    <span class="size-group-card__label">
-                                                        <i class="bi bi-123"></i>
-                                                        Bảng Size số (28, 29, 30…)
-                                                    </span>
-                                                    <div class="form-check form-switch mb-0">
-                                                        <input class="form-check-input" type="checkbox" role="switch"
-                                                            id="toggle-size-number">
-                                                    </div>
-                                                </div>
-                                                <div class="size-group-card__body d-none" id="collapse-size-number">
-                                                    <div class="d-flex flex-wrap gap-2" id="number-sizes-container">
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Size tự gõ thêm -->
-                                            <div class="mt-2">
-                                                <label class="form-label-sm mb-2">
-                                                    <i class="bi bi-pencil-square me-1 text-primary"></i>
-                                                    Thêm size tuỳ chỉnh khác
-                                                </label>
-
-                                                <div class="d-flex flex-wrap gap-2 mb-2" id="custom-sizes-container">
-                                                </div>
-
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <div class="input-group input-group-sm" style="max-width: 280px;">
-                                                        <input type="text" class="form-control" id="custom-size-input"
-                                                            placeholder="Ví dụ: 3XL, 34, 35…">
-                                                        <button class="btn btn-outline-primary px-3 fw-semibold"
-                                                            type="button" id="btn-add-custom-size">
-                                                            <i class="bi bi-plus-lg"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                        <!-- end sizes-section -->
-
+                                    <div class="invalid-feedback" th:unless="${#fields.hasErrors('productName')}">
+                                        Vui lòng nhập tên sản phẩm.
                                     </div>
-                                    <!-- end attributes-section -->
-
                                 </div>
-                                <!-- end col-lg-7 -->
 
-                                <!-- ── Cột phải: Thiết lập mặc định ── -->
-                                <div class="col-12 col-lg-5 ps-lg-5">
-
-                                    <p class="defaults-panel-label">Giá trị mặc định cho các SKU</p>
-
-                                    <div class="mb-3">
-                                        <label for="defaultZone" class="form-label fw-semibold">
-                                            Vị trí kệ kho mặc định
-                                            <span class="text-danger">*</span>
-                                        </label>
-                                        <select class="form-select" id="defaultZone" name="defaultZone" required>
-                                            <option value="">-- Chọn phân khu kệ kho --</option>
-                                            <option th:each="zone : ${warehouseZones}" th:value="${zone.code}"
-                                                th:text="${zone.code} + ' — ' + ${zone.name}">
-                                            </option>
-                                        </select>
-                                        <div class="invalid-feedback">Vui lòng chọn vị trí kệ kho.</div>
-                                    </div>
-
-                                    <div class="row g-3 mb-3">
-                                        <div class="col-6">
-                                            <label for="defaultMinThreshold" class="form-label fw-semibold">
-                                                Tồn kho tối thiểu
-                                            </label>
-                                            <input type="number" class="form-control" id="defaultMinThreshold"
-                                                name="defaultMinThreshold" min="0" value="10">
-                                        </div>
-                                        <div class="col-6">
-                                            <label for="defaultInitialStock" class="form-label fw-semibold">
-                                                Tồn kho đầu kỳ
-                                            </label>
-                                            <input type="number" class="form-control" id="defaultInitialStock"
-                                                name="defaultInitialStock" min="0" value="0">
+                                <!-- Danh mục -->
+                                <div class="col-12 col-md-4">
+                                    <label for="categoryId" class="form-label fw-semibold">
+                                        Danh mục <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="searchable-select-wrapper">
+                                        <input type="text" class="form-control searchable-select-input"
+                                            placeholder="Tìm kiếm danh mục..." autocomplete="off">
+                                        <input type="hidden" id="categoryId" name="categoryId" required>
+                                        <div class="invalid-feedback">Vui lòng chọn danh mục.</div>
+                                        <div class="searchable-select-dropdown d-none">
+                                            <div th:each="cat : ${categories}" th:data-value="${cat.id}"
+                                                th:text="${cat.name}" class="searchable-select-option">
+                                            </div>
                                         </div>
                                     </div>
-
-                                    <!-- Toggle trạng thái -->
-                                    <div class="d-flex align-items-center gap-3 mb-4">
-                                        <div class="form-check form-switch mb-0">
-                                            <input class="form-check-input" type="checkbox" role="switch" id="active"
-                                                name="active" value="true" checked style="transform: scale(1.2);">
-                                        </div>
-                                        <label class="status-switch-label is-active" for="active" id="statusLabel">
-                                            Đang hoạt động
-                                        </label>
-                                    </div>
-
-                                    <!-- Info box -->
-                                    <div class="defaults-info-box d-flex align-items-start gap-2">
-                                        <i class="bi bi-info-circle-fill mt-1"></i>
-                                        <span>
-                                            Các giá trị mặc định sẽ tự động điền sẵn vào bảng biến thể bên dưới
-                                            khi bạn chọn Màu sắc &amp; Kích cỡ. Bạn vẫn có thể chỉnh sửa từng
-                                            dòng riêng lẻ trong bảng.
-                                        </span>
-                                    </div>
-
                                 </div>
-                                <!-- end col-lg-5 -->
+
+                                <!-- Mô tả -->
+                                <div class="col-12 col-md-8">
+                                    <label for="description" class="form-label fw-semibold">Mô tả sản phẩm</label>
+                                    <textarea class="form-control" id="description" name="description" rows="3"
+                                        placeholder="Nhập mô tả chi tiết về sản phẩm..."></textarea>
+                                </div>
+
+                                <!-- Ảnh sản phẩm -->
+                                <div class="col-12 col-md-4">
+                                    <label for="productImage" class="form-label fw-semibold">Ảnh đại diện sản
+                                        phẩm</label>
+                                    <input type="file" class="form-control" id="productImage" name="imageFile"
+                                        accept="image/*" required>
+                                    <div class="form-text text-muted">Định dạng: JPG, PNG, WEBP (Tối đa 5MB)</div>
+                                </div>
+
+                                <!-- Xác nhận để cấu hình biến thể -->
+                                <div class="col-12 text-end mt-4">
+                                    <button type="button" class="btn btn-primary px-4 py-2 fw-semibold"
+                                        id="btn-confirm-product-info">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Xác nhận &amp; Thiết lập biến thể
+                                    </button>
+                                </div>
 
                             </div>
-                            <!-- end row -->
                         </div>
-                        <!-- end card body -->
                     </div>
                     <!-- end CARD 1 -->
 
-                    <!-- ══════════════════════════════════════════════════════
+                    <div id="variants-setup-container" class="d-none">
+
+                        <!-- ══════════════════════════════════════════════════════
+                     CARD 2 — Thiết lập Thuộc tính &amp; Biến thể
+                     ══════════════════════════════════════════════════════ -->
+                        <div class="form-section-card">
+                            <div class="form-section-card__header">
+                                <h2 class="form-section-card__title">
+                                    <i class="bi bi-gear-fill"></i>
+                                    Thiết lập Thuộc tính &amp; Biến thể
+                                </h2>
+                            </div>
+                            <div class="form-section-card__body">
+                                <div class="row g-5">
+
+                                    <!-- ── Cột trái: Sản phẩm & Thuộc tính ── -->
+                                    <div class="col-12 col-lg-7 col-divider-right pe-lg-5">
+                                        <div id="attributes-section">
+
+                                            <!-- ── Chọn màu sắc ── -->
+                                            <div class="mb-5">
+                                                <label class="form-label-sm">
+                                                    <i class="bi bi-palette-fill me-1 text-primary"></i>
+                                                    Chọn Màu sắc
+                                                </label>
+
+                                                <!-- Thanh tìm kiếm -->
+                                                <div class="color-search-wrapper mb-3">
+                                                    <div class="input-group">
+                                                        <span class="input-group-text bg-white border-end-0">
+                                                            <i class="bi bi-search text-muted"></i>
+                                                        </span>
+                                                        <input type="text" class="form-control border-start-0"
+                                                            id="color-search-input" placeholder="Gõ tên màu để chọn..."
+                                                            autocomplete="off">
+                                                        <button class="btn btn-primary px-3 fw-semibold" type="button"
+                                                            id="btn-add-custom-color">
+                                                            <i class="bi bi-plus-lg me-1"></i>Thêm mới
+                                                        </button>
+                                                    </div>
+
+                                                    <!-- Dropdown gợi ý -->
+                                                    <div class="color-search-results d-none" id="color-search-results">
+                                                    </div>
+                                                </div>
+
+                                                <!-- Tags màu đã chọn -->
+                                                <div class="d-flex flex-wrap gap-2" id="selected-colors-container">
+                                                </div>
+                                            </div>
+
+                                            <!-- ── Chọn Kích cỡ (Size) ── -->
+                                            <div id="sizes-section">
+                                                <label class="form-label-sm mb-3">
+                                                    <i class="bi bi-rulers me-1 text-primary"></i>
+                                                    Chọn Kích cỡ (Size)
+                                                </label>
+
+                                                <!-- Bảng Size chữ -->
+                                                <div class="size-group-card">
+                                                    <div class="size-group-card__header">
+                                                        <span class="size-group-card__label">
+                                                            <i class="bi bi-alphabet-uppercase"></i>
+                                                            Bảng Size chữ (S, M, L…)
+                                                        </span>
+                                                        <div class="form-check form-switch mb-0">
+                                                            <input class="form-check-input" type="checkbox"
+                                                                role="switch" id="toggle-size-letter" checked>
+                                                        </div>
+                                                    </div>
+                                                    <div class="size-group-card__body" id="collapse-size-letter">
+                                                        <div class="d-flex flex-wrap gap-2" id="letter-sizes-container">
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Bảng Size số -->
+                                                <div class="size-group-card">
+                                                    <div class="size-group-card__header">
+                                                        <span class="size-group-card__label">
+                                                            <i class="bi bi-123"></i>
+                                                            Bảng Size số (28, 29, 30…)
+                                                        </span>
+                                                        <div class="form-check form-switch mb-0">
+                                                            <input class="form-check-input" type="checkbox"
+                                                                role="switch" id="toggle-size-number">
+                                                        </div>
+                                                    </div>
+                                                    <div class="size-group-card__body d-none" id="collapse-size-number">
+                                                        <div class="d-flex flex-wrap gap-2" id="number-sizes-container">
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Size tự gõ thêm -->
+                                                <div class="mt-2">
+                                                    <label class="form-label-sm mb-2">
+                                                        <i class="bi bi-pencil-square me-1 text-primary"></i>
+                                                        Thêm size tuỳ chỉnh khác
+                                                    </label>
+
+                                                    <div class="d-flex flex-wrap gap-2 mb-2"
+                                                        id="custom-sizes-container">
+                                                    </div>
+
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <div class="input-group input-group-sm"
+                                                            style="max-width: 280px;">
+                                                            <input type="text" class="form-control"
+                                                                id="custom-size-input"
+                                                                placeholder="Ví dụ: 3XL, 34, 35…">
+                                                            <button class="btn btn-outline-primary px-3 fw-semibold"
+                                                                type="button" id="btn-add-custom-size">
+                                                                <i class="bi bi-plus-lg"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <!-- end sizes-section -->
+
+                                        </div>
+                                        <!-- end attributes-section -->
+
+                                    </div>
+                                    <!-- end col-lg-7 -->
+
+                                    <!-- ── Cột phải: Thiết lập mặc định ── -->
+                                    <div class="col-12 col-lg-5 ps-lg-5">
+
+                                        <p class="defaults-panel-label">Giá trị mặc định cho các SKU</p>
+
+                                        <div class="mb-3">
+                                            <label for="defaultZone" class="form-label fw-semibold">
+                                                Vị trí kệ kho mặc định
+                                            </label>
+                                            <div class="searchable-select-wrapper">
+                                                <input type="text" class="form-control searchable-select-input"
+                                                    placeholder="Tìm kiếm kệ kho..." autocomplete="off">
+                                                <input type="hidden" id="defaultZone" th:value="*{defaultZone}">
+                                                <div class="searchable-select-dropdown d-none">
+                                                    <div th:each="zone : ${warehouseZones}" th:data-value="${zone.code}"
+                                                        th:text="${zone.code} + ' — ' + ${zone.name}"
+                                                        class="searchable-select-option">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-6">
+                                                <label for="defaultMinThreshold" class="form-label fw-semibold">
+                                                    Tồn kho tối thiểu
+                                                </label>
+                                                <input type="number" class="form-control" id="defaultMinThreshold"
+                                                    min="0" value="10">
+                                            </div>
+                                        </div>
+
+                                        <!-- Toggle trạng thái -->
+                                        <div class="d-flex align-items-center gap-3 mb-4">
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input" type="checkbox" role="switch"
+                                                    id="active" name="active" value="true" checked
+                                                    style="transform: scale(1.2);">
+                                            </div>
+                                            <label class="status-switch-label is-active" for="active" id="statusLabel">
+                                                Đang hoạt động
+                                            </label>
+                                        </div>
+
+                                        <!-- Info box -->
+                                        <div class="defaults-info-box d-flex align-items-start gap-2">
+                                            <i class="bi bi-info-circle-fill mt-1"></i>
+                                            <span>
+                                                Các giá trị mặc định sẽ tự động điền sẵn vào bảng biến thể bên dưới
+                                                khi bạn chọn Màu sắc &amp; Kích cỡ. Bạn vẫn có thể chỉnh sửa từng
+                                                dòng riêng lẻ trong bảng.
+                                            </span>
+                                        </div>
+
+                                    </div>
+                                    <!-- end col-lg-5 -->
+
+                                </div>
+                                <!-- end row -->
+                            </div>
+                            <!-- end card body -->
+                        </div>
+                        <!-- end CARD 2 -->
+
+                        <!-- ══════════════════════════════════════════════════════
                      CARD 2 — Bảng danh sách Biến thể SKU
                      ══════════════════════════════════════════════════════ -->
-                    <div class="form-section-card">
-                        <div class="form-section-card__header">
-                            <h2 class="form-section-card__title">
-                                <i class="bi bi-list-check"></i>
-                                Danh sách biến thể SKU sẽ tạo
-                            </h2>
-                            <button type="button" class="btn-clear-variants d-none" id="btn-clear-all">
-                                <i class="bi bi-trash-fill"></i>
-                                Bỏ chọn tất cả
+                        <div class="form-section-card">
+                            <div class="form-section-card__header">
+                                <h2 class="form-section-card__title">
+                                    <i class="bi bi-list-check"></i>
+                                    Danh sách biến thể SKU sẽ tạo
+                                </h2>
+                                <button type="button" class="btn-clear-variants d-none" id="btn-clear-all">
+                                    <i class="bi bi-trash-fill"></i>
+                                    Bỏ chọn tất cả
+                                </button>
+                            </div>
+
+                            <div class="form-section-card__body">
+
+                                <!-- Bảng biến thể (ẩn khi chưa có dữ liệu) -->
+                                <div class="variants-table-wrapper d-none" id="variants-table-container">
+                                    <table class="variants-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 15%;">Biến thể</th>
+                                                <th style="width: 20%;">Mã SKU <span class="text-danger">*</span></th>
+                                                <th style="width: 25%;">Kệ kho</th>
+                                                <th style="width: 15%;">Ảnh biến thể</th>
+                                                <th style="width: 15%;">Tồn min</th>
+                                                <th style="width: 10%; text-align: center;">Xóa</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="variants-tbody">
+                                            <!-- JavaScript render ở đây -->
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Empty state -->
+                                <div class="variants-empty-state" id="variants-empty-state">
+                                    <i class="bi bi-box-seam"></i>
+                                    <p>
+                                        Chưa có biến thể nào được tạo.<br>
+                                        Hãy chọn <strong>Sản phẩm</strong>, sau đó tích chọn
+                                        <strong>Màu sắc</strong> và <strong>Kích cỡ</strong> để bảng tự động điền.
+                                    </p>
+                                </div>
+
+                            </div>
+                        </div>
+                        <!-- end CARD 2 -->
+
+                        <!-- ── Thanh nút hành động ── -->
+                        <div class="form-action-bar">
+                            <a th:href="@{/manager/skus}" class="btn btn-light border px-4 fw-medium">
+                                <i class="bi bi-x-lg me-1"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5 fw-semibold">
+                                <i class="bi bi-save-fill me-2"></i>
+                                <span th:text="${editMode} ? 'Lưu thay đổi' : 'Lưu danh sách SKU'">Lưu danh sách
+                                    SKU</span>
                             </button>
                         </div>
 
-                        <div class="form-section-card__body">
-
-                            <!-- Bảng biến thể (ẩn khi chưa có dữ liệu) -->
-                            <div class="variants-table-wrapper d-none" id="variants-table-container">
-                                <table class="variants-table">
-                                    <thead>
-                                        <tr>
-                                            <th style="width: 18%;">Biến thể</th>
-                                            <th style="width: 24%;">Mã SKU <span class="text-danger">*</span></th>
-                                            <th style="width: 13%;">Giá nhập (đ)</th>
-                                            <th style="width: 13%;">Giá bán (đ)</th>
-                                            <th style="width: 14%;">Kệ kho</th>
-                                            <th style="width: 8%;">Tồn đầu</th>
-                                            <th style="width: 8%;">Tồn min</th>
-                                            <th style="width: 5%; text-align: center;">Xóa</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="variants-tbody">
-                                        <!-- JavaScript render ở đây -->
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <!-- Empty state -->
-                            <div class="variants-empty-state" id="variants-empty-state">
-                                <i class="bi bi-box-seam"></i>
-                                <p>
-                                    Chưa có biến thể nào được tạo.<br>
-                                    Hãy chọn <strong>Sản phẩm</strong>, sau đó tích chọn
-                                    <strong>Màu sắc</strong> và <strong>Kích cỡ</strong> để bảng tự động điền.
-                                </p>
-                            </div>
-
-                        </div>
-                    </div>
-                    <!-- end CARD 2 -->
-
-                    <!-- ── Thanh nút hành động ── -->
-                    <div class="form-action-bar">
-                        <a th:href="@{/manager/skus}" class="btn btn-light border px-4 fw-medium">
-                            <i class="bi bi-x-lg me-1"></i>Hủy bỏ
-                        </a>
-                        <button type="submit" class="btn btn-primary px-5 fw-semibold">
-                            <i class="bi bi-save-fill me-2"></i>
-                            <span th:text="${editMode} ? 'Lưu thay đổi' : 'Lưu danh sách SKU'">Lưu danh sách SKU</span>
-                        </button>
-                    </div>
+                    </div> <!-- end variants-setup-container -->
 
                 </form>
                 <!-- end form -->
@@ -371,8 +453,17 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Sidebar toggle logic -->
     <script th:src="@{/js/sidebar.js}"></script>
+    <!-- Inline script to pass DB colors, sizes and warehouse zones lists to JS -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const rawColors = /*[[${colors}]]*/[];
+        const rawSizes = /*[[${sizes}]]*/[];
+        const rawZones = /*[[${warehouseZones}]]*/[];
+        const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
+        /*]]>*/
+    </script>
     <!-- Trang-specific logic -->
-    <script th:src="@{/js/manager-product-form.js}"></script>
+    <script th:src="@{/js/manager-product-form.js?v=2}"></script>
 
 </body>
 

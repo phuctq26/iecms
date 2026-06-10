@@ -62,15 +62,36 @@
                     </div>
                 </div>
 
-                <!-- Flash Messages -->
-                <div th:if="${successMessage}" class="alert-success-custom">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span th:text="${successMessage}"></span>
-                </div>
-                <div th:if="${errorMessage}" class="alert-error-custom">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span th:text="${errorMessage}"></span>
-                </div>
+                <!-- Flash Messages (Toasts) ── -->
+                 <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                     <div class="toast-body">
+                         <div class="toast-content-wrapper">
+                             <i class="fa-solid fa-circle-check toast-icon"></i>
+                             <div class="toast-text">
+                                 <h6 class="toast-title">Thành công</h6>
+                                 <p class="toast-message" th:text="${successMessage}"></p>
+                             </div>
+                         </div>
+                         <div class="toast-action-bar">
+                             <button type="button" class="btn-success-toast-close" onclick="closeToast('successToast')">Đóng</button>
+                         </div>
+                     </div>
+                 </div>
+
+                 <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
+                     <div class="toast-body">
+                         <div class="toast-content-wrapper">
+                             <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                             <div class="toast-text">
+                                 <h6 class="toast-title">Thất bại</h6>
+                                 <p class="toast-message" th:text="${errorMessage}"></p>
+                             </div>
+                         </div>
+                         <div class="toast-action-bar">
+                             <button type="button" class="btn-error-toast-close" onclick="closeToast('errorToast')">Đóng</button>
+                         </div>
+                     </div>
+                 </div>
 
                 <!-- Filter Card -->
                 <div class="filter-card card mb-4">
@@ -291,7 +312,33 @@
 
 
     <script th:src="@{/js/admin-user-list.js}"></script>
+    <script>
+        function closeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateX(100px)";
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }
+        }
 
+        // Tự động ẩn Toast sau 8 giây
+        document.addEventListener("DOMContentLoaded", function () {
+            const toasts = document.querySelectorAll(".toast-custom");
+            toasts.forEach(toast => {
+                setTimeout(() => {
+                    if (document.getElementById(toast.id)) {
+                        closeToast(toast.id);
+                    }
+                }, 8000);
+            });
+        });
+    </script>
 </body>
 
 </html>

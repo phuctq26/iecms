@@ -15,53 +15,94 @@ document.addEventListener("DOMContentLoaded", function () {
     /* ============================================================
        DATA
        ============================================================ */
-    /** Danh sách màu gốc (giả lập DB) */
-    let dbColors = [
-        "Đen", "Trắng", "Xám", "Xanh Navy", "Đỏ", "Kem",
-        "Xanh Rêu", "Xanh Mint", "Hồng", "Vàng Cát", "Nâu Tây", "Tím Than"
-    ];
+    /** Danh sách màu sắc từ database */
+    let dbColors = [];
+    if (typeof rawColors !== 'undefined' && Array.isArray(rawColors)) {
+        dbColors = rawColors.map(c => c.name);
+    } else {
+        dbColors = [
+            "Đen", "Trắng", "Xám", "Xanh Navy", "Đỏ", "Kem",
+            "Xanh Rêu", "Xanh Mint", "Hồng", "Vàng Cát", "Nâu Tây", "Tím Than"
+        ];
+    }
 
-    const letterSizes = ["S", "M", "L", "XL", "XXL"];
-    const numberSizes = ["28", "29", "30", "31", "32", "33"];
+    /** Danh sách size từ database */
+    let letterSizes = [];
+    let numberSizes = [];
+    if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
+        rawSizes.forEach(s => {
+            if (s.type === 'LETTER') {
+                letterSizes.push(s.name);
+            } else if (s.type === 'NUMBER') {
+                numberSizes.push(s.name);
+            }
+        });
+    } else {
+        letterSizes = ["S", "M", "L", "XL", "XXL"];
+        numberSizes = ["28", "29", "30", "31", "32", "33"];
+    }
+
+    /** Danh sách kệ kho từ database */
+    let dbZones = [];
+    if (typeof rawZones !== 'undefined' && Array.isArray(rawZones)) {
+        dbZones = rawZones;
+    }
+
+    function getColorId(name) {
+        if (typeof rawColors !== 'undefined' && Array.isArray(rawColors)) {
+            const found = rawColors.find(c => c.name.toLowerCase() === name.toLowerCase());
+            return found ? found.id : null;
+        }
+        return null;
+    }
+
+    function getSizeId(name) {
+        if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
+            const found = rawSizes.find(s => s.name.toUpperCase() === name.toUpperCase());
+            return found ? found.id : null;
+        }
+        return null;
+    }
 
     /** State */
-    let selectedColors  = [];
-    let selectedSizes   = [];   // tất cả size đã chọn (chữ + số + custom)
-    let customSizes     = [];   // size người dùng tự gõ thêm
+    let selectedColors = [];
+    let selectedSizes = [];   // tất cả size đã chọn (chữ + số + custom)
+    let customSizes = [];   // size người dùng tự gõ thêm
 
     /* ============================================================
        DOM REFS
        ============================================================ */
-    const productSelect         = document.getElementById("productId");
-    const attributesSection     = document.getElementById("attributes-section");
+    const productNameInput = document.getElementById("productName");
+    const productSelect = document.getElementById("productId");
+    const attributesSection = document.getElementById("attributes-section");
 
     // Màu
-    const colorSearchInput      = document.getElementById("color-search-input");
-    const colorSearchResults    = document.getElementById("color-search-results");
+    const colorSearchInput = document.getElementById("color-search-input");
+    const colorSearchResults = document.getElementById("color-search-results");
     const selectedColorsContainer = document.getElementById("selected-colors-container");
-    const btnAddCustomColor     = document.getElementById("btn-add-custom-color");
+    const btnAddCustomColor = document.getElementById("btn-add-custom-color");
 
     // Size
-    const toggleLetter          = document.getElementById("toggle-size-letter");
-    const toggleNumber          = document.getElementById("toggle-size-number");
-    const customSizeInput       = document.getElementById("custom-size-input");
-    const btnAddCustomSize      = document.getElementById("btn-add-custom-size");
-    const customSizesContainer  = document.getElementById("custom-sizes-container");
+    const toggleLetter = document.getElementById("toggle-size-letter");
+    const toggleNumber = document.getElementById("toggle-size-number");
+    const customSizeInput = document.getElementById("custom-size-input");
+    const btnAddCustomSize = document.getElementById("btn-add-custom-size");
+    const customSizesContainer = document.getElementById("custom-sizes-container");
 
     // Bảng biến thể
-    const variantsTbody         = document.getElementById("variants-tbody");
-    const tableContainer        = document.getElementById("variants-table-container");
-    const emptyState            = document.getElementById("variants-empty-state");
-    const btnClearAll           = document.getElementById("btn-clear-all");
+    const variantsTbody = document.getElementById("variants-tbody");
+    const tableContainer = document.getElementById("variants-table-container");
+    const emptyState = document.getElementById("variants-empty-state");
+    const btnClearAll = document.getElementById("btn-clear-all");
 
     // Defaults
-    const defaultZone           = document.getElementById("defaultZone");
-    const defaultMin            = document.getElementById("defaultMinThreshold");
-    const defaultInitialStock   = document.getElementById("defaultInitialStock");
+    const defaultZone = document.getElementById("defaultZone");
+    const defaultMin = document.getElementById("defaultMinThreshold");
+    const defaultInitialStock = document.getElementById("defaultInitialStock");
 
     // Status switch
-    const activeSwitch          = document.getElementById("active");
-    const statusLabel           = document.getElementById("statusLabel");
+    const activeSwitch = document.getElementById("active");
+    const statusLabel = document.getElementById("statusLabel");
 
     /* ============================================================
        1. TOGGLE SWITCH STATUS LABEL
@@ -82,31 +123,65 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* ============================================================
-       2. HIỂN THỊ ATTRIBUTES KHI CHỌN SẢN PHẨM
+       2. KHỞI TẠO VÀ CẬP NHẬT ATTRIBUTES (LUÔN LUÔN HIỂN THỊ NẾU CÓ SP)
        ============================================================ */
+    // Khởi tạo các size badges ngay lập tức
+    initSizes();
+
+    function updateAllSkuCodes() {
+        let prefix = "PROD";
+        let skuIndex = 1;
+
+        if (productSelect && productSelect.selectedIndex >= 0) {
+            const opt = productSelect.options[productSelect.selectedIndex];
+            if (opt && opt.dataset.code) {
+                prefix = opt.dataset.code.trim().toUpperCase();
+            }
+            const productId = productSelect.value;
+            if (typeof skuCounts !== 'undefined' && skuCounts[productId] !== undefined) {
+                skuIndex = parseInt(skuCounts[productId]) + 1;
+            }
+        } else if (typeof nextProductCode !== 'undefined') {
+            prefix = nextProductCode;
+        }
+
+        const rows = variantsTbody.querySelectorAll("tr");
+        rows.forEach(tr => {
+            const input = tr.querySelector(".sku-code-input");
+            if (input) {
+                const indexStr = String(skuIndex++).padStart(3, '0');
+                input.value = `${prefix}-SKU${indexStr}`;
+            }
+        });
+    }
+
+    // Lắng nghe sự thay đổi của productName để cập nhật nhanh SKU trong bảng (Trang Product)
+    if (productNameInput) {
+        productNameInput.addEventListener("input", updateAllSkuCodes);
+    }
+
+    // Lắng nghe sự thay đổi của productSelect (Trang SKU lẻ)
     if (productSelect) {
         productSelect.addEventListener("change", function () {
             if (this.value) {
-                attributesSection.classList.remove("d-none");
-                initSizes();
+                if (attributesSection) attributesSection.classList.remove("d-none");
             } else {
-                attributesSection.classList.add("d-none");
-                // Reset state
-                selectedColors = [];
-                selectedSizes  = [];
-                customSizes    = [];
-                renderSelectedColors();
-                triggerGeneration();
+                if (attributesSection) attributesSection.classList.add("d-none");
             }
+            updateAllSkuCodes();
         });
+        // Hiện attributes-section nếu đã chọn sẵn sản phẩm (trong chế độ sửa hoặc redirect)
+        if (productSelect.value && attributesSection) {
+            attributesSection.classList.remove("d-none");
+        }
     }
 
     /* ============================================================
        3. COLOR SEARCH DROPDOWN
        ============================================================ */
     if (colorSearchInput) {
-        colorSearchInput.addEventListener("focus",  showColorSuggestions);
-        colorSearchInput.addEventListener("input",  showColorSuggestions);
+        colorSearchInput.addEventListener("focus", showColorSuggestions);
+        colorSearchInput.addEventListener("input", showColorSuggestions);
         colorSearchInput.addEventListener("keypress", function (e) {
             if (e.key === "Enter") { e.preventDefault(); addNewColor(); }
         });
@@ -306,8 +381,29 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* ============================================================
-       6. VARIANTS TABLE GENERATION
+       6. VARIANTS TABLE GENERATION & REINDEXING
        ============================================================ */
+    function reindexRows() {
+        const rows = variantsTbody.querySelectorAll("tr");
+        rows.forEach((tr, index) => {
+            const skuInput = tr.querySelector(".sku-code-input");
+            const colorInput = tr.querySelector(".sku-color-id-input");
+            const sizeInput = tr.querySelector(".sku-size-id-input");
+            const zoneInput = tr.querySelector(".sku-zone-input");
+            const imageInput = tr.querySelector(".sku-image-input");
+            const initialInput = tr.querySelector(".sku-initial-input");
+            const minInput = tr.querySelector(".sku-min-input");
+
+            if (skuInput) skuInput.name = `skus[${index}].code`;
+            if (colorInput) colorInput.name = `skus[${index}].colorId`;
+            if (sizeInput) sizeInput.name = `skus[${index}].sizeId`;
+            if (zoneInput) zoneInput.name = `skus[${index}].zoneCode`;
+            if (imageInput) imageInput.name = `skus[${index}].imageFile`;
+            if (initialInput) initialInput.name = `skus[${index}].initialStock`;
+            if (minInput) minInput.name = `skus[${index}].minThreshold`;
+        });
+    }
+
     function triggerGeneration() {
         variantsTbody.innerHTML = "";
 
@@ -322,42 +418,78 @@ document.addEventListener("DOMContentLoaded", function () {
         emptyState.classList.add("d-none");
         if (btnClearAll) btnClearAll.classList.remove("d-none");
 
-        const zoneVal       = defaultZone ? defaultZone.value : "";
-        const minVal        = defaultMin  ? defaultMin.value  : "10";
-        const initialVal    = defaultInitialStock ? defaultInitialStock.value : "0";
+        const zoneVal = defaultZone ? defaultZone.value : "";
+        const minVal = defaultMin ? defaultMin.value : "10";
+        const initialVal = defaultInitialStock ? defaultInitialStock.value : "0";
+
+        let zoneOptionsHtml = "";
+        if (typeof rawZones !== "undefined" && Array.isArray(rawZones)) {
+            rawZones.forEach(z => {
+                zoneOptionsHtml += `<div class="searchable-select-option" data-value="${z.code}">${z.code} — ${z.name}</div>`;
+            });
+        }
+
+        let zoneText = zoneVal;
+        if (typeof rawZones !== "undefined" && Array.isArray(rawZones)) {
+            const foundZone = rawZones.find(z => z.code === zoneVal);
+            if (foundZone) {
+                zoneText = `${foundZone.code} — ${foundZone.name}`;
+            }
+        }
+
+        let prefix = "PROD";
+        let skuIndex = 1;
+
+        if (productSelect && productSelect.selectedIndex >= 0) {
+            const opt = productSelect.options[productSelect.selectedIndex];
+            if (opt && opt.dataset.code) {
+                prefix = opt.dataset.code.trim().toUpperCase();
+            }
+            const productId = productSelect.value;
+            if (typeof skuCounts !== 'undefined' && skuCounts[productId] !== undefined) {
+                skuIndex = parseInt(skuCounts[productId]) + 1;
+            }
+        } else if (typeof nextProductCode !== 'undefined') {
+            prefix = nextProductCode;
+        }
 
         selectedColors.forEach(color => {
             selectedSizes.forEach(size => {
-                const variant  = `${color} / ${size}`;
-                const skuCode  = generateSkuCode(color, size);
-                const tr       = document.createElement("tr");
+                const variant = `${color} / ${size}`;
+                const indexStr = String(skuIndex++).padStart(3, '0');
+                const skuCode = `${prefix}-SKU${indexStr}`;
+                const tr = document.createElement("tr");
 
                 tr.innerHTML = `
-                    <td><span class="variant-badge"><i class="bi bi-tag-fill me-1"></i>${variant}</span></td>
+                    <td>
+                        <input type="hidden" class="sku-color-id-input" value="${getColorId(color) || ''}">
+                        <input type="hidden" class="sku-size-id-input" value="${getSizeId(size) || ''}">
+                        <span class="variant-badge" data-color="${color}" data-size="${size}">
+                            <i class="bi bi-tag-fill me-1"></i>${variant}
+                        </span>
+                    </td>
                     <td>
                         <input type="text" class="form-control sku-code-input"
-                               name="skuCode" value="${skuCode}"
-                               placeholder="Mã SKU..." required>
+                               value="${skuCode}"
+                               placeholder="Mã SKU..." required readonly>
                     </td>
                     <td>
-                        <input type="number" class="form-control"
-                               name="costPrice" min="0" value="" placeholder="0">
+                        <div class="searchable-select-wrapper" style="min-width: 140px;">
+                            <input type="text" class="form-control searchable-select-input sku-zone-text-input"
+                                   value="${zoneText}" placeholder="Kệ..." autocomplete="off">
+                            <input type="hidden" class="sku-zone-input" value="${zoneVal}">
+                            <div class="searchable-select-dropdown d-none">
+                                ${zoneOptionsHtml}
+                            </div>
+                        </div>
                     </td>
                     <td>
-                        <input type="number" class="form-control"
-                               name="sellPrice" min="0" value="" placeholder="0">
+                        <input type="file" class="form-control sku-image-input"
+                               accept="image/*" style="font-size: 0.72rem; padding: 4px 6px;">
                     </td>
                     <td>
-                        <input type="text" class="form-control"
-                               name="zone" value="${zoneVal}" placeholder="Kệ kho">
-                    </td>
-                    <td>
-                        <input type="number" class="form-control"
-                               name="initialStock" min="0" value="${initialVal}">
-                    </td>
-                    <td>
-                        <input type="number" class="form-control"
-                               name="minThreshold" min="0" value="${minVal}">
+                        <input type="number" class="form-control sku-min-input"
+                               min="0" value="${minVal}">
                     </td>
                     <td class="text-center">
                         <button type="button" class="btn-row-delete" title="Xóa biến thể này">
@@ -369,22 +501,46 @@ document.addEventListener("DOMContentLoaded", function () {
                 tr.querySelector(".btn-row-delete").addEventListener("click", function () {
                     tr.remove();
                     updateClearAllVisibility();
+                    reindexRows();
+                    updateAllSkuCodes();
                 });
 
                 variantsTbody.appendChild(tr);
             });
         });
+
+        initSearchableSelects();
+        reindexRows();
     }
 
     /** Tạo mã SKU gợi ý từ tên màu + size */
     function generateSkuCode(color, size) {
-        const productOpt = productSelect ? productSelect.options[productSelect.selectedIndex] : null;
-        const productCode = productOpt ? (productOpt.dataset.code || "PROD") : "PROD";
+        let prefix = "PROD";
+
+        // Nếu ở trang SKU lẻ có dropdown chọn sản phẩm
+        if (productSelect && productSelect.selectedIndex >= 0) {
+            const opt = productSelect.options[productSelect.selectedIndex];
+            if (opt && opt.dataset.code) {
+                prefix = opt.dataset.code.trim().toUpperCase();
+            }
+        }
+        // Nếu ở trang Product có ô nhập tên sản phẩm
+        else if (productNameInput && productNameInput.value.trim()) {
+            // Lấy chữ cái đầu của mỗi từ trong tên sản phẩm viết hoa, không dấu
+            const words = productNameInput.value.trim().toUpperCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // Bỏ dấu tiếng Việt
+                .replace(/[^A-Z0-9\s]/g, "") // Chỉ giữ ký tự chữ cái, số, khoảng trắng
+                .split(/\s+/);
+            if (words.length > 0 && words[0] !== "") {
+                prefix = words.map(w => w.charAt(0)).join("").slice(0, 5);
+            }
+        }
+
         const colorSlug = color.toUpperCase()
             .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
             .replace(/\s+/g, "_").replace(/[^A-Z0-9_]/g, "").slice(0, 5);
         const sizeSlug = size.replace(/\s+/g, "");
-        return `${productCode}-${colorSlug}-${sizeSlug}`;
+        return `${prefix}-${colorSlug}-${sizeSlug}`;
     }
 
     function updateClearAllVisibility() {
@@ -419,12 +575,39 @@ document.addEventListener("DOMContentLoaded", function () {
        8. CẬP NHẬT DEFAULT KHI THAY ĐỔI
        ============================================================ */
     function syncDefaultsToTable() {
-        const zoneInputs    = variantsTbody.querySelectorAll("input[name='zone']");
-        const minInputs     = variantsTbody.querySelectorAll("input[name='minThreshold']");
-        const initialInputs = variantsTbody.querySelectorAll("input[name='initialStock']");
+        const minInputs = variantsTbody.querySelectorAll(".sku-min-input");
+        const initialInputs = variantsTbody.querySelectorAll(".sku-initial-input");
 
         if (defaultZone) {
-            zoneInputs.forEach(el => { el.value = defaultZone.value; });
+            const defaultZoneVal = defaultZone.value;
+            let defaultZoneText = "";
+            const defaultZoneWrapper = defaultZone.closest(".searchable-select-wrapper");
+            if (defaultZoneWrapper) {
+                const defaultZoneInput = defaultZoneWrapper.querySelector(".searchable-select-input");
+                if (defaultZoneInput) {
+                    defaultZoneText = defaultZoneInput.value;
+                }
+            }
+
+            const rows = variantsTbody.querySelectorAll("tr");
+            rows.forEach(tr => {
+                const hiddenInput = tr.querySelector(".sku-zone-input");
+                const textInput = tr.querySelector(".sku-zone-text-input");
+                const wrapper = tr.querySelector(".searchable-select-wrapper");
+                if (hiddenInput && textInput && wrapper) {
+                    hiddenInput.value = defaultZoneVal;
+                    textInput.value = defaultZoneText;
+
+                    const options = wrapper.querySelectorAll(".searchable-select-option");
+                    options.forEach(opt => {
+                        if (opt.dataset.value === defaultZoneVal) {
+                            opt.classList.add("is-selected");
+                        } else {
+                            opt.classList.remove("is-selected");
+                        }
+                    });
+                }
+            });
         }
         if (defaultMin) {
             minInputs.forEach(el => { el.value = defaultMin.value; });
@@ -434,9 +617,118 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    if (defaultZone)         defaultZone.addEventListener("change", syncDefaultsToTable);
-    if (defaultMin)          defaultMin.addEventListener("input",  syncDefaultsToTable);
+    if (defaultZone) defaultZone.addEventListener("change", syncDefaultsToTable);
+    if (defaultMin) defaultMin.addEventListener("input", syncDefaultsToTable);
     if (defaultInitialStock) defaultInitialStock.addEventListener("input", syncDefaultsToTable);
+
+    /* ============================================================
+       XÁC NHẬN THÔNG TIN SẢN PHẨM & KIỂM TRA TRÙNG LẶP TÊN
+       ============================================================ */
+    const btnConfirmProductInfo = document.getElementById("btn-confirm-product-info");
+    const variantsSetupContainer = document.getElementById("variants-setup-container");
+
+    if (btnConfirmProductInfo && variantsSetupContainer) {
+        btnConfirmProductInfo.addEventListener("click", function () {
+            const productNameInput = document.getElementById("productName");
+            const categoryIdInput = document.getElementById("categoryId");
+
+            // Reset validation states
+            productNameInput.classList.remove("is-invalid");
+
+            const categoryWrapper = categoryIdInput.closest(".searchable-select-wrapper");
+            if (categoryWrapper) {
+                const categorySelectInput = categoryWrapper.querySelector(".searchable-select-input");
+                if (categorySelectInput) categorySelectInput.classList.remove("is-invalid");
+            }
+
+            let isValid = true;
+
+            // 1. Validate Product Name
+            const productName = productNameInput.value.trim();
+            if (!productName) {
+                productNameInput.classList.add("is-invalid");
+                isValid = false;
+            }
+
+            // 2. Validate Category
+            if (!categoryIdInput.value) {
+                if (categoryWrapper) {
+                    const categorySelectInput = categoryWrapper.querySelector(".searchable-select-input");
+                    if (categorySelectInput) categorySelectInput.classList.add("is-invalid");
+                }
+                isValid = false;
+            }
+
+            if (!isValid) {
+                return;
+            }
+
+            // 3. AJAX Check Product Name Duplicate
+            fetch(`/manager/products/check-name?name=${encodeURIComponent(productName)}&_=${new Date().getTime()}`)
+                .then(response => response.json())
+                .then(exists => {
+                    if (exists) {
+                        // Hiện toast báo lỗi
+                        let errorToast = document.getElementById("errorToast");
+                        if (!errorToast) {
+                            // Tạo toast động nếu chưa có sẵn trong DOM
+                            const toastHTML = `
+                                <div class="toast-custom toast-error" id="errorToast">
+                                    <div class="toast-body">
+                                        <div class="toast-content-wrapper">
+                                            <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                                            <div class="toast-text">
+                                                <h6 class="toast-title">Thất bại</h6>
+                                                <p class="toast-message">Tên sản phẩm này đã tồn tại trong hệ thống. Vui lòng nhập tên khác!</p>
+                                            </div>
+                                        </div>
+                                        <div class="toast-action-bar">
+                                            <button type="button" class="btn-error-toast-close" onclick="closeToast('errorToast')">Đóng</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            document.querySelector(".content-area").insertAdjacentHTML("afterbegin", toastHTML);
+                        } else {
+                            errorToast.querySelector(".toast-message").textContent = "Tên sản phẩm này đã tồn tại trong hệ thống. Vui lòng nhập tên khác!";
+                            errorToast.style.opacity = "1";
+                            errorToast.style.transform = "translateX(0)";
+                        }
+                        // Tự động đóng toast sau 8s
+                        setTimeout(() => {
+                            closeToast('errorToast');
+                        }, 8000);
+
+                        productNameInput.classList.add("is-invalid");
+                        variantsSetupContainer.classList.add("d-none");
+                    } else {
+                        // Tên hợp lệ, hiển thị phần cấu hình biến thể
+                        variantsSetupContainer.classList.remove("d-none");
+                        // Scroll mượt xuống phần biến thể
+                        variantsSetupContainer.scrollIntoView({ behavior: 'smooth' });
+                    }
+                })
+                .catch(err => {
+                    console.error("Lỗi khi kiểm tra tên sản phẩm:", err);
+                    alert("Không thể kiểm tra trùng lặp tên sản phẩm lúc này. Vui lòng thử lại!");
+                });
+        });
+
+        // Ẩn bảng biến thể nếu người dùng sửa lại thông tin sản phẩm
+        const productNameInput = document.getElementById("productName");
+        if (productNameInput) {
+            productNameInput.addEventListener("input", function () {
+                variantsSetupContainer.classList.add("d-none");
+            });
+        }
+
+        const categoryIdInput = document.getElementById("categoryId");
+        if (categoryIdInput) {
+            categoryIdInput.addEventListener("change", function () {
+                variantsSetupContainer.classList.add("d-none");
+            });
+        }
+    }
 
     /* ============================================================
        9. FORM VALIDATION
@@ -444,7 +736,28 @@ document.addEventListener("DOMContentLoaded", function () {
     const skuForm = document.getElementById("sku-form");
     if (skuForm) {
         skuForm.addEventListener("submit", function (e) {
-            if (!this.checkValidity()) {
+            // Chặn submit nếu chưa xác nhận tên sản phẩm
+            if (variantsSetupContainer && variantsSetupContainer.classList.contains("d-none")) {
+                e.preventDefault();
+                alert("Vui lòng xác nhận thông tin sản phẩm và thiết lập biến thể trước!");
+                return;
+            }
+
+            // Kiểm tra tính hợp lệ của các searchable selects
+            let isSearchableValid = true;
+            const requiredHiddens = this.querySelectorAll(".searchable-select-wrapper input[type='hidden'][required]");
+            requiredHiddens.forEach(hidden => {
+                if (!hidden.value) {
+                    const wrapper = hidden.closest(".searchable-select-wrapper");
+                    if (wrapper) {
+                        const input = wrapper.querySelector(".searchable-select-input");
+                        if (input) input.classList.add("is-invalid");
+                    }
+                    isSearchableValid = false;
+                }
+            });
+
+            if (!this.checkValidity() || !isSearchableValid) {
                 e.preventDefault();
                 e.stopPropagation();
             }
@@ -458,4 +771,149 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    /* ============================================================
+       10. SEARCHABLE SELECT COMPONENT
+       ============================================================ */
+    function initSearchableSelects() {
+        const wrappers = document.querySelectorAll(".searchable-select-wrapper:not([data-initialized])");
+        wrappers.forEach(wrapper => {
+            wrapper.setAttribute("data-initialized", "true");
+            const input = wrapper.querySelector(".searchable-select-input");
+            const hidden = wrapper.querySelector("input[type='hidden']");
+            const dropdown = wrapper.querySelector(".searchable-select-dropdown");
+            const options = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
+
+            let selectedText = "";
+
+            // Thiết lập giá trị ban đầu nếu có sẵn (ví dụ khi sửa hoặc điền lại)
+            if (hidden && hidden.value) {
+                const opt = options.find(o => o.dataset.value === hidden.value);
+                if (opt) {
+                    input.value = opt.textContent.trim();
+                    selectedText = input.value;
+                    opt.classList.add("is-selected");
+                } else {
+                    input.value = hidden.value;
+                    selectedText = hidden.value;
+                }
+            }
+
+            // Hiển thị dropdown khi click/focus
+            input.addEventListener("focus", function () {
+                dropdown.classList.remove("d-none");
+                filterOptions("");
+            });
+
+            // Ẩn dropdown khi click ra ngoài
+            document.addEventListener("click", function (e) {
+                if (!wrapper.contains(e.target)) {
+                    dropdown.classList.add("d-none");
+                    // Khôi phục lại text nếu người dùng gõ linh tinh mà không chọn
+                    if (!hidden.value) {
+                        input.value = "";
+                    } else {
+                        input.value = selectedText;
+                    }
+                }
+            });
+
+            // Lọc các tuỳ chọn khi gõ
+            input.addEventListener("input", function () {
+                const query = this.value.trim();
+                filterOptions(query);
+
+                // Nếu người dùng xoá hết chữ, xoá luôn giá trị chọn
+                if (query === "") {
+                    hidden.value = "";
+                    selectedText = "";
+                    options.forEach(o => o.classList.remove("is-selected"));
+
+                    // Kích hoạt đồng bộ nếu đây là defaultZone
+                    if (hidden.id === "defaultZone" && typeof syncDefaultsToTable === "function") {
+                        syncDefaultsToTable();
+                    }
+                }
+            });
+
+            // Lắng nghe sự kiện click chọn tuỳ chọn
+            options.forEach(opt => {
+                opt.addEventListener("click", function () {
+                    const val = this.dataset.value;
+                    const text = this.textContent.trim();
+
+                    hidden.value = val;
+                    input.value = text;
+                    selectedText = text;
+
+                    options.forEach(o => o.classList.remove("is-selected"));
+                    this.classList.add("is-selected");
+
+                    dropdown.classList.add("d-none");
+                    input.classList.remove("is-invalid");
+
+                    // Bắn sự kiện change cho trường ẩn để kích hoạt đồng bộ (defaultZone)
+                    const changeEvent = new Event("change", { bubbles: true });
+                    hidden.dispatchEvent(changeEvent);
+                });
+            });
+
+            function filterOptions(query) {
+                const cleanQuery = query.toLowerCase()
+                    .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // Không dấu
+                let matchCount = 0;
+
+                options.forEach(opt => {
+                    const optText = opt.textContent.toLowerCase()
+                        .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+                    if (optText.includes(cleanQuery)) {
+                        opt.classList.remove("d-none");
+                        matchCount++;
+                    } else {
+                        opt.classList.add("d-none");
+                    }
+                });
+
+                // Xử lý thông báo không tìm thấy kết quả
+                let noResultsMsg = wrapper.querySelector(".no-results-msg");
+                if (matchCount === 0) {
+                    if (!noResultsMsg) {
+                        noResultsMsg = document.createElement("div");
+                        noResultsMsg.className = "searchable-select-option no-results-msg no-results";
+                        noResultsMsg.textContent = "Không tìm thấy kết quả phù hợp.";
+                        dropdown.appendChild(noResultsMsg);
+                    }
+                } else {
+                    if (noResultsMsg) noResultsMsg.remove();
+                }
+            }
+        });
+    }
+
+    initSearchableSelects();
+
+    // Tự động đóng Toast sau 8 giây
+    const toasts = document.querySelectorAll(".toast-custom");
+    toasts.forEach(toast => {
+        setTimeout(() => {
+            if (document.getElementById(toast.id)) {
+                closeToast(toast.id);
+            }
+        }, 8000);
+    });
+
 });
+
+function closeToast(toastId) {
+    const toast = document.getElementById(toastId);
+    if (toast) {
+        toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(100px)";
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 300);
+    }
+}

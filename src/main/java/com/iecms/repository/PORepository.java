@@ -12,21 +12,22 @@ import java.util.List;
 
 @Repository
 public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
-    @Query(value = "SELECT po FROM PurchaseOrder po " +
-            "JOIN FETCH po.supplier " +
-            "JOIN FETCH po.createdBy",
-            countQuery = "SELECT COUNT(po) FROM PurchaseOrder po")
-    Page<PurchaseOrder> findAllPaged(Pageable pageable);
+        @Query(value = "SELECT po FROM PurchaseOrder po " +
+                        "JOIN FETCH po.supplier " +
+                        "JOIN FETCH po.createdBy", countQuery = "SELECT COUNT(po) FROM PurchaseOrder po")
+        Page<PurchaseOrder> findAllPaged(Pageable pageable);
 
-    @Query(value = "SELECT po FROM PurchaseOrder po " +
-            "JOIN FETCH po.supplier " +
-            "JOIN FETCH po.createdBy " +
-            "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-            "AND (:status IS NULL OR po.status = :status)",
-            countQuery = "SELECT COUNT(po) FROM PurchaseOrder po " +
-                    "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                    "AND (:status IS NULL OR po.status = :status)")
-    Page<PurchaseOrder> findByFilters(@Param("query") String query,
-                                      @Param("status") PurchaseOrder.PoStatus status,
-                                      Pageable pageable);
+        @Query(value = "SELECT po FROM PurchaseOrder po " +
+                        "JOIN FETCH po.supplier " +
+                        "JOIN FETCH po.createdBy " +
+                        "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
+                        +
+                        "AND (:status IS NULL OR po.status = :status)", countQuery = "SELECT COUNT(po) FROM PurchaseOrder po "
+                                        +
+                                        "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
+                                        +
+                                        "AND (:status IS NULL OR po.status = :status)")
+        Page<PurchaseOrder> findByFilters(@Param("query") String query,
+                        @Param("status") PurchaseOrder.PoStatus status,
+                        Pageable pageable);
 }
