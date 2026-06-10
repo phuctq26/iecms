@@ -121,7 +121,7 @@ public class ManagerProductController {
         model.addAttribute("productCreateForm", form);
         return "manager/manager_product_form";
     }
-
+    @PostMapping("/products/create")
     public String createProduct(
             @ModelAttribute @Valid ProductCreateForm form,
             BindingResult bindingResult,
