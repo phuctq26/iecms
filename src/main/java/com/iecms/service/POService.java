@@ -1,6 +1,9 @@
 package com.iecms.service;
 
+import com.iecms.dto.PODetail;
 import com.iecms.entity.PurchaseOrder;
+import com.iecms.entity.PurchaseOrderItem;
+import com.iecms.repository.POItemRepository;
 import com.iecms.repository.PORepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -8,12 +11,18 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class POService {
     private final PORepository poRepo;
+    private final POItemRepository poItemRepo;
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public Page<PurchaseOrder> getPurchaseOrdersPaged(int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
@@ -25,13 +34,44 @@ public class POService {
 
         PurchaseOrder.PoStatus status = null;
         if (statusStr != null && !statusStr.trim().isEmpty()) {
-            try {
-                status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
-            } catch (IllegalArgumentException e) {
-                // Trạng thái không hợp lệ thì bỏ qua filter status
-            }
+            status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
         }
 
         return poRepo.findByFilters(query, status, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public PODetail getPurchaseOrderDetail(String code) {
+        PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
+
+        List<PurchaseOrderItem> items = poItemRepo.getItemsByPoCode(code);
+
+        var totalExpectedQty = items.stream().mapToInt(PurchaseOrderItem::getExpectedQty).sum();
+        var totalAcceptedQty = items.stream().mapToInt(PurchaseOrderItem::getAcceptedQty).sum();
+        var totalDefectiveQty = items.stream().mapToInt(PurchaseOrderItem::getDefectiveQty).sum();
+
+        List<PODetail.Item> itemDTOs = items.stream().map(i ->
+                PODetail.Item.builder()
+                        .productName(i.getSku().getProduct().getName())
+                        .skuCode(i.getSku().getCode())
+                        .expectedQty(i.getExpectedQty())
+                        .acceptedQty(i.getAcceptedQty())
+                        .defectiveQty(i.getDefectiveQty())
+                        .build()
+                ).toList();
+
+        return PODetail.builder()
+                .code(po.getCode())
+                .supplierName(po.getSupplier().getName())
+                .supplierCode(po.getSupplier().getCode())
+                .createdAt(po.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
+                .createdBy(po.getCreatedBy().getEmail())
+                .status(po.getStatus().name())
+                .rejectReason(po.getRejectReason())
+                .totalExpectedQty(totalExpectedQty)
+                .totalAcceptedQty(totalAcceptedQty)
+                .totalDefectiveQty(totalDefectiveQty)
+                .items(itemDTOs)
+                .build();
     }
 }
