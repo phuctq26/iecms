@@ -1,6 +1,7 @@
 package com.iecms.controller.manager;
 
 import com.iecms.entity.Product;
+import com.iecms.repository.SkuRepository;
 import com.iecms.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -11,12 +12,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Controller("managerProductController")
 @RequestMapping("/manager")
 @RequiredArgsConstructor
 public class ManagerProductController {
 
     private final ProductService productService;
+    private final SkuRepository skuRepository;
 
     @GetMapping("/products")
     public String productsPage(
@@ -31,7 +36,14 @@ public class ManagerProductController {
         else if ("INACTIVE".equalsIgnoreCase(status)) isActive = false;
 
         // Lấy danh sách sản phẩm (Mặc định 10 sản phẩm 1 trang)
-        Page<Product> productPage = productService.getProducts(query, isActive, page, 10);
+        Page<Product> productPage = productService.getProducts(query, isActive, page, 8);
+
+        // --- ĐẾM SKU ---
+        Map<Integer, Integer> skuCounts = new HashMap<>();
+        for (Product product : productPage.getContent()) {
+            skuCounts.put(product.getId(), skuRepository.countByProductId(product.getId()));
+        }
+        model.addAttribute("skuCounts", skuCounts);
 
         // Đẩy dữ liệu ra giao diện
         model.addAttribute("productPage", productPage);

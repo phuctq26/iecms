@@ -49,4 +49,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
             "WHERE s.id = :id")
     Optional<Sku> findByIdWithRelations(@Param("id") int id);
 
+    @Query("SELECT COUNT(s) FROM Sku s WHERE s.product.id = :productId")
+    int countByProductId(@Param("productId") int productId);
 }
