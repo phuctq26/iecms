@@ -18,7 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
-public class UserManager {
+public class UserManagerController {
     private final UserService userService;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;

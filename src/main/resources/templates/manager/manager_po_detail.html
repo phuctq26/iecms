@@ -21,8 +21,8 @@
             <div class="page-breadcrumb animate__animated animate__fadeIn mb-4">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#" style="text-decoration:none;"><i class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
-                        <li class="breadcrumb-item"><a href="#" style="text-decoration:none;">Đơn Nhập Kho</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}" style="text-decoration:none;"><i class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/manager/purchase-orders}" style="text-decoration:none;">Đơn Nhập Kho</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Chi tiết đơn hàng</li>
                     </ol>
                 </nav>
@@ -30,7 +30,7 @@
                     <h1 class="page-title fs-3 fw-bold m-0">
                         <i class="fa-solid fa-file-invoice text-primary me-2"></i> Chi tiết Đơn đặt hàng <span class="text-primary">PO-2026-0089</span>
                     </h1>
-                    <a th::href="@{/manager/purchase-orders}" class="btn btn-light border fw-semibold" style="border-radius: 8px;">
+                    <a th:href="@{/manager/purchase-orders}" class="btn btn-light border fw-semibold" style="border-radius: 8px;">
                         <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
                     </a>
                 </div>

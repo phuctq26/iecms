@@ -11,7 +11,7 @@ import java.util.List;
 
 @Controller
 @RequestMapping("/admin")
-public class SystemLog {
+public class SystemLogController {
     @Autowired
     private SystemLogService systemLogService;
 

@@ -19,11 +19,16 @@ public class SkuListDTO {
     private int stockQuantity;
     private int minimumThreshold;
     private String zoneName;
+    private int committedQty;
 
     /** "SAFE" hoặc "LOW" — tính từ stockQuantity vs minimumThreshold */
     private String stockStatus;
 
     private boolean active;
+
+    public int getAvailableStock() {
+        return Math.max(0, stockQuantity - committedQty);
+    }
 
     /** Tiện ích: trả về text hiển thị tiếng Việt */
     public String getStockStatusLabel() {
