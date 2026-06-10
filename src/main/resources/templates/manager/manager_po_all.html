@@ -52,6 +52,7 @@
                                     <option value="">Tất cả trạng thái</option>
                                     <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">PENDING (Chờ duyệt)</option>
                                     <option value="APPROVED" th:selected="${statusFilter == 'APPROVED'}">APPROVED (Sẵn sàng nhận)</option>
+                                    <option value="RECEIVING" th:selected="${statusFilter == 'RECEIVING'}">RECEIVING (Đang kiểm hàng)</option>
                                     <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị từ chối)</option>
                                     <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED (Hoàn thành nhập kho)</option>
                                 </select>
