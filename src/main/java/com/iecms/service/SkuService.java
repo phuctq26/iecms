@@ -29,16 +29,38 @@ public class SkuService {
         private final SalesOrderItemRepository salesOrderItemRepository;
         private final PurchaseOrderItemRepository purchaseOrderItemRepository;
 
-        public Page<SkuListDTO> findSkusFiltered(String keyword, Integer zoneId, String stockStatus,
+        public Page<SkuListDTO> findSkusFiltered(String keyword, Integer zoneId, String stockStatus, Boolean active,
                         Pageable pageable) {
                 // 1. Lấy trang thực thể SKU từ DB kèm các bộ lọc
                 Page<Sku> skuPage = skuRepository.findSkusFiltered(
                                 (keyword != null && keyword.isBlank()) ? null : keyword,
                                 zoneId,
                                 (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus,
+                                active,
                                 pageable);
-                // 2. Chuyển đổi Page<Sku> sang Page<SkuListDTO>
-                return skuPage.map(sku -> mapToListDTO(sku));
+            // 2. Lấy committed quantities cho danh sách SKU IDs trên trang này
+            List<Integer> skuIds = skuPage.getContent().stream()
+                    .map(Sku::getId)
+                    .collect(Collectors.toList());
+
+            Map<Integer, Integer> committedMap = java.util.Map.of();
+            if (!skuIds.isEmpty()) {
+                committedMap = salesOrderItemRepository.findCommittedQuantitiesBySkuIds(skuIds)
+                        .stream()
+                        .collect(Collectors.toMap(
+                                row -> (Integer) row[0],
+                                row -> ((Number) row[1]).intValue()
+                        ));
+            }
+
+            // 3. Map sang DTO
+            Map<Integer, Integer> finalCommittedMap = committedMap;
+            return skuPage.map(sku -> {
+                int committed = finalCommittedMap.getOrDefault(sku.getId(), 0);
+                SkuListDTO dto = mapToListDTO(sku);
+                dto.setCommittedQty(committed);
+                return dto;
+            });
         }
         // ──────────────────────────────────────────────
         // SKU Detail
@@ -93,6 +115,14 @@ public class SkuService {
                                 })
                                 .collect(Collectors.toList());
 
+            // Sắp xếp giảm dần theo tỷ lệ chấp nhận, nếu bằng nhau thì theo tổng kỳ vọng
+            suppliers.sort((s1, s2) -> {
+                int cmp = Double.compare(s2.getAcceptanceRate(), s1.getAcceptanceRate());
+                if (cmp != 0) {
+                    return cmp;
+                }
+                return Long.compare(s2.getTotalExpected(), s1.getTotalExpected());
+            });
                 // 4. Nhật ký kho gần đây (top 5)
                 List<SkuDetailDTO.InventoryLogInfo> logs = inventoryLogRepository.findTop5BySkuId(skuId)
                                 .stream()
