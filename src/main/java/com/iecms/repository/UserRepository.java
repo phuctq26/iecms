@@ -1,5 +1,6 @@
 package com.iecms.repository;
 
+import com.iecms.entity.Role;
 import com.iecms.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -63,4 +64,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
                         @Param("role") String role,
                         @Param("isActive") Boolean isActive,
                         Pageable pageable);
+
+    @Query("SELECT u FROM User u JOIN FETCH u.role WHERE u.role = :role AND u.isActive = true")
+    List<User> findAllActiveUserByRole(@Param("role") Role role);
 }

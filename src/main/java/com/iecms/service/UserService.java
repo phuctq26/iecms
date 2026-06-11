@@ -2,6 +2,7 @@ package com.iecms.service;
 
 import com.iecms.dto.ChangePasswordForm;
 import com.iecms.dto.ProfileUpdateForm;
+import com.iecms.entity.Role;
 import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
@@ -21,6 +22,7 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepo;
+    private final RoleService roleService;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final SystemLogService systemLogService;
@@ -197,5 +199,19 @@ public class UserService {
 
         // 4. Lưu xuống Database
         userRepo.save(user);
+    }
+
+    public List<User> getAllActiveStaffs(){
+        List<Role> roles = roleService.getAllActiveRoles();
+        Role staffRole = roles.stream()
+                .filter(role -> "STAFF".equals(role.getName()))
+                .findFirst()
+                .orElse(null);
+
+        if (staffRole == null) {
+            return List.of();
+        }
+
+        return userRepo.findAllActiveUserByRole(staffRole);
     }
 }

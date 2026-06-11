@@ -3,8 +3,10 @@ package com.iecms.service;
 import com.iecms.dto.PODetail;
 import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.PurchaseOrderItem;
+import com.iecms.entity.User;
 import com.iecms.repository.POItemRepository;
 import com.iecms.repository.PORepository;
+import com.iecms.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,6 +23,7 @@ import java.util.List;
 public class POService {
     private final PORepository poRepo;
     private final POItemRepository poItemRepo;
+    private final UserRepository userRepo;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -40,9 +43,12 @@ public class POService {
         return poRepo.findByFilters(query, status, pageable);
     }
 
-    public void approvePO(String code) {
+    public void approvePO(String code, int staffId) {
         PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
+        User staff = userRepo.findById(staffId).orElseThrow();
+
         po.setStatus(PurchaseOrder.PoStatus.APPROVED);
+        po.setReceivedBy(staff);
         poRepo.save(po);
     }
 
