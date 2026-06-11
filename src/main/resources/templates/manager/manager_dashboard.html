@@ -41,26 +41,26 @@
 
                 <div class="row g-4 mb-4">
 
-                    <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="col-12 col-md-4">
                         <div class="card kpi-card slide-up">
                             <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">
                                 <i class="bi bi-box-seam-fill"></i>
                             </div>
-                            <div class="kpi-value">1,248</div>
+                            <div class="kpi-value" th:text="${activeSkus}"></div>
                             <div class="kpi-label">SKU đang hoạt động</div>
                             <div class="kpi-trend up">
-                                <i class="bi bi-arrow-up-short"></i> +12 SKU mới trong tuần
+                                <i class="bi bi-arrow-up-short"></i>
                             </div>
                         </div>
                     </div>
 
 
-                    <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="col-12 col-md-4">
                         <div class="card kpi-card slide-up" style="animation-delay: 0.05s;">
                             <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">
                                 <i class="bi bi-exclamation-octagon-fill"></i>
                             </div>
-                            <div class="kpi-value text-danger">18</div>
+                            <div class="kpi-value text-danger" th:text="${lowStockSkus}"></div>
                             <div class="kpi-label">SKU dưới ngưỡng tối thiểu</div>
                             <div class="kpi-trend down">
                                 <i class="bi bi-exclamation-triangle"></i> Cần bổ sung hàng gấp
@@ -69,12 +69,12 @@
                     </div>
 
 
-                    <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="col-12 col-md-4">
                         <div class="card kpi-card slide-up" style="animation-delay: 0.1s;">
                             <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">
                                 <i class="bi bi-file-earmark-text-fill"></i>
                             </div>
-                            <div class="kpi-value">7</div>
+                            <div class="kpi-value" th:text="${pendingOrders}"></div>
                             <div class="kpi-label">Đơn hàng chờ duyệt</div>
                             <div class="kpi-trend" style="color: var(--text-secondary);">
                                 <span class="badge bg-warning bg-opacity-15 text-warning fw-600 px-2 py-1"
@@ -84,25 +84,7 @@
                             </div>
                         </div>
                     </div>
-
-
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card kpi-card slide-up" style="animation-delay: 0.15s;">
-                            <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">
-                                <i class="bi bi-check-circle-fill"></i>
-                            </div>
-                            <div class="kpi-value">99.4%</div>
-                            <div class="kpi-label">Độ chính xác kiểm kê</div>
-                            <div class="kpi-trend up">
-                                <i class="bi bi-arrow-up-short"></i> +0.2% so với tháng trước
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-
                 <div class="row g-4 mb-4">
-
                     <div class="col-12 col-lg-8">
                         <div class="card slide-up" style="animation-delay: 0.2s; height: 100%;">
                             <div class="card-header d-flex align-items-center justify-content-between">
@@ -128,93 +110,7 @@
                             </div>
                         </div>
                     </div>
-
-
-                    <div class="col-12 col-lg-4">
-                        <div class="card slide-up" style="animation-delay: 0.25s; height: 100%;">
-                            <div class="card-header d-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-activity" style="color: var(--primary);"></i>
-                                    <span>Tác vụ kho đang diễn ra</span>
-                                </div>
-                                <span class="badge bg-primary text-white rounded-pill px-2 py-1"
-                                      style="font-size: 0.7rem;">4</span>
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="list-group list-group-flush">
-
-                                    <div class="list-group-item px-4 py-3 border-0 border-bottom">
-                                        <div class="d-flex justify-content-between align-items-start mb-1">
-                                            <span class="fw-600 text-primary"
-                                                  style="font-size: 0.85rem;">SO-2026-0045</span>
-                                            <span class="badge-status badge-picking">Soạn hàng</span>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center"
-                                             style="font-size: 0.75rem; color: var(--text-secondary);">
-                                            <span>NV: Nguyễn Văn A</span>
-                                            <span>Tiến độ: 12/20 SKU</span>
-                                        </div>
-                                        <div class="progress mt-2" style="height: 5px;">
-                                            <div class="progress-bar progress-bar-striped progress-bar-animated"
-                                                 role="progressbar"
-                                                 style="width: 60%; background-color: var(--info);"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="list-group-item px-4 py-3 border-0 border-bottom">
-                                        <div class="d-flex justify-content-between align-items-start mb-1">
-                                            <span class="fw-600 text-primary"
-                                                  style="font-size: 0.85rem;">PO-2026-0038</span>
-                                            <span class="badge-status badge-in-progress">Đang kiểm đếm</span>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center"
-                                             style="font-size: 0.75rem; color: var(--text-secondary);">
-                                            <span>NV: Trần Thị B</span>
-                                            <span>Tiến độ: 8/10 SKU</span>
-                                        </div>
-                                        <div class="progress mt-2" style="height: 5px;">
-                                            <div class="progress-bar progress-bar-striped progress-bar-animated"
-                                                 role="progressbar"
-                                                 style="width: 80%; background-color: var(--info);"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="list-group-item px-4 py-3 border-0 border-bottom">
-                                        <div class="d-flex justify-content-between align-items-start mb-1">
-                                            <span class="fw-600 text-primary"
-                                                  style="font-size: 0.85rem;">CC-2026-0008</span>
-                                            <span class="badge-status badge-in-progress">Kiểm kho Khu B</span>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center"
-                                             style="font-size: 0.75rem; color: var(--text-secondary);">
-                                            <span>NV: Lê Văn C</span>
-                                            <span>Tiến độ: 45% khu vực</span>
-                                        </div>
-                                        <div class="progress mt-2" style="height: 5px;">
-                                            <div class="progress-bar progress-bar-striped progress-bar-animated"
-                                                 role="progressbar"
-                                                 style="width: 45%; background-color: var(--info);"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="list-group-item px-4 py-3 border-0">
-                                        <div class="d-flex justify-content-between align-items-start mb-1">
-                                            <span class="fw-600 text-primary"
-                                                  style="font-size: 0.85rem;">SO-2026-0046</span>
-                                            <span class="badge-status badge-pending">Chờ phân công</span>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center"
-                                             style="font-size: 0.75rem; color: var(--text-secondary);">
-                                            <span>Nhà xe: Thành Công Logistics</span>
-                                            <span>Hạn xuất: 17:00 hôm nay</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-
 
                 <div class="row g-4">
                     <div class="col-12">

@@ -81,4 +81,11 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
 
         @Query("SELECT COUNT(s) FROM Sku s WHERE s.product.id = :productId")
         int countByProductId(@Param("productId") int productId);
+
+        // Đếm số SKU đang hoạt động
+        long countByIsActiveTrue();
+
+        // Đếm số SKU có tồn kho dưới ngưỡng tối thiểu
+        @Query("SELECT COUNT(s) FROM Sku s WHERE s.stockQuantity < s.minimumThreshold")
+        long countLowStockSkus();
 }

@@ -33,4 +33,7 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         Pageable pageable);
 
         Optional<PurchaseOrder> findByCode(String code);
+
+        // Đếm số đơn theo trạng thái (chờ duyệt)
+        long countByStatus(PurchaseOrder.PoStatus status);
 }
