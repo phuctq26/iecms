@@ -18,6 +18,7 @@ public class DashboardController {
     private final SkuRepository skuRepository;
     private final PORepository poRepository;
     private final InventoryLogRepository inventoryLogRepository;
+    private final com.iecms.repository.NotificationRepository notificationRepository;
 
     @GetMapping("dashboard")
     public String showDashboard(Model model) {
@@ -86,6 +87,15 @@ public class DashboardController {
                 org.springframework.data.domain.PageRequest.of(0, 5)
         );
         model.addAttribute("top5LowStock", top5LowStock);
+
+        java.util.List<String> pendingUrls = notificationRepository.findPendingReplenishmentUrls();
+        java.util.Set<String> pendingSkuCodes = new java.util.HashSet<>();
+        for (String url : pendingUrls) {
+            if (url != null && url.contains("skuCode=")) {
+                pendingSkuCodes.add(url.substring(url.indexOf("skuCode=") + 8));
+            }
+        }
+        model.addAttribute("pendingSkuCodes", pendingSkuCodes);
 
         return "manager/manager_dashboard";
     }

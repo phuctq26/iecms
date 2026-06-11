@@ -84,6 +84,9 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Đóng row thứ nhất -->
+                    </div>
+
                     <div class="row g-4 mb-4">
                         <div class="col-12 col-lg-8">
                             <div class="card slide-up" style="animation-delay: 0.2s; height: 100%;">
@@ -149,10 +152,17 @@
                                                           class="badge-status badge-rejected">Sắp hết hàng</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <button class="btn btn-outline-primary btn-sm py-1 px-2"
+                                                    <button th:if="${!pendingSkuCodes.contains(sku.code)}"
+                                                            class="btn btn-outline-primary btn-sm py-1 px-2"
                                                             style="border-radius: 6px; font-size: 0.75rem;"
-                                                            onclick="alert('Đã gửi yêu cầu bổ sung hàng cho Business Coordinator (BC) xử lý!')">
+                                                            th:id="'btn-request-' + ${sku.id}"
+                                                            th:onclick="|sendReplenishmentRequest(${sku.id})|">
                                                         <i class="bi bi-send me-1"></i> Yêu cầu nhập
+                                                    </button>
+                                                    <button th:if="${pendingSkuCodes.contains(sku.code)}"
+                                                            class="btn btn-success btn-sm py-1 px-2"
+                                                            style="border-radius: 6px; font-size: 0.75rem;" disabled>
+                                                        <i class="bi bi-check-circle-fill me-1"></i> Đã yêu cầu
                                                     </button>
                                                 </td>
                                             </tr>
@@ -168,11 +178,6 @@
         </main>
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-        crossorigin="anonymous"></script>
-
 
 <script th:src="@{/js/sidebar.js}"></script>
 
@@ -289,6 +294,48 @@
             }
         });
     });
+</script>
+<script th:inline="javascript">
+    function sendReplenishmentRequest(skuId) {
+        const btn = document.getElementById('btn-request-' + skuId);
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang gửi...';
+
+        const csrfHeader = /*[[${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}]]*/ 'X-CSRF-TOKEN';
+        const csrfToken = /*[[${_csrf != null ? _csrf.token : ''}]]*/ '';
+
+        fetch('/api/manager/notifications/request-replenishment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                [csrfHeader]: csrfToken
+            },
+            body: JSON.stringify({ skuId: skuId })
+        })
+            .then(async response => {
+                // Đọc cục data trả về từ Java trước
+                const data = await response.json().catch(() => null);
+
+                if (!response.ok) {
+                    // Nếu Java báo lỗi (400, 500) -> quăng cái text lỗi của Java ra
+                    throw new Error(data && data.message ? data.message : 'Lỗi Server không xác định (Có thể API chưa chạy)');
+                }
+                return data;
+            })
+            .then(data => {
+                btn.innerHTML = '<i class="bi bi-check2"></i> Đã gửi';
+                btn.classList.remove('btn-outline-primary');
+                btn.classList.add('btn-success', 'text-white');
+                alert(data.message);
+            })
+            .catch(error => {
+                console.error('Lỗi chi tiết:', error);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-send me-1"></i> Yêu cầu nhập';
+                // Bật Popup báo ĐÚNG cái nguyên nhân mà thằng Java trả về!
+                alert('LỖI: ' + error.message);
+            });
+    }
 </script>
 </body>
 </html>
