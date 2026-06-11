@@ -34,6 +34,20 @@ public class POListController {
         return "manager/manager_po_all";
     }
 
+    @GetMapping("/pending")
+    public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page)
+    {
+        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(null, "PENDING", page, Integer.MAX_VALUE);
+
+        model.addAttribute("pageTitle", "Purchase Orders chờ duyệt");
+        model.addAttribute("purchaseOrders", poPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", poPage.getTotalPages());
+        model.addAttribute("totalItems", poPage.getTotalElements());
+
+        return "manager/manager_po_pending";
+    }
+
     @GetMapping("/search")
     public String filterPO(Model model,
                            @RequestParam(defaultValue = "0") int page,

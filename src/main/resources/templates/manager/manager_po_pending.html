@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-panel">
+        <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
+        <main class="content-area fade-in">
+
+
+            <div class="page-breadcrumb animate__animated animate__fadeIn">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}"><i
+                                class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
+                        <li class="breadcrumb-item">Đơn Nhập Kho</li>
+                        <li class="breadcrumb-item active" aria-current="page">PO Chờ duyệt</li>
+                    </ol>
+                </nav>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="page-title"><i class="fa-solid fa-stamp me-2 text-primary"></i> Phê duyệt Yêu cầu Nhập
+                        Kho (PO)</h1>
+                    <a th:href="@{/manager/purchase-orders}" class="btn btn-light border-secondary">
+                        <i class="fa-solid fa-list me-2"></i> Lịch sử tất cả PO
+                    </a>
+                </div>
+            </div>
+
+
+            <div class="content-body">
+
+
+                <div class="card shadow-sm border-0 slide-up" style="border-radius: 12px;">
+                    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+                <span class="fw-bold text-dark m-0" style="font-size: 1.1rem;">
+                    <i class="fa-solid fa-hourglass-half text-warning me-2"></i> Danh sách PO đang chờ phê duyệt
+                </span>
+                        <span class="badge bg-warning text-dark px-3 py-2 fw-semibold"
+                              style="border-radius: 20px; font-size: 0.85rem;" th:text="${totalItems} + ' Đơn chờ duyệt'">1 Đơn chờ duyệt</span>
+                    </div>
+
+                    <div class="card-body p-0">
+
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th style="width: 140px; padding-left: 20px;">Mã đơn PO</th>
+                                    <th>Nhà cung cấp</th>
+                                    <th>Người tạo đơn</th>
+                                    <th>Ngày tạo đơn</th>
+                                    <th class="text-center" style="width: 120px;">Trạng thái</th>
+                                    <th class="text-center" style="width: 180px;"></th>
+                                    <th style="text-align: center">Quyết định duyệt</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+
+                                <tr th:each="po : ${purchaseOrders}"
+                                    th:data-status="${po.status}"
+                                    th:data-search="${po.code + ' ' + po.supplier.name}"
+                                    class="po-row">
+
+                                    <td style="padding-left: 20px;">
+                                        <a th:href="@{/manager/purchase-orders/detail(poCode=${po.code})}" class="po-code-link"
+                                           style="text-decoration: none; color: #0066B3; font-weight: bold;"
+                                           th:text="${po.code}">PO-2026-0001</a>
+                                    </td>
+
+                                    <td>
+                                        <div class="fw-semibold text-dark" th:text="${po.supplier.name}">Xưởng dệt kim Phong Phú</div>
+                                        <small class="text-muted" th:text="${po.supplier.code}">SUP-001</small>
+                                    </td>
+
+                                    <td th:text="${po.createdBy.email}">coordinator</td>
+
+                                    <td th:text="${#temporals.format(po.createdAt, 'dd/MM/yyyy HH:mm')}">18/05/2026 10:15</td>
+
+                                    <td class="text-center">
+                                        <span class="badge bg-warning text-dark">PENDING</span>
+                                    <td>
+                                        <div class="d-flex flex-column gap-1 align-items-stretch">
+                                            <a th:href="@{/manager/purchase-orders/detail(poCode=${po.code})}"
+                                               class="btn btn-sm btn-outline-primary"
+                                               style="border-radius: 6px; padding: 2px 8px; font-size: 0.8rem; text-align: center;">
+                                                <i class="fa-solid fa-eye me-1"></i> Xem chi tiết
+                                            </a>
+                                        </div>
+                                    </td>
+
+                                    <td style="padding-right: 20px;">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <form id="poActionForm" th:action="@{/manager/purchase-orders/approve}" method="POST" style="display: none;">
+                                                <input type="hidden" name="poCode" th:value="${po.code}">
+                                                <input type="hidden" name="rejectReason" id="formRejectReason">
+                                            </form>
+
+                                            <button type="button" onclick="handleReject()"
+                                                    class="btn btn-sm btn-danger text-white fw-semibold px-2 py-1"
+                                                    style="border-radius: 6px; font-size: 0.85rem;">
+                                                <i class="fa-solid fa-ban me-1"></i> Từ chối
+                                            </button>
+
+                                            <button type="button" onclick="handleApprove()"
+                                                    class="btn btn-sm btn-success text-white fw-semibold px-2 py-1"
+                                                    style="border-radius: 8px; font-size: 0.85rem;">
+                                                <i class="fa-solid fa-check-double me-1"></i> Phê duyệt
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+
+<script>
+    const form = document.getElementById('poActionForm');
+
+    function handleApprove() {
+        Swal.fire({
+            title: 'Xác nhận phê duyệt?',
+            text: "Bạn có chắc chắn muốn phê duyệt đơn đặt hàng này không?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý duyệt',
+            cancelButtonText: 'Hủy bỏ',
+            customClass: {
+                popup: 'animate__animated animate__zoomIn animate__faster'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.action = '/manager/purchase-orders/approve';
+                form.submit();
+            }
+        });
+    }
+
+    function handleReject() {
+        Swal.fire({
+            title: 'Từ chối đơn hàng',
+            text: 'Vui lòng nhập lý do từ chối nhập kho (bắt buộc):',
+            input: 'textarea',
+            inputPlaceholder: 'Nhập lý do tại đây...',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Gửi từ chối',
+            cancelButtonText: 'Hủy',
+            customClass: {
+                popup: 'animate__animated animate__zoomIn animate__faster'
+            },
+            inputValidator: (value) => {
+                if (!value || !value.trim()) {
+                    return 'Bạn bắt buộc phải nhập lý do từ chối!';
+                }
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('formRejectReason').value = result.value.trim();
+                form.action = '/manager/purchase-orders/reject';
+                form.submit();
+            }
+        });
+    }
+</script>
+
+</html>

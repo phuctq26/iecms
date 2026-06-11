@@ -30,7 +30,7 @@
                 </nav>
                 <div class="d-flex justify-content-between align-items-center">
                     <h1 class="page-title fs-3 fw-bold m-0">
-                        <i class="fa-solid fa-file-invoice text-primary me-2"></i> Chi tiết Đơn đặt hàng <span class="text-primary">PO-2026-0089</span>
+                        <i class="fa-solid fa-file-invoice text-primary me-2"></i> Chi tiết Đơn đặt hàng <span class="text-primary" th:text="${poDetail.code}">PO-2026-0089</span>
                     </h1>
                     <a th:href="@{/manager/purchase-orders}" class="btn btn-light border fw-semibold" style="border-radius: 8px;">
                         <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
