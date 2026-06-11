@@ -73,7 +73,6 @@ document.addEventListener("DOMContentLoaded", function () {
        DOM REFS
        ============================================================ */
     const productNameInput = document.getElementById("productName");
-    const productSelect = document.getElementById("productId");
     const attributesSection = document.getElementById("attributes-section");
 
     // Màu
@@ -127,21 +126,14 @@ document.addEventListener("DOMContentLoaded", function () {
        ============================================================ */
     // Khởi tạo các size badges ngay lập tức
     initSizes();
+    renderSelectedColors();
+    renderCustomSizes();
 
     function updateAllSkuCodes() {
         let prefix = "PROD";
         let skuIndex = 1;
 
-        if (productSelect && productSelect.selectedIndex >= 0) {
-            const opt = productSelect.options[productSelect.selectedIndex];
-            if (opt && opt.dataset.code) {
-                prefix = opt.dataset.code.trim().toUpperCase();
-            }
-            const productId = productSelect.value;
-            if (typeof skuCounts !== 'undefined' && skuCounts[productId] !== undefined) {
-                skuIndex = parseInt(skuCounts[productId]) + 1;
-            }
-        } else if (typeof nextProductCode !== 'undefined') {
+        if (typeof nextProductCode !== 'undefined' && nextProductCode !== null) {
             prefix = nextProductCode;
         }
 
@@ -158,22 +150,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // Lắng nghe sự thay đổi của productName để cập nhật nhanh SKU trong bảng (Trang Product)
     if (productNameInput) {
         productNameInput.addEventListener("input", updateAllSkuCodes);
-    }
-
-    // Lắng nghe sự thay đổi của productSelect (Trang SKU lẻ)
-    if (productSelect) {
-        productSelect.addEventListener("change", function () {
-            if (this.value) {
-                if (attributesSection) attributesSection.classList.remove("d-none");
-            } else {
-                if (attributesSection) attributesSection.classList.add("d-none");
-            }
-            updateAllSkuCodes();
-        });
-        // Hiện attributes-section nếu đã chọn sẵn sản phẩm (trong chế độ sửa hoặc redirect)
-        if (productSelect.value && attributesSection) {
-            attributesSection.classList.remove("d-none");
-        }
     }
 
     /* ============================================================
@@ -231,19 +207,24 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!selectedColorsContainer) return;
         selectedColorsContainer.innerHTML = "";
         selectedColors.forEach(color => {
+            const isExisting = typeof existingColors !== 'undefined' && existingColors.includes(color);
             const tag = document.createElement("span");
             tag.className = "selected-color-tag";
             tag.innerHTML = `
                 ${color}
+                ${isExisting ? '' : `
                 <button type="button" class="tag-remove" aria-label="Bỏ chọn màu ${color}">
                     <i class="bi bi-x-circle-fill"></i>
                 </button>
+                `}
             `;
-            tag.querySelector(".tag-remove").addEventListener("click", function () {
-                selectedColors = selectedColors.filter(c => c !== color);
-                renderSelectedColors();
-                triggerGeneration();
-            });
+            if (!isExisting) {
+                tag.querySelector(".tag-remove").addEventListener("click", function () {
+                    selectedColors = selectedColors.filter(c => c !== color);
+                    renderSelectedColors();
+                    triggerGeneration();
+                });
+            }
             selectedColorsContainer.appendChild(tag);
         });
     }
@@ -282,12 +263,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function createSizeBadge(size, id, container, isChecked = false) {
+        const isExisting = typeof existingSizes !== 'undefined' && existingSizes.includes(size);
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.className = "size-checkbox";
         checkbox.id = id;
         checkbox.value = size;
-        checkbox.checked = isChecked;
+        checkbox.checked = isChecked || isExisting;
+        if (isExisting) {
+            checkbox.disabled = true;
+        }
 
         const label = document.createElement("label");
         label.className = "size-badge-label";
@@ -332,6 +317,20 @@ document.addEventListener("DOMContentLoaded", function () {
     bindCollapseToggle(toggleLetter, "collapse-size-letter", "size-checkbox");
     bindCollapseToggle(toggleNumber, "collapse-size-number", "size-checkbox");
 
+    const productSelectEl = document.getElementById('productSelect');
+    if (productSelectEl) {
+        productSelectEl.addEventListener('change', function () {
+            const productId = this.value;
+            if (productId) {
+                // Chuyển hướng trang kèm tham số productId lên URL
+                window.location.href = `/manager/skus/add?productId=${productId}`;
+            } else {
+                window.location.href = `/manager/skus/add`;
+            }
+        });
+    }
+
+
     /* ============================================================
        5. CUSTOM SIZE
        ============================================================ */
@@ -362,20 +361,25 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!customSizesContainer) return;
         customSizesContainer.innerHTML = "";
         customSizes.forEach(size => {
+            const isExisting = typeof existingSizes !== 'undefined' && existingSizes.includes(size);
             const tag = document.createElement("span");
             tag.className = "custom-size-tag";
             tag.innerHTML = `
                 ${size}
+                ${isExisting ? '' : `
                 <button type="button" class="tag-remove" aria-label="Xóa size ${size}">
                     <i class="bi bi-x-circle-fill"></i>
                 </button>
+                `}
             `;
-            tag.querySelector(".tag-remove").addEventListener("click", function () {
-                customSizes = customSizes.filter(s => s !== size);
-                selectedSizes = selectedSizes.filter(s => s !== size);
-                renderCustomSizes();
-                triggerGeneration();
-            });
+            if (!isExisting) {
+                tag.querySelector(".tag-remove").addEventListener("click", function () {
+                    customSizes = customSizes.filter(s => s !== size);
+                    selectedSizes = selectedSizes.filter(s => s !== size);
+                    renderCustomSizes();
+                    triggerGeneration();
+                });
+            }
             customSizesContainer.appendChild(tag);
         });
     }
@@ -384,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function () {
        6. VARIANTS TABLE GENERATION & REINDEXING
        ============================================================ */
     function reindexRows() {
-        const rows = variantsTbody.querySelectorAll("tr");
+        const rows = variantsTbody.querySelectorAll("tr.new-sku-row");
         rows.forEach((tr, index) => {
             const skuInput = tr.querySelector(".sku-code-input");
             const colorInput = tr.querySelector(".sku-color-id-input");
@@ -405,11 +409,17 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function triggerGeneration() {
-        variantsTbody.innerHTML = "";
+        // Chỉ xóa các dòng SKU mới đang tạo, giữ lại các dòng SKU cũ đã lưu trong DB
+        const newRows = variantsTbody.querySelectorAll("tr.new-sku-row");
+        newRows.forEach(r => r.remove());
 
         if (selectedColors.length === 0 || selectedSizes.length === 0) {
-            tableContainer.classList.add("d-none");
-            emptyState.classList.remove("d-none");
+            // Nếu không có màu/size nào mới được tích, và cũng không có SKU cũ nào, thì ẩn bảng
+            const hasExisting = variantsTbody.querySelector("tr:not(.new-sku-row)") !== null;
+            if (!hasExisting) {
+                tableContainer.classList.add("d-none");
+                emptyState.classList.remove("d-none");
+            }
             if (btnClearAll) btnClearAll.classList.add("d-none");
             return;
         }
@@ -440,25 +450,22 @@ document.addEventListener("DOMContentLoaded", function () {
         let prefix = "PROD";
         let skuIndex = 1;
 
-        if (productSelect && productSelect.selectedIndex >= 0) {
-            const opt = productSelect.options[productSelect.selectedIndex];
-            if (opt && opt.dataset.code) {
-                prefix = opt.dataset.code.trim().toUpperCase();
-            }
-            const productId = productSelect.value;
-            if (typeof skuCounts !== 'undefined' && skuCounts[productId] !== undefined) {
-                skuIndex = parseInt(skuCounts[productId]) + 1;
-            }
-        } else if (typeof nextProductCode !== 'undefined') {
+        if (typeof nextProductCode !== 'undefined' && nextProductCode !== null) {
             prefix = nextProductCode;
         }
 
         selectedColors.forEach(color => {
             selectedSizes.forEach(size => {
+                // Kiểm tra xem tổ hợp Màu + Size này đã tồn tại trong danh sách SKU cũ chưa
+                const alreadyExists = Array.from(variantsTbody.querySelectorAll("tr:not(.new-sku-row) .variant-badge"))
+                    .some(badge => badge.dataset.color === color && badge.dataset.size === size);
+                if (alreadyExists) return; // Nếu đã có thì bỏ qua không tạo dòng SKU mới
+
                 const variant = `${color} / ${size}`;
                 const indexStr = String(skuIndex++).padStart(3, '0');
                 const skuCode = `${prefix}-SKU${indexStr}`;
                 const tr = document.createElement("tr");
+                tr.classList.add("new-sku-row"); // Thêm class để phân biệt với SKU cũ
 
                 tr.innerHTML = `
                     <td>
@@ -575,8 +582,8 @@ document.addEventListener("DOMContentLoaded", function () {
        8. CẬP NHẬT DEFAULT KHI THAY ĐỔI
        ============================================================ */
     function syncDefaultsToTable() {
-        const minInputs = variantsTbody.querySelectorAll(".sku-min-input");
-        const initialInputs = variantsTbody.querySelectorAll(".sku-initial-input");
+        const minInputs = variantsTbody.querySelectorAll("tr.new-sku-row .sku-min-input");
+        const initialInputs = variantsTbody.querySelectorAll("tr.new-sku-row .sku-initial-input");
 
         if (defaultZone) {
             const defaultZoneVal = defaultZone.value;
@@ -589,7 +596,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
 
-            const rows = variantsTbody.querySelectorAll("tr");
+            const rows = variantsTbody.querySelectorAll("tr.new-sku-row");
             rows.forEach(tr => {
                 const hiddenInput = tr.querySelector(".sku-zone-input");
                 const textInput = tr.querySelector(".sku-zone-text-input");
