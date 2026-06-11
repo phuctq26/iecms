@@ -37,7 +37,6 @@ public class SystemLogControllerRepositoryTest {
                         .passwordHash("hash")
                         .fullName("Admin")
                         .role(role)
-                        .forcePasswordChange(false)
                         .isActive(true)
                         .build()
         );
