@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -22,13 +23,14 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}" style="text-decoration:none;"><i class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/manager/purchase-orders}" style="text-decoration:none;">Đơn Nhập Kho</a></li>
+                        <li class="breadcrumb-item">Đơn Nhập Kho</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/manager/purchase-orders}" style="text-decoration:none;">Tất cả PO</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Chi tiết đơn hàng</li>
                     </ol>
                 </nav>
                 <div class="d-flex justify-content-between align-items-center">
                     <h1 class="page-title fs-3 fw-bold m-0">
-                        <i class="fa-solid fa-file-invoice text-primary me-2"></i> Chi tiết Đơn đặt hàng <span class="text-primary">PO-2026-0089</span>
+                        <i class="fa-solid fa-file-invoice text-primary me-2"></i> Chi tiết Đơn đặt hàng <span class="text-primary" th:text="${poDetail.code}">PO-2026-0089</span>
                     </h1>
                     <a th:href="@{/manager/purchase-orders}" class="btn btn-light border fw-semibold" style="border-radius: 8px;">
                         <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
@@ -67,6 +69,12 @@
                                 <div class="text-muted small">Người tạo đơn</div>
                                 <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${poDetail.createdBy}">Nguyen</div>
                             </div>
+                            <div class="col-6 col-md-3" th:if="${poDetail.status == 'RECEIVING' || poDetail.status == 'COMPLETED'}">
+                                <div class="text-muted small">Người tiếp nhận kho</div>
+                                <div class="fw-semibold text-success fs-6 mt-1">
+                                    <i class="fa-solid fa-user-check me-1"></i> <span th:text="${poDetail.receivedBy}">Hoang</span>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="alert alert-danger border-0 mb-4 animate__animated animate__fadeIn"
@@ -94,6 +102,7 @@
                                     <th class="text-center" style="width: 140px;">Số lượng đặt</th>
                                     <th th:if="${poDetail.status == 'COMPLETED'}" class="text-center text-success" style="width: 140px;">Thực nhận</th>
                                     <th th:if="${poDetail.status == 'COMPLETED'}" class="text-center text-danger" style="width: 140px;">Lỗi hỏng</th>
+                                    <th>Ghi chú</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -106,6 +115,9 @@
 
                                     <td th:if="${poDetail.status == 'COMPLETED'}" class="text-center fw-bold text-success fs-6" th:text="${item.acceptedQty}">0</td>
                                     <td th:if="${poDetail.status == 'COMPLETED'}" class="text-center fw-bold text-danger fs-6" th:text="${item.defectiveQty}">0</td>
+                                    <td>
+                                        <span th:text="${item.note != null && !item.note.isEmpty()} ? ${item.note} : 'N/A'" class="text-muted small text-wrap"></span>
+                                    </td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -131,6 +143,22 @@
                             </div>
                         </div>
 
+                        <div th:if="${poDetail.status == 'PENDING'}" class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top animate__animated animate__fadeIn">
+
+                            <form id="poActionForm" th:action="@{/manager/purchase-orders/approve}" method="POST" style="display: none;">
+                                <input type="hidden" name="poCode" th:value="${poDetail.code}">
+                                <input type="hidden" name="rejectReason" id="formRejectReason">
+                            </form>
+
+                            <button type="button" onclick="handleReject()" class="btn btn-danger text-white fw-semibold px-4 py-2" style="border-radius: 8px;">
+                                <i class="fa-solid fa-ban me-1"></i> Từ chối (Reject)
+                            </button>
+
+                            <button type="button" onclick="handleApprove()" class="btn btn-success text-white fw-semibold px-4 py-2" style="border-radius: 8px;">
+                                <i class="fa-solid fa-check-double me-1"></i> Phê duyệt (Accept)
+                            </button>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -139,4 +167,59 @@
     </div>
 </div>
 </body>
+
+<script>
+    const form = document.getElementById('poActionForm');
+
+    function handleApprove() {
+        Swal.fire({
+            title: 'Xác nhận phê duyệt?',
+            text: "Bạn có chắc chắn muốn phê duyệt đơn đặt hàng này không?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý duyệt',
+            cancelButtonText: 'Hủy bỏ',
+            customClass: {
+                popup: 'animate__animated animate__zoomIn animate__faster'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.action = '/manager/purchase-orders/approve';
+                form.submit();
+            }
+        });
+    }
+
+    function handleReject() {
+        Swal.fire({
+            title: 'Từ chối đơn hàng',
+            text: 'Vui lòng nhập lý do từ chối nhập kho (bắt buộc):',
+            input: 'textarea',
+            inputPlaceholder: 'Nhập lý do tại đây...',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Gửi từ chối',
+            cancelButtonText: 'Hủy',
+            customClass: {
+                popup: 'animate__animated animate__zoomIn animate__faster'
+            },
+            inputValidator: (value) => {
+                if (!value || !value.trim()) {
+                    return 'Bạn bắt buộc phải nhập lý do từ chối!';
+                }
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('formRejectReason').value = result.value.trim();
+                form.action = '/manager/purchase-orders/reject';
+                form.submit();
+            }
+        });
+    }
+</script>
+
 </html>

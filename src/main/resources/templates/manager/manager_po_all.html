@@ -25,7 +25,7 @@
                 </nav>
                 <div class="d-flex justify-content-between align-items-center">
                     <h1 class="page-title"><i class="fa-solid fa-list-check me-2 text-primary"></i> Nhật ký Đơn đặt hàng Nhập Kho (PO)</h1>
-                    <a href="manager-po-pending.html" class="btn btn-warning text-dark fw-semibold" style="border-radius: 8px;">
+                    <a th:href="@{/manager/purchase-orders/pending}" class="btn btn-warning text-dark fw-semibold" style="border-radius: 8px;">
                         <i class="fa-solid fa-stamp me-1"></i> Đến Trang Duyệt PO
                     </a>
                 </div>
@@ -87,7 +87,7 @@
                                     <th>Người tạo đơn</th>
                                     <th>Ngày tạo đơn</th>
                                     <th class="text-center" style="width: 120px;">Trạng thái</th>
-                                    <th class="text-center" style="width: 180px;">Thao tác</th>
+                                    <th class="text-center" style="width: 180px;"></th>
                                     <th style="width: 250px; padding-right: 20px;">Kết quả / Ghi chú</th>
                                 </tr>
                                 </thead>
@@ -98,8 +98,7 @@
                                     class="po-row">
 
                                     <td style="padding-left: 20px;">
-                                        <a href="#" class="po-code-link"
-                                           data-bs-toggle="modal" data-bs-target="#poDetailsModal"
+                                        <a th:href="@{/manager/purchase-orders/detail(poCode=${po.code})}" class="po-code-link"
                                            style="text-decoration: none; color: #0066B3; font-weight: bold;"
                                            th:text="${po.code}">PO-2026-0001</a>
                                     </td>

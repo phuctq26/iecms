@@ -7,8 +7,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller("manager_purchase-orders")
 @RequestMapping("/manager/purchase-orders")
@@ -32,6 +34,20 @@ public class POListController {
         return "manager/manager_po_all";
     }
 
+    @GetMapping("/pending")
+    public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page)
+    {
+        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(null, "PENDING", page, Integer.MAX_VALUE);
+
+        model.addAttribute("pageTitle", "Purchase Orders chờ duyệt");
+        model.addAttribute("purchaseOrders", poPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", poPage.getTotalPages());
+        model.addAttribute("totalItems", poPage.getTotalElements());
+
+        return "manager/manager_po_pending";
+    }
+
     @GetMapping("/search")
     public String filterPO(Model model,
                            @RequestParam(defaultValue = "0") int page,
@@ -51,5 +67,25 @@ public class POListController {
         model.addAttribute("isFiltered", true);
 
         return "manager/manager_po_all";
+    }
+
+    @GetMapping("/detail")
+    public String getPODetail(@RequestParam("poCode") String poCode, Model model) {
+        model.addAttribute("pageTitle", "Chi tiết Purchase Order: " + poCode);
+        model.addAttribute("poDetail", poService.getPurchaseOrderDetail(poCode));
+
+        return "manager/manager_po_detail";
+    }
+
+    @PostMapping("/approve")
+    public String approvePO(@RequestParam("poCode") String poCode) {
+        poService.approvePO(poCode);
+        return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
+    }
+
+    @PostMapping("/reject")
+    public String rejectPO(@RequestParam("poCode") String poCode, @RequestParam("rejectReason") String rejectReason) {
+        poService.rejectPO(poCode, rejectReason);
+        return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
     }
 }
