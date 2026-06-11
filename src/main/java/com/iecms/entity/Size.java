@@ -18,4 +18,8 @@ public class Size {
 
     @Column(name = "name", nullable = false)
     private String name;
+
+    @Column(name = "type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private SizeType type;
 }

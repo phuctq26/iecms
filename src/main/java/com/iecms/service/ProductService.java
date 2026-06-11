@@ -30,6 +30,42 @@ public class ProductService {
     }
 
     public void save(Product product) {
+        if (product.getName() != null) {
+            String cleaned = java.text.Normalizer.normalize(product.getName().trim(), java.text.Normalizer.Form.NFC);
+            cleaned = cleaned.replace("\u00A0", " ").trim();
+            cleaned = cleaned.replaceAll("\\s+", " ");
+            product.setName(cleaned);
+        }
+        if (product.getCode() == null || product.getCode().trim().isEmpty()) {
+            product.setCode(getNextProductCode());
+        }
         productRepository.save(product);
+    }
+
+    public String getNextProductCode() {
+        java.util.List<String> codes = productRepository.findProductCodesWithPrefix();
+        int maxNum = 0;
+        for (String code : codes) {
+            if (code != null && code.length() > 4) {
+                try {
+                    int num = Integer.parseInt(code.substring(4));
+                    if (num > maxNum) {
+                        maxNum = num;
+                    }
+                } catch (NumberFormatException e) {
+                    // Bỏ qua mã không phải số sequential hợp lệ
+                }
+            }
+        }
+        return "PROD" + String.format("%03d", maxNum + 1);
+    }
+
+    public boolean existsByName(String name) {
+        if (name == null)
+            return false;
+        String cleaned = java.text.Normalizer.normalize(name.trim(), java.text.Normalizer.Form.NFC);
+        cleaned = cleaned.replace("\u00A0", " ").trim();
+        cleaned = cleaned.replaceAll("\\s+", " ");
+        return productRepository.existsByNameIgnoreCaseAndTrimmed(cleaned);
     }
 }

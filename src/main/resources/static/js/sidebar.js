@@ -17,18 +17,18 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         // ===================== DOM REFERENCES =====================
-        const wrapper     = document.getElementById('appWrapper');
-        const sidebar     = document.getElementById('sidebar');
-        const toggleBtn   = document.getElementById('sidebarToggle');
-        const backdrop    = document.getElementById('sidebarBackdrop');
+        const wrapper = document.getElementById('appWrapper');
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const backdrop = document.getElementById('sidebarBackdrop');
 
         // Safe check: Only run if essential layout wrapper and sidebar exist
         if (!wrapper || !sidebar) return;
 
-        const STORAGE_KEY     = 'iecms_sidebar_collapsed';
+        const STORAGE_KEY = 'iecms_sidebar_collapsed';
         const COLLAPSED_CLASS = 'sidebar-collapsed';
-        const MOBILE_CLASS    = 'sidebar-mobile-open';
-        const BREAKPOINT      = 992; // px
+        const MOBILE_CLASS = 'sidebar-mobile-open';
+        const BREAKPOINT = 992; // px
 
         // ===================== 1. SIDEBAR TOGGLE =====================
 
@@ -176,9 +176,9 @@
             if (!sidebar) return;
 
             const currentPath = window.location.pathname;
-            const allLinks    = sidebar.querySelectorAll('.sidebar-nav .nav-link[href]');
-            let bestMatch     = null;
-            let bestLength    = 0;
+            const allLinks = sidebar.querySelectorAll('.sidebar-nav .nav-link[href]');
+            let bestMatch = null;
+            let bestLength = 0;
 
             // Find the most specific matching link (longest prefix match)
             allLinks.forEach(function (link) {
@@ -191,7 +191,7 @@
                 if (currentPath === href || currentPath.startsWith(href + '/')) {
                     if (href.length > bestLength) {
                         bestLength = href.length;
-                        bestMatch  = link;
+                        bestMatch = link;
                     }
                 }
             });

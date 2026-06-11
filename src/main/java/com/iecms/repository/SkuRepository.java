@@ -39,7 +39,8 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                                         "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold))")
         Page<Sku> findSkusFiltered(@Param("keyword") String keyword,
                         @Param("zoneId") Integer zoneId,
-                        @Param("stockStatus") String stockStatus, Boolean active,
+                        @Param("stockStatus") String stockStatus,
+                        @Param("active") Boolean active,
                         Pageable pageable);
 
         @Query("SELECT s FROM Sku s " +
@@ -49,6 +50,16 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "LEFT JOIN FETCH s.storageZone z " +
                         "WHERE s.id = :id")
         Optional<Sku> findByIdWithRelations(@Param("id") int id);
+
+        boolean existsByCode(String code);
+
+        @Query("SELECT s FROM Sku s " +
+                        "JOIN FETCH s.product p " +
+                        "JOIN FETCH s.color c " +
+                        "JOIN FETCH s.size sz " +
+                        "LEFT JOIN FETCH s.storageZone z " +
+                        "WHERE p.id = :productId")
+        List<Sku> findByProductId(@Param("productId") int productId);
 
         @Query(value = "SELECT s FROM Sku s " +
                         "JOIN FETCH s.product p " +
