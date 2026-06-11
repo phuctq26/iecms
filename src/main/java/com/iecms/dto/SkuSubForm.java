@@ -22,9 +22,7 @@ public class SkuSubForm {
     @NotBlank(message = "Kệ kho của biến thể không được để trống")
     private String zoneCode;
 
-    @NotNull(message = "Tồn kho đầu kỳ không được để trống")
-    @Min(value = 0, message = "Tồn đầu kỳ phải lớn hơn hoặc bằng 0")
-    private Integer initialStock;
+    // initialStock đã bị bỏ — controller mặc định stockQuantity = 0 khi tạo mới
 
     @NotNull(message = "Tồn tối thiểu không được để trống")
     @Min(value = 0, message = "Tồn tối thiểu phải lớn hơn hoặc bằng 0")
