@@ -17,7 +17,6 @@ public class SkuCreateForm {
     private Integer productId;
     private String defaultZone;
     private Integer defaultMinThreshold;
-    private Integer defaultInitialStock;
     private boolean active;
     private List<SkuSubForm> skus;
 }
