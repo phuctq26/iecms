@@ -2,6 +2,8 @@ package com.iecms.service;
 
 import com.iecms.dto.ChangePasswordForm;
 import com.iecms.dto.ProfileUpdateForm;
+import com.iecms.entity.SystemAction;
+import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -10,7 +12,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
-import java.util.List;
+import java.util.*;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -20,6 +23,7 @@ public class UserService {
     private final UserRepository userRepo;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final SystemLogService systemLogService;
 
     @Transactional
     public void processForgotPassword(String email) {
@@ -57,14 +61,15 @@ public class UserService {
         return userRepo.countByIsActive(false);
     }
 
-    public long countForcePasswordChange() {
-        // DB tự đếm bằng SELECT COUNT, không load entity nào về Java
-        return userRepo.countByForcePasswordChange(true);
-    }
+    // public long countForcePasswordChange() {
+    // // DB tự đếm bằng SELECT COUNT, không load entity nào về Java
+    // return userRepo.countByForcePasswordChange(true);
+    // }
 
     public java.util.List<Object[]> countGroupByRole() {
         return userRepo.countGroupByRole();
     }
+
     private String generateRandomPassword() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
         SecureRandom random = new SecureRandom();
@@ -77,13 +82,49 @@ public class UserService {
 
     @Transactional
     public void updateProfile(String email, ProfileUpdateForm form) {
+        // 1. Tìm user hoặc throw exception
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
-        user.setFullName(form.getFullName().trim());
-        // Phone có thể null hoặc rỗng — chuẩn hóa về null để tránh lưu chuỗi rỗng
-        String phone = form.getPhone();
-        user.setPhone((phone != null && !phone.isBlank()) ? phone.trim() : null);
-        // Không cần gọi userRepo.save() vì @Transactional + JPA dirty-checking tự commit
+
+        // 2. Chuẩn hóa dữ liệu đầu vào để tránh NullPointerException khi .trim()
+        String newFullName = form.getFullName() != null ? form.getFullName().trim() : "";
+        String newPhone = (form.getPhone() != null && !form.getPhone().isBlank()) ? form.getPhone().trim() : null;
+
+        // 3. Sử dụng List để theo dõi các thay đổi (Tránh nối chuỗi thủ công rối rắm)
+        List<String> changes = new ArrayList<>();
+
+        if (!Objects.equals(user.getFullName(), newFullName)) {
+            changes.add("đổi tên thành: " + newFullName);
+            user.setFullName(newFullName);
+        }
+
+        if (!Objects.equals(user.getPhone(), newPhone)) {
+            changes.add("đổi SĐT thành: " + (newPhone != null ? newPhone : "trống"));
+            user.setPhone(newPhone);
+        }
+
+        // Nếu không có thay đổi gì thì kết thúc sớm, không cần update DB và không lưu
+        // log thừa
+        if (changes.isEmpty()) {
+            return;
+        }
+
+        // 4. Xây dựng nội dung log hoàn chỉnh
+        String detail = String.format("Người dùng %s đã thực hiện hành động: %s.",
+                user.getEmail(), String.join(", ", changes));
+
+        // 5. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
+        // rollback để đảm bảo tính toàn vẹn dữ liệu)
+        SystemLog log = SystemLog.builder()
+                .performedBy(user)
+                .action(SystemAction.builder().name("USER_UPDATE").build())
+                .targetUser(email)
+                .detail(detail)
+                .isSuccess(true)
+                .build();
+
+        systemLogService.saveLog(log);
+
     }
 
     @Transactional
@@ -102,16 +143,32 @@ public class UserService {
             throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
         }
 
-        // [4] Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng validate)
+        // [4] Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng
+        // validate)
         if (!form.getNewPassword().equals(form.getConfirmPassword())) {
             throw new IllegalArgumentException("Mật khẩu xác nhận không khớp với mật khẩu mới");
         }
 
         // [5] Encode & lưu — dirty-checking tự commit trong @Transactional
         user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
+
+        // [6]. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
+        // rollback để đảm bảo tính toàn vẹn dữ liệu)
+        String detail = "Người dùng " + email + " đã đổi mật khẩu thành công";
+        SystemLog log = SystemLog.builder()
+                .performedBy(user)
+                .action(SystemAction.builder().name("USER_UPDATE").build())
+                .targetUser(email)
+                .detail(detail)
+                .isSuccess(true)
+                .build();
+
+        systemLogService.saveLog(log);
+
     }
 
-    public org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive, int page, int size) {
+    public org.springframework.data.domain.Page<User> findFilteredUsers(String keyword, String role, Boolean isActive,
+            int page, int size) {
         org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
         return userRepo.findFilteredUsers(keyword, role, isActive, pageable);
     }

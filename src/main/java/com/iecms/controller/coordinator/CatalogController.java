@@ -40,6 +40,7 @@ public class CatalogController {
                 zone,
                 stockStatus,
                 active,
+                null,
                 pageable
         );
 

@@ -61,7 +61,13 @@ public class InventoryCheck {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "adjusted_by") // Chấp nhận NULL khi chưa được duyệt
+    private User adjustedBy;
+
+
     public enum CheckStatus {
         PENDING, COUNTED, ADJUSTED, NO_VARIANCE
     }
+
 }
