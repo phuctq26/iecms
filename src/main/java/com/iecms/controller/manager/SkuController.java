@@ -24,17 +24,20 @@ public class SkuController {
     private static final int PAGE_SIZE = 10;
     private final SkuService skuService;
     private final StorageZoneRepository storageZoneRepository;
+
     @GetMapping
     public String listSkus(@RequestParam(required = false, defaultValue = "") String query,
-                           @RequestParam(required = false) Integer zone,
-                           @RequestParam(required = false, defaultValue = "") String stockStatus,
-                           @RequestParam(required = false) Boolean active,
-                           @RequestParam(defaultValue = "0") int page,
-                           Model model) {
+            @RequestParam(required = false) Integer zone,
+            @RequestParam(required = false, defaultValue = "") String stockStatus,
+            @RequestParam(required = false) Boolean active,
+            @RequestParam(required = false, defaultValue = "") String velocity,
+            @RequestParam(defaultValue = "0") int page,
+            Model model) {
         // Phân trang mặc định theo mã SKU tăng dần
         PageRequest pageable = PageRequest.of(page, PAGE_SIZE, Sort.by("code").ascending());
         // Lấy danh sách DTO đã được lọc
-        Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query.isBlank() ? null : query, zone, stockStatus, active,pageable);
+        Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query.isBlank() ? null : query, zone, stockStatus,
+                active, velocity.isBlank() ? null : velocity, pageable);
         // Lấy danh sách Zone cung cấp cho bộ lọc chọn vùng
         List<StorageZone> zones = storageZoneRepository.findAll();
         // Nạp tất cả vào Model để truyền xuống giao diện
@@ -43,6 +46,7 @@ public class SkuController {
         model.addAttribute("query", query);
         model.addAttribute("selectedZone", zone);
         model.addAttribute("selectedStockStatus", stockStatus);
+        model.addAttribute("selectedVelocity", velocity);
         model.addAttribute("activePage", "manager-skus-list");
         model.addAttribute("pageTitle", "Quản lý Biến thể SKU");
         return "manager/sku-list";
@@ -67,6 +71,5 @@ public class SkuController {
             return "redirect:/manager/skus";
         }
     }
-
 
 }

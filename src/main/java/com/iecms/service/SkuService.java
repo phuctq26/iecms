@@ -15,6 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -30,37 +32,131 @@ public class SkuService {
         private final PurchaseOrderItemRepository purchaseOrderItemRepository;
 
         public Page<SkuListDTO> findSkusFiltered(String keyword, Integer zoneId, String stockStatus, Boolean active,
-                        Pageable pageable) {
-                // 1. Lấy trang thực thể SKU từ DB kèm các bộ lọc
-                Page<Sku> skuPage = skuRepository.findSkusFiltered(
-                                (keyword != null && keyword.isBlank()) ? null : keyword,
-                                zoneId,
-                                (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus,
-                                active,
-                                pageable);
-            // 2. Lấy committed quantities cho danh sách SKU IDs trên trang này
-            List<Integer> skuIds = skuPage.getContent().stream()
-                    .map(Sku::getId)
-                    .collect(Collectors.toList());
+                        String velocity, Pageable pageable) {
+                // 1. Get global average (once per request)
+                Double globalAvgObj = inventoryLogRepository.findGlobalAverageSoldQtyLast90Days();
+                double globalAvg = globalAvgObj != null ? globalAvgObj : 0.0;
+                if (velocity != null && !velocity.isBlank()) {
+                        // In-memory filtering strategy
+                        List<Sku> allSkus = skuRepository.findSkusFilteredList(
+                                        (keyword != null && keyword.isBlank()) ? null : keyword,
+                                        zoneId,
+                                        (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus,
+                                        active);
+                        List<Integer> skuIds = allSkus.stream()
+                                        .map(Sku::getId)
+                                        .collect(Collectors.toList());
+                        Map<Integer, Long> soldMap = new HashMap<>();
+                        Map<Integer, Integer> committedMap = new HashMap<>();
+                        Map<Integer, BigDecimal> priceMap = new HashMap<>();
+                        if (!skuIds.isEmpty()) {
+                                soldMap = inventoryLogRepository.findSoldQtyBySkuIdsLast90Days(skuIds)
+                                                .stream()
+                                                .collect(Collectors.toMap(
+                                                                row -> (Integer) row[0],
+                                                                row -> ((Number) row[1]).longValue()));
+                                committedMap = salesOrderItemRepository.findCommittedQuantitiesBySkuIds(skuIds)
+                                                .stream()
+                                                .collect(Collectors.toMap(
+                                                                row -> (Integer) row[0],
+                                                                row -> ((Number) row[1]).intValue()));
+                                priceMap = purchaseOrderItemRepository.findLatestImportPricesBySkuIds(skuIds)
+                                                .stream()
+                                                .collect(Collectors.toMap(
+                                                                row -> (Integer) row[0],
+                                                                row -> (BigDecimal) row[1]));
+                        }
+                        Map<Integer, Long> finalSoldMap = soldMap;
+                        Map<Integer, Integer> finalCommittedMap = committedMap;
+                        Map<Integer, BigDecimal> finalPriceMap = priceMap;
+                        List<SkuListDTO> dtoList = allSkus.stream().map(sku -> {
+                                long sold = finalSoldMap.getOrDefault(sku.getId(), 0L);
+                                int committed = finalCommittedMap.getOrDefault(sku.getId(), 0);
+                                BigDecimal latestPrice = finalPriceMap.get(sku.getId());
+                                SkuListDTO dto = mapToListDTO(sku);
+                                dto.setCommittedQty(committed);
+                                dto.setLatestImportPrice(latestPrice);
+                                dto.setSoldQty90Days(sold);
+                                dto.setVelocityLabel(classifyVelocity(sold, globalAvg, sku.getStockQuantity(),
+                                                sku.getCreatedAt()));
+                                return dto;
+                        }).collect(Collectors.toList());
+                        // Filter by velocity label
+                        List<SkuListDTO> filteredDtoList = dtoList.stream()
+                                        .filter(dto -> dto.getVelocityLabel() != null
+                                                        && dto.getVelocityLabel().name().equalsIgnoreCase(velocity))
+                                        .collect(Collectors.toList());
+                        // Manual pagination
+                        int start = (int) pageable.getOffset();
+                        int end = Math.min((start + pageable.getPageSize()), filteredDtoList.size());
+                        List<SkuListDTO> pageContent = new ArrayList<>();
+                        if (start <= filteredDtoList.size()) {
+                                pageContent = filteredDtoList.subList(start, end);
+                        }
+                        return new org.springframework.data.domain.PageImpl<>(pageContent, pageable,
+                                        filteredDtoList.size());
+                } else {
+                        // Standard DB pagination strategy
+                        Page<Sku> skuPage = skuRepository.findSkusFiltered(
+                                        (keyword != null && keyword.isBlank()) ? null : keyword,
+                                        zoneId,
+                                        (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus,
+                                        active,
+                                        pageable);
+                        List<Integer> skuIds = skuPage.getContent().stream()
+                                        .map(Sku::getId)
+                                        .collect(Collectors.toList());
+                        Map<Integer, Long> soldMap = new HashMap<>();
+                        Map<Integer, Integer> committedMap = new HashMap<>();
+                        Map<Integer, BigDecimal> priceMap = new HashMap<>();
+                        if (!skuIds.isEmpty()) {
+                                soldMap = inventoryLogRepository.findSoldQtyBySkuIdsLast90Days(skuIds)
+                                                .stream()
+                                                .collect(Collectors.toMap(
+                                                                row -> (Integer) row[0],
+                                                                row -> ((Number) row[1]).longValue()));
+                                committedMap = salesOrderItemRepository.findCommittedQuantitiesBySkuIds(skuIds)
+                                                .stream()
+                                                .collect(Collectors.toMap(
+                                                                row -> (Integer) row[0],
+                                                                row -> ((Number) row[1]).intValue()));
+                                priceMap = purchaseOrderItemRepository.findLatestImportPricesBySkuIds(skuIds)
+                                                .stream()
+                                                .collect(Collectors.toMap(
+                                                                row -> (Integer) row[0],
+                                                                row -> (BigDecimal) row[1]));
+                        }
+                        Map<Integer, Long> finalSoldMap = soldMap;
+                        Map<Integer, Integer> finalCommittedMap = committedMap;
+                        Map<Integer, BigDecimal> finalPriceMap = priceMap;
+                        return skuPage.map(sku -> {
+                                long sold = finalSoldMap.getOrDefault(sku.getId(), 0L);
+                                int committed = finalCommittedMap.getOrDefault(sku.getId(), 0);
+                                BigDecimal latestPrice = finalPriceMap.get(sku.getId());
+                                SkuListDTO dto = mapToListDTO(sku);
+                                dto.setCommittedQty(committed);
+                                dto.setLatestImportPrice(latestPrice);
+                                dto.setSoldQty90Days(sold);
+                                dto.setVelocityLabel(classifyVelocity(sold, globalAvg, sku.getStockQuantity(),
+                                                sku.getCreatedAt()));
+                                return dto;
+                        });
+                }
+        }
 
-            Map<Integer, Integer> committedMap = java.util.Map.of();
-            if (!skuIds.isEmpty()) {
-                committedMap = salesOrderItemRepository.findCommittedQuantitiesBySkuIds(skuIds)
-                        .stream()
-                        .collect(Collectors.toMap(
-                                row -> (Integer) row[0],
-                                row -> ((Number) row[1]).intValue()
-                        ));
-            }
-
-            // 3. Map sang DTO
-            Map<Integer, Integer> finalCommittedMap = committedMap;
-            return skuPage.map(sku -> {
-                int committed = finalCommittedMap.getOrDefault(sku.getId(), 0);
-                SkuListDTO dto = mapToListDTO(sku);
-                dto.setCommittedQty(committed);
-                return dto;
-            });
+        private SkuListDTO.VelocityLabel classifyVelocity(
+                        long sold, double globalAvg, int stockQty, LocalDateTime createdAt) {
+                if (sold == 0 && stockQty == 0) {
+                        return SkuListDTO.VelocityLabel.NOT_SOLD;
+                }
+                boolean isOldEnough = createdAt.isBefore(LocalDateTime.now().minusDays(30));
+                if (sold == 0 && stockQty > 0 && isOldEnough) {
+                        return SkuListDTO.VelocityLabel.DEAD_STOCK;
+                }
+                if (sold >= 1.5 * globalAvg) {
+                        return SkuListDTO.VelocityLabel.FAST_MOVING;
+                }
+                return SkuListDTO.VelocityLabel.SLOW_MOVING;
         }
         // ──────────────────────────────────────────────
         // SKU Detail
@@ -115,14 +211,14 @@ public class SkuService {
                                 })
                                 .collect(Collectors.toList());
 
-            // Sắp xếp giảm dần theo tỷ lệ chấp nhận, nếu bằng nhau thì theo tổng kỳ vọng
-            suppliers.sort((s1, s2) -> {
-                int cmp = Double.compare(s2.getAcceptanceRate(), s1.getAcceptanceRate());
-                if (cmp != 0) {
-                    return cmp;
-                }
-                return Long.compare(s2.getTotalExpected(), s1.getTotalExpected());
-            });
+                // Sắp xếp giảm dần theo tỷ lệ chấp nhận, nếu bằng nhau thì theo tổng kỳ vọng
+                suppliers.sort((s1, s2) -> {
+                        int cmp = Double.compare(s2.getAcceptanceRate(), s1.getAcceptanceRate());
+                        if (cmp != 0) {
+                                return cmp;
+                        }
+                        return Long.compare(s2.getTotalExpected(), s1.getTotalExpected());
+                });
                 // 4. Nhật ký kho gần đây (top 5)
                 List<SkuDetailDTO.InventoryLogInfo> logs = inventoryLogRepository.findTop5BySkuId(skuId)
                                 .stream()
