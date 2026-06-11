@@ -13,6 +13,7 @@ public class PODetail {
     private String supplierCode;
     private String createdAt;
     private String createdBy;
+    private String receivedBy;
     private String status;
     private String rejectReason;
     private int totalExpectedQty;
@@ -28,5 +29,6 @@ public class PODetail {
         private int expectedQty;
         private int acceptedQty;
         private int defectiveQty;
+        private String note;
     }
 }
