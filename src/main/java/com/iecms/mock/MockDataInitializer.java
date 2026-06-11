@@ -36,11 +36,16 @@ public class MockDataInitializer implements CommandLineRunner {
 
         // 1. Chuẩn bị dữ liệu Supplier và User mẫu
         Supplier supplier = supplierRepository.findById(1)
-                .orElseGet(() -> supplierRepository.save(Supplier.builder().name("Nhà cung cấp Tổng hợp Toàn Cầu").build()));
+                .orElseGet(() -> supplierRepository.save(Supplier.builder().code("SUP-DEFAULT").name("Nhà cung cấp Tổng hợp Toàn Cầu").build()));
 
-        User coordinate = userRepository.findById(9).orElseThrow();
-        User manager = userRepository.findById(7).orElseThrow();
-        User staff = userRepository.findById(4).orElseThrow();
+        User coordinate = userRepository.findById(9).orElse(null);
+        User manager = userRepository.findById(7).orElse(null);
+        User staff = userRepository.findById(4).orElse(null);
+
+        if (coordinate == null || manager == null || staff == null) {
+            System.out.println(">>> Thử tìm kiếm user mock thất bại. Bỏ qua việc tạo mock data.");
+            return;
+        }
 
         List<PurchaseOrder> mockOrders = new ArrayList<>();
 

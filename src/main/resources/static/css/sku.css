@@ -15,6 +15,12 @@
     box-shadow: var(--shadow-sm);
     font-size: 1.1rem;
 }
+.sku-img-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background-color: #fff;
+}
 
 /* ── Bảng: Badge biến thể (Size / Color) ── */
 .sku-variant-badge {
@@ -29,9 +35,15 @@
 }
 
 /* ── Bảng: Chiều rộng cột ── */
-.sku-col-stock     { width: 130px; }
-.sku-col-threshold { width: 140px; }
-.sku-col-action    { width: 150px; }
+.sku-col-code      { width: 150px; }
+.sku-col-stock     { width: 110px; }
+.sku-col-threshold { width: 120px; }
+.sku-col-action    { width: 140px; }
+.sku-col-variant   { width: 180px; }
+.sku-col-zone      { width: 110px; }
+.sku-col-velocity  { width: 110px; }
+.sku-col-status    { width: 140px; }
+.sku-name-col      { width: 30%; min-width: 200px; }
 
 /* ── Bảng: Icon action ── */
 .sku-action-icon { font-size: 1rem; }
@@ -117,4 +129,8 @@
 .sku-tab-btn.active {
     color: var(--primary);
     border-bottom: 2px solid var(--primary) !important;
+}
+.sku-action-cell {
+    position: relative;
+    z-index: 2;
 }

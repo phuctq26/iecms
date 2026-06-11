@@ -3,8 +3,10 @@ package com.iecms.service;
 import com.iecms.dto.PODetail;
 import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.PurchaseOrderItem;
+import com.iecms.entity.User;
 import com.iecms.repository.POItemRepository;
 import com.iecms.repository.PORepository;
+import com.iecms.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,6 +23,7 @@ import java.util.List;
 public class POService {
     private final PORepository poRepo;
     private final POItemRepository poItemRepo;
+    private final UserRepository userRepo;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -40,6 +43,22 @@ public class POService {
         return poRepo.findByFilters(query, status, pageable);
     }
 
+    public void approvePO(String code, int staffId) {
+        PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
+        User staff = userRepo.findById(staffId).orElseThrow();
+
+        po.setStatus(PurchaseOrder.PoStatus.APPROVED);
+        po.setReceivedBy(staff);
+        poRepo.save(po);
+    }
+
+    public void rejectPO(String code, String reason) {
+        PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
+        po.setStatus(PurchaseOrder.PoStatus.REJECTED);
+        po.setRejectReason(reason);
+        poRepo.save(po);
+    }
+
     @Transactional(readOnly = true)
     public PODetail getPurchaseOrderDetail(String code) {
         PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
@@ -57,6 +76,7 @@ public class POService {
                         .expectedQty(i.getExpectedQty())
                         .acceptedQty(i.getAcceptedQty())
                         .defectiveQty(i.getDefectiveQty())
+                        .note(i.getNote())
                         .build()
                 ).toList();
 
@@ -66,6 +86,7 @@ public class POService {
                 .supplierCode(po.getSupplier().getCode())
                 .createdAt(po.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
                 .createdBy(po.getCreatedBy().getEmail())
+                .receivedBy(po.getReceivedBy() != null ? po.getReceivedBy().getEmail() : "N/A")
                 .status(po.getStatus().name())
                 .rejectReason(po.getRejectReason())
                 .totalExpectedQty(totalExpectedQty)

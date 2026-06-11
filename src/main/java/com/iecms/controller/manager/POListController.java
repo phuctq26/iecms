@@ -1,14 +1,18 @@
 package com.iecms.controller.manager;
 
 import com.iecms.entity.PurchaseOrder;
+import com.iecms.entity.User;
 import com.iecms.service.POService;
+import com.iecms.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller("manager_purchase-orders")
 @RequestMapping("/manager/purchase-orders")
@@ -16,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class POListController {
 
     private final POService poService;
+    private final UserService userService;
     private static final int PAGE_SIZE = 10;
 
     @GetMapping
@@ -30,6 +35,19 @@ public class POListController {
         model.addAttribute("totalItems", poPage.getTotalElements());
 
         return "manager/manager_po_all";
+    }
+
+    @GetMapping("/pending")
+    public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page) {
+        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(null, "PENDING", page, Integer.MAX_VALUE);
+
+        model.addAttribute("pageTitle", "Purchase Orders chờ duyệt");
+        model.addAttribute("purchaseOrders", poPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", poPage.getTotalPages());
+        model.addAttribute("totalItems", poPage.getTotalElements());
+
+        return "manager/manager_po_pending";
     }
 
     @GetMapping("/search")
@@ -51,5 +69,36 @@ public class POListController {
         model.addAttribute("isFiltered", true);
 
         return "manager/manager_po_all";
+    }
+
+    @GetMapping("/detail")
+    public String getPODetail(@RequestParam("poCode") String poCode, Model model) {
+        model.addAttribute("pageTitle", "Chi tiết Purchase Order: " + poCode);
+        model.addAttribute("poDetail", poService.getPurchaseOrderDetail(poCode));
+
+        return "manager/manager_po_detail";
+    }
+
+    @PostMapping("/approve")
+    public String approvePO(@RequestParam("poCode") String poCode,
+                            @RequestParam("assignedStaffId") int staffId) {
+        poService.approvePO(poCode, staffId);
+        return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
+    }
+
+    @PostMapping("/reject")
+    public String rejectPO(@RequestParam("poCode") String poCode, @RequestParam("rejectReason") String rejectReason) {
+        poService.rejectPO(poCode, rejectReason);
+        return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
+    }
+
+    @GetMapping("/api/active-staffs")
+    @ResponseBody
+    public Map<Integer, String> getActiveStaffsForSelect() {
+        return userService.getAllActiveStaffs().stream()
+                .collect(Collectors.toMap(
+                        User::getId,
+                        staff -> staff.getFullName() + " (" + staff.getEmail() + ")"
+                ));
     }
 }
