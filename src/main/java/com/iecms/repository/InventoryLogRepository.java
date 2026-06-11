@@ -40,4 +40,10 @@ public interface InventoryLogRepository extends JpaRepository<InventoryLog, Inte
             """, nativeQuery = true)
     Double findGlobalAverageSoldQtyLast90Days();
 
+    @Query(value = "SELECT MONTH(created_at) AS month, YEAR(created_at) AS year, change_type AS changeType, SUM(ABS(stock_after - stock_before)) AS totalQuantity " +
+            "FROM inventory_logs " +
+            "WHERE created_at >= :startDate " +
+            "GROUP BY YEAR(created_at), MONTH(created_at), change_type " +
+            "ORDER BY YEAR(created_at) ASC, MONTH(created_at) ASC", nativeQuery = true)
+    List<Object[]> getMonthlyImportExportData(@Param("startDate") java.time.LocalDateTime startDate);
 }

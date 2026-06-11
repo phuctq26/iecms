@@ -84,157 +84,87 @@
                             </div>
                         </div>
                     </div>
-                <div class="row g-4 mb-4">
-                    <div class="col-12 col-lg-8">
-                        <div class="card slide-up" style="animation-delay: 0.2s; height: 100%;">
-                            <div class="card-header d-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-bar-chart-line-fill" style="color: var(--primary);"></i>
-                                    <span>Xu hướng Nhập & Xuất Kho (6 Tháng Gần Nhất)</span>
+                    <div class="row g-4 mb-4">
+                        <div class="col-12 col-lg-8">
+                            <div class="card slide-up" style="animation-delay: 0.2s; height: 100%;">
+                                <div class="card-header d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-bar-chart-line-fill" style="color: var(--primary);"></i>
+                                        <span>Xu hướng Nhập & Xuất Kho (6 Tháng Gần Nhất)</span>
+                                    </div>
                                 </div>
-                                <div class="dropdown">
-                                    <button class="btn btn-light btn-sm dropdown-toggle py-1 px-2" type="button"
-                                            data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.75rem;">
-                                        Năm 2026
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end" style="font-size: 0.8rem;">
-                                        <li><a class="dropdown-item" href="#">Năm 2026</a></li>
-                                        <li><a class="dropdown-item" href="#">Năm 2025</a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="card-body">
-                                <div style="position: relative; height: 280px; width: 100%;">
-                                    <canvas id="inventoryChart"></canvas>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 280px; width: 100%;">
+                                        <canvas id="inventoryChart"></canvas>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="row g-4">
-                    <div class="col-12">
-                        <div class="card table-card slide-up" style="animation-delay: 0.3s;">
-                            <div class="card-header d-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-graph-down-arrow" style="color: var(--danger);"></i>
-                                    <span>Top 5 sản phẩm tồn kho thấp nhất (Cần nhập gấp)</span>
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="card table-card slide-up" style="animation-delay: 0.3s;">
+                                <div class="card-header d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-graph-down-arrow" style="color: var(--danger);"></i>
+                                        <span>Top 5 sản phẩm tồn kho thấp nhất (Cần nhập gấp)</span>
+                                    </div>
+                                    <a href="#" class="btn btn-light btn-sm text-primary">
+                                        Xem báo cáo tồn kho <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
                                 </div>
-                                <a href="#" class="btn btn-light btn-sm text-primary">
-                                    Xem báo cáo tồn kho <i class="bi bi-arrow-right ms-1"></i>
-                                </a>
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-hover mb-0">
-                                        <thead>
-                                        <tr>
-                                            <th>Mã SKU</th>
-                                            <th>Tên sản phẩm</th>
-                                            <th>Danh mục</th>
-                                            <th class="text-end">Tồn thực tế</th>
-                                            <th class="text-end">Ngưỡng tối thiểu</th>
-                                            <th class="text-center">Trạng thái</th>
-                                            <th class="text-center">Hành động</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-
-
-                                        <tr>
-                                            <td class="fw-600 text-primary">SKU-TSH-WHT-L</td>
-                                            <td class="fw-500">Áo Thun Cotton Premium Trắng L</td>
-                                            <td>Thời trang Nam</td>
-                                            <td class="text-end fw-600 text-danger">80</td>
-                                            <td class="text-end">100</td>
-                                            <td class="text-center">
-                                                <span class="badge-status badge-rejected">Sắp hết hàng</span>
-                                            </td>
-                                            <td class="text-center">
-                                                <button class="btn btn-outline-primary btn-sm py-1 px-2"
-                                                        style="font-size: 0.75rem;"
-                                                        onclick="alert('Đã gửi yêu cầu bổ sung hàng cho Business Coordinator (BC) xử lý!')">
-                                                    <i class="bi bi-send me-1"></i> Yêu cầu nhập
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="fw-600 text-primary">SKU-JNS-BLU-30</td>
-                                            <td class="fw-500">Quần Jeans Nam Slimfit Xanh 30</td>
-                                            <td>Thời trang Nam</td>
-                                            <td class="text-end fw-600 text-danger">45</td>
-                                            <td class="text-end">50</td>
-                                            <td class="text-center">
-                                                <span class="badge-status badge-rejected">Sắp hết hàng</span>
-                                            </td>
-                                            <td class="text-center">
-                                                <button class="btn btn-outline-primary btn-sm py-1 px-2"
-                                                        style="font-size: 0.75rem;"
-                                                        onclick="alert('Đã gửi yêu cầu bổ sung hàng cho Business Coordinator (BC) xử lý!')">
-                                                    <i class="bi bi-send me-1"></i> Yêu cầu nhập
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="fw-600 text-primary">SKU-DRS-RED-S</td>
-                                            <td class="fw-500">Đầm Dáng Xòe Công Sở Đỏ S</td>
-                                            <td>Thời trang Nữ</td>
-                                            <td class="text-end fw-600 text-danger">15</td>
-                                            <td class="text-end">20</td>
-                                            <td class="text-center">
-                                                <span class="badge-status badge-rejected">Chạm đáy (Rất thấp)</span>
-                                            </td>
-                                            <td class="text-center">
-                                                <button class="btn btn-outline-primary btn-sm py-1 px-2"
-                                                        style="font-size: 0.75rem;"
-                                                        onclick="alert('Đã gửi yêu cầu bổ sung hàng cho Business Coordinator (BC) xử lý!')">
-                                                    <i class="bi bi-send me-1"></i> Yêu cầu nhập
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="fw-600 text-primary">SKU-TSH-WHT-M</td>
-                                            <td class="fw-500">Áo Thun Cotton Premium Trắng M</td>
-                                            <td>Thời trang Nam</td>
-                                            <td class="text-end fw-600 text-danger">190</td>
-                                            <td class="text-end">200</td>
-                                            <td class="text-center">
-                                                <span class="badge-status badge-rejected">Sắp hết hàng</span>
-                                            </td>
-                                            <td class="text-center">
-                                                <button class="btn btn-outline-primary btn-sm py-1 px-2"
-                                                        style="font-size: 0.75rem;"
-                                                        onclick="alert('Đã gửi yêu cầu bổ sung hàng cho Business Coordinator (BC) xử lý!')">
-                                                    <i class="bi bi-send me-1"></i> Yêu cầu nhập
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="fw-600 text-primary">SKU-SHR-WHT-L</td>
-                                            <td class="fw-500">Áo Sơ Mi Nam Tay Dài Trắng L</td>
-                                            <td>Thời trang Nam</td>
-                                            <td class="text-end fw-600 text-danger">95</td>
-                                            <td class="text-end">100</td>
-                                            <td class="text-center">
-                                                <span class="badge-status badge-rejected">Sắp hết hàng</span>
-                                            </td>
-                                            <td class="text-center">
-                                                <button class="btn btn-outline-primary btn-sm py-1 px-2"
-                                                        style="font-size: 0.75rem;"
-                                                        onclick="alert('Đã gửi yêu cầu bổ sung hàng cho Business Coordinator (BC) xử lý!')">
-                                                    <i class="bi bi-send me-1"></i> Yêu cầu nhập
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                            <tr>
+                                                <th>Mã SKU</th>
+                                                <th>Tên sản phẩm</th>
+                                                <th>Danh mục</th>
+                                                <th class="text-end">Tồn thực tế</th>
+                                                <th class="text-end">Ngưỡng tối thiểu</th>
+                                                <th class="text-center">Trạng thái</th>
+                                                <th class="text-center">Hành động</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <tr th:each="sku : ${top5LowStock}">
+                                                <td class="fw-600 text-primary" th:text="${sku.code}">SKU-TSH-WHT-L</td>
+                                                <td class="fw-500"
+                                                    th:text="${sku.product.name + ' ' + sku.color.name + ' ' + sku.size.name}">
+                                                    Áo Thun Cotton Premium Trắng L
+                                                </td>
+                                                <td th:text="${sku.product.category.name}">Thời trang Nam</td>
+                                                <td class="text-end fw-600 text-danger" th:text="${sku.stockQuantity}">
+                                                    45
+                                                </td>
+                                                <td class="text-end" th:text="${sku.minimumThreshold}">50</td>
+                                                <td class="text-center">
+                                                    <!-- Nếu tồn kho thấp hơn một nửa ngưỡng tối thiểu -> Cảnh báo Chạm đáy -->
+                                                    <span th:if="${sku.stockQuantity <= sku.minimumThreshold / 2}"
+                                                          class="badge-status badge-rejected">Chạm đáy (Rất thấp)</span>
+                                                    <!-- Nếu chỉ thấp hơn ngưỡng tối thiểu -> Cảnh báo Sắp hết -->
+                                                    <span th:if="${sku.stockQuantity > sku.minimumThreshold / 2}"
+                                                          class="badge-status badge-rejected">Sắp hết hàng</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <button class="btn btn-outline-primary btn-sm py-1 px-2"
+                                                            style="border-radius: 6px; font-size: 0.75rem;"
+                                                            onclick="alert('Đã gửi yêu cầu bổ sung hàng cho Business Coordinator (BC) xử lý!')">
+                                                        <i class="bi bi-send me-1"></i> Yêu cầu nhập
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-            </div>
+                </div>
         </main>
     </div>
 </div>
@@ -249,7 +179,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<script>
+<script th:inline="javascript">
     document.addEventListener("DOMContentLoaded", function () {
         const ctx = document.getElementById('inventoryChart').getContext('2d');
 
@@ -257,11 +187,11 @@
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Tháng 12', 'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5'],
+                labels: /*[[${chartLabels}]]*/ [],
                 datasets: [
                     {
                         label: 'Nhập kho',
-                        data: [12000, 19000, 15000, 24000, 22000, 26000],
+                        data: /*[[${chartImportData}]]*/ [],
                         backgroundColor: '#0066B3', // KiotViet Blue
                         borderRadius: 6,
                         borderSkipped: false,
@@ -270,7 +200,7 @@
                     },
                     {
                         label: 'Xuất kho',
-                        data: [11000, 14000, 17000, 21000, 18000, 23500],
+                        data: /*[[${chartExportData}]]*/ [],
                         backgroundColor: '#38BDF8', // Info Cyan
                         borderRadius: 6,
                         borderSkipped: false,
