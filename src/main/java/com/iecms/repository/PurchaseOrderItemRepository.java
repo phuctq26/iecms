@@ -21,4 +21,12 @@ public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrder
             "AND poi.purchaseOrder.status = 'COMPLETED' " +
             "GROUP BY poi.purchaseOrder.supplier.id")
     List<Object[]> getSupplierAcceptanceStats(@Param("supplierIds") List<Integer> supplierIds);
+
+    @Query("SELECT poi.sku.id, poi.price FROM PurchaseOrderItem poi " +
+           "WHERE poi.sku.id IN :skuIds AND poi.purchaseOrder.status = 'COMPLETED' " +
+           "AND poi.purchaseOrder.id = (" +
+           "  SELECT MAX(poi2.purchaseOrder.id) FROM PurchaseOrderItem poi2 " +
+           "  WHERE poi2.sku.id = poi.sku.id AND poi2.purchaseOrder.status = 'COMPLETED'" +
+           ")")
+    List<Object[]> findLatestImportPricesBySkuIds(@Param("skuIds") List<Integer> skuIds);
 }

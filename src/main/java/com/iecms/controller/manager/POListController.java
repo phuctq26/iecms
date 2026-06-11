@@ -10,12 +10,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
-
 @Controller("manager_purchase-orders")
 @RequestMapping("/manager/purchase-orders")
 @RequiredArgsConstructor
-public class POList {
+public class POListController {
 
     private final POService poService;
     private static final int PAGE_SIZE = 10;

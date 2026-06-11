@@ -44,8 +44,8 @@ public class Sku {
     @JoinColumn(name = "storage_zone_id")
     private StorageZone storageZone;
 
-    @Column(name = "storage_location")
-    private String storageLocation;
+//    @Column(name = "storage_location")
+//    private String storageLocation;
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;

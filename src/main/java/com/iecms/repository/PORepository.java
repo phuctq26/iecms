@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
@@ -30,4 +31,6 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
         Page<PurchaseOrder> findByFilters(@Param("query") String query,
                         @Param("status") PurchaseOrder.PoStatus status,
                         Pageable pageable);
+
+        Optional<PurchaseOrder> findByCode(String code);
 }

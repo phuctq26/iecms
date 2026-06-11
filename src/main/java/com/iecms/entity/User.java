@@ -34,8 +34,8 @@ public class User {
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
 
-    @Column(name="force_password_change", nullable = false)
-    private boolean forcePasswordChange;
+//    @Column(name="force_password_change", nullable = false)
+//    private boolean forcePasswordChange;
 
     @Column(name="is_active",  nullable = false)
     private boolean isActive;

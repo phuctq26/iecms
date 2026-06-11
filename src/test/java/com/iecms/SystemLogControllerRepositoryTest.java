@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest
-public class SystemLogRepositoryTest {
+public class SystemLogControllerRepositoryTest {
     @Autowired
     private SystemLogRepository systemLogRepository;
 

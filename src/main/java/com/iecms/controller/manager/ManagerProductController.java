@@ -33,6 +33,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Controller("managerProductController")
 @RequestMapping("/manager")
 @RequiredArgsConstructor
@@ -61,7 +64,14 @@ public class ManagerProductController {
             isActive = false;
 
         // Lấy danh sách sản phẩm (Mặc định 10 sản phẩm 1 trang)
-        Page<Product> productPage = productService.getProducts(query, isActive, page, 10);
+        Page<Product> productPage = productService.getProducts(query, isActive, page, 8);
+
+        // --- ĐẾM SKU ---
+        Map<Integer, Integer> skuCounts = new HashMap<>();
+        for (Product product : productPage.getContent()) {
+            skuCounts.put(product.getId(), skuRepository.countByProductId(product.getId()));
+        }
+        model.addAttribute("skuCounts", skuCounts);
 
         // Đẩy dữ liệu ra giao diện
         model.addAttribute("productPage", productPage);
