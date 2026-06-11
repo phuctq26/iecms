@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Manager Dashboard</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/manager-accept-reject-po.js"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -103,6 +104,7 @@
                                             <form id="poActionForm" th:action="@{/manager/purchase-orders/approve}" method="POST" style="display: none;">
                                                 <input type="hidden" name="poCode" th:value="${po.code}">
                                                 <input type="hidden" name="rejectReason" id="formRejectReason">
+                                                <input type="hidden" name="assignedStaffId" id="formAssignedStaffId">
                                             </form>
 
                                             <button type="button" onclick="handleReject()"
@@ -129,59 +131,4 @@
     </div>
 </div>
 </body>
-
-<script>
-    const form = document.getElementById('poActionForm');
-
-    function handleApprove() {
-        Swal.fire({
-            title: 'Xác nhận phê duyệt?',
-            text: "Bạn có chắc chắn muốn phê duyệt đơn đặt hàng này không?",
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#198754',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Đồng ý duyệt',
-            cancelButtonText: 'Hủy bỏ',
-            customClass: {
-                popup: 'animate__animated animate__zoomIn animate__faster'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                form.action = '/manager/purchase-orders/approve';
-                form.submit();
-            }
-        });
-    }
-
-    function handleReject() {
-        Swal.fire({
-            title: 'Từ chối đơn hàng',
-            text: 'Vui lòng nhập lý do từ chối nhập kho (bắt buộc):',
-            input: 'textarea',
-            inputPlaceholder: 'Nhập lý do tại đây...',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc3545',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Gửi từ chối',
-            cancelButtonText: 'Hủy',
-            customClass: {
-                popup: 'animate__animated animate__zoomIn animate__faster'
-            },
-            inputValidator: (value) => {
-                if (!value || !value.trim()) {
-                    return 'Bạn bắt buộc phải nhập lý do từ chối!';
-                }
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                document.getElementById('formRejectReason').value = result.value.trim();
-                form.action = '/manager/purchase-orders/reject';
-                form.submit();
-            }
-        });
-    }
-</script>
-
 </html>
