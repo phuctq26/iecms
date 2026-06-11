@@ -138,8 +138,12 @@
                                         <option value="DEAD_STOCK"
                                             th:selected="${param.velocity != null and param.velocity[0] == 'DEAD_STOCK'}">
                                             Hàng tồn đọng</option>
+                                        <option value="NOT_SOLD"
+                                            th:selected="${param.velocity != null and param.velocity[0] == 'NOT_SOLD'}">
+                                            Chưa bán</option>
                                     </select>
                                 </div>
+
 
                                 <!-- Nút Lọc -->
                                 <div class="col-12 col-md-4 col-lg-1 d-grid">
