@@ -8,14 +8,11 @@ import com.iecms.entity.Product;
 import com.iecms.entity.Size;
 import com.iecms.entity.Sku;
 import com.iecms.entity.StorageZone;
-import com.iecms.repository.CategoryRepository;
-import com.iecms.repository.ColorRepository;
-import com.iecms.repository.SizeRepository;
-import com.iecms.repository.SkuRepository;
-import com.iecms.repository.StorageZoneRepository;
+import com.iecms.repository.*;
 import com.iecms.service.CloudinaryService;
 import com.iecms.service.ProductService;
 
+import com.iecms.service.SkuService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -48,6 +45,8 @@ public class ManagerProductController {
     private final SizeRepository sizeRepository;
     private final SkuRepository skuRepository;
     private final CloudinaryService cloudinaryService;
+    private final SkuService skuService;
+    private final ProductRepository productRepository;
 
     @GetMapping("/products")
     public String productsPage(
@@ -84,21 +83,28 @@ public class ManagerProductController {
     }
 
     @PostMapping("/products/toggle-status")
-    public String toggleProductStatus(@RequestParam("productId") Integer productId) {
+    public String toggleProductStatus(@RequestParam("productId") Integer productId,
+                                      RedirectAttributes redirectAttrs) {
 
         // 1. Lấy sản phẩm từ Database ra (giả định service của bạn có hàm findById)
         Product product = productService.findById(productId);
+        List<Sku> skus = skuRepository.findByProductId(productId);
 
         if (product != null) {
             // 2. Đảo ngược trạng thái hiện tại: (đang true thì thành false, đang false thì
             // thành true)
             product.setActive(!product.isActive());
+            for(Sku sku : skus) {
+                sku.setActive(product.isActive());
+                skuRepository.save(sku);
+            }
 
             // 3. Lưu bản ghi mới xuống Database
-            productService.save(product);
+            productRepository.save(product);
         }
 
         // 4. Redirect để load lại giao diện danh sách sản phẩm ngay lập tức
+        redirectAttrs.addFlashAttribute("successMessage", "Cập nhật sản phẩm thành công!");
         return "redirect:/manager/products";
     }
 
