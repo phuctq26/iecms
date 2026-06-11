@@ -40,6 +40,19 @@ public class POService {
         return poRepo.findByFilters(query, status, pageable);
     }
 
+    public void approvePO(String code) {
+        PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
+        po.setStatus(PurchaseOrder.PoStatus.APPROVED);
+        poRepo.save(po);
+    }
+
+    public void rejectPO(String code, String reason) {
+        PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
+        po.setStatus(PurchaseOrder.PoStatus.REJECTED);
+        po.setRejectReason(reason);
+        poRepo.save(po);
+    }
+
     @Transactional(readOnly = true)
     public PODetail getPurchaseOrderDetail(String code) {
         PurchaseOrder po = poRepo.findByCode(code).orElseThrow();

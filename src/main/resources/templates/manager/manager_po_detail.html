@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -143,17 +144,19 @@
                         </div>
 
                         <div th:if="${poDetail.status == 'PENDING'}" class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top animate__animated animate__fadeIn">
-                            <a th:href="@{/manager/purchase-orders/reject(poCode=${poDetail.code})}"
-                               class="btn btn-danger text-white fw-semibold px-4 py-2"
-                               style="border-radius: 8px;">
-                                <i class="fa-solid fa-ban me-1"></i> Từ chối (Reject)
-                            </a>
 
-                            <a th:href="@{/manager/purchase-orders/approve(poCode=${poDetail.code})}"
-                               class="btn btn-success text-white fw-semibold px-4 py-2"
-                               style="border-radius: 8px;">
+                            <form id="poActionForm" th:action="@{/manager/purchase-orders/approve}" method="POST" style="display: none;">
+                                <input type="hidden" name="poCode" th:value="${poDetail.code}">
+                                <input type="hidden" name="rejectReason" id="formRejectReason">
+                            </form>
+
+                            <button type="button" onclick="handleReject()" class="btn btn-danger text-white fw-semibold px-4 py-2" style="border-radius: 8px;">
+                                <i class="fa-solid fa-ban me-1"></i> Từ chối (Reject)
+                            </button>
+
+                            <button type="button" onclick="handleApprove()" class="btn btn-success text-white fw-semibold px-4 py-2" style="border-radius: 8px;">
                                 <i class="fa-solid fa-check-double me-1"></i> Phê duyệt (Accept)
-                            </a>
+                            </button>
                         </div>
 
                     </div>
@@ -164,4 +167,59 @@
     </div>
 </div>
 </body>
+
+<script>
+    const form = document.getElementById('poActionForm');
+
+    function handleApprove() {
+        Swal.fire({
+            title: 'Xác nhận phê duyệt?',
+            text: "Bạn có chắc chắn muốn phê duyệt đơn đặt hàng này không?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Đồng ý duyệt',
+            cancelButtonText: 'Hủy bỏ',
+            customClass: {
+                popup: 'animate__animated animate__zoomIn animate__faster'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.action = '/manager/purchase-orders/approve';
+                form.submit();
+            }
+        });
+    }
+
+    function handleReject() {
+        Swal.fire({
+            title: 'Từ chối đơn hàng',
+            text: 'Vui lòng nhập lý do từ chối nhập kho (bắt buộc):',
+            input: 'textarea',
+            inputPlaceholder: 'Nhập lý do tại đây...',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Gửi từ chối',
+            cancelButtonText: 'Hủy',
+            customClass: {
+                popup: 'animate__animated animate__zoomIn animate__faster'
+            },
+            inputValidator: (value) => {
+                if (!value || !value.trim()) {
+                    return 'Bạn bắt buộc phải nhập lý do từ chối!';
+                }
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('formRejectReason').value = result.value.trim();
+                form.action = '/manager/purchase-orders/reject';
+                form.submit();
+            }
+        });
+    }
+</script>
+
 </html>
