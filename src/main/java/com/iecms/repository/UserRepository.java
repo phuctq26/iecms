@@ -67,4 +67,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     @Query("SELECT u FROM User u JOIN FETCH u.role WHERE u.role = :role AND u.isActive = true")
     List<User> findAllActiveUserByRole(@Param("role") Role role);
+
+    @Query("SELECT u FROM User u WHERE UPPER(u.role.name) LIKE UPPER(CONCAT('%', :roleName, '%')) AND u.isActive = true")
+    List<User> findActiveUsersByRoleNameContaining(@Param("roleName") String roleName);
 }
