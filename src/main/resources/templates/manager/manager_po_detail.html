@@ -101,6 +101,7 @@
                                     <th class="text-center" style="width: 140px;">Số lượng đặt</th>
                                     <th th:if="${poDetail.status == 'COMPLETED'}" class="text-center text-success" style="width: 140px;">Thực nhận</th>
                                     <th th:if="${poDetail.status == 'COMPLETED'}" class="text-center text-danger" style="width: 140px;">Lỗi hỏng</th>
+                                    <th>Ghi chú</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -113,6 +114,9 @@
 
                                     <td th:if="${poDetail.status == 'COMPLETED'}" class="text-center fw-bold text-success fs-6" th:text="${item.acceptedQty}">0</td>
                                     <td th:if="${poDetail.status == 'COMPLETED'}" class="text-center fw-bold text-danger fs-6" th:text="${item.defectiveQty}">0</td>
+                                    <td>
+                                        <span th:text="${item.note != null && !item.note.isEmpty()} ? ${item.note} : 'N/A'" class="text-muted small text-wrap"></span>
+                                    </td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -136,6 +140,20 @@
                                     <div th:text="${poDetail.totalDefectiveQty}" class="fw-bold text-danger fs-4 mt-1">7</div>
                                 </div>
                             </div>
+                        </div>
+
+                        <div th:if="${poDetail.status == 'PENDING'}" class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top animate__animated animate__fadeIn">
+                            <a th:href="@{/manager/purchase-orders/reject(poCode=${poDetail.code})}"
+                               class="btn btn-danger text-white fw-semibold px-4 py-2"
+                               style="border-radius: 8px;">
+                                <i class="fa-solid fa-ban me-1"></i> Từ chối (Reject)
+                            </a>
+
+                            <a th:href="@{/manager/purchase-orders/approve(poCode=${poDetail.code})}"
+                               class="btn btn-success text-white fw-semibold px-4 py-2"
+                               style="border-radius: 8px;">
+                                <i class="fa-solid fa-check-double me-1"></i> Phê duyệt (Accept)
+                            </a>
                         </div>
 
                     </div>

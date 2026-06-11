@@ -52,4 +52,12 @@ public class POListController {
 
         return "manager/manager_po_all";
     }
+
+    @GetMapping("/detail")
+    public String getPODetail(@RequestParam("poCode") String poCode, Model model) {
+        model.addAttribute("pageTitle", "Chi tiết Purchase Order: " + poCode);
+        model.addAttribute("poDetail", poService.getPurchaseOrderDetail(poCode));
+
+        return "manager/manager_po_detail";
+    }
 }

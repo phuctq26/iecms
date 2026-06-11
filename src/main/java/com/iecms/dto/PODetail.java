@@ -29,5 +29,6 @@ public class PODetail {
         private int expectedQty;
         private int acceptedQty;
         private int defectiveQty;
+        private String note;
     }
 }
