@@ -74,39 +74,46 @@
                             <form method="GET" th:action="@{/manager/skus}" class="row g-3 align-items-end">
 
                                 <!-- Tìm kiếm theo mã SKU / tên sản phẩm -->
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-md-3">
                                     <label for="searchQuery" class="form-label">Tìm kiếm SKU / Sản phẩm</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-transparent border-end-0 text-muted">
                                             <i class="bi bi-search"></i>
                                         </span>
                                         <input type="text" class="form-control border-start-0" id="searchQuery"
-                                            name="query" placeholder="Nhập mã SKU hoặc tên sản phẩm..."
-                                            th:value="${query}">
+                                               name="query" placeholder="Nhập mã SKU hoặc tên sản phẩm..."
+                                               th:value="${query}">
                                     </div>
                                 </div>
 
                                 <!-- Lọc theo trạng thái tồn kho -->
-                                <div class="col-12 col-sm-6 col-md-3">
+                                <div class="col-12 col-sm-6 col-md-2">
                                     <label for="stockStatus" class="form-label">Trạng thái tồn kho</label>
                                     <select class="form-select" id="stockStatus" name="stockStatus">
-                                        <option value="" th:selected="${selectedStockStatus == ''}">Tất cả trạng thái
-                                        </option>
-                                        <option value="SAFE" th:selected="${selectedStockStatus == 'SAFE'}">Tồn kho an
-                                            toàn</option>
-                                        <option value="LOW" th:selected="${selectedStockStatus == 'LOW'}">Dưới ngưỡng
-                                            tối thiểu</option>
+                                        <option value="" th:selected="${selectedStockStatus == ''}">Tất cả trạng thái</option>
+                                        <option value="SAFE" th:selected="${selectedStockStatus == 'SAFE'}">Tồn kho an toàn</option>
+                                        <option value="LOW" th:selected="${selectedStockStatus == 'LOW'}">Dưới định mức</option>
                                     </select>
                                 </div>
 
                                 <!-- Lọc theo phân khu -->
-                                <div class="col-12 col-sm-6 col-md-3">
+                                <div class="col-12 col-sm-6 col-md-2">
                                     <label for="zoneFilter" class="form-label">Phân khu lưu kho</label>
                                     <select class="form-select" id="zoneFilter" name="zone">
                                         <option value="" th:selected="${selectedZone == null}">Tất cả phân khu</option>
                                         <option th:each="z : ${zones}" th:value="${z.id}" th:text="${z.name}"
-                                            th:selected="${selectedZone != null and selectedZone == z.id}">
+                                                th:selected="${selectedZone != null and selectedZone == z.id}">
                                         </option>
+                                    </select>
+                                </div>
+
+                                <!-- Lọc theo trạng thái hoạt động -->
+                                <div class="col-12 col-sm-6 col-md-3">
+                                    <label for="activeFilter" class="form-label">Trạng thái hoạt động</label>
+                                    <select class="form-select" id="activeFilter" name="active">
+                                        <option value="" th:selected="${selectedActive == null}">Tất cả trạng thái</option>
+                                        <option value="true" th:selected="${selectedActive != null and selectedActive == true}">Đang hoạt động</option>
+                                        <option value="false" th:selected="${selectedActive != null and selectedActive == false}">Ngừng hoạt động</option>
                                     </select>
                                 </div>
 

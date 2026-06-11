@@ -19,7 +19,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/manager/skus")
 @RequiredArgsConstructor
-public class ManagerSkuController {
+public class SkuController {
 
     private static final int PAGE_SIZE = 10;
     private final SkuService skuService;
@@ -28,12 +28,13 @@ public class ManagerSkuController {
     public String listSkus(@RequestParam(required = false, defaultValue = "") String query,
                            @RequestParam(required = false) Integer zone,
                            @RequestParam(required = false, defaultValue = "") String stockStatus,
+                           @RequestParam(required = false) Boolean active,
                            @RequestParam(defaultValue = "0") int page,
                            Model model) {
         // Phân trang mặc định theo mã SKU tăng dần
         PageRequest pageable = PageRequest.of(page, PAGE_SIZE, Sort.by("code").ascending());
         // Lấy danh sách DTO đã được lọc
-        Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query, zone, stockStatus, pageable);
+        Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query.isBlank() ? null : query, zone, stockStatus, active,pageable);
         // Lấy danh sách Zone cung cấp cho bộ lọc chọn vùng
         List<StorageZone> zones = storageZoneRepository.findAll();
         // Nạp tất cả vào Model để truyền xuống giao diện

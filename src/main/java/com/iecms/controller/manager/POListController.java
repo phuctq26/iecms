@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller("manager_purchase-orders")
 @RequestMapping("/manager/purchase-orders")
 @RequiredArgsConstructor
-public class POList {
+public class POListController {
 
     private final POService poService;
     private static final int PAGE_SIZE = 10;
@@ -40,7 +40,7 @@ public class POList {
 
         Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(searchQuery, statusFilter, page, PAGE_SIZE);
 
-        model.addAttribute("pageTitle", "Tất cả Purchase Orders");
+        model.addAttribute("pageTitle", "Kết quả lọc Purchase Orders");
         model.addAttribute("purchaseOrders", poPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", poPage.getTotalPages());
@@ -51,13 +51,5 @@ public class POList {
         model.addAttribute("isFiltered", true);
 
         return "manager/manager_po_all";
-    }
-
-    @GetMapping("/detail")
-    public String getPODetail(@RequestParam("poCode") String poCode, Model model) {
-        model.addAttribute("pageTitle", "Chi tiết Purchase Order: " + poCode);
-        model.addAttribute("poDetail", poService.getPurchaseOrderDetail(poCode));
-
-        return "manager/manager_po_detail";
     }
 }

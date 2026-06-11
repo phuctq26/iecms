@@ -107,7 +107,7 @@
                                     </td>
                                     <td th:text="${product.category != null ? product.category.name : 'Không có'}">Thời trang</td>
 
-                                    <td class="text-center fw-600">0</td>
+                                    <td class="text-center fw-600" th:text="${skuCounts.get(product.id) != null ? skuCounts.get(product.id) : 0}">0</td>
 
                                     <td>
                                         <span th:if="${product.active}" class="badge-status badge-completed">Đang kinh doanh</span>
@@ -147,26 +147,30 @@
                     </div>
                 </div>
 
-                <nav aria-label="Page navigation" class="mt-4 slide-up" style="animation-delay: 0.1s;">
+                <!-- Phân trang -->
+                <nav th:if="${productPage.totalPages > 1}" aria-label="Page navigation" class="mt-4 slide-up" style="animation-delay: 0.1s;">
                     <ul class="pagination justify-content-end mb-0">
-                        <!-- Nút Lùi (bị vô hiệu hóa) -->
-                        <li class="page-item disabled">
-                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+
+                        <!-- Nút Lùi -->
+                        <li class="page-item" th:classappend="${productPage.first ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{/manager/products(page=${productPage.number}, query=${query}, status=${status})}" aria-disabled="true">
                                 <i class="bi bi-chevron-left"></i>
                             </a>
                         </li>
 
-                        <!-- Trang 1 đang hiển thị -->
-                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <!-- Các trang -->
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, productPage.totalPages - 1)}"
+                            th:classappend="${productPage.number == i ? 'active' : ''}">
+                            <a class="page-link" th:href="@{/manager/products(page=${i + 1}, query=${query}, status=${status})}" th:text="${i + 1}">1</a>
+                        </li>
 
-                        <!-- Đã xóa đi thẻ <li> của Trang 2 -->
-
-                        <!-- Nút Tới (bị vô hiệu hóa vì không còn trang sau) -->
-                        <li class="page-item disabled">
-                            <a class="page-link" href="#">
+                        <!-- Nút Tới -->
+                        <li class="page-item" th:classappend="${productPage.last ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{/manager/products(page=${productPage.number + 2}, query=${query}, status=${status})}">
                                 <i class="bi bi-chevron-right"></i>
                             </a>
                         </li>
+
                     </ul>
                 </nav>
 
