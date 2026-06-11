@@ -149,19 +149,9 @@ public class ManagerProductController {
                     "Tên sản phẩm này đã tồn tại. Vui lòng chọn tên khác!");
         }
 
-        // Nếu có bất kỳ lỗi nào (kể cả lỗi trùng tên ở trên)
         if (bindingResult.hasErrors()) {
             loadFormData(model); // BẮT BUỘC: Nạp lại dữ liệu dropdown
             return "manager/manager_product_form"; // Trả thẳng về view, không redirect
-        }
-
-        if (bindingResult.hasErrors()) {
-            StringBuilder sb = new StringBuilder("Lỗi định dạng dữ liệu: ");
-            bindingResult.getFieldErrors().forEach(err -> {
-                sb.append("[").append(err.getField()).append("] ").append(err.getDefaultMessage()).append("; ");
-            });
-            redirectAttrs.addFlashAttribute("errorMessage", sb.toString());
-            return "redirect:/manager/products/create";
         }
 
         // 1. Tải ảnh sản phẩm lên Cloudinary nếu có
@@ -234,7 +224,7 @@ public class ManagerProductController {
                         .color(color)
                         .size(size)
                         .storageZone(zone)
-                        .stockQuantity(subForm.getInitialStock() != null ? subForm.getInitialStock() : 0)
+                        .stockQuantity(0)
                         .minimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10)
                         .imageUrl(skuImageUrl)
                         .isActive(true) // Mặc định trạng thái hoạt động là true

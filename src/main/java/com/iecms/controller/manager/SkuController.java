@@ -4,11 +4,7 @@ import com.iecms.dto.SkuCreateForm;
 import com.iecms.dto.SkuDetailDTO;
 import com.iecms.dto.SkuListDTO;
 import com.iecms.dto.SkuSubForm;
-import com.iecms.entity.Color;
-import com.iecms.entity.Product;
-import com.iecms.entity.Sku;
-import com.iecms.entity.Size;
-import com.iecms.entity.StorageZone;
+import com.iecms.entity.*;
 import com.iecms.repository.ColorRepository;
 import com.iecms.repository.ProductRepository;
 import com.iecms.repository.SkuRepository;
@@ -24,9 +20,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/manager/skus")
@@ -164,7 +162,7 @@ public class SkuController {
                         .color(color)
                         .size(size)
                         .storageZone(zone)
-                        .stockQuantity(subForm.getInitialStock() != null ? subForm.getInitialStock() : 0)
+                        .stockQuantity(0) // Mặc định tồn kho đầu kỳ = 0 khi tạo mới
                         .minimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10)
                         .imageUrl(skuImageUrl)
                         .isActive(true)
@@ -189,5 +187,61 @@ public class SkuController {
                 "Đã " + (sku.isActive() ? "kích hoạt" : "tạm khóa") + " biến thể SKU " + sku.getCode()
                         + " thành công!");
         return "redirect:/manager/skus";
+    }
+
+    @GetMapping("/{id}/update")
+    public String showSkuUpdate(@PathVariable("id") Integer id,
+                                Model model,
+                                RedirectAttributes redirectAttrs) {
+        Sku sku = skuRepository.findByIdWithRelations(id).orElse(null);
+        if (sku == null) {
+            redirectAttrs.addFlashAttribute("errorMessage", "Không tìm thấy SKU!");
+            return "redirect:/manager/skus";
+        }
+        model.addAttribute("sku", sku);
+        model.addAttribute("warehouseZones", storageZoneRepository.findAll());
+        model.addAttribute("activePage", "manager-skus-list");
+        model.addAttribute("pageTitle", "Chỉnh sửa SKU — " + sku.getCode());
+        return "manager/manager_sku_update";
+    }
+
+    @PostMapping("/{id}/update")
+    public String updateSku(
+            @PathVariable("id") Integer id,
+            @RequestParam("minimumThreshold") Integer minimumThreshold,
+            @RequestParam("zoneCode") String zoneCode,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            RedirectAttributes redirectAttrs) {
+
+        // 1. Lấy SKU gốc từ database
+        Sku sku = skuRepository.findByIdWithRelations(id).orElse(null);
+        if (sku == null) {
+            redirectAttrs.addFlashAttribute("errorMessage", "Không tìm thấy SKU cần cập nhật!");
+            return "redirect:/manager/skus";
+        }
+
+        // 2. Cập nhật ngưỡng tồn kho tối thiểu
+        sku.setMinimumThreshold(minimumThreshold != null ? minimumThreshold : sku.getMinimumThreshold());
+
+        // 3. Cập nhật kệ kho
+        StorageZone zone = storageZoneRepository.findByCode(zoneCode).orElse(null);
+        sku.setStorageZone(zone);
+
+        // 4. Xử lý ảnh mới nếu có upload
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                String newImageUrl = cloudinaryService.uploadFile(imageFile, "skus");
+                sku.setImageUrl(newImageUrl);
+            } catch (Exception e) {
+                redirectAttrs.addFlashAttribute("errorMessage", "Lỗi tải ảnh lên hệ thống: " + e.getMessage());
+                return "redirect:/manager/skus/" + id + "/update";
+            }
+        }
+
+        // 5. Lưu lại
+        skuRepository.save(sku);
+
+        redirectAttrs.addFlashAttribute("successMessage", "Cập nhật SKU " + sku.getCode() + " thành công!");
+        return "redirect:/manager/skus/" + id;
     }
 }
