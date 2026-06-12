@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller("coordinator_dashboard")
 @RequestMapping("/coordinator")
-public class Dashboard {
+public class DashboardController {
     @GetMapping("/dashboard")
     public String coordinatorPage(Model model) {
         model.addAttribute("activePage", "coordinator-dashboard");

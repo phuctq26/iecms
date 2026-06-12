@@ -16,7 +16,7 @@ import java.util.Map;
 @Controller("admin_dashboard")
 @RequestMapping("/admin")
 @RequiredArgsConstructor
-public class Dashboard {
+public class DashboardController {
 
     private final UserService userService;
     private final SystemLogService systemLogService;

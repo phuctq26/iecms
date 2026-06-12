@@ -1,4 +1,4 @@
-package com.iecms.utils.config;
+package com.iecms.filter;
 
 import com.iecms.utils.security.CustomAccessDeniedHandler;
 import com.iecms.utils.security.CustomAuthenticationFailureHandler;

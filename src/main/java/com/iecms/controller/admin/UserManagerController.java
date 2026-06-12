@@ -1,6 +1,5 @@
 package com.iecms.controller.admin;
 
-import com.iecms.dto.UserCreate;
 import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
@@ -12,17 +11,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
-
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
-public class UserManager {
+public class UserManagerController {
     private final UserService userService;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -48,7 +44,8 @@ public class UserManager {
         }
 
         // Lấy danh sách đã được lọc và phân trang từ DB
-        org.springframework.data.domain.Page<User> userPage = userService.findFilteredUsers(keyword, role, isActive, page, size);
+        org.springframework.data.domain.Page<User> userPage = userService.findFilteredUsers(keyword, role, isActive,
+                page, size);
 
         model.addAttribute("users", userPage.getContent());
         model.addAttribute("currentPage", page);
@@ -61,9 +58,11 @@ public class UserManager {
         model.addAttribute("totalUsers", userService.countTotal());
         model.addAttribute("activeUsers", userService.countActive());
         model.addAttribute("inactiveUsers", userService.countInactive());
-        model.addAttribute("forceChangeCount", userService.countForcePasswordChange());
+        // model.addAttribute("forceChangeCount",
+        // userService.countForcePasswordChange());
 
-        // Danh sách role cho dropdown filter — query thẳng bảng role (vài bản ghi, không scan users)
+        // Danh sách role cho dropdown filter — query thẳng bảng role (vài bản ghi,
+        // không scan users)
         model.addAttribute("allRoles", roleRepository.findAll());
 
         model.addAttribute("activePage", "admin-users-list");
@@ -108,7 +107,6 @@ public class UserManager {
             return "redirect:/admin/users";
         }
 
-
         com.iecms.dto.UserUpdate userDTO = new com.iecms.dto.UserUpdate();
         userDTO.setFullName(user.getFullName());
         userDTO.setEmail(user.getEmail());
@@ -125,6 +123,7 @@ public class UserManager {
 
         return "admin/admin_user_form";
     }
+
     // ============================================================
     // TOGGLE STATUS (Khoá / Mở khoá)
     // ============================================================
@@ -166,10 +165,10 @@ public class UserManager {
     // ============================================================
     @PostMapping("/users/{id}/update")
     public String updateUser(@PathVariable int id,
-                             @Valid @ModelAttribute("userDTO") com.iecms.dto.UserUpdate userDTO,
-                             org.springframework.validation.BindingResult result,
-                             org.springframework.ui.Model model,
-                             RedirectAttributes ra) {
+            @Valid @ModelAttribute("userDTO") com.iecms.dto.UserUpdate userDTO,
+            org.springframework.validation.BindingResult result,
+            org.springframework.ui.Model model,
+            RedirectAttributes ra) {
 
         // Bắt lỗi validate: Trả lại màn hình form kèm lỗi màu đỏ
         if (result.hasErrors()) {
