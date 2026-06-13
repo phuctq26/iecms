@@ -764,7 +764,31 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 8000);
     });
 
+    // Đăng ký callback toàn cục cho quick-add-size.js gọi khi lưu size mới thành công
+    window.quickAddSizeCallback = function (newSize) {
+        // Cập nhật danh sách rawSizes để tìm đúng ID khi sinh SKU
+        if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
+            if (!rawSizes.some(s => s.id === newSize.id)) {
+                rawSizes.push(newSize);
+            }
+        }
+
+        const letterContainer = document.getElementById("letter-sizes-container");
+        const numberContainer = document.getElementById("number-sizes-container");
+        if (letterContainer && numberContainer) {
+            const container = (newSize.type === "LETTER") ? letterContainer : numberContainer;
+            const uniqueId = `sz-custom-${newSize.id}`;
+            createSizeBadge(newSize.name, uniqueId, container, true);
+        }
+
+        if (!selectedSizes.includes(newSize.name)) {
+            selectedSizes.push(newSize.name);
+        }
+        triggerGeneration();
+    };
+
 });
+
 
 function closeToast(toastId) {
     const toast = document.getElementById(toastId);

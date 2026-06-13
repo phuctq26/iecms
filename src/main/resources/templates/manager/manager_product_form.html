@@ -221,10 +221,8 @@
                                                         <input type="text" class="form-control border-start-0"
                                                             id="color-search-input" placeholder="Gõ tên màu để chọn..."
                                                             autocomplete="off">
-                                                        <button class="btn btn-primary px-3 fw-semibold" type="button"
-                                                            id="btn-add-custom-color">
-                                                            <i class="bi bi-plus-lg me-1"></i>Thêm mới
-                                                        </button>
+                                                        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSizeModal">
+                                                            <i class="bi bi-plus-lg me-1"></i>Thêm mới</button>
                                                     </div>
 
                                                     <!-- Dropdown gợi ý -->
@@ -282,27 +280,8 @@
 
                                                 <!-- Size tự gõ thêm -->
                                                 <div class="mt-2">
-                                                    <label class="form-label-sm mb-2">
-                                                        <i class="bi bi-pencil-square me-1 text-primary"></i>
-                                                        Thêm size tuỳ chỉnh khác
-                                                    </label>
-
-                                                    <div class="d-flex flex-wrap gap-2 mb-2"
-                                                        id="custom-sizes-container">
-                                                    </div>
-
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <div class="input-group input-group-sm"
-                                                            style="max-width: 280px;">
-                                                            <input type="text" class="form-control"
-                                                                id="custom-size-input"
-                                                                placeholder="Ví dụ: 3XL, 34, 35…">
-                                                            <button class="btn btn-outline-primary px-3 fw-semibold"
-                                                                type="button" id="btn-add-custom-size">
-                                                                <i class="bi bi-plus-lg"></i>
-                                                            </button>
-                                                        </div>
-                                                    </div>
+                                                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSizeModal">
+                                                        <i class="bi bi-plus-lg me-1"></i>Thêm mới</button>
                                                 </div>
 
                                             </div>
@@ -461,6 +440,8 @@
         const rawZones = /*[[${warehouseZones}]]*/[];
         const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
         /*]]>*/
+        <script th:src="@{/js/quick-add-size.js}"></script>
+    <div th:replace="~{fragments/modal-add-size :: modal-add-size}"></div>
     </script>
     <!-- Trang-specific logic -->
     <script th:src="@{/js/manager-product-form.js?v=2}"></script>
