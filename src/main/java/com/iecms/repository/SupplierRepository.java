@@ -2,6 +2,17 @@ package com.iecms.repository;
 
 import com.iecms.entity.Supplier;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
 
 public interface SupplierRepository extends JpaRepository<Supplier, Integer> {
+
+    @Query("SELECT s FROM Supplier s WHERE " +
+            "(:query IS NULL OR :query = '' OR LOWER(s.name) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(s.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(s.contactName) LIKE LOWER(CONCAT('%', :query, '%'))) AND " +
+            "(:status IS NULL OR :status = '' OR " +
+            "(:status = 'ACTIVE' AND s.isActive = true) OR " +
+            "(:status = 'INACTIVE' AND s.isActive = false))")
+    List<Supplier> searchSuppliers(@Param("query") String query, @Param("status") String status);
 }
