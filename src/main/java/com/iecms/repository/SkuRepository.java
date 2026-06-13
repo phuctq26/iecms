@@ -1,5 +1,6 @@
 package com.iecms.repository;
 
+import com.iecms.entity.SizeType;
 import com.iecms.entity.Sku;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -52,6 +53,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
         Optional<Sku> findByIdWithRelations(@Param("id") int id);
 
         boolean existsByCode(String code);
+
 
         @Query("SELECT s FROM Sku s " +
                         "JOIN FETCH s.product p " +

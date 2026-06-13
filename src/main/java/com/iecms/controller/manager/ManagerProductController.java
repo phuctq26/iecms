@@ -2,12 +2,7 @@ package com.iecms.controller.manager;
 
 import com.iecms.dto.ProductCreateForm;
 import com.iecms.dto.SkuSubForm;
-import com.iecms.entity.Category;
-import com.iecms.entity.Color;
-import com.iecms.entity.Product;
-import com.iecms.entity.Size;
-import com.iecms.entity.Sku;
-import com.iecms.entity.StorageZone;
+import com.iecms.entity.*;
 import com.iecms.repository.*;
 import com.iecms.service.CloudinaryService;
 import com.iecms.service.ProductService;
@@ -309,5 +304,23 @@ public class ManagerProductController {
         // 5. Chuyển hướng về trang chi tiết
         redirectAttrs.addFlashAttribute("successMessage", "Cập nhật sản phẩm thành công!");
         return "redirect:/manager/products/" + id + "/detail";
+    }
+    @PostMapping("/products/quick-create-size")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<?> addSize(
+            @RequestParam("name") String name,
+            @RequestParam("type") String type) {
+        SizeType sizeType = SizeType.valueOf(type.toUpperCase());
+        if (sizeRepository.existsByNameIgnoreCaseAndType(name.trim(), sizeType)) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Kích cỡ này đã tồn tại!");
+        }
+        Size newSize = Size.builder()
+                .name(name.trim())
+                .type(sizeType)
+                .build();
+
+        Size savedSize = sizeRepository.save(newSize);
+        // 5. Trả về đối tượng Size vừa lưu (kèm theo ID tự sinh để JS sử dụng)
+        return org.springframework.http.ResponseEntity.ok(savedSize);
     }
 }

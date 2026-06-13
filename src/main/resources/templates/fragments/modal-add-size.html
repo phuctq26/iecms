@@ -1,0 +1,31 @@
+<!-- src/main/resources/templates/fragments/modal-add-size.html -->
+<div th:fragment="modal-add-size" class="modal fade" id="addSizeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Kích cỡ mới nhanh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Chọn loại size -->
+                <div class="mb-3">
+                    <label for="modalSizeType" class="form-label fw-semibold">Chọn loại kích cỡ</label>
+                    <select class="form-select" id="modalSizeType">
+                        <option value="LETTER">Size chữ (XS, S, M, L...)</option>
+                        <option value="NUMBER">Size số (28, 29, 30...)</option>
+                    </select>
+                </div>
+                <!-- Nhập tên size -->
+                <div class="mb-3">
+                    <label for="modalSizeName" class="form-label fw-semibold">Giá trị kích cỡ</label>
+                    <input type="text" id="modalSizeName" class="form-control" placeholder="Ví dụ: XXL hoặc 32...">
+                    <div id="modalSizeError" class="text-danger small mt-1" style="display: none;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="ajaxSubmitSize()">Lưu kích cỡ</button>
+            </div>
+        </div>
+    </div>
+</div>
