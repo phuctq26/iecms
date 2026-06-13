@@ -28,7 +28,6 @@ public class ManagerSupplierController {
         //List<Supplier> suppliers = supplierRepository.searchSuppliers(query, status);
 
         // Đẩy dữ liệu sang HTML
-        //model.addAttribute("suppliers", suppliers);
         model.addAttribute("activePage", "manager-suppliers");
         model.addAttribute("pageTitle", "Danh mục Nhà cung cấp");
         model.addAttribute("searchQuery", query);
