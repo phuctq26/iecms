@@ -323,4 +323,19 @@ public class ManagerProductController {
         // 5. Trả về đối tượng Size vừa lưu (kèm theo ID tự sinh để JS sử dụng)
         return org.springframework.http.ResponseEntity.ok(savedSize);
     }
+    @PostMapping("/products/quick-create-color")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<?> addColor(
+            @RequestParam("name") String name) {
+        boolean exists = colorRepository.findAll().stream()
+                .anyMatch(c -> c.getName().equalsIgnoreCase(name.trim()));
+        if (exists) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Màu sắc này đã tồn tại!");
+        }
+        Color newColor = Color.builder()
+                .name(name.trim())
+                .build();
+        Color savedColor = colorRepository.save(newColor);
+        return org.springframework.http.ResponseEntity.ok(savedColor);
+    }
 }

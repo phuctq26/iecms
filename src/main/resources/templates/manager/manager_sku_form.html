@@ -201,7 +201,7 @@
                                                         <input type="text" class="form-control border-start-0"
                                                             id="color-search-input" placeholder="Gõ tên màu để chọn..."
                                                             autocomplete="off">
-                                                        <button class="btn btn-primary px-3 fw-semibold" type="button"
+                                                        <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#addColorModal" type="button"
                                                             id="btn-add-custom-color">
                                                             <i class="bi bi-plus-lg me-1"></i>Thêm mới
                                                         </button>
@@ -474,6 +474,8 @@
         /*]]>*/
     </script>
     <script th:src="@{/js/quick-add-size.js}"></script>
+    <script th:src="@{/js/quick-add-color.js}"></script>
+    <div th:replace="~{fragments/modal-add-color :: modal-add-color}"></div>
     <div th:replace="~{fragments/modal-add-size :: modal-add-size}"></div>
     <!-- Trang-specific logic -->
     <script th:src="@{/js/manager-sku-form.js?v=2}"></script>
