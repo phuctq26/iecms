@@ -119,8 +119,7 @@
                                             th:selected="${selectedActive != null and selectedActive == true}">Đang hoạt
                                             động</option>
                                         <option value="false"
-                                            th:selected="${selectedActive != null and selectedActive == false}">Ngừng
-                                            hoạt động</option>
+                                            th:selected="${selectedActive != null and selectedActive == false}">Tạm khoá</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-sm-6 col-md-4 col-lg-2">
@@ -165,13 +164,13 @@
                                             <th class="text-nowrap sku-col-code">Mã SKU</th>
                                             <th class="text-nowrap">Ảnh</th>
                                             <th class="sku-name-col">Sản phẩm cha</th>
-                                            <th class="text-nowrap sku-col-variant">Thuộc tính biến thể</th>
-                                            <th class="text-end text-nowrap sku-col-stock">Tồn thực tế</th>
-                                            <th class="text-end text-nowrap sku-col-threshold">Ngưỡng tối thiểu</th>
+                                            <th class="text-nowrap sku-col-variant">Biến thể</th>
+                                            <th class="text-end text-nowrap sku-col-stock-threshold">Tồn kho / Tối thiểu
+                                            </th>
                                             <th class="text-nowrap sku-col-zone">Phân khu</th>
+                                            <th class="text-nowrap sku-col-status">Trạng thái</th>
                                             <th class="text-nowrap sku-col-velocity">Tốc độ bán</th>
-                                            <th class="text-nowrap sku-col-status">Trạng thái tồn kho</th>
-                                            <th class="text-nowrap sku-col-status">Trạng thái hoạt động</th>
+                                            <th class="text-nowrap sku-col-status">Hoạt động</th>
                                             <th class="text-center text-nowrap sku-col-action">Hành động</th>
                                         </tr>
                                     </thead>
@@ -218,21 +217,22 @@
 
                                             <!-- Thuộc tính biến thể (Size + Color) -->
                                             <td class="text-nowrap">
-                                                <span class="sku-variant-badge"
-                                                    th:text="'Size: ' + ${sku.sizeName}">Size: M</span>
-                                                <span class="sku-variant-badge"
-                                                    th:text="'Màu: ' + ${sku.colorName}">Màu: Trắng</span>
+                                                <div class="d-flex flex-column gap-1 align-items-start">
+                                                    <span class="sku-variant-badge"
+                                                        th:text="'Màu: ' + ${sku.colorName}">Màu:</span>
+                                                    <span class="sku-variant-badge"
+                                                        th:text="'Size: ' + ${sku.sizeName}">Size:</span>
+                                                </div>
                                             </td>
 
-                                            <!-- Tồn thực tế -->
-                                            <td class="text-end fw-700"
-                                                th:classappend="${sku.stockStatus == 'LOW'} ? 'text-danger' : 'text-success'"
-                                                th:text="${#numbers.formatInteger(sku.stockQuantity, 1, 'COMMA')}">0
-                                            </td>
-
-                                            <!-- Ngưỡng tối thiểu -->
-                                            <td class="text-end text-secondary"
-                                                th:text="${#numbers.formatInteger(sku.minimumThreshold, 1, 'COMMA')}">0
+                                            <!-- Tồn / Tối thiểu (Hiển thị dạng a / b) -->
+                                            <td class="text-end text-nowrap font-monospace">
+                                                <span class="fw-700"
+                                                    th:classappend="${sku.stockStatus == 'LOW'} ? 'text-danger' : 'text-success'"
+                                                    th:text="${#numbers.formatInteger(sku.stockQuantity, 1, 'COMMA')}">0</span>
+                                                <span class="text-muted"> / </span>
+                                                <span class="text-secondary"
+                                                    th:text="${#numbers.formatInteger(sku.minimumThreshold, 1, 'COMMA')}">0</span>
                                             </td>
 
                                             <!-- Phân khu -->
@@ -263,10 +263,10 @@
 
                                             <!-- Trạng thái hoạt động -->
                                             <td class="text-nowrap">
-                                                <span th:if="${sku.active}" class="badge-status badge-completed">Đang
-                                                    hoạt động</span>
-                                                <span th:unless="${sku.active}"
-                                                    class="badge-status badge-rejected">Ngừng hoạt động</span>
+                                                <span th:if="${sku.active}" class="badge-status badge-completed">
+                                                    Hoạt động</span>
+                                                <span th:unless="${sku.active}" class="badge-status badge-rejected">Tạm
+                                                    khoá</span>
                                             </td>
 
                                             <!-- Hành động -->

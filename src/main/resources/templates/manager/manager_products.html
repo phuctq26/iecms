@@ -103,9 +103,12 @@
                                 <div class="col-12 col-sm-8 col-md-4">
                                     <label for="statusFilter" class="form-label">Trạng thái kinh doanh</label>
                                     <select class="form-select" id="statusFilter" name="status">
-                                        <option value="" th:selected="${status == null or status == ''}">Tất cả trạng thái</option>
-                                        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Đang kinh doanh</option>
-                                        <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Ngừng kinh doanh</option>
+                                        <option value="" th:selected="${status == null or status == ''}">Tất cả trạng
+                                            thái</option>
+                                        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Đang kinh doanh
+                                        </option>
+                                        <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Ngừng kinh doanh
+                                        </option>
                                     </select>
                                 </div>
 
@@ -130,7 +133,7 @@
                                             <th>Tên sản phẩm</th>
                                             <th>Danh mục</th>
                                             <th class="text-center">Số SKU con</th>
-                                            <th>Trạng thái</th>
+                                            <th>Hoạt động</th>
                                             <th>Ngày tạo</th>
                                             <th class="text-center" style="width: 160px;">Hành động</th>
                                         </tr>
@@ -140,16 +143,24 @@
                                             <td class="fw-600 text-secondary" th:text="${product.id}">1</td>
                                             <td class="fw-600 text-primary" th:text="${product.code}">PROD-001</td>
                                             <td>
-                                                <a th:href="@{/manager/products/{id}/detail(id=${product.id})}" class="fw-600 text-dark hover-primary"
-                                                    th:text="${product.name}">Tên sản phẩm</a>
+                                                <a th:href="@{/manager/products/{id}/detail(id=${product.id})}"
+                                                    class="fw-600 text-dark hover-primary" th:text="${product.name}">Tên
+                                                    sản phẩm</a>
                                             </td>
-                                            <td th:text="${product.category != null ? product.category.name : 'Không có'}">Thời trang</td>
-                                            <td class="text-center fw-600" th:text="${skuCounts.get(product.id) != null ? skuCounts.get(product.id) : 0}">0</td>
+                                            <td
+                                                th:text="${product.category != null ? product.category.name : 'Không có'}">
+                                                Thời trang</td>
+                                            <td class="text-center fw-600"
+                                                th:text="${skuCounts.get(product.id) != null ? skuCounts.get(product.id) : 0}">
+                                                0</td>
                                             <td>
-                                                <span th:if="${product.active}" class="badge-status badge-completed">Đang kinh doanh</span>
-                                                <span th:unless="${product.active}" class="badge-status badge-rejected">Ngừng kinh doanh</span>
+                                                <span th:if="${product.active}"
+                                                    class="badge-status badge-completed">Đang kinh doanh</span>
+                                                <span th:unless="${product.active}"
+                                                    class="badge-status badge-rejected">Ngừng kinh doanh</span>
                                             </td>
-                                            <td th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy')}">15/05/2026</td>
+                                            <td th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy')}">
+                                                15/05/2026</td>
                                             <td>
                                                 <div class="d-flex justify-content-center gap-2">
                                                     <a th:href="@{/manager/products/{id}/detail(id=${product.id})}"
@@ -158,15 +169,18 @@
                                                     </a>
                                                     <a th:href="@{/manager/products/{id}/update(id=${product.id})}"
                                                         class="btn btn-sm btn-light p-1" title="Chỉnh sửa">
-                                                        <i class="bi bi-pencil text-secondary" style="font-size: 1rem;"></i>
+                                                        <i class="bi bi-pencil text-secondary"
+                                                            style="font-size: 1rem;"></i>
                                                     </a>
                                                     <button class="btn btn-sm btn-light p-1 btn-toggle-status"
                                                         th:data-id="${product.id}" th:data-name="${product.name}"
                                                         th:data-active="${product.active}"
                                                         th:title="${product.active ? 'Ngừng kinh doanh' : 'Kích hoạt kinh doanh'}">
-                                                        <i th:if="${product.active}" class="bi bi-toggle-on text-success"
+                                                        <i th:if="${product.active}"
+                                                            class="bi bi-toggle-on text-success"
                                                             style="font-size: 1rem;"></i>
-                                                        <i th:unless="${product.active}" class="bi bi-toggle-off text-muted"
+                                                        <i th:unless="${product.active}"
+                                                            class="bi bi-toggle-off text-muted"
                                                             style="font-size: 1rem;"></i>
                                                     </button>
                                                 </div>
@@ -187,11 +201,14 @@
                     </div>
 
                     <!-- Phân trang động -->
-                    <nav th:if="${productPage.totalPages > 1}" aria-label="Page navigation" class="mt-4 slide-up" style="animation-delay: 0.1s;">
+                    <nav th:if="${productPage.totalPages > 1}" aria-label="Page navigation" class="mt-4 slide-up"
+                        style="animation-delay: 0.1s;">
                         <ul class="pagination justify-content-end mb-0">
                             <!-- Nút Lùi -->
                             <li class="page-item" th:classappend="${productPage.first ? 'disabled' : ''}">
-                                <a class="page-link" th:href="@{/manager/products(page=${productPage.number}, query=${query}, status=${status})}" aria-disabled="true">
+                                <a class="page-link"
+                                    th:href="@{/manager/products(page=${productPage.number}, query=${query}, status=${status})}"
+                                    aria-disabled="true">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             </li>
@@ -199,12 +216,15 @@
                             <!-- Các trang -->
                             <li class="page-item" th:each="i : ${#numbers.sequence(0, productPage.totalPages - 1)}"
                                 th:classappend="${productPage.number == i ? 'active' : ''}">
-                                <a class="page-link" th:href="@{/manager/products(page=${i + 1}, query=${query}, status=${status})}" th:text="${i + 1}">1</a>
+                                <a class="page-link"
+                                    th:href="@{/manager/products(page=${i + 1}, query=${query}, status=${status})}"
+                                    th:text="${i + 1}">1</a>
                             </li>
 
                             <!-- Nút Tới -->
                             <li class="page-item" th:classappend="${productPage.last ? 'disabled' : ''}">
-                                <a class="page-link" th:href="@{/manager/products(page=${productPage.number + 2}, query=${query}, status=${status})}">
+                                <a class="page-link"
+                                    th:href="@{/manager/products(page=${productPage.number + 2}, query=${query}, status=${status})}">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
@@ -226,14 +246,16 @@
                                         id="statusModalIconBg" style="width: 56px; height: 56px;">
                                         <i class="bi" id="statusModalIcon" style="font-size: 1.8rem;"></i>
                                     </div>
-                                    <h5 class="modal-title fw-700 mb-2" id="statusModalTitle">Thay đổi trạng thái kinh doanh</h5>
+                                    <h5 class="modal-title fw-700 mb-2" id="statusModalTitle">Thay đổi trạng thái kinh
+                                        doanh</h5>
                                     <p class="text-secondary mb-4" id="statusModalText" style="font-size: 0.85rem;"></p>
                                     <form id="statusForm" method="POST" th:action="@{/manager/products/toggle-status}">
                                         <input type="hidden" id="statusProductId" name="productId" value="">
                                         <!-- Nút xác nhận và Hủy -->
                                         <div class="d-grid gap-2">
                                             <button type="submit" class="btn" id="statusConfirmBtn">Xác nhận</button>
-                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy bỏ</button>
+                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy
+                                                bỏ</button>
                                         </div>
                                     </form>
                                 </div>

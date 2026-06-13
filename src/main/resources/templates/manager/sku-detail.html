@@ -82,7 +82,7 @@
                                                 class="text-primary text-decoration-none"
                                                 th:text="${sku.productName}">Tên sản phẩm</a>
                                         </h3>
-                                        <div class="fw-600 text-secondary mb-2" style="font-size: 0.9rem;">
+                                        <div class="fw-600 text-secondary mb-2" >
                                             Mã SKU: <span class="text-dark" th:text="${sku.code}">SKU-001</span>
                                         </div>
                                         <span th:if="${sku.active}"
@@ -282,8 +282,7 @@
                                                             <th>Mã nhà cung cấp</th>
                                                             <th>Tên nhà cung cấp</th>
                                                             <th>Thông tin liên hệ</th>
-                                                            <th>Địa chỉ</th>
-                                                            <th class="text-end">Hàng đạt / Tổng nhập (PO)</th>
+                                                            <th class="text-end">Số lượng nhập</th>
                                                             <th class="text-end">Tỷ lệ đạt yêu cầu</th>
                                                         </tr>
                                                     </thead>
@@ -308,7 +307,6 @@
                                                                 <small class="text-muted"
                                                                     th:text="${sup.email}">email@supplier.com</small>
                                                             </td>
-                                                            <td th:text="${sup.address}">Địa chỉ</td>
                                                             <td class="text-end">
                                                                 <span class="fw-600 text-success"
                                                                     th:text="${#numbers.formatInteger(sup.totalAccepted, 1, 'COMMA')}">0</span>
@@ -317,8 +315,8 @@
                                                                     th:text="${#numbers.formatInteger(sup.totalExpected, 1, 'COMMA')}">0</span>
                                                                 <div th:if="${sup.totalDefective > 0}"
                                                                     class="text-danger fw-500"
-                                                                    style="font-size: 0.75rem;">
-                                                                    Lỗi: <span th:text="${sup.totalDefective}">0</span>)
+                                                                    >
+                                                                    Lỗi: <span th:text="${sup.totalDefective}">0</span>
                                                                 </div>
                                                             </td>
                                                             <td class="text-end">
