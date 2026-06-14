@@ -26,8 +26,8 @@
     
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 
-    
-    <link href="../src/main/resources/static/css/style.css" rel="stylesheet">
+
+    <link th:href="@{/css/style.css}" rel="stylesheet">
 
     
     <th:block></th:block>
@@ -68,17 +68,14 @@
                                 </div>
 
                                 <div class="card-body">
-                                    <div class="card-body">
 
-                                        <!-- HIỂN THỊ LỖI -->
-                                        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
-                                            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-                                            <span th:text="${errorMessage}">Lỗi</span>
-                                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                        </div>
+                                    <!-- HIỂN THỊ LỖI -->
+                                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                                        <span th:text="${errorMessage}">Lỗi</span>
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
 
-                                        <!-- THYMELEAF: Tự động đổ dữ liệu và Gửi lên /suppliers/save -->
-                                        <form th:action="@{/manager/suppliers/save}" method="POST" class="needs-validation" th:object="${supplier}">
                                     <!-- THYMELEAF: Tự động đổ dữ liệu và Gửi lên /suppliers/save -->
                                     <form th:action="@{/manager/suppliers/save}" method="POST" class="needs-validation" th:object="${supplier}">
 
@@ -113,23 +110,13 @@
                                                         <div class="row">
                                                             <div class="col-12 col-sm-6 mb-3">
                                                                 <label for="phone" class="form-label">Số điện thoại</label>
-                                                                <!-- Pattern bắt buộc bắt đầu bằng đầu số VN (03, 05, 07, 08, 09) và đủ 10 số -->
-                                                                <input type="text" class="form-control" id="phone" th:field="*{phone}"
-                                                                       placeholder="Ví dụ: 0987654321"
-                                                                       pattern="^(03|05|07|08|09)[0-9]{8}$">
-                                                                <div class="invalid-feedback">
-                                                                    Vui lòng nhập đúng định dạng số điện thoại Việt Nam (10 số, bắt đầu bằng số 0).
-                                                                </div>
+                                                                <input type="text" class="form-control" id="phone" th:field="*{phone}" placeholder="Ví dụ: 0987654321" pattern="^(03|05|07|08|09)[0-9]{8}$">
+                                                                <div class="invalid-feedback">Vui lòng nhập đúng định dạng số điện thoại Việt Nam.</div>
                                                             </div>
                                                             <div class="col-12 col-sm-6 mb-3">
                                                                 <label for="email" class="form-label">Email</label>
-                                                                <!-- Pattern bắt buộc có @ và đuôi kết thúc là .com, .vn hoặc .com.vn -->
-                                                                <input type="email" class="form-control" id="email" th:field="*{email}"
-                                                                       placeholder="Ví dụ: contact@supplier.com"
-                                                                       pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.(com|vn|com\.vn)$">
-                                                                <div class="invalid-feedback">
-                                                                    Email không hợp lệ! (Phải có @ và đuôi .com, .vn hoặc .com.vn).
-                                                                </div>
+                                                                <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="Ví dụ: contact@supplier.com" pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.(com|vn|com\.vn)$">
+                                                                <div class="invalid-feedback">Email không hợp lệ!</div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -169,6 +156,7 @@
                                             </button>
                                         </div>
                                     </form>
+
                                 </div>
                             </div>
                         </div>
@@ -177,14 +165,6 @@
             </main>
         </div>
     </div>
-
-    
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-
-    
-    <script src="../src/main/resources/static/js/sidebar.js"></script>
-
         <script>
             document.addEventListener("DOMContentLoaded", function () {
                 // Show/hide contact details based on type selection
