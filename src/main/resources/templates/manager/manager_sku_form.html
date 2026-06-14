@@ -120,19 +120,30 @@
                             <div class="row g-4">
 
                                 <div class="col-12 col-md-8">
-                                    <label for="productSelect" class="form-label fw-semibold">Sản phẩm</label>
-                                    <select class="form-select" id="productSelect" name="productId"
-                                        th:disabled="${selectedProduct != null}">
-                                        <option value="">-- Chọn sản phẩm --</option>
-                                        <!-- Dùng th:each để duyệt qua danh sách 'products' mà Controller gửi xuống -->
-                                        <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}"
-                                            th:data-code="${p.code}"
-                                            th:selected="${selectedProduct != null && selectedProduct.id == p.id}">
-                                        </option>
-                                    </select>
-                                    <!-- Gửi productId khi select bị disabled -->
-                                    <input type="hidden" name="productId" th:if="${selectedProduct != null}"
-                                        th:value="${selectedProduct.id}" />
+                                    <label class="form-label fw-semibold">Sản phẩm</label>
+                                    <div class="searchable-select-wrapper">
+                                        <!-- Input hiển thị tên sản phẩm / dùng để gõ tìm kiếm -->
+                                        <input type="text" class="form-control searchable-select-input"
+                                            placeholder="Gõ tên sản phẩm để tìm..." autocomplete="off"
+                                            th:disabled="${selectedProduct != null}"
+                                            th:value="${selectedProduct != null ? selectedProduct.name : ''}">
+
+                                        <!-- Input ẩn chứa ID sản phẩm để submit lên server -->
+                                        <input type="hidden" id="productSelect" name="productId" required
+                                            th:value="${selectedProduct != null ? selectedProduct.id : ''}"
+                                            th:data-code="${selectedProduct != null ? selectedProduct.code : ''}">
+
+                                        <div class="invalid-feedback">Vui lòng chọn sản phẩm.</div>
+
+                                        <!-- Dropdown chứa danh sách sản phẩm (chỉ hiển thị khi chưa chọn sản phẩm nào) -->
+                                        <div class="searchable-select-dropdown d-none"
+                                            th:if="${selectedProduct == null}">
+                                            <div th:each="p : ${products}" th:data-value="${p.id}"
+                                                th:data-code="${p.code}" th:text="${p.name}"
+                                                class="searchable-select-option">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <!-- Danh mục -->
@@ -201,8 +212,9 @@
                                                         <input type="text" class="form-control border-start-0"
                                                             id="color-search-input" placeholder="Gõ tên màu để chọn..."
                                                             autocomplete="off">
-                                                        <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#addColorModal" type="button"
-                                                            id="btn-add-custom-color">
+                                                        <button class="btn btn-primary px-3 fw-semibold"
+                                                            data-bs-toggle="modal" data-bs-target="#addColorModal"
+                                                            type="button" id="btn-add-custom-color">
                                                             <i class="bi bi-plus-lg me-1"></i>Thêm mới
                                                         </button>
                                                     </div>
@@ -262,7 +274,8 @@
 
                                                 <!-- Size tự gõ thêm -->
                                                 <div class="mt-2">
-                                                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSizeModal">
+                                                    <button type="button" class="btn btn-primary px-3 fw-semibold"
+                                                        data-bs-toggle="modal" data-bs-target="#addSizeModal">
                                                         <i class="bi bi-plus-lg me-1"></i>Thêm mới</button>
                                                 </div>
 
@@ -469,7 +482,7 @@
 
         // Cung cấp số lượng SKU hiện có của sản phẩm để JS sinh mã tiếp nối chính xác
         const skuCounts = {
-            [[${selectedProduct != null ? selectedProduct.id : 0}]]: [[${existingSkus != null ? existingSkus.size() : 0}]]
+            [[${ selectedProduct != null ? selectedProduct.id : 0}]]: [[${ existingSkus != null ? existingSkus.size() : 0}]]
         };
         /*]]>*/
     </script>

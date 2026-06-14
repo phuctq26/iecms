@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
 
 <head>
@@ -221,8 +221,10 @@
                                                         <input type="text" class="form-control border-start-0"
                                                             id="color-search-input" placeholder="Gõ tên màu để chọn..."
                                                             autocomplete="off">
-                                                        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addColorModal">
-                                                            <i class="bi bi-plus-lg me-1"></i>Thêm mới</button>
+                                                        <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#addColorModal" type="button"
+                                                                id="btn-add-custom-color">
+                                                            <i class="bi bi-plus-lg me-1"></i>Thêm mới
+                                                        </button>
                                                     </div>
 
                                                     <!-- Dropdown gợi ý -->
@@ -280,7 +282,7 @@
 
                                                 <!-- Size tự gõ thêm -->
                                                 <div class="mt-2">
-                                                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSizeModal">
+                                                    <button type="button" class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#addSizeModal">
                                                         <i class="bi bi-plus-lg me-1"></i>Thêm mới</button>
                                                 </div>
 
@@ -440,11 +442,11 @@
         const rawZones = /*[[${warehouseZones}]]*/[];
         const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
         /*]]>*/
-        <script th:src="@{/js/quick-add-size.js}"></script>
+    </script>
+    <script th:src="@{/js/quick-add-size.js}"></script>
     <script th:src="@{/js/quick-add-color.js}"></script>
     <div th:replace="~{fragments/modal-add-size :: modal-add-size}"></div>
     <div th:replace="~{fragments/modal-add-color :: modal-add-color}"></div>
-    </script>
     <!-- Trang-specific logic -->
     <script th:src="@{/js/manager-product-form.js?v=2}"></script>
 

@@ -1,14 +1,16 @@
 
-function ajaxSubmitSize() {
-    const nameInput = document.getElementById("modalColorNameName");
+function ajaxSubmitColor() {
+    const nameInput = document.getElementById("modalColorName");
     const errorDiv = document.getElementById("modalColorError");
 
-    const name = nameInput.value.trim().toUpperCase();
-    const type = typeInput.value;
-
-    // 1. Client Validation
+    const name = nameInput.value.trim();
+    // 1.Validation
     if (!name) {
-        showModalError("Vui lòng nhập giá trị kích cỡ!");
+        showModalError("Vui lòng nhập màu sắc!");
+        return;
+    }
+    if (/^\d+$/.test(name)) {
+        showModalError("Vui lòng nhập màu sắc bằng chữ!");
         return;
     }
 
@@ -30,10 +32,10 @@ function ajaxSubmitSize() {
             }
             return response.json();
         })
-        .then(newSize => {
+        .then(newColor => {
             // 3. Gọi callback toàn cục của trang hiện tại để đồng bộ giao diện và state
-            if (typeof window.quickAddSizeCallback === "function") {
-                window.quickAddSizeCallback(newSize);
+            if (typeof window.quickAddColorCallback === "function") {
+                window.quickAddColorCallback(newColor);
             }
 
             // 4. Dọn dẹp ô nhập liệu & Đóng Modal
