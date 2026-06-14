@@ -134,10 +134,12 @@ document.addEventListener("DOMContentLoaded", function () {
         let prefix = "PROD";
         let skuIndex = 1;
 
-        if (productSelect && productSelect.selectedIndex >= 0) {
-            const opt = productSelect.options[productSelect.selectedIndex];
-            if (opt && opt.dataset.code) {
-                prefix = opt.dataset.code.trim().toUpperCase();
+        if (productSelect) {
+            // Lấy mã code trực tiếp từ thuộc tính data-code của hidden input hoặc option được chọn
+            const selectedOption = productSelect.options ? productSelect.options[productSelect.selectedIndex] : null;
+            const code = (selectedOption && selectedOption.dataset.code) || productSelect.dataset.code || productSelect.getAttribute("data-code");
+            if (code) {
+                prefix = code.trim().toUpperCase();
             }
             const productId = productSelect.value; // Lấy ra ID sản phẩm hiện tại (ví dụ: "12")
             console.log("[JS-SKU] updateAllSkuCodes - Product ID:", productId);
@@ -451,10 +453,11 @@ document.addEventListener("DOMContentLoaded", function () {
         let prefix = "PROD";
         let skuIndex = 1;
 
-        if (productSelect && productSelect.selectedIndex >= 0) {
-            const opt = productSelect.options[productSelect.selectedIndex];
-            if (opt && opt.dataset.code) {
-                prefix = opt.dataset.code.trim().toUpperCase();
+        if (productSelect) {
+            // Lấy mã code trực tiếp từ thuộc tính data-code của hidden input
+            const code = productSelect.dataset.code || productSelect.getAttribute("data-code");
+            if (code) {
+                prefix = code.trim().toUpperCase();
             }
             const productId = productSelect.value;
             console.log("[JS-SKU] triggerGeneration - Product ID:", productId);
@@ -665,8 +668,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     selectedText = input.value;
                     opt.classList.add("is-selected");
                 } else {
-                    input.value = hidden.value;
-                    selectedText = hidden.value;
+                    // Chỉ ghi đè giá trị nếu ô input hiển thị đang trống
+                    if (!input.value) {
+                        input.value = hidden.value;
+                        selectedText = hidden.value;
+                    } else {
+                        selectedText = input.value;
+                    }
                 }
             }
 
@@ -786,6 +794,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         triggerGeneration();
     };
+    // Đăng ký callback toàn cục cho quick-add-color.js
+    window.quickAddColorCallback = function (newColor) {
+        if (typeof rawColors !== 'undefined' && Array.isArray(rawColors)) {
+            if (!rawColors.some(c => c.id === newColor.id)) {
+                rawColors.push(newColor);
+                dbColors.push(newColor.name); // Cập nhật danh sách autocomplete
+            }
+        }
+        selectColor(newColor.name); // Tự động chọn màu mới
+    };
+
 
 });
 
