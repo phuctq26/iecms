@@ -34,10 +34,6 @@ public class User {
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
 
-    @Builder.Default
-    @Column(name="force_password_change", nullable = false)
-    private boolean forcePasswordChange = false;
-
     @Column(name="is_active",  nullable = false)
     private boolean isActive;
 

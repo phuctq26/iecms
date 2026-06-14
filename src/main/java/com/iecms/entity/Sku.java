@@ -44,14 +44,15 @@ public class Sku {
     @JoinColumn(name = "storage_zone_id")
     private StorageZone storageZone;
 
-//    @Column(name = "storage_location")
-//    private String storageLocation;
-
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
     @Column(name = "is_active", nullable = false)
     private boolean isActive;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "velocity_label", length = 20)
+    private com.iecms.dto.SkuListDTO.VelocityLabel velocityLabel;
 
     @Version
     @Column(name = "version", nullable = false)
