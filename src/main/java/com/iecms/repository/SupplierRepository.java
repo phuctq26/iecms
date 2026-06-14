@@ -15,4 +15,11 @@ public interface SupplierRepository extends JpaRepository<Supplier, Integer> {
             "(:status = 'ACTIVE' AND s.isActive = true) OR " +
             "(:status = 'INACTIVE' AND s.isActive = false))")
     List<Supplier> searchSuppliers(@Param("query") String query, @Param("status") String status);
+
+    Supplier findByCode(String code);
+    Supplier findByEmail(String email);
+    Supplier findByPhone(String phone);
+    Supplier findByAddress(String address);
+    Supplier findByName(String name);
+    //Supplier findByContactName(String contactName);
 }
