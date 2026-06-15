@@ -338,4 +338,19 @@ public class ManagerProductController {
         Color savedColor = colorRepository.save(newColor);
         return org.springframework.http.ResponseEntity.ok(savedColor);
     }
+    @PostMapping("/products/quick-create-category")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<?> addCategory(
+            @RequestParam("name") String name) {
+        boolean exists = categoryRepository.findAll().stream()
+                .anyMatch(c -> c.getName().equalsIgnoreCase(name.trim()));
+        if (exists) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Danh mục này đã tồn tại!");
+        }
+        Category newCategory = Category.builder()
+                .name(name.trim())
+                .build();
+        Category saveCategory = categoryRepository.save(newCategory);
+        return org.springframework.http.ResponseEntity.ok(saveCategory);
+    }
 }
