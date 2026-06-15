@@ -52,7 +52,8 @@
                         <label class="form-label fw-bold d-block">Ảnh đại diện hiện tại:</label>
                         <!-- Hiển thị ảnh thực tế nếu có -->
                         <img th:if="${product.imageUrl != null and !product.imageUrl.isEmpty()}"
-                            th:src="${product.imageUrl}" class="img-thumbnail mb-2" style="max-height: 120px;">
+                            th:src="${product.imageUrl}" class="img-thumbnail mb-2" style="max-height: 120px;"
+                            alt="Ảnh sản phẩm">
                         <!-- Nếu chưa có ảnh -->
                         <span th:unless="${product.imageUrl != null and !product.imageUrl.isEmpty()}"
                             class="text-muted d-block mb-2">
@@ -98,11 +99,11 @@
                     </div>
 
                 </form>
+            </main>
         </div>
-
-        <!-- JS bundle -->
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script th:src="@{/js/sidebar.js}"></script>
+    </div>
+    <!-- JS bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

@@ -156,7 +156,7 @@ public class UserService {
 
         // [6]. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
         // rollback để đảm bảo tính toàn vẹn dữ liệu)
-        String detail = "Người dùng " + email + " đã đổi mật khẩu thành công";
+        String detail = "Người dùng " + user.getFullName() + " (" + email + ") đã đổi mật khẩu thành công";
         SystemLog log = SystemLog.builder()
                 .performedBy(user)
                 .action(SystemAction.builder().name("USER_UPDATE").build())
@@ -201,7 +201,7 @@ public class UserService {
         userRepo.save(user);
     }
 
-    public List<User> getAllActiveStaffs(){
+    public List<User> getAllActiveStaffs() {
         List<Role> roles = roleService.getAllActiveRoles();
         Role staffRole = roles.stream()
                 .filter(role -> "STAFF".equals(role.getName()))

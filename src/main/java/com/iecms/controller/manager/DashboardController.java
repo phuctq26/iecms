@@ -19,6 +19,7 @@ public class DashboardController {
     private final PORepository poRepository;
     private final InventoryLogRepository inventoryLogRepository;
     private final com.iecms.repository.NotificationRepository notificationRepository;
+    private final com.iecms.repository.SORepository soRepository;
 
     @GetMapping("dashboard")
     public String showDashboard(Model model) {
@@ -26,12 +27,14 @@ public class DashboardController {
         model.addAttribute("pageTitle", "Tổng quan Kho & Vận hành");
 
         // ==========================================
-        // 1. DỮ LIỆU CHO 3 THẺ KPI Ở TRÊN CÙNG
+        // 1. DỮ LIỆU CHO 3 THẺ KPI
         // ==========================================
         long activeSkus = skuRepository.countByIsActiveTrue();
         long lowStockSkus = skuRepository.countLowStockSkus();
         long pendingPOs = poRepository.countByStatus(PurchaseOrder.PoStatus.PENDING);
+        long pendingSOs = soRepository.countByStatus(com.iecms.entity.SalesOrder.SoStatus.PENDING);
 
+        model.addAttribute("pendingSOs", pendingSOs);
         model.addAttribute("activeSkus", activeSkus);
         model.addAttribute("lowStockSkus", lowStockSkus);
         model.addAttribute("pendingOrders", pendingPOs);

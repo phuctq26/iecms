@@ -30,6 +30,7 @@ public class CatalogController {
                            @RequestParam(required = false) Integer zone,
                            @RequestParam(required = false, defaultValue = "") String stockStatus,
                            @RequestParam(required = false) Boolean active,
+                           @RequestParam(required = false, defaultValue = "") String velocity,
                            @RequestParam(defaultValue = "0") int page,
                            Model model) {
 
@@ -40,7 +41,7 @@ public class CatalogController {
                 zone,
                 stockStatus,
                 active,
-                null,
+                velocity.isBlank() ? null : velocity,
                 pageable
         );
 
@@ -52,6 +53,7 @@ public class CatalogController {
         model.addAttribute("selectedZone", zone);
         model.addAttribute("selectedStockStatus", stockStatus);
         model.addAttribute("selectedActive", active);
+        model.addAttribute("selectedVelocity", velocity);
         model.addAttribute("activePage", "coordinator-catalog");
         model.addAttribute("pageTitle", "Danh mục & Tồn kho khả dụng");
 

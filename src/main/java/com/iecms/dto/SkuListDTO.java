@@ -28,7 +28,6 @@ public class SkuListDTO {
 
     private boolean active;
     private VelocityLabel velocityLabel;
-    private long soldQty90Days;
 
     public int getAvailableStock() {
         return Math.max(0, stockQuantity - committedQty);
