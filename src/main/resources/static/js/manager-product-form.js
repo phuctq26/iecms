@@ -653,6 +653,10 @@ document.addEventListener("DOMContentLoaded", function () {
             // 1. Validate Product Name
             const productName = productNameInput.value.trim();
             if (!productName) {
+                const feedback = productNameInput.parentElement.querySelector(".invalid-feedback");
+                if (feedback) {
+                    feedback.textContent = "Vui lòng nhập tên sản phẩm.";
+                }
                 productNameInput.classList.add("is-invalid");
                 isValid = false;
             }
@@ -675,37 +679,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 .then(response => response.json())
                 .then(exists => {
                     if (exists) {
-                        // Hiện toast báo lỗi
-                        let errorToast = document.getElementById("errorToast");
-                        if (!errorToast) {
-                            // Tạo toast động nếu chưa có sẵn trong DOM
-                            const toastHTML = `
-                                <div class="toast-custom toast-error" id="errorToast">
-                                    <div class="toast-body">
-                                        <div class="toast-content-wrapper">
-                                            <i class="fa-solid fa-circle-exclamation toast-icon"></i>
-                                            <div class="toast-text">
-                                                <h6 class="toast-title">Thất bại</h6>
-                                                <p class="toast-message">Tên sản phẩm này đã tồn tại trong hệ thống. Vui lòng nhập tên khác!</p>
-                                            </div>
-                                        </div>
-                                        <div class="toast-action-bar">
-                                            <button type="button" class="btn-error-toast-close" onclick="closeToast('errorToast')">Đóng</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                            document.querySelector(".content-area").insertAdjacentHTML("afterbegin", toastHTML);
-                        } else {
-                            errorToast.querySelector(".toast-message").textContent = "Tên sản phẩm này đã tồn tại trong hệ thống. Vui lòng nhập tên khác!";
-                            errorToast.style.opacity = "1";
-                            errorToast.style.transform = "translateX(0)";
+                        // Cập nhật thông báo lỗi trùng tên trực tiếp dưới ô input (thay thế Toast)
+                        const feedback = productNameInput.parentElement.querySelector(".invalid-feedback");
+                        if (feedback) {
+                            feedback.textContent = "Tên sản phẩm này đã tồn tại trong hệ thống. Vui lòng nhập tên khác!";
                         }
-                        // Tự động đóng toast sau 8s
-                        setTimeout(() => {
-                            closeToast('errorToast');
-                        }, 8000);
-
                         productNameInput.classList.add("is-invalid");
                         variantsSetupContainer.classList.add("d-none");
                     } else {
@@ -726,6 +704,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (productNameInput) {
             productNameInput.addEventListener("input", function () {
                 variantsSetupContainer.classList.add("d-none");
+                productNameInput.classList.remove("is-invalid");
+                const feedback = productNameInput.parentElement.querySelector(".invalid-feedback");
+                if (feedback) {
+                    feedback.textContent = "Vui lòng nhập tên sản phẩm.";
+                }
             });
         }
 
@@ -788,12 +771,12 @@ document.addEventListener("DOMContentLoaded", function () {
             const input = wrapper.querySelector(".searchable-select-input");
             const hidden = wrapper.querySelector("input[type='hidden']");
             const dropdown = wrapper.querySelector(".searchable-select-dropdown");
-            const options = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
 
             let selectedText = "";
 
             // Thiết lập giá trị ban đầu nếu có sẵn (ví dụ khi sửa hoặc điền lại)
             if (hidden && hidden.value) {
+                const options = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
                 const opt = options.find(o => o.dataset.value === hidden.value);
                 if (opt) {
                     input.value = opt.textContent.trim();
@@ -833,7 +816,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (query === "") {
                     hidden.value = "";
                     selectedText = "";
-                    options.forEach(o => o.classList.remove("is-selected"));
+                    const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
+                    currentOptions.forEach(o => o.classList.remove("is-selected"));
 
                     // Kích hoạt đồng bộ nếu đây là defaultZone
                     if (hidden.id === "defaultZone" && typeof syncDefaultsToTable === "function") {
@@ -842,26 +826,28 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             });
 
-            // Lắng nghe sự kiện click chọn tuỳ chọn
-            options.forEach(opt => {
-                opt.addEventListener("click", function () {
-                    const val = this.dataset.value;
-                    const text = this.textContent.trim();
+            // Lắng nghe sự kiện click chọn tuỳ chọn bằng Event Delegation (Bắt sự kiện từ container cha)
+            dropdown.addEventListener("click", function (e) {
+                const opt = e.target.closest(".searchable-select-option");
+                if (!opt || opt.classList.contains("no-results-msg")) return;
 
-                    hidden.value = val;
-                    input.value = text;
-                    selectedText = text;
+                const val = opt.dataset.value;
+                const text = opt.textContent.trim();
 
-                    options.forEach(o => o.classList.remove("is-selected"));
-                    this.classList.add("is-selected");
+                hidden.value = val;
+                input.value = text;
+                selectedText = text;
 
-                    dropdown.classList.add("d-none");
-                    input.classList.remove("is-invalid");
+                const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
+                currentOptions.forEach(o => o.classList.remove("is-selected"));
+                opt.classList.add("is-selected");
 
-                    // Bắn sự kiện change cho trường ẩn để kích hoạt đồng bộ (defaultZone)
-                    const changeEvent = new Event("change", { bubbles: true });
-                    hidden.dispatchEvent(changeEvent);
-                });
+                dropdown.classList.add("d-none");
+                input.classList.remove("is-invalid");
+
+                // Bắn sự kiện change cho trường ẩn để kích hoạt đồng bộ (defaultZone)
+                const changeEvent = new Event("change", { bubbles: true });
+                hidden.dispatchEvent(changeEvent);
             });
 
             function filterOptions(query) {
@@ -869,7 +855,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // Không dấu
                 let matchCount = 0;
 
-                options.forEach(opt => {
+                const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option:not(.no-results-msg)"));
+                currentOptions.forEach(opt => {
                     const optText = opt.textContent.toLowerCase()
                         .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -898,16 +885,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     initSearchableSelects();
-
-    // Tự động đóng Toast sau 8 giây
-    const toasts = document.querySelectorAll(".toast-custom");
-    toasts.forEach(toast => {
-        setTimeout(() => {
-            if (document.getElementById(toast.id)) {
-                closeToast(toast.id);
-            }
-        }, 8000);
-    });
 
     // Đăng ký callback toàn cục cho quick-add-size.js gọi khi lưu size mới thành công
     window.quickAddSizeCallback = function (newSize) {
@@ -943,18 +920,44 @@ document.addEventListener("DOMContentLoaded", function () {
         selectColor(newColor.name); // Tự động chọn màu mới
     };
 
-});
+    // Đăng ký callback toàn cục cho quick-add-category
+    window.quickAddCategoryCallback = function (newCategory) {
+        const categoryIdInput = document.getElementById("categoryId");
+        if (!categoryIdInput) return;
+        const wrapper = categoryIdInput.closest(".searchable-select-wrapper");
+        if (!wrapper) return;
 
-function closeToast(toastId) {
-    const toast = document.getElementById(toastId);
-    if (toast) {
-        toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
-        toast.style.opacity = "0";
-        toast.style.transform = "translateX(100px)";
-        setTimeout(() => {
-            if (toast.parentNode) {
-                toast.parentNode.removeChild(toast);
-            }
-        }, 300);
-    }
-}
+        const dropdown = wrapper.querySelector(".searchable-select-dropdown");
+        const input = wrapper.querySelector(".searchable-select-input");
+
+        // 1. Tạo option mới trong dropdown và tự động tô xanh nó
+        const opt = document.createElement("div");
+        opt.className = "searchable-select-option is-selected";
+        opt.setAttribute("data-value", newCategory.id);
+        opt.textContent = newCategory.name;
+
+        // Xóa class is-selected của các option cũ
+        wrapper.querySelectorAll(".searchable-select-option").forEach(o => o.classList.remove("is-selected"));
+
+        // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
+        const noResultsMsg = dropdown.querySelector(".no-results-msg");
+        if (noResultsMsg) {
+            dropdown.insertBefore(opt, noResultsMsg);
+            noResultsMsg.remove();
+        } else {
+            dropdown.appendChild(opt);
+        }
+
+        // 2. Điền trực tiếp giá trị vào input để tự động chọn ngay lập tức
+        categoryIdInput.value = newCategory.id;
+        if (input) {
+            input.value = newCategory.name;
+            input.classList.remove("is-invalid");
+        }
+
+        // Bắn sự kiện change cho hidden input
+        const changeEvent = new Event("change", { bubbles: true });
+        categoryIdInput.dispatchEvent(changeEvent);
+    };
+
+});
