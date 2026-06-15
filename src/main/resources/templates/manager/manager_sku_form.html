@@ -302,12 +302,17 @@
                                                     placeholder="Tìm kiếm kệ kho..." autocomplete="off">
                                                 <input type="hidden" id="defaultZone" th:value="*{defaultZone}">
                                                 <div class="searchable-select-dropdown d-none">
-                                                    <div th:each="zone : ${warehouseZones}" th:data-value="${zone.code}"
-                                                        th:text="${zone.code} + ' — ' + ${zone.name}"
+                                                    <div th:each="zone : ${warehouseZones}" th:data-value="${zone.name}"
+                                                        th:text="${zone.name}"
                                                         class="searchable-select-option">
                                                     </div>
                                                 </div>
                                             </div>
+                                            <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal"
+                                                    data-bs-target="#addZoneModal" type="button"
+                                                    id="btn-add-custom-zone">
+                                                <i class="bi bi-plus-lg me-1"></i>Thêm mới
+                                            </button>
                                         </div>
 
                                         <div class="row g-3 mb-3">
@@ -400,7 +405,7 @@
                                                 </td>
                                                 <td>
                                                     <input type="text" class="form-control"
-                                                        th:value="${sku.storageZone?.code + ' — ' + sku.storageZone?.name}"
+                                                        th:value="${sku.storageZone?.name}"
                                                         readonly style="background-color: #f8f9fa;" />
                                                 </td>
                                                 <td>
@@ -484,6 +489,8 @@
     </script>
     <script th:src="@{/js/quick-add-size.js}"></script>
     <script th:src="@{/js/quick-add-color.js}"></script>
+    <script th:src="@{/js/quick-add-zone.js}"></script>
+    <div th:replace="~{fragments/modal-add-zone :: modal-add-zone}"></div>
     <div th:replace="~{fragments/modal-add-color :: modal-add-color}"></div>
     <div th:replace="~{fragments/modal-add-size :: modal-add-size}"></div>
     <!-- Trang-specific logic -->

@@ -435,15 +435,15 @@ document.addEventListener("DOMContentLoaded", function () {
         let zoneOptionsHtml = "";
         if (typeof rawZones !== "undefined" && Array.isArray(rawZones)) {
             rawZones.forEach(z => {
-                zoneOptionsHtml += `<div class="searchable-select-option" data-value="${z.code}">${z.code} — ${z.name}</div>`;
+                zoneOptionsHtml += `<div class="searchable-select-option" data-value="${z.name}">${z.name}</div>`;
             });
         }
 
         let zoneText = zoneVal;
         if (typeof rawZones !== "undefined" && Array.isArray(rawZones)) {
-            const foundZone = rawZones.find(z => z.code === zoneVal);
+            const foundZone = rawZones.find(z => z.name === zoneVal);
             if (foundZone) {
-                zoneText = `${foundZone.code} — ${foundZone.name}`;
+                zoneText = foundZone.name;
             }
         }
 
@@ -687,7 +687,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         productNameInput.classList.add("is-invalid");
                         variantsSetupContainer.classList.add("d-none");
                     } else {
-                        // Tên hợp lệ, hiển thị phần cấu hình biến thể
+                        // Tên hợp lệ, hiển thị phần cấu hình biến filterOptions
                         variantsSetupContainer.classList.remove("d-none");
                         // Scroll mượt xuống phần biến thể
                         variantsSetupContainer.scrollIntoView({ behavior: 'smooth' });
@@ -928,16 +928,12 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!wrapper) return;
 
         const dropdown = wrapper.querySelector(".searchable-select-dropdown");
-        const input = wrapper.querySelector(".searchable-select-input");
 
-        // 1. Tạo option mới trong dropdown và tự động tô xanh nó
+        // Tạo option mới trong dropdown (không tự động chọn mặc định theo yêu cầu)
         const opt = document.createElement("div");
-        opt.className = "searchable-select-option is-selected";
+        opt.className = "searchable-select-option";
         opt.setAttribute("data-value", newCategory.id);
         opt.textContent = newCategory.name;
-
-        // Xóa class is-selected của các option cũ
-        wrapper.querySelectorAll(".searchable-select-option").forEach(o => o.classList.remove("is-selected"));
 
         // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
         const noResultsMsg = dropdown.querySelector(".no-results-msg");
@@ -947,17 +943,37 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
             dropdown.appendChild(opt);
         }
-
-        // 2. Điền trực tiếp giá trị vào input để tự động chọn ngay lập tức
-        categoryIdInput.value = newCategory.id;
-        if (input) {
-            input.value = newCategory.name;
-            input.classList.remove("is-invalid");
-        }
-
-        // Bắn sự kiện change cho hidden input
-        const changeEvent = new Event("change", { bubbles: true });
-        categoryIdInput.dispatchEvent(changeEvent);
     };
 
+    // Đăng ký callback toàn cục cho quick-add-zone
+    window.quickAddZoneCallback = function (newZone) {
+        // Cập nhật danh sách rawZones để khi sinh SKU mới hoặc click chọn kệ kho, kệ kho mới vẫn hiển thị gợi ý
+        if (typeof rawZones !== 'undefined' && Array.isArray(rawZones)) {
+            if (!rawZones.some(z => z.name === newZone.name)) {
+                rawZones.push(newZone);
+            }
+        }
+
+        const defaultZoneInput = document.getElementById("defaultZone");
+        if (!defaultZoneInput) return;
+        const wrapper = defaultZoneInput.closest(".searchable-select-wrapper");
+        if (!wrapper) return;
+
+        const dropdown = wrapper.querySelector(".searchable-select-dropdown");
+
+        // Tạo option mới trong dropdown (không tự động chọn mặc định theo yêu cầu)
+        const opt = document.createElement("div");
+        opt.className = "searchable-select-option";
+        opt.setAttribute("data-value", newZone.name);
+        opt.textContent = newZone.name;
+
+        // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
+        const noResultsMsg = dropdown.querySelector(".no-results-msg");
+        if (noResultsMsg) {
+            dropdown.insertBefore(opt, noResultsMsg);
+            noResultsMsg.remove();
+        } else {
+            dropdown.appendChild(opt);
+        }
+    };
 });

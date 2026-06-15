@@ -804,6 +804,37 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         selectColor(newColor.name); // Tự động chọn màu mới
     };
+    // Đăng ký callback toàn cục cho quick-add-zone
+    window.quickAddZoneCallback = function (newZone) {
+        // Cập nhật danh sách rawZones để khi sinh SKU mới hoặc click chọn kệ kho, kệ kho mới vẫn hiển thị gợi ý
+        if (typeof rawZones !== 'undefined' && Array.isArray(rawZones)) {
+            if (!rawZones.some(z => z.name === newZone.name)) {
+                rawZones.push(newZone);
+            }
+        }
+
+        const defaultZoneInput = document.getElementById("defaultZone");
+        if (!defaultZoneInput) return;
+        const wrapper = defaultZoneInput.closest(".searchable-select-wrapper");
+        if (!wrapper) return;
+
+        const dropdown = wrapper.querySelector(".searchable-select-dropdown");
+
+        // Tạo option mới trong dropdown (không tự động chọn mặc định theo yêu cầu)
+        const opt = document.createElement("div");
+        opt.className = "searchable-select-option";
+        opt.setAttribute("data-value", newZone.name);
+        opt.textContent = newZone.name;
+
+        // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
+        const noResultsMsg = dropdown.querySelector(".no-results-msg");
+        if (noResultsMsg) {
+            dropdown.insertBefore(opt, noResultsMsg);
+            noResultsMsg.remove();
+        } else {
+            dropdown.appendChild(opt);
+        }
+    };
 
 
 });
