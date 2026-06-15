@@ -60,4 +60,22 @@ public class PartnerController {
         // 4. Xử lý xong thì lập tức ra lệnh cho trình duyệt tải lại trang danh sách (Redirect)
         return "redirect:/manager/partners";
     }
+
+    @GetMapping("/detail/{id}")
+    public String showPartnerDetail(@PathVariable("id") int id, Model model) {
+        // Tìm Đối tác theo ID
+        Partner partner = partnerRepository.findById(id).orElse(null);
+
+        // Nếu gõ bậy ID không tồn tại thì đá văng về trang danh sách
+        if (partner == null) {
+            return "redirect:/manager/partners";
+        }
+
+        // Gửi dữ liệu Partner vừa tìm được sang cho giao diện HTML
+        model.addAttribute("partner", partner);
+        model.addAttribute("activePage", "manager-partners"); // Giữ nguyên thanh sáng ở menu trái
+
+        // Trả về trang Chi tiết
+        return "manager/manager_partner_detail";
+    }
 }

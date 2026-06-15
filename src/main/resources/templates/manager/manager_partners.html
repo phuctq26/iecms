@@ -32,12 +32,12 @@
             <div class="page-breadcrumb animate__animated animate__fadeIn">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="manager-dashboard.html">Tổng quan</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Đối tác (Partner)</li>
+                        <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}">Tổng quan</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Đối tác</li>
                     </ol>
                 </nav>
                 <div class="d-flex justify-content-between align-items-center">
-                    <h1 class="page-title">Danh mục Đối tác (B2B & B2C)</h1>
+                    <h1 class="page-title">Danh mục Đối tác</h1>
                     <a href="manager-partner-form.html" class="btn btn-primary">
                         <i class="fa-solid fa-circle-plus me-1"></i> Thêm Đối tác
                     </a>
@@ -109,12 +109,12 @@
                                 <tr th:each="partner : ${partners}">
                                     <td class="fw-600 text-secondary" th:text="${partner.id}">1</td>
                                     <td class="fw-700">
-                                        <a th:href="@{/manager/partners/edit/{id}(id=${partner.id})}"
+                                        <a th:href="@{/manager/partners/detail/{id}(id=${partner.id})}"
                                            class="text-primary hover-primary" th:text="${partner.code}">PAR-001</a>
                                     </td>
                                     <td>
                                         <div class="fw-700 text-dark">
-                                            <a th:href="@{/manager/partners/edit/{id}(id=${partner.id})}"
+                                            <a th:href="@{/manager/partners/detail/{id}(id=${partner.id})}"
                                                class="text-dark hover-primary" th:text="${partner.name}">Tên đối tác</a>
                                         </div>
                                         <small class="text-muted" th:text="${partner.address}">Địa chỉ</small>
