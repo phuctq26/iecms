@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+
+    <title>IECMS WMS</title>
+    <meta name="description" content="Hệ thống Quản lý Kho Nội bộ IECMS">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0066B3">
+
+    <th:block></th:block>
+</head>
+<body>
+
+<div class="app-wrapper" id="appWrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-panel">
+
+        <!-- Header -->
+        <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
+        <main class="content-area fade-in">
+            <div class="page-breadcrumb animate__animated animate__fadeIn">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="manager-dashboard.html">Tổng quan</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Đối tác (Partner)</li>
+                    </ol>
+                </nav>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="page-title">Danh mục Đối tác (B2B & B2C)</h1>
+                    <a href="manager-partner-form.html" class="btn btn-primary">
+                        <i class="fa-solid fa-circle-plus me-1"></i> Thêm Đối tác
+                    </a>
+                </div>
+            </div>
+            <div class="content-body">
+                <div class="card mb-4 slide-up">
+                    <div class="card-body">
+                        <form method="GET" class="row g-3 align-items-end" th:action="@{/manager/partners}">
+
+                            <div class="col-12 col-md-5">
+                                <label for="searchQuery" class="form-label">Tìm kiếm đối tác</label>
+                                <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                                    <!-- Dùng th:value để giữ lại chữ người dùng vừa gõ -->
+                                    <input type="text" class="form-control border-start-0" id="searchQuery" name="query"
+                                           placeholder="Tên, mã, đại diện hoặc điện thoại..." th:value="${currentQuery}">
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <label for="typeFilter" class="form-label">Loại hình đối tác</label>
+                                <select class="form-select" id="typeFilter" name="type">
+                                    <option value="">Tất cả loại hình</option>
+                                    <option value="COMPANY" th:selected="${currentType == 'COMPANY'}">Công ty hoặc cửa hàng</option>
+                                    <option value="INDIVIDUAL" th:selected="${currentType == 'INDIVIDUAL'}">Khách lẻ</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="statusFilter" class="form-label">Trạng thái hoạt động</label>
+                                <select class="form-select" id="statusFilter" name="status">
+                                    <option value="">Tất cả trạng thái</option>
+                                    <option value="ACTIVE" th:selected="${currentStatus == 'ACTIVE'}">Đang hoạt động</option>
+                                    <option value="INACTIVE" th:selected="${currentStatus == 'INACTIVE'}">Ngừng hoạt động</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-2 d-grid">
+                                <button type="submit" class="btn btn-light text-primary border-primary">
+                                    <i class="fa-solid fa-filter me-1"></i> Lọc dữ liệu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card table-card slide-up" style="animation-delay: 0.05s;">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle">
+                                <thead>
+                                <tr>
+                                    <th style="width: 80px;">ID</th>
+                                    <th style="width: 120px;">Mã Đối tác</th>
+                                    <th>Tên đối tác / Kênh bán</th>
+                                    <th>Phân loại</th>
+                                    <th>Người đại diện</th>
+                                    <th>Điện thoại</th>
+                                    <th>Email</th>
+                                    <th style="width: 140px;">Trạng thái</th>
+                                    <th class="text-center" style="width: 120px;">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <!-- THYMELEAF: Đổ dữ liệu động từ Database -->
+                                <tr th:each="partner : ${partners}">
+                                    <td class="fw-600 text-secondary" th:text="${partner.id}">1</td>
+                                    <td class="fw-700">
+                                        <a th:href="@{/manager/partners/edit/{id}(id=${partner.id})}"
+                                           class="text-primary hover-primary" th:text="${partner.code}">PAR-001</a>
+                                    </td>
+                                    <td>
+                                        <div class="fw-700 text-dark">
+                                            <a th:href="@{/manager/partners/edit/{id}(id=${partner.id})}"
+                                               class="text-dark hover-primary" th:text="${partner.name}">Tên đối tác</a>
+                                        </div>
+                                        <small class="text-muted" th:text="${partner.address}">Địa chỉ</small>
+                                    </td>
+                                    <td>
+                                    <span class="badge"
+                                          th:classappend="${partner.type != null and partner.type.name() == 'COMPANY' ? 'bg-primary text-white' : 'bg-info text-dark'}"
+                                          th:text="${partner.type != null and partner.type.name() == 'COMPANY' ? 'Công ty/Cửa hàng' : 'Khách lẻ'}">Loại</span>
+                                    </td>
+                                    <td th:text="${partner.contactName}">Người đại diện</td>
+                                    <td class="fw-500" th:text="${partner.phone}">0912345678</td>
+                                    <td th:text="${partner.email}">email@domain.com</td>
+                                    <td>
+                                    <span class="badge-status text-nowrap"
+                                          th:classappend="${partner.isActive ? 'badge-completed' : 'badge-cancelled'}"
+                                          th:text="${partner.isActive ? 'Hoạt động' : 'Ngừng hoạt động'}">Trạng thái</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2 align-items-center">
+                                            <a th:href="@{/manager/partners/edit/{id}(id=${partner.id})}"
+                                               class="btn btn-sm btn-light p-1" title="Chỉnh sửa">
+                                                <i class="fa-solid fa-pen text-secondary"
+                                                   style="font-size: 0.9rem; padding: 2px;"></i>
+                                            </a>
+                                            <!-- Form đổi trạng thái nhanh -->
+                                            <form th:action="@{/manager/partners/toggle-status/{id}(id=${partner.id})}"
+                                                  method="POST" style="margin: 0;"
+                                                  th:data-confirm="${partner.isActive ? 'Ngừng hoạt động đối tác này?' : 'Kích hoạt lại đối tác này?'}"
+                                                  onsubmit="return confirm(this.getAttribute('data-confirm'));">
+                                                <button type="submit" class="btn btn-sm btn-light p-1"
+                                                        title="Đổi trạng thái">
+                                                    <i th:if="${partner.isActive}"
+                                                       class="fa-solid fa-toggle-on text-success"
+                                                       style="font-size: 1.2rem;"></i>
+                                                    <i th:unless="${partner.isActive}"
+                                                       class="fa-solid fa-toggle-off text-muted"
+                                                       style="font-size: 1.2rem;"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(partners)}">
+                                    <td colspan="9" class="text-center py-4 text-muted">
+                                        <i class="fa-solid fa-folder-open mb-2"
+                                           style="font-size: 2rem; color: #ccc;"></i><br>
+                                        Chưa có dữ liệu Đối tác nào.
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
