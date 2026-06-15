@@ -79,7 +79,7 @@ public class ManagerProductController {
 
     @PostMapping("/products/toggle-status")
     public String toggleProductStatus(@RequestParam("productId") Integer productId,
-                                      RedirectAttributes redirectAttrs) {
+            RedirectAttributes redirectAttrs) {
 
         // 1. Lấy sản phẩm từ Database ra (giả định service của bạn có hàm findById)
         Product product = productService.findById(productId);
@@ -89,7 +89,7 @@ public class ManagerProductController {
             // 2. Đảo ngược trạng thái hiện tại: (đang true thì thành false, đang false thì
             // thành true)
             product.setActive(!product.isActive());
-            for(Sku sku : skus) {
+            for (Sku sku : skus) {
                 sku.setActive(product.isActive());
                 skuRepository.save(sku);
             }
@@ -127,11 +127,12 @@ public class ManagerProductController {
         ProductCreateForm form = new ProductCreateForm();
         List<StorageZone> zones = storageZoneRepository.findAll();
         if (zones != null && !zones.isEmpty()) {
-            form.setDefaultZone(zones.get(0).getCode());
+            form.setDefaultZone(zones.get(0).getName());
         }
         model.addAttribute("productCreateForm", form);
         return "manager/manager_product_form";
     }
+
     @PostMapping("/products/create")
     public String createProduct(
             @ModelAttribute @Valid ProductCreateForm form,
@@ -196,7 +197,7 @@ public class ManagerProductController {
 
                 // (Tôi đã viết sẵn phương thức findByCode(code) này vào StorageZoneRepository
                 // giúp bạn rồi)
-                StorageZone zone = storageZoneRepository.findByCode(subForm.getZoneCode()).orElse(null);
+                StorageZone zone = storageZoneRepository.findByName(subForm.getZoneCode()).orElse(null);
 
                 // Tải ảnh SKU lên Cloudinary nếu có
                 String skuImageUrl = null;
@@ -263,7 +264,7 @@ public class ManagerProductController {
         return "manager/manager_product_update";
     }
 
-        @PostMapping("/products/{id}/update")
+    @PostMapping("/products/{id}/update")
     public String updateProduct(
             @PathVariable("id") Integer id,
             @RequestParam("productName") String productName,
@@ -282,7 +283,7 @@ public class ManagerProductController {
         // 2. Cập nhật các thông tin cơ bản
         product.setName(productName);
         product.setDescription(description);
-        
+
         Category category = categoryRepository.findById(categoryId).orElse(null);
         product.setCategory(category);
 
@@ -305,6 +306,7 @@ public class ManagerProductController {
         redirectAttrs.addFlashAttribute("successMessage", "Cập nhật sản phẩm thành công!");
         return "redirect:/manager/products/" + id + "/detail";
     }
+
     @PostMapping("/products/quick-create-size")
     @org.springframework.web.bind.annotation.ResponseBody
     public org.springframework.http.ResponseEntity<?> addSize(
@@ -323,6 +325,7 @@ public class ManagerProductController {
         // 5. Trả về đối tượng Size vừa lưu (kèm theo ID tự sinh để JS sử dụng)
         return org.springframework.http.ResponseEntity.ok(savedSize);
     }
+
     @PostMapping("/products/quick-create-color")
     @org.springframework.web.bind.annotation.ResponseBody
     public org.springframework.http.ResponseEntity<?> addColor(
@@ -338,6 +341,7 @@ public class ManagerProductController {
         Color savedColor = colorRepository.save(newColor);
         return org.springframework.http.ResponseEntity.ok(savedColor);
     }
+
     @PostMapping("/products/quick-create-category")
     @org.springframework.web.bind.annotation.ResponseBody
     public org.springframework.http.ResponseEntity<?> addCategory(
@@ -352,5 +356,23 @@ public class ManagerProductController {
                 .build();
         Category saveCategory = categoryRepository.save(newCategory);
         return org.springframework.http.ResponseEntity.ok(saveCategory);
+    }
+
+    @PostMapping("/products/quick-create-zone")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<?> addZone(
+            @RequestParam("name") String name,
+            @RequestParam("dis") String dis) {
+        boolean exists = storageZoneRepository.findAll().stream()
+                .anyMatch(c -> c.getName().equalsIgnoreCase(name.trim()));
+        if (exists) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Kệ kho này đã tồn tại!");
+        }
+        StorageZone newZone = StorageZone.builder()
+                .name(name.trim())
+                .description(dis.trim())
+                .build();
+        StorageZone saveZone = storageZoneRepository.save(newZone);
+        return org.springframework.http.ResponseEntity.ok(saveZone);
     }
 }
