@@ -164,9 +164,9 @@
                                         </label>
                                         <select id="zoneCode" name="zoneCode" class="form-select" required>
                                             <option value="">— Chọn kệ kho —</option>
-                                            <option th:each="zone : ${warehouseZones}" th:value="${zone.code}"
-                                                th:text="${zone.code} + ' — ' + ${zone.name}"
-                                                th:selected="${sku.storageZone != null and sku.storageZone.code == zone.code}">
+                                            <option th:each="zone : ${warehouseZones}" th:value="${zone.name}"
+                                                 th:text="${zone.name}"
+                                                 th:selected="${sku.storageZone != null and sku.storageZone.name == zone.name}">
                                             </option>
                                         </select>
                                     </div>

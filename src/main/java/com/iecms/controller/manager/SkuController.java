@@ -142,7 +142,7 @@ public class SkuController {
 
                 Color color = colorRepository.findById(subForm.getColorId()).orElse(null);
                 Size size = sizeRepository.findById(subForm.getSizeId()).orElse(null);
-                StorageZone zone = storageZoneRepository.findByCode(subForm.getZoneCode()).orElse(null);
+                StorageZone zone = storageZoneRepository.findByName(subForm.getZoneCode()).orElse(null);
 
                 // Tải ảnh SKU lên Cloudinary nếu có
                 String skuImageUrl = null;
@@ -224,7 +224,7 @@ public class SkuController {
         sku.setMinimumThreshold(minimumThreshold != null ? minimumThreshold : sku.getMinimumThreshold());
 
         // 3. Cập nhật kệ kho
-        StorageZone zone = storageZoneRepository.findByCode(zoneCode).orElse(null);
+        StorageZone zone = storageZoneRepository.findByName(zoneCode).orElse(null);
         sku.setStorageZone(zone);
 
         // 4. Xử lý ảnh mới nếu có upload
