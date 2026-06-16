@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <link rel="stylesheet" href="/css/coordinator-po-create.css">
-    <script src="/js/coordinator-po-create.js"></script>
+    <script src="/js/coordinator-po-create.js" defer></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -50,23 +50,18 @@
                                         <h6 class="fw-bold text-dark mb-1">
                                             <i class="fa-solid fa-file-invoice text-primary me-2"></i> 1. Thông tin chung đơn hàng
                                         </h6>
-
                                         <div class="col-12 col-md-4">
                                             <label for="poCode" class="form-label small fw-semibold text-secondary">Mã đơn hàng</label>
-                                            <input type="text" class="form-control fw-bold text-primary" id="poCode" name="poCode"
-                                                   value="" readonly style="background-color: #E2E8F0;">
+                                            <input type="text" class="form-control fw-bold text-primary" id="poCode" name="poCode" readonly style="background-color: #E2E8F0;">
                                         </div>
-
                                         <div class="col-12 col-md-4">
                                             <label for="createdDate" class="form-label small fw-semibold text-secondary">Ngày tạo</label>
                                             <input type="text" class="form-control" id="createdDate" name="createdDate"
                                                    th:value="${#dates.format(#dates.createNow(), 'dd/MM/yyyy HH:mm')}" readonly style="background-color: #E2E8F0;">
                                         </div>
-
                                         <div class="col-12 col-md-4">
                                             <label for="createdBy" class="form-label small fw-semibold text-secondary">Người tạo đơn</label>
-                                            <input type="text" class="form-control" id="createdBy" name="createdBy"
-                                                   value="coordinator" readonly style="background-color: #E2E8F0;">
+                                            <input type="text" class="form-control" id="createdBy" name="createdBy" value="coordinator" readonly style="background-color: #E2E8F0;">
                                         </div>
                                     </div>
 
@@ -118,7 +113,7 @@
                                                     <span class="selected-text text-muted">-- Chọn biến thể SKU cần nhập --</span>
                                                     <i class="fa-solid fa-chevron-down text-secondary"></i>
                                                 </div>
-                                                <input type="hidden" id="skuSelect">
+                                                <input type="hidden" id="skuSelectHidden">
 
                                                 <div class="custom-select-dropdown" id="skuSelectDropdown">
                                                     <div class="custom-select-search-wrapper">
@@ -127,28 +122,7 @@
                                                             <input type="text" id="skuSearchInput" class="form-control border-start-0 custom-select-search" placeholder="Tìm nhanh tên sản phẩm hoặc mã SKU...">
                                                         </div>
                                                     </div>
-                                                    <ul class="custom-select-options" id="skuSelectOptions">
-                                                        <th:block th:each="sku : ${skus}">
-                                                            <li class="custom-select-option"
-                                                                th:data-value="${sku.id}"
-                                                                th:data-code="${sku.code}"
-                                                                th:data-name="${sku.product.name}"
-                                                                th:data-variant="${sku.color.name + ' / ' + sku.size.name}"
-                                                                th:data-price="${sku.price}"
-                                                                th:data-search="${sku.product.name + ' ' + sku.code}">
-                                                                <div class="d-flex justify-content-between align-items-center">
-                                                                    <div>
-                                                                        <div class="fw-semibold text-dark" th:text="${sku.product.name}">Tên sản phẩm</div>
-                                                                        <small class="text-muted">
-                                                                            <span th:text="${sku.code}">SKU-001</span> •
-                                                                            Màu/Cỡ: <span th:text="${sku.color.name + '/' + sku.size.name}">Đỏ/M</span>
-                                                                        </small>
-                                                                    </div>
-                                                                    <span class="badge bg-light text-secondary border fw-bold px-2 py-1" th:text="'Tồn: ' + ${sku.stockQty}">Tồn: 0</span>
-                                                                </div>
-                                                            </li>
-                                                        </th:block>
-                                                    </ul>
+                                                    <ul class="custom-select-options" id="skuSelectOptions"></ul>
                                                 </div>
                                             </div>
                                         </div>
@@ -161,12 +135,10 @@
                                                     <span class="input-group-text bg-white text-muted small">Cái</span>
                                                 </div>
                                             </div>
-
                                             <div class="col-12 col-md-5">
                                                 <label for="itemNoteInput" class="form-label small fw-semibold text-secondary">Ghi chú mặt hàng</label>
                                                 <input type="text" class="form-control" id="itemNoteInput" placeholder="Ví dụ: Hàng dễ vỡ, đóng gói kỹ..." disabled>
                                             </div>
-
                                             <div class="col-12 col-md-3 d-flex align-items-end">
                                                 <button type="button" class="btn btn-outline-primary w-100 fw-bold" id="btnAddItem" style="height: 41px;" disabled>
                                                     <i class="fa-solid fa-plus me-1"></i> Thêm vào đơn
@@ -208,15 +180,12 @@
                                                 </tfoot>
                                             </table>
                                         </div>
-                                        <div id="tableValidationFeedback" class="text-danger small mt-2" style="display: none;">
-                                            Đơn hàng PO yêu cầu ít nhất một mặt hàng để tiến hành gửi duyệt.
-                                        </div>
                                     </div>
 
                                     <div class="d-flex gap-3 justify-content-end mt-5 pt-3 border-top">
                                         <button type="button" class="btn btn-light px-4 border" id="btnResetForm">Hủy bỏ</button>
                                         <button type="submit" class="btn btn-primary px-5" style="background-color: #0066B3; border: none;" id="btnSubmitPo">
-                                            <i class="fa-solid fa-paper-plane me-2"></i> Gửi duyệt Đơn PO
+                                            <i class="fa-solid fa-paper-plane me-2"></i> Gửi Đơn
                                         </button>
                                     </div>
                                 </form>

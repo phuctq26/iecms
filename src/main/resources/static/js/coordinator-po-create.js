@@ -1,22 +1,61 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
+﻿document.addEventListener("DOMContentLoaded", async function () {
+    // ── 1. ĐỊNH VỊ CÁC THÀNH PHẦN GIAO DIỆN CHUNG ──
     const supplierContainer = document.getElementById("supplierDropdownContainer");
     const supplierTrigger = document.getElementById("supplierSelectTrigger");
+    const supplierDropdown = document.getElementById("supplierSelectDropdown");
     const supplierOptions = document.querySelectorAll("#supplierSelectOptions .custom-select-option");
     const supplierHiddenInput = document.getElementById("supplierSelect");
+    const supplierSearchInput = document.getElementById("supplierSearchInput");
 
-    const skuInputSection = document.getElementById("skuInputSection");
-    const skuOptionsUl = document.getElementById("skuSelectOptions");
+    const skuDropdownContainer = document.getElementById("skuDropdownContainer");
     const skuTrigger = document.getElementById("skuSelectTrigger");
-    const skuHiddenInput = document.getElementById("skuSelect");
+    const skuDropdown = document.getElementById("skuSelectDropdown");
+    const skuOptionsUl = document.getElementById("skuSelectOptions");
+    const skuHiddenInput = document.getElementById("skuSelectHidden"); // Khớp ID đã sửa ở HTML
+    const skuSearchInput = document.getElementById("skuSearchInput");
+    const skuInputSection = document.getElementById("skuInputSection");
 
     const supplierAlertText = document.getElementById("supplierAlertText");
     const quantityInput = document.getElementById("quantityInput");
     const itemNoteInput = document.getElementById("itemNoteInput");
     const btnAddItem = document.getElementById("btnAddItem");
 
-    // 1. LẮNG NGHE SỰ KIỆN CHỌN SUPPLIER
+    // ── 2. LOGIC ĐIỀU KHIỂN ĐƠN PO (MÃ BĂM SHA-256) ──
+    async function generate20CharHash(text) {
+        const msgBuffer = new TextEncoder().encode(text);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+        const prefix = "PO-";
+        const hashPart = hashHex.substring(0, 20 - prefix.length).toUpperCase();
+        return prefix + hashPart;
+    }
+
+    async function applyGeneratedPoCode() {
+        const poCodeInput = document.getElementById("poCode");
+        const createdByInput = document.getElementById("createdBy");
+        const createdDateInput = document.getElementById("createdDate");
+
+        if (!poCodeInput || !createdByInput || !createdDateInput) return;
+
+        const username = createdByInput.value.trim().toLowerCase();
+        const timestamp = createdDateInput.value.trim();
+        const rawData = `${username}-${timestamp}`;
+
+        const finalPoCode = await generate20CharHash(rawData);
+        poCodeInput.value = finalPoCode;
+    }
+    // Thực thi sinh mã tự động ngay khi load trang
+    await applyGeneratedPoCode();
+
+
+    // ── 3. LOGIC SỰ KIỆN CHO DROPDOWN NHÀ CUNG CẤP (SUPPLIER) ──
+    triggerToggleDropdown(supplierTrigger, supplierContainer, supplierSearchInput, skuDropdownContainer);
+
     supplierOptions.forEach(option => {
-        option.addEventListener("click", function () {
+        option.addEventListener("click", function (e) {
+            e.stopPropagation();
             const supplierId = this.getAttribute("data-value");
             const supplierName = this.querySelector(".fw-semibold").textContent;
 
@@ -26,17 +65,59 @@
             supplierTrigger.querySelector(".selected-text").classList.remove("text-muted");
             supplierContainer.classList.remove("show");
 
-            // Reset dropdown SKU về trạng thái ban đầu để tránh người dùng add nhầm hàng cũ
+            // Reset dropdown SKU về trạng thái ban đầu để tránh người dùng chọn nhầm hàng cũ
             resetSkuDropdownSelection();
 
-            // Gọi AJAX về server để lấy danh sách sản phẩm mới
+            // Gọi AJAX về server lấy dữ liệu biến thể SKU mới
             fetchSkusBySupplier(supplierId);
         });
     });
 
-    // 2. HÀM GỬI AJAX FETCH SKUS TỪ SERVER
+    // Bộ lọc tìm kiếm nhanh nhà cung cấp
+    if (supplierSearchInput) {
+        supplierSearchInput.addEventListener("input", function () {
+            const filterValue = this.value.trim().toLowerCase();
+            supplierOptions.forEach(option => {
+                const searchData = option.getAttribute("data-search").toLowerCase();
+                option.style.setProperty("display", searchData.includes(filterValue) ? "block" : "none", "important");
+            });
+        });
+    }
+
+
+    // ── 4. LOGIC SỰ KIỆN CHO DROPDOWN MẶT HÀNG BIẾN THỂ (SKU) ──
+    skuTrigger.addEventListener("click", function (e) {
+        // Nếu section đang bị khóa (chưa chọn supplier) thì chặn không cho mở
+        if (skuInputSection.classList.contains("pe-none")) return;
+
+        e.stopPropagation();
+        skuDropdownContainer.classList.toggle("show");
+        supplierContainer.classList.remove("show"); // Đóng Supplier dropdown lại
+
+        if (skuDropdownContainer.classList.contains("show") && skuSearchInput) {
+            skuSearchInput.value = "";
+            // Reset hiển thị toàn bộ option khi mở ra
+            skuOptionsUl.querySelectorAll(".custom-select-option").forEach(li => li.style.display = "block");
+            setTimeout(() => skuSearchInput.focus(), 50);
+        }
+    });
+
+    // Bộ lọc tìm kiếm nhanh SKU động thời gian thực
+    if (skuSearchInput) {
+        skuSearchInput.addEventListener("input", function () {
+            const filterValue = this.value.trim().toLowerCase();
+            const dynamicSkuOptions = skuOptionsUl.querySelectorAll(".custom-select-option");
+
+            dynamicSkuOptions.forEach(option => {
+                const searchData = option.getAttribute("data-search") ? option.getAttribute("data-search").toLowerCase() : "";
+                option.style.setProperty("display", searchData.includes(filterValue) ? "block" : "none", "important");
+            });
+        });
+    }
+
+
+    // ── 5. HÀM FETCH AJAX SKU TỪ SERVER VÀ XỬ LÝ LẮNG NGHE ĐỘNG ──
     function fetchSkusBySupplier(supplierId) {
-        // Hiển thị trạng thái đang tải dữ liệu cho chuyên nghiệp
         skuTrigger.querySelector(".selected-text").textContent = "Đang tải sản phẩm từ nhà cung cấp...";
 
         fetch(`/coordinator/purchase-orders/create/api/skus?supplierId=${supplierId}`)
@@ -45,7 +126,6 @@
                 return response.json();
             })
             .then(skuList => {
-                // Xóa bỏ danh sách SKU cũ trong <ul>
                 skuOptionsUl.innerHTML = "";
 
                 if (skuList.length === 0) {
@@ -54,51 +134,48 @@
                     return;
                 }
 
-                // Duyệt danh sách SkuListDTO phẳng nhận từ Server
+                // Duyệt danh sách JSON từ API phẳng để tạo DOM động
                 skuList.forEach(sku => {
                     const li = document.createElement("li");
                     li.className = "custom-select-option";
 
-                    // Gán các thuộc tính data từ DTO phẳng
+                    // Thiết lập các thuộc tính dữ liệu
                     li.setAttribute("data-value", sku.id);
                     li.setAttribute("data-code", sku.code);
-                    li.setAttribute("data-name", sku.productName); // Đã phẳng hóa
-                    li.setAttribute("data-variant", `${sku.colorName} / ${sku.sizeName}`); // Đã phẳng hóa
-                    // Tùy chọn: Nếu DTO không có price, bạn có thể truyền tạm hoặc bỏ qua nếu mục số 3 không dùng đến giá gốc hiển thị
+                    li.setAttribute("data-name", sku.productName);
+                    li.setAttribute("data-variant", `${sku.colorName} / ${sku.sizeName}`);
                     li.setAttribute("data-search", `${sku.productName} ${sku.code}`.toLowerCase());
 
-                    // Tạo layout HTML bên trong li bám theo các trường của SkuListDTO
                     li.innerHTML = `
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div class="d-flex align-items-center">
-                                            ${sku.imageUrl ? `<img src="${sku.imageUrl}" class="rounded me-2" style="width: 32px; height: 32px; object-fit: cover;">` : ''}
-                                            <div>
-                                                <div class="fw-semibold text-dark">${sku.productName}</div>
-                                                    <small class="text-muted">
-                                                        <span class="badge bg-secondary-subtle text-secondary small me-1">${sku.productCode}</span>
-                                                        <span>${sku.code}</span> • 
-                                                        Màu/Cỡ: <span class="fw-medium">${sku.colorName}/${sku.sizeName}</span>
-                                                    </small>
-                                                </div>
-                                            </div>
-                                        </div>`;
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                ${sku.imageUrl ? `<img src="${sku.imageUrl}" class="rounded me-2" style="width: 32px; height: 32px; object-fit: cover;">` : ''}
+                                <div>
+                                    <div class="fw-semibold text-dark">${sku.productName}</div>
+                                    <small class="text-muted">
+                                        <span class="badge bg-secondary-subtle text-secondary small me-1">${sku.productCode}</span>
+                                        <span>${sku.code}</span> • 
+                                        Màu/Cỡ: <span class="fw-medium">${sku.colorName}/${sku.sizeName}</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>`;
 
-                    // Sự kiện Click cho thẻ li để điền ngược vào trigger mục số 3
+                    // Gắn sự kiện click CHỌN SKU ĐỘNG trực tiếp khi phần tử được sinh ra
                     li.addEventListener("click", function (e) {
                         e.stopPropagation();
-                        skuHiddenInput.value = this.getAttribute("data-value");
 
-                        // Hiển thị tên sản phẩm kèm mã SKU lên thanh chọn cho rõ ràng
+                        skuHiddenInput.value = this.getAttribute("data-value");
                         skuTrigger.querySelector(".selected-text").textContent = `${sku.productName} (${sku.code})`;
                         skuTrigger.querySelector(".selected-text").classList.remove("text-muted");
-                        document.getElementById("skuDropdownContainer").classList.remove("show");
+
+                        skuDropdownContainer.classList.remove("show");
                     });
 
-                    // Đẩy li vào ul
                     skuOptionsUl.appendChild(li);
                 });
 
-                // Mở khóa mục số 3 (Nhập mặt hàng đưa vào đơn)
+                // Kích hoạt mở khóa section nhập số lượng
                 unlockSkuSection();
             })
             .catch(error => {
@@ -107,7 +184,21 @@
             });
     }
 
-    // 3. HÀM MỞ KHÓA MỤC NHẬP HÀNG
+
+    // ── 6. CÁC HÀM TIỆN ÍCH HỖ TRỢ ĐỔI TRẠNG THÁI GIAO DIỆN ──
+    function triggerToggleDropdown(triggerEl, containerEl, searchInputEl, otherContainerEl) {
+        triggerEl.addEventListener("click", function (e) {
+            e.stopPropagation();
+            containerEl.classList.toggle("show");
+            if (otherContainerEl) otherContainerEl.classList.remove("show");
+
+            if (containerEl.classList.contains("show") && searchInputEl) {
+                searchInputEl.value = "";
+                setTimeout(() => searchInputEl.focus(), 50);
+            }
+        });
+    }
+
     function unlockSkuSection() {
         skuInputSection.classList.remove("pe-none", "opacity-50");
         if (supplierAlertText) supplierAlertText.style.display = "none";
@@ -120,123 +211,20 @@
         btnAddItem.removeAttribute("disabled");
     }
 
-    // 4. HÀM RESET MỤC CHỌN SKU
     function resetSkuDropdownSelection() {
         skuHiddenInput.value = "";
         skuTrigger.querySelector(".selected-text").textContent = "-- Chọn biến thể SKU cần nhập --";
         skuTrigger.querySelector(".selected-text").classList.add("text-muted");
-    }
-});
-
-document.addEventListener("DOMContentLoaded", async function () {
-
-    // Băm chuỗi (SHA-256) và biến đổi thành chuỗi 20 ký tự
-    async function generate20CharHash(text) {
-        // 1. Chuyển chuỗi văn bản thành mảng byte (Uint8Array)
-        const msgBuffer = new TextEncoder().encode(text);
-
-        // 2. Thực hiện băm dữ liệu bằng thuật toán SHA-256
-        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-
-        // 3. Chuyển đổi mảng byte băm được thành chuỗi Hexadecimal thông thường
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-        // 4. Định dạng và cắt chuỗi: Lấy tiền tố 'PO-' (3 ký tự) + 17 ký tự hash đầu tiên
-        // Hoặc nếu bạn muốn 20 ký tự hoàn toàn là mã hash, hãy sửa thành: return hashHex.substring(0, 20).toUpperCase();
-        const prefix = "PO-";
-        const hashPart = hashHex.substring(0, 20 - prefix.length).toUpperCase();
-
-        return prefix + hashPart;
+        skuOptionsUl.innerHTML = "";
     }
 
-    // Hàm thu thập thông tin và áp dụng mã băm lên giao diện
-    async function applyGeneratedPoCode() {
-        const poCodeInput = document.getElementById("poCode");
-        const createdByInput = document.getElementById("createdBy");
-        const createdDateInput = document.getElementById("createdDate");
+    // Chặn đóng dropdown khi nhấn trực tiếp vào khoảng trống bên trong bảng nội dung
+    if (supplierDropdown) supplierDropdown.addEventListener("click", (e) => e.stopPropagation());
+    if (skuDropdown) skuDropdown.addEventListener("click", (e) => e.stopPropagation());
 
-        if (!poCodeInput || !createdByInput || !createdDateInput) return;
-
-        // Thu thập thông tin gốc: "Người tạo + Thời gian" (Ví dụ: "coordinator_test-15/06/2026 16:00")
-        const username = createdByInput.value.trim().toLowerCase();
-        const timestamp = createdDateInput.value.trim();
-        const rawData = `${username}-${timestamp}`;
-
-        // Sinh mã hash 20 ký tự từ thông tin trên
-        const finalPoCode = await generate20CharHash(rawData);
-
-        // Đẩy mã vào ô input hiển thị
-        poCodeInput.value = finalPoCode;
-    }
-
-    // Chạy hàm sinh mã băm ngay khi load xong trang tĩnh
-    await applyGeneratedPoCode();
-
-});
-
-document.addEventListener("DOMContentLoaded", function () {
-    const container = document.getElementById("supplierDropdownContainer");
-    const trigger = document.getElementById("supplierSelectTrigger");
-    const dropdown = document.getElementById("supplierSelectDropdown");
-    const searchInput = document.getElementById("supplierSearchInput");
-    const options = document.querySelectorAll("#supplierSelectOptions .custom-select-option");
-    const hiddenInput = document.getElementById("supplierSelect");
-    const selectedText = trigger.querySelector(".selected-text");
-
-    // 1. Sự kiện bấm vào để đóng/mở Dropdown
-    trigger.addEventListener("click", function (e) {
-        e.stopPropagation(); // Ngăn chặn sự kiện nổi bọt lên document
-        container.classList.toggle("show");
-
-        // Tự động focus vào ô tìm kiếm khi mở ra
-        if (container.classList.contains("show")) {
-            searchInput.focus();
-        }
-    });
-
-    // 2. Sự kiện chọn một nhà cung cấp từ danh sách
-    options.forEach(option => {
-        option.addEventListener("click", function (e) {
-            e.stopPropagation();
-
-            const value = this.getAttribute("data-value");
-            const name = this.querySelector(".fw-semibold").textContent;
-
-            // Cập nhật giá trị vào input hidden và cập nhật text hiển thị
-            hiddenInput.value = value;
-            selectedText.textContent = name;
-            selectedText.classList.remove("text-muted"); // Đổi màu chữ sang tối hơn
-
-            // Đóng dropdown sau khi chọn xong
-            container.classList.remove("show");
-
-            // Nếu bạn có viết hàm mở khóa vùng nhập SKU (như bài trước), hãy gọi ở đây:
-            // if (typeof unlockSkuSection === "function") unlockSkuSection();
-        });
-    });
-
-    // 3. Logic Tìm kiếm nhanh (Filter) nhà cung cấp dựa vào thuộc tính th:data-search
-    searchInput.addEventListener("input", function () {
-        const filterValue = this.value.trim().toLowerCase();
-
-        options.forEach(option => {
-            const searchData = option.getAttribute("data-search").toLowerCase();
-            if (searchData.includes(filterValue)) {
-                option.style.setProperty("display", "block", "important");
-            } else {
-                option.style.setProperty("display", "none", "important");
-            }
-        });
-    });
-
-    // Ngăn chặn đóng dropdown khi đang click vào ô tìm kiếm hoặc bên trong dropdown
-    dropdown.addEventListener("click", function (e) {
-        e.stopPropagation();
-    });
-
-    // 4. Click ra ngoài vùng chọn thì tự động đóng dropdown lại
+    // Click ra ngoài vùng chọn bất kỳ đâu trên màn hình thì tự động thu hồi toàn bộ Dropdown
     document.addEventListener("click", function () {
-        container.classList.remove("show");
+        supplierContainer.classList.remove("show");
+        skuDropdownContainer.classList.remove("show");
     });
 });

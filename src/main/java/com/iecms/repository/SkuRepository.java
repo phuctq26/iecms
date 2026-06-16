@@ -89,6 +89,10 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "ORDER BY s.stockQuantity ASC")
         java.util.List<Sku> findLowStockSkus(org.springframework.data.domain.Pageable pageable);
 
-        @Query("SELECT ss.sku FROM SkuSupplier ss WHERE ss.supplier.id = :supplierId AND ss.supplier.isActive = true")
+        @Query("SELECT ss.sku FROM SkuSupplier ss " +
+                "LEFT JOIN FETCH ss.sku.product " +
+                "LEFT JOIN FETCH ss.sku.size " +
+                "LEFT JOIN FETCH ss.sku.color " +
+                "WHERE ss.supplier.id = :supplierId AND ss.sku.isActive = true")
         List<Sku> findAllActiveSkuBySupplierId(@Param("supplierId") int supplierId);
 }
