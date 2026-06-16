@@ -1,17 +1,20 @@
 package com.iecms.controller.coordinator;
 
+import com.iecms.dto.POCreateForm;
 import com.iecms.dto.SkuListDTO;
-import com.iecms.entity.Sku;
+import com.iecms.entity.*;
+import com.iecms.service.POService;
 import com.iecms.service.SkuService;
 import com.iecms.service.SupplierService;
+import com.iecms.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Controller("coordinator_create_po")
@@ -21,14 +24,62 @@ public class CreatePOController {
 
     private final SupplierService supplierService;
     private final SkuService skuService;
+    private final POService poService;
+    private final UserService userService;
 
 
     @RequestMapping
-    public String createPO(Model model) {
+    public String createPO(Model model, Principal principal) {
         model.addAttribute("pageTitle", "Tạo PO mới");
         model.addAttribute("suppliers", supplierService.getAllSuppliers());
 
+        if (principal == null)
+            throw new RuntimeException();
+
+        model.addAttribute("currentUserEmail", principal.getName());
+
         return "coordinator/coordinator_po_create";
+    }
+
+    @PostMapping("/submit")
+    public String submitPO(@ModelAttribute POCreateForm form) {
+        String code = form.getPoCode();
+        Integer supplierId = form.getSupplierId();
+        String creatorEmail = form.getCreatedBy();
+
+        LocalDateTime createdAt = LocalDateTime.now();
+        if (form.getCreatedDate() != null && !form.getCreatedDate().isEmpty()) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+            createdAt = LocalDateTime.parse(form.getCreatedDate(), formatter);
+        }
+
+
+
+        Supplier supplier = supplierService.getSupplierById(supplierId);
+        User creator = userService.getUserByEmail(creatorEmail);
+
+        PurchaseOrder po = PurchaseOrder.builder()
+                .code(code)
+                .supplier(supplier)
+                .createdBy(creator)
+                .status(PurchaseOrder.PoStatus.PENDING)
+                .createdAt(createdAt)
+                .build();
+
+        List<PurchaseOrderItem> items = form.getItems().stream().map(itemForm -> {
+            Sku sku = skuService.getSkuById(itemForm.getSkuId());
+
+            return PurchaseOrderItem.builder()
+                    .purchaseOrder(po)
+                    .sku(sku)
+                    .expectedQty(itemForm.getQuantity())
+                    .note(itemForm.getNote())
+                    .build();
+        }).toList();
+
+        poService.savePO(po, items);
+
+        return "redirect:/coordinator/purchase-orders";
     }
 
     @GetMapping("/api/skus")
