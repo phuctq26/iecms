@@ -6,6 +6,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -15,34 +19,6 @@ import java.util.List;
 public class PartnerController {
 
     private final PartnerRepository partnerRepository;
-
-    @GetMapping
-    public String showPartnersPage(
-            @RequestParam(required = false) String query,
-            @RequestParam(required = false) String type,
-            @RequestParam(required = false) String status,
-            Model model) {
-
-        // Đổi chuỗi text thành kiểu dữ liệu Enum/Boolean chuẩn của Database
-        Partner.PartnerType partnerType = (type != null && !type.isEmpty()) ? Partner.PartnerType.valueOf(type) : null;
-        Boolean isActive = null;
-        if ("ACTIVE".equals(status)) isActive = true;
-        if ("INACTIVE".equals(status)) isActive = false;
-
-        // Gọi hàm lọc từ Repository
-        List<Partner> partners = partnerRepository.searchPartners(query, partnerType, isActive);
-
-        // Đẩy dữ liệu ra giao diện
-        model.addAttribute("partners", partners);
-        model.addAttribute("activePage", "manager-partners");
-
-        // Đẩy các từ khóa lọc ngược lại để giữ trạng thái Form (không bị trắng ô sau khi load)
-        model.addAttribute("currentQuery", query);
-        model.addAttribute("currentType", type);
-        model.addAttribute("currentStatus", status);
-
-        return "manager/manager_partners";
-    }
 
     @PostMapping("/toggle-status/{id}")
     public String togglePartnerStatus(@PathVariable("id") int id) {
@@ -61,33 +37,32 @@ public class PartnerController {
         return "redirect:/manager/partners";
     }
 
-    @GetMapping("/detail/{id}")
-    public String showPartnerDetail(@PathVariable("id") int id, Model model) {
-        // Tìm Đối tác theo ID
-        Partner partner = partnerRepository.findById(id).orElse(null);
+    @GetMapping
+    public String showPartnersPage(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "1") int page, // Trang mặc định là 1
+            Model model) {
+        Partner.PartnerType partnerType = (type != null && !type.isEmpty()) ? Partner.PartnerType.valueOf(type) : null;
+        Boolean isActive = null;
+        if ("ACTIVE".equals(status)) isActive = true;
+        if ("INACTIVE".equals(status)) isActive = false;
+        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 8 người, sắp xếp ID giảm dần (mới nhất lên đầu)
+        Pageable pageable = PageRequest.of(page - 1, 8, Sort.by("id").descending());
 
-        // Nếu gõ bậy ID không tồn tại thì đá văng về trang danh sách
-        if (partner == null) {
-            return "redirect:/manager/partners";
-        }
-
-        // Gửi dữ liệu Partner vừa tìm được sang cho giao diện HTML
-        model.addAttribute("partner", partner);
-        model.addAttribute("activePage", "manager-partners"); // Giữ nguyên thanh sáng ở menu trái
-
-        // Trả về trang Chi tiết
-        return "manager/manager_partner_detail";
-    }
-
-    // 1. Hàm hiển thị Form khi bấm nút "Thêm Đối tác"
-    @GetMapping("/create")
-    public String showCreateForm(Model model) {
-        Partner partner = new Partner();
-        partner.setActive(true); // Mặc định đối tác mới tạo sẽ ở trạng thái Bật
-
-        model.addAttribute("partner", partner);
+        // Gọi hàm hút dữ liệu đã được cắt lát
+        Page<Partner> partnerPage = partnerRepository.searchPartners(query, partnerType, isActive, pageable);
+        // Đẩy dữ liệu ra view
+        model.addAttribute("partners", partnerPage.getContent()); // Chỉ lấy 8 người
+        model.addAttribute("currentPage", page);                  // Đang ở trang mấy
+        model.addAttribute("totalPages", partnerPage.getTotalPages()); // Tổng cộng bao nhiêu trang
+        // Giữ lại trạng thái lọc
+        model.addAttribute("currentQuery", query);
+        model.addAttribute("currentType", type);
+        model.addAttribute("currentStatus", status);
         model.addAttribute("activePage", "manager-partners");
-        return "manager/manager_partner_form";
+        return "manager/manager_partners";
     }
 
     // 2. Hàm hiển thị Form chứa sẵn dữ liệu khi bấm nút "Chỉnh sửa"
@@ -101,6 +76,30 @@ public class PartnerController {
         model.addAttribute("partner", partner);
         model.addAttribute("activePage", "manager-partners");
         return "manager/manager_partner_form";
+    }
+
+    // 1. Hàm hiển thị Form khi bấm nút "Thêm Đối tác"
+    @GetMapping("/create")
+    public String showCreateForm(Model model) {
+        Partner partner = new Partner();
+        partner.setActive(true); // Mặc định đối tác mới tạo sẽ ở trạng thái Bật
+
+        model.addAttribute("partner", partner);
+        model.addAttribute("activePage", "manager-partners");
+        return "manager/manager_partner_form";
+    }
+
+    // 2. Hàm xem Chi tiết Đối tác khi click vào tên
+    @GetMapping("/detail/{id}")
+    public String showPartnerDetail(@PathVariable("id") int id, Model model) {
+        Partner partner = partnerRepository.findById(id).orElse(null);
+        if (partner == null) {
+            return "redirect:/manager/partners";
+        }
+
+        model.addAttribute("partner", partner);
+        model.addAttribute("activePage", "manager-partners");
+        return "manager/manager_partner_detail";
     }
 
     @PostMapping("/save")

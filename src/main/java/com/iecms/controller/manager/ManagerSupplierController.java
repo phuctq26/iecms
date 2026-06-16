@@ -8,6 +8,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -23,19 +27,22 @@ public class ManagerSupplierController {
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "1") int page, // Bắt trang số
             Model model) {
+        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 5 người, xếp mới nhất lên đầu
+        Pageable pageable = PageRequest.of(page - 1, 5, Sort.by("id").descending());
 
-        // 1. Lọc dữ liệu từ Database
-        List<Supplier> suppliers = supplierRepository.searchSuppliers(query, status);
-
-        // 2. Trả danh sách và các giá trị tìm kiếm về lại màn hình
-        model.addAttribute("suppliers", suppliers);
+        Page<Supplier> supplierPage = supplierRepository.searchSuppliers(query, status, pageable);
+        // Đẩy 5 người này ra màn hình kèm theo số liệu phân trang
+        model.addAttribute("suppliers", supplierPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", supplierPage.getTotalPages());
+        // Giữ lại các bộ lọc hiện tại trên thanh tìm kiếm
         model.addAttribute("activePage", "manager-suppliers");
         model.addAttribute("pageTitle", "Danh mục Nhà cung cấp");
         model.addAttribute("searchQuery", query);
         model.addAttribute("typeFilter", type);
         model.addAttribute("statusFilter", status);
-
         return "manager/manager_suppliers";
     }
 
@@ -100,69 +107,60 @@ public class ManagerSupplierController {
     @org.springframework.web.bind.annotation.PostMapping("/suppliers/save")
     public String saveSupplier(
             @org.springframework.web.bind.annotation.ModelAttribute("supplier") Supplier supplier,
-            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+            Model model) {
 
         // Sinh mã nếu người dùng bỏ trống
         if (supplier.getCode() == null || supplier.getCode().trim().isEmpty()) {
             supplier.setCode("SUP-" + (System.currentTimeMillis() % 500));
         }
 
-        // Xác định trang để quay lại nếu có lỗi
-        String errorRedirect = supplier.getId() == 0 ? "redirect:/manager/suppliers/create" : "redirect:/manager/suppliers/edit/" + supplier.getId();
+        String errorMessage = null;
 
         // 1. Kiểm tra trùng Mã
         Supplier existingCode = supplierRepository.findByCode(supplier.getCode());
         if (existingCode != null && existingCode.getId() != supplier.getId()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Mã nhà cung cấp (" + supplier.getCode() + ") đã tồn tại!");
-            return errorRedirect;
+            errorMessage = "Mã nhà cung cấp (" + supplier.getCode() + ") đã tồn tại!";
         }
-
         // 2. Kiểm tra trùng Email
-        if (supplier.getEmail() != null && !supplier.getEmail().isEmpty()) {
+        else if (supplier.getEmail() != null && !supplier.getEmail().isEmpty()) {
             Supplier existingEmail = supplierRepository.findByEmail(supplier.getEmail());
             if (existingEmail != null && existingEmail.getId() != supplier.getId()) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Email này đã được sử dụng!");
-                return errorRedirect;
+                errorMessage = "Email này đã được sử dụng!";
             }
         }
-
         // 3. Kiểm tra trùng Số điện thoại
-        if (supplier.getPhone() != null && !supplier.getPhone().isEmpty()) {
+        else if (supplier.getPhone() != null && !supplier.getPhone().isEmpty()) {
             Supplier existingPhone = supplierRepository.findByPhone(supplier.getPhone());
             if (existingPhone != null && existingPhone.getId() != supplier.getId()) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Số điện thoại này đã được sử dụng!");
-                return errorRedirect;
+                errorMessage = "Số điện thoại này đã được sử dụng!";
             }
         }
-
         // 4. Kiểm tra trùng Địa chỉ
-        if (supplier.getAddress() != null && !supplier.getAddress().isEmpty()) {
+        else if (supplier.getAddress() != null && !supplier.getAddress().isEmpty()) {
             Supplier existingAddress = supplierRepository.findByAddress(supplier.getAddress());
             if (existingAddress != null && existingAddress.getId() != supplier.getId()) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Địa chỉ này đã được đăng ký cho nhà cung cấp khác!");
-                return errorRedirect;
+                errorMessage = "Địa chỉ này đã được đăng ký cho nhà cung cấp khác!";
             }
         }
-
         // 5. Kiểm tra trùng Tên nhà cung cấp
-        if (supplier.getName() != null && !supplier.getName().trim().isEmpty()) {
+        else if (supplier.getName() != null && !supplier.getName().trim().isEmpty()) {
             Supplier existingName = supplierRepository.findByName(supplier.getName().trim());
             if (existingName != null && existingName.getId() != supplier.getId()) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Tên nhà cung cấp này đã tồn tại trong hệ thống!");
-                return errorRedirect;
+                errorMessage = "Tên nhà cung cấp này đã tồn tại trong hệ thống!";
             }
         }
 
-//        // 6. Kiểm tra trùng Tên người liên hệ
-//        if (supplier.getContactName() != null && !supplier.getContactName().trim().isEmpty()) {
-//            Supplier existingContact = supplierRepository.findByContactName(supplier.getContactName().trim());
-//            if (existingContact != null && existingContact.getId() != supplier.getId()) {
-//                redirectAttributes.addFlashAttribute("errorMessage", "Tên người liên hệ này đã được đăng ký cho nhà cung cấp khác!");
-//                return errorRedirect;
-//            }
-//        }
+        // NẾU PHÁT HIỆN CÓ LỖI -> ĐÁ NGƯỢC VỀ FORM HIỆN TẠI VÀ GIỮ NGUYÊN DỮ LIỆU
+        if (errorMessage != null) {
+            model.addAttribute("errorMessage", errorMessage);
+            model.addAttribute("supplier", supplier); // Dòng lệnh phép thuật giúp lưu lại tất cả chữ bạn vừa gõ
+            model.addAttribute("activePage", "manager-suppliers");
+            model.addAttribute("pageTitle", supplier.getId() == 0 ? "Thêm mới Nhà cung cấp" : "Chỉnh sửa Nhà cung cấp");
 
-        // Nếu qua hết các vòng kiểm tra thì tiến hành lưu
+            return "manager/manager_supplier_form"; // Trả thẳng về HTML
+        }
+
+        // Nếu mọi thứ đều hợp lệ -> Lưu xuống Database và ra ngoài danh sách
         supplierRepository.save(supplier);
         return "redirect:/manager/suppliers";
     }
