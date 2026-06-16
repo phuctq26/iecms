@@ -22,4 +22,6 @@ public interface SupplierRepository extends JpaRepository<Supplier, Integer> {
     Supplier findByAddress(String address);
     Supplier findByName(String name);
     //Supplier findByContactName(String contactName);
+
+    List<Supplier> findAllByIsActiveTrue();
 }
