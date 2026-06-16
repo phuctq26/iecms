@@ -28,7 +28,7 @@ function handleApprove() {
                 title: 'Phê duyệt & Bàn giao đơn',
                 text: 'Vui lòng chỉ định nhân viên tiếp nhận đơn hàng này tại kho:',
                 icon: 'question',
-                html: popupHtml, // Nạp khối giao diện tự dựng vào đây
+                html: popupHtml,
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#6c757d',

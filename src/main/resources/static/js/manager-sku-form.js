@@ -134,10 +134,12 @@ document.addEventListener("DOMContentLoaded", function () {
         let prefix = "PROD";
         let skuIndex = 1;
 
-        if (productSelect && productSelect.selectedIndex >= 0) {
-            const opt = productSelect.options[productSelect.selectedIndex];
-            if (opt && opt.dataset.code) {
-                prefix = opt.dataset.code.trim().toUpperCase();
+        if (productSelect) {
+            // Lấy mã code trực tiếp từ thuộc tính data-code của hidden input hoặc option được chọn
+            const selectedOption = productSelect.options ? productSelect.options[productSelect.selectedIndex] : null;
+            const code = (selectedOption && selectedOption.dataset.code) || productSelect.dataset.code || productSelect.getAttribute("data-code");
+            if (code) {
+                prefix = code.trim().toUpperCase();
             }
             const productId = productSelect.value; // Lấy ra ID sản phẩm hiện tại (ví dụ: "12")
             console.log("[JS-SKU] updateAllSkuCodes - Product ID:", productId);
@@ -451,10 +453,11 @@ document.addEventListener("DOMContentLoaded", function () {
         let prefix = "PROD";
         let skuIndex = 1;
 
-        if (productSelect && productSelect.selectedIndex >= 0) {
-            const opt = productSelect.options[productSelect.selectedIndex];
-            if (opt && opt.dataset.code) {
-                prefix = opt.dataset.code.trim().toUpperCase();
+        if (productSelect) {
+            // Lấy mã code trực tiếp từ thuộc tính data-code của hidden input
+            const code = productSelect.dataset.code || productSelect.getAttribute("data-code");
+            if (code) {
+                prefix = code.trim().toUpperCase();
             }
             const productId = productSelect.value;
             console.log("[JS-SKU] triggerGeneration - Product ID:", productId);
@@ -665,8 +668,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     selectedText = input.value;
                     opt.classList.add("is-selected");
                 } else {
-                    input.value = hidden.value;
-                    selectedText = hidden.value;
+                    // Chỉ ghi đè giá trị nếu ô input hiển thị đang trống
+                    if (!input.value) {
+                        input.value = hidden.value;
+                        selectedText = hidden.value;
+                    } else {
+                        selectedText = input.value;
+                    }
                 }
             }
 
@@ -764,7 +772,73 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 8000);
     });
 
+    // Đăng ký callback toàn cục cho quick-add-size.js gọi khi lưu size mới thành công
+    window.quickAddSizeCallback = function (newSize) {
+        // Cập nhật danh sách rawSizes để tìm đúng ID khi sinh SKU
+        if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
+            if (!rawSizes.some(s => s.id === newSize.id)) {
+                rawSizes.push(newSize);
+            }
+        }
+
+        const letterContainer = document.getElementById("letter-sizes-container");
+        const numberContainer = document.getElementById("number-sizes-container");
+        if (letterContainer && numberContainer) {
+            const container = (newSize.type === "LETTER") ? letterContainer : numberContainer;
+            const uniqueId = `sz-custom-${newSize.id}`;
+            createSizeBadge(newSize.name, uniqueId, container, true);
+        }
+
+        if (!selectedSizes.includes(newSize.name)) {
+            selectedSizes.push(newSize.name);
+        }
+        triggerGeneration();
+    };
+    // Đăng ký callback toàn cục cho quick-add-color.js
+    window.quickAddColorCallback = function (newColor) {
+        if (typeof rawColors !== 'undefined' && Array.isArray(rawColors)) {
+            if (!rawColors.some(c => c.id === newColor.id)) {
+                rawColors.push(newColor);
+                dbColors.push(newColor.name); // Cập nhật danh sách autocomplete
+            }
+        }
+        selectColor(newColor.name); // Tự động chọn màu mới
+    };
+    // Đăng ký callback toàn cục cho quick-add-zone
+    window.quickAddZoneCallback = function (newZone) {
+        // Cập nhật danh sách rawZones để khi sinh SKU mới hoặc click chọn kệ kho, kệ kho mới vẫn hiển thị gợi ý
+        if (typeof rawZones !== 'undefined' && Array.isArray(rawZones)) {
+            if (!rawZones.some(z => z.name === newZone.name)) {
+                rawZones.push(newZone);
+            }
+        }
+
+        const defaultZoneInput = document.getElementById("defaultZone");
+        if (!defaultZoneInput) return;
+        const wrapper = defaultZoneInput.closest(".searchable-select-wrapper");
+        if (!wrapper) return;
+
+        const dropdown = wrapper.querySelector(".searchable-select-dropdown");
+
+        // Tạo option mới trong dropdown (không tự động chọn mặc định theo yêu cầu)
+        const opt = document.createElement("div");
+        opt.className = "searchable-select-option";
+        opt.setAttribute("data-value", newZone.name);
+        opt.textContent = newZone.name;
+
+        // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
+        const noResultsMsg = dropdown.querySelector(".no-results-msg");
+        if (noResultsMsg) {
+            dropdown.insertBefore(opt, noResultsMsg);
+            noResultsMsg.remove();
+        } else {
+            dropdown.appendChild(opt);
+        }
+    };
+
+
 });
+
 
 function closeToast(toastId) {
     const toast = document.getElementById(toastId);

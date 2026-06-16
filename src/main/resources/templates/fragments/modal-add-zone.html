@@ -1,0 +1,25 @@
+<!-- src/main/resources/templates/fragments/modal-add-Category.html -->
+<div th:fragment="modal-add-zone" class="modal fade" id="addZoneModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Kệ kho mới nhanh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Nhập danh mục -->
+                <div class="mb-3">
+                    <label for="modalZoneName" class="form-label fw-semibold">Khu vực kệ kho</label>
+                    <input type="text" id="modalZoneName" class="form-control">
+                    <label for="modalZoneDiscription" class="form-label fw-semibold">Mô tả</label>
+                    <input type="text" id="modalZoneDiscription" class="form-control">
+                    <div id="modalZoneError" class="text-danger small mt-1" style="display: none;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="ajaxSubmitZone()">Lưu kệ kho</button>
+            </div>
+        </div>
+    </div>
+</div>
