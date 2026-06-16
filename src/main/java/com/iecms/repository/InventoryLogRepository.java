@@ -28,7 +28,7 @@ public interface InventoryLogRepository extends JpaRepository<InventoryLog, Inte
 
     @Query(value = "SELECT MONTH(created_at) AS month, YEAR(created_at) AS year, change_type AS changeType, SUM(ABS(stock_after - stock_before)) AS totalQuantity " +
             "FROM inventory_logs " +
-            "WHERE created_at >= :startDate " +
+            "WHERE created_at >= :startDate AND adjust_src IN ('PO', 'SO')" +
             "GROUP BY YEAR(created_at), MONTH(created_at), change_type " +
             "ORDER BY YEAR(created_at) ASC, MONTH(created_at) ASC", nativeQuery = true)
     List<Object[]> getMonthlyImportExportData(@Param("startDate") java.time.LocalDateTime startDate);

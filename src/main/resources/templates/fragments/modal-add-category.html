@@ -1,0 +1,23 @@
+<!-- src/main/resources/templates/fragments/modal-add-Category.html -->
+<div th:fragment="modal-add-category" class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Danh mục mới nhanh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Nhập danh mục -->
+                <div class="mb-3">
+                    <label for="modalCategoryName" class="form-label fw-semibold">Tên danh mục</label>
+                    <input type="text" id="modalCategoryName" class="form-control" placeholder="Ví dụ: Áo polo, Quần âu...">
+                    <div id="modalCategoryError" class="text-danger small mt-1" style="display: none;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="ajaxSubmitCategory()">Lưu Danh mục</button>
+            </div>
+        </div>
+    </div>
+</div>
