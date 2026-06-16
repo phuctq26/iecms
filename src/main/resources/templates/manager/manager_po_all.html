@@ -88,7 +88,7 @@
                                     <th>Ngày tạo đơn</th>
                                     <th class="text-center" style="width: 120px;">Trạng thái</th>
                                     <th class="text-center" style="width: 180px;"></th>
-                                    <th style="width: 250px; padding-right: 20px;">Kết quả / Ghi chú</th>
+                                    <th style="width: 250px; max-width: 250px; padding-right: 20px;">Kết quả / Ghi chú</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -143,8 +143,11 @@
                                         <div th:if="${po.status.name() == 'COMPLETED'}" class="text-success">
                                             <i class="fa-solid fa-circle-check me-1"></i> Đã nhận hàng thành công
                                         </div>
-                                        <div th:if="${po.status.name() == 'REJECTED'}" class="text-danger">
-                                            <i class="fa-solid fa-circle-xmark me-1"></i> Lý do: <span th:text="${po.rejectReason}">...</span>
+                                        <div th:if="${po.status.name() == 'REJECTED'}" class="text-danger d-flex align-items-center">
+                                            <i class="fa-solid fa-circle-xmark me-1 flex-shrink-0"></i>
+                                            <div class="text-truncate" style="max-width: 200px;" th:title="${po.rejectReason}">
+                                                Lý do: <span th:text="${po.rejectReason}">...</span>
+                                            </div>
                                         </div>
 
                                         <div class="d-none po-metadata" th:data-code="${po.code}"></div>
