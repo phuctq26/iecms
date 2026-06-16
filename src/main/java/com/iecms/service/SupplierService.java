@@ -15,4 +15,8 @@ public class SupplierService {
     public List<Supplier> getAllSuppliers() {
         return supplierRepo.findAllByIsActiveTrue();
     }
+
+    public Supplier getSupplierById(int id) {
+        return supplierRepo.findById(id).orElseThrow();
+    }
 }

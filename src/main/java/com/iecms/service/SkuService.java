@@ -196,4 +196,8 @@ public class SkuService {
     public List<Sku> getSkusBySupplierId(int supplierId) {
         return skuRepository.findAllActiveSkuBySupplierId(supplierId);
     }
+
+    public Sku getSkuById(int skuId) {
+        return skuRepository.findById(skuId).orElseThrow();
+    }
 }
