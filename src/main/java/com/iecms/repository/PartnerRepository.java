@@ -19,4 +19,12 @@ public interface PartnerRepository extends JpaRepository<Partner, Integer> {
     List<Partner> searchPartners(@Param("query") String query,
                                  @Param("type") Partner.PartnerType type,
                                  @Param("isActive") Boolean isActive);
+
+    // Dùng cho form Thêm mới (Kiểm tra xem sđt/địa chỉ đã có ai dùng chưa)
+    boolean existsByPhone(String phone);
+    boolean existsByAddress(String address);
+
+    // Dùng cho form Chỉnh sửa (Kiểm tra xem sđt/địa chỉ đã có ai dùng chưa)
+    boolean existsByPhoneAndIdNot(String phone, int id);
+    boolean existsByAddressAndIdNot(String address, int id);
 }

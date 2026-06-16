@@ -78,4 +78,65 @@ public class PartnerController {
         // Trả về trang Chi tiết
         return "manager/manager_partner_detail";
     }
+
+    // 1. Hàm hiển thị Form khi bấm nút "Thêm Đối tác"
+    @GetMapping("/create")
+    public String showCreateForm(Model model) {
+        Partner partner = new Partner();
+        partner.setActive(true); // Mặc định đối tác mới tạo sẽ ở trạng thái Bật
+
+        model.addAttribute("partner", partner);
+        model.addAttribute("activePage", "manager-partners");
+        return "manager/manager_partner_form";
+    }
+
+    // 2. Hàm hiển thị Form chứa sẵn dữ liệu khi bấm nút "Chỉnh sửa"
+    @GetMapping("/edit/{id}")
+    public String showEditForm(@PathVariable("id") int id, Model model) {
+        Partner partner = partnerRepository.findById(id).orElse(null);
+        if (partner == null) {
+            return "redirect:/manager/partners";
+        }
+
+        model.addAttribute("partner", partner);
+        model.addAttribute("activePage", "manager-partners");
+        return "manager/manager_partner_form";
+    }
+
+    @PostMapping("/save")
+    public String savePartner(@ModelAttribute("partner") Partner partner, Model model) {
+
+        // 1. Kiểm tra xem có bị trùng Số Điện Thoại hay không?
+        boolean isPhoneDuplicate = (partner.getId() == 0)
+                ? partnerRepository.existsByPhone(partner.getPhone())
+                : partnerRepository.existsByPhoneAndIdNot(partner.getPhone(), partner.getId());
+
+        // 2. Kiểm tra xem có bị trùng Địa Chỉ hay không?
+        boolean isAddressDuplicate = (partner.getId() == 0)
+                ? partnerRepository.existsByAddress(partner.getAddress())
+                : partnerRepository.existsByAddressAndIdNot(partner.getAddress(), partner.getId());
+
+        // 3. Nếu bị trùng bất cứ cái nào, lập tức chặn lại và bêu tên lỗi trả về giao diện
+        if (isPhoneDuplicate || isAddressDuplicate) {
+            if (isPhoneDuplicate) {
+                model.addAttribute("errorPhone", "Số điện thoại này đã được sử dụng cho một đối tác khác!");
+            }
+            if (isAddressDuplicate) {
+                model.addAttribute("errorAddress", "Địa chỉ giao hàng này đã bị trùng với công ty khác!");
+            }
+
+            // Đá ngược lại về trang Form và giữ nguyên các chữ người dùng vừa gõ để họ sửa
+            model.addAttribute("partner", partner);
+            model.addAttribute("activePage", "manager-partners");
+            return "manager/manager_partner_form";
+        }
+
+        // 4. Nếu vượt qua bài kiểm tra trùng lặp thì tiến hành sinh mã và Lưu bình thường
+        if (partner.getId() == 0 && (partner.getCode() == null || partner.getCode().isEmpty())) {
+            partner.setCode("PAR-" + (System.currentTimeMillis() % 500));
+        }
+
+        partnerRepository.save(partner);
+        return "redirect:/manager/partners";
+    }
 }
