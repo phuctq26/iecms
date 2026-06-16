@@ -95,4 +95,18 @@ public class POService {
                 .items(itemDTOs)
                 .build();
     }
+
+    @Transactional
+    public void savePO(PurchaseOrder po, List<PurchaseOrderItem> items) {
+        PurchaseOrder savedPo = poRepo.save(po);
+
+        for (PurchaseOrderItem item : items) {
+            item.setPurchaseOrder(savedPo);
+
+            item.setAcceptedQty(0);
+            item.setDefectiveQty(0);
+
+            poItemRepo.save(item);
+        }
+    }
 }

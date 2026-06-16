@@ -214,4 +214,8 @@ public class UserService {
 
         return userRepo.findAllActiveUserByRole(staffRole);
     }
+
+    public User getUserByEmail(String email) {
+        return userRepo.findByEmail(email).orElseThrow();
+    }
 }
