@@ -61,7 +61,8 @@
                                         </div>
                                         <div class="col-12 col-md-4">
                                             <label for="createdBy" class="form-label small fw-semibold text-secondary">Người tạo đơn</label>
-                                            <input type="text" class="form-control" id="createdBy" name="createdBy" value="coordinator" readonly style="background-color: #E2E8F0;">
+                                            <input type="text" class="form-control" id="createdBy" name="createdBy"
+                                                   th:value="${currentUserEmail}" readonly style="background-color: #E2E8F0;">
                                         </div>
                                     </div>
 
@@ -103,7 +104,7 @@
                                     <div class="card p-3 mb-4 bg-light border-0 pe-none opacity-50" id="skuInputSection" style="border-radius: 10px; transition: all 0.3s ease;">
                                         <h6 class="fw-bold text-dark mb-3">
                                             <i class="fa-solid fa-cart-plus text-primary me-2"></i> 3. Nhập mặt hàng đưa vào đơn
-                                            <small class="text-danger fw-normal ms-2" id="supplierAlertText">(Vui lòng chọn nhà cung cấp trước)</small>
+                                            <small class="text-danger fw-normal ms-2" id="supplierAlertText">(Vui lòng chọn nhà cung cấp)</small>
                                         </h6>
 
                                         <div class="mb-3">
@@ -167,7 +168,7 @@
                                                 <tr id="emptyTablePlaceholder">
                                                     <td colspan="7" class="text-center py-5 text-muted">
                                                         <i class="fa-solid fa-boxes-stacked d-block mb-2 fs-3 text-secondary" style="opacity: 0.5;"></i>
-                                                        Chưa có mặt hàng nào được chọn. Vui lòng nhập thông tin ở mục số 3.
+                                                        Chưa có mặt hàng nào được chọn.
                                                     </td>
                                                 </tr>
                                                 </tbody>
@@ -179,7 +180,6 @@
                                     </div>
 
                                     <div class="d-flex gap-3 justify-content-end mt-5 pt-3 border-top">
-                                        <button type="button" class="btn btn-light px-4 border" id="btnResetForm">Hủy bỏ</button>
                                         <button type="submit" class="btn btn-primary px-5" style="background-color: #0066B3; border: none;" id="btnSubmitPo">
                                             <i class="fa-solid fa-paper-plane me-2"></i> Gửi Đơn
                                         </button>
