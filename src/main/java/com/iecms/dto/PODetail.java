@@ -30,5 +30,8 @@ public class PODetail {
         private int acceptedQty;
         private int defectiveQty;
         private String note;
+        private String colorName;
+        private String sizeName;
+        private String storageZoneName;
     }
 }
