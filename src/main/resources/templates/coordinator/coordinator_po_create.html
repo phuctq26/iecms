@@ -44,7 +44,7 @@
                             </div>
 
                             <div class="card-body p-4">
-                                <form method="POST" id="createPoForm" class="needs-validation" th:action="@{/coordinator/po/create}">
+                                <form method="POST" id="createPoForm" class="needs-validation" th:action="@{/coordinator/purchase-orders/create/submit}">
 
                                     <div class="row g-3 mb-4 bg-light p-3 border-0" style="border-radius: 10px;">
                                         <h6 class="fw-bold text-dark mb-1">
@@ -113,6 +113,7 @@
                                                     <span class="selected-text text-muted">-- Chọn biến thể SKU cần nhập --</span>
                                                     <i class="fa-solid fa-chevron-down text-secondary"></i>
                                                 </div>
+                                                <div id="skuSelectFeedback" class="text-danger small mt-1 d-none">Vui lòng chọn một mặt hàng (SKU Biến thể) từ danh sách.</div>
                                                 <input type="hidden" id="skuSelectHidden">
 
                                                 <div class="custom-select-dropdown" id="skuSelectDropdown">
@@ -134,10 +135,11 @@
                                                     <input type="number" class="form-control" id="quantityInput" min="1" placeholder="Số lượng..." disabled>
                                                     <span class="input-group-text bg-white text-muted small">Cái</span>
                                                 </div>
+                                                <div id="quantityFeedback" class="text-danger small mt-1 d-none">Số lượng phải lớn hơn 0.</div>
                                             </div>
                                             <div class="col-12 col-md-5">
                                                 <label for="itemNoteInput" class="form-label small fw-semibold text-secondary">Ghi chú mặt hàng</label>
-                                                <input type="text" class="form-control" id="itemNoteInput" placeholder="Ví dụ: Hàng dễ vỡ, đóng gói kỹ..." disabled>
+                                                <textarea class="form-control" id="itemNoteInput" rows="1" placeholder="Ví dụ: Hàng dễ vỡ, đóng gói kỹ..." disabled style="resize: none; min-height: 41px; padding-top: 9px;"></textarea>
                                             </div>
                                             <div class="col-12 col-md-3 d-flex align-items-end">
                                                 <button type="button" class="btn btn-outline-primary w-100 fw-bold" id="btnAddItem" style="height: 41px;" disabled>
@@ -149,36 +151,30 @@
 
                                     <div class="mb-4">
                                         <label class="form-label fw-bold text-dark">4. Danh sách mặt hàng đặt mua (Tổng hợp) <span class="text-danger">*</span></label>
-                                        <div class="table-responsive border rounded-3 bg-white">
+                                        <div class="table-responsive border rounded-3 bg-white table-responsive-scroll">
                                             <table class="table table-hover align-middle mb-0" id="poItemsTable">
                                                 <thead class="table-light">
                                                 <tr>
                                                     <th class="ps-3" style="width: 15%;">Mã SKU</th>
                                                     <th style="width: 25%;">Tên Sản phẩm</th>
                                                     <th class="text-center" style="width: 15%;">Màu / Cỡ</th>
-                                                    <th class="text-end" style="width: 12%;">Giá nhập</th>
                                                     <th class="text-center" style="width: 10%;">Số lượng</th>
-                                                    <th style="width: 15%;">Ghi chú</th>
+                                                    <th class="item-note-cell" style="width: 15%;">Ghi chú</th>
                                                     <th class="text-center" style="width: 8%;">Xóa</th>
                                                 </tr>
                                                 </thead>
                                                 <tbody id="poItemsBody">
                                                 <tr id="emptyTablePlaceholder">
-                                                    <td colspan="8" class="text-center py-5 text-muted">
+                                                    <td colspan="7" class="text-center py-5 text-muted">
                                                         <i class="fa-solid fa-boxes-stacked d-block mb-2 fs-3 text-secondary" style="opacity: 0.5;"></i>
                                                         Chưa có mặt hàng nào được chọn. Vui lòng nhập thông tin ở mục số 3.
                                                     </td>
                                                 </tr>
                                                 </tbody>
-                                                <tfoot class="table-light fw-bold border-top">
-                                                <tr>
-                                                    <td colspan="4" class="text-end ps-3">Tổng số lượng dòng mặt hàng:</td>
-                                                    <td id="totalItemsCount" class="text-center text-primary">0</td>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                </tfoot>
                                             </table>
+                                        </div>
+                                        <div id="tableValidationFeedback" class="text-danger small mt-2 fw-semibold d-none" style="display: none;">
+                                            <i class="fa-solid fa-circle-exclamation me-1"></i> Đơn hàng PO yêu cầu phải có ít nhất một mặt hàng để tiến hành gửi duyệt!
                                         </div>
                                     </div>
 

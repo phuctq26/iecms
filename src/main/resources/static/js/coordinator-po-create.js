@@ -1,5 +1,4 @@
 ﻿document.addEventListener("DOMContentLoaded", async function () {
-    // ── 1. ĐỊNH VỊ CÁC THÀNH PHẦN GIAO DIỆN CHUNG ──
     const supplierContainer = document.getElementById("supplierDropdownContainer");
     const supplierTrigger = document.getElementById("supplierSelectTrigger");
     const supplierDropdown = document.getElementById("supplierSelectDropdown");
@@ -11,7 +10,7 @@
     const skuTrigger = document.getElementById("skuSelectTrigger");
     const skuDropdown = document.getElementById("skuSelectDropdown");
     const skuOptionsUl = document.getElementById("skuSelectOptions");
-    const skuHiddenInput = document.getElementById("skuSelectHidden"); // Khớp ID đã sửa ở HTML
+    const skuHiddenInput = document.getElementById("skuSelectHidden");
     const skuSearchInput = document.getElementById("skuSearchInput");
     const skuInputSection = document.getElementById("skuInputSection");
 
@@ -20,7 +19,16 @@
     const itemNoteInput = document.getElementById("itemNoteInput");
     const btnAddItem = document.getElementById("btnAddItem");
 
-    // ── 2. LOGIC ĐIỀU KHIỂN ĐƠN PO (MÃ BĂM SHA-256) ──
+    const poItemsBody = document.getElementById("poItemsBody");
+    const emptyTablePlaceholder = document.getElementById("emptyTablePlaceholder");
+    const createPoForm = document.getElementById("createPoForm");
+
+    const skuSelectFeedback = document.getElementById("skuSelectFeedback");
+    const quantityFeedback = document.getElementById("quantityFeedback");
+    const tableValidationFeedback = document.getElementById("tableValidationFeedback");
+
+    let currentSelectedSku = null;
+
     async function generate20CharHash(text) {
         const msgBuffer = new TextEncoder().encode(text);
         const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
@@ -46,11 +54,8 @@
         const finalPoCode = await generate20CharHash(rawData);
         poCodeInput.value = finalPoCode;
     }
-    // Thực thi sinh mã tự động ngay khi load trang
     await applyGeneratedPoCode();
 
-
-    // ── 3. LOGIC SỰ KIỆN CHO DROPDOWN NHÀ CUNG CẤP (SUPPLIER) ──
     triggerToggleDropdown(supplierTrigger, supplierContainer, supplierSearchInput, skuDropdownContainer);
 
     supplierOptions.forEach(option => {
@@ -59,21 +64,18 @@
             const supplierId = this.getAttribute("data-value");
             const supplierName = this.querySelector(".fw-semibold").textContent;
 
-            // Cập nhật giao diện Supplier được chọn
             supplierHiddenInput.value = supplierId;
             supplierTrigger.querySelector(".selected-text").textContent = supplierName;
             supplierTrigger.querySelector(".selected-text").classList.remove("text-muted");
             supplierContainer.classList.remove("show");
 
-            // Reset dropdown SKU về trạng thái ban đầu để tránh người dùng chọn nhầm hàng cũ
+            clearTableItems();
             resetSkuDropdownSelection();
 
-            // Gọi AJAX về server lấy dữ liệu biến thể SKU mới
             fetchSkusBySupplier(supplierId);
         });
     });
 
-    // Bộ lọc tìm kiếm nhanh nhà cung cấp
     if (supplierSearchInput) {
         supplierSearchInput.addEventListener("input", function () {
             const filterValue = this.value.trim().toLowerCase();
@@ -84,25 +86,20 @@
         });
     }
 
-
-    // ── 4. LOGIC SỰ KIỆN CHO DROPDOWN MẶT HÀNG BIẾN THỂ (SKU) ──
     skuTrigger.addEventListener("click", function (e) {
-        // Nếu section đang bị khóa (chưa chọn supplier) thì chặn không cho mở
         if (skuInputSection.classList.contains("pe-none")) return;
 
         e.stopPropagation();
         skuDropdownContainer.classList.toggle("show");
-        supplierContainer.classList.remove("show"); // Đóng Supplier dropdown lại
+        supplierContainer.classList.remove("show");
 
         if (skuDropdownContainer.classList.contains("show") && skuSearchInput) {
             skuSearchInput.value = "";
-            // Reset hiển thị toàn bộ option khi mở ra
             skuOptionsUl.querySelectorAll(".custom-select-option").forEach(li => li.style.display = "block");
             setTimeout(() => skuSearchInput.focus(), 50);
         }
     });
 
-    // Bộ lọc tìm kiếm nhanh SKU động thời gian thực
     if (skuSearchInput) {
         skuSearchInput.addEventListener("input", function () {
             const filterValue = this.value.trim().toLowerCase();
@@ -115,8 +112,6 @@
         });
     }
 
-
-    // ── 5. HÀM FETCH AJAX SKU TỪ SERVER VÀ XỬ LÝ LẮNG NGHE ĐỘNG ──
     function fetchSkusBySupplier(supplierId) {
         skuTrigger.querySelector(".selected-text").textContent = "Đang tải sản phẩm từ nhà cung cấp...";
 
@@ -134,12 +129,10 @@
                     return;
                 }
 
-                // Duyệt danh sách JSON từ API phẳng để tạo DOM động
                 skuList.forEach(sku => {
                     const li = document.createElement("li");
                     li.className = "custom-select-option";
 
-                    // Thiết lập các thuộc tính dữ liệu
                     li.setAttribute("data-value", sku.id);
                     li.setAttribute("data-code", sku.code);
                     li.setAttribute("data-name", sku.productName);
@@ -161,7 +154,6 @@
                             </div>
                         </div>`;
 
-                    // Gắn sự kiện click CHỌN SKU ĐỘNG trực tiếp khi phần tử được sinh ra
                     li.addEventListener("click", function (e) {
                         e.stopPropagation();
 
@@ -169,13 +161,24 @@
                         skuTrigger.querySelector(".selected-text").textContent = `${sku.productName} (${sku.code})`;
                         skuTrigger.querySelector(".selected-text").classList.remove("text-muted");
 
+                        if (skuSelectFeedback) skuSelectFeedback.classList.add("d-none");
+
+                        currentSelectedSku = {
+                            id: this.getAttribute("data-value"),
+                            code: this.getAttribute("data-code"),
+                            name: this.getAttribute("data-name"),
+                            variant: this.getAttribute("data-variant"),
+                            price: parseFloat(this.getAttribute("data-price"))
+                        };
+
+                        quantityInput.value = "1";
+                        if (quantityFeedback) quantityFeedback.classList.add("d-none");
                         skuDropdownContainer.classList.remove("show");
                     });
 
                     skuOptionsUl.appendChild(li);
                 });
 
-                // Kích hoạt mở khóa section nhập số lượng
                 unlockSkuSection();
             })
             .catch(error => {
@@ -184,8 +187,102 @@
             });
     }
 
+    if (quantityInput) {
+        quantityInput.addEventListener("input", function() {
+            const val = parseInt(this.value);
+            if (!isNaN(val) && val > 0 && quantityFeedback) {
+                quantityFeedback.classList.add("d-none");
+            }
+        });
+    }
 
-    // ── 6. CÁC HÀM TIỆN ÍCH HỖ TRỢ ĐỔI TRẠNG THÁI GIAO DIỆN ──
+    btnAddItem.addEventListener("click", function () {
+        let hasError = false;
+
+        if (!currentSelectedSku || !skuHiddenInput.value) {
+            if (skuSelectFeedback) skuSelectFeedback.classList.remove("d-none");
+            hasError = true;
+        } else {
+            if (skuSelectFeedback) skuSelectFeedback.classList.add("d-none");
+        }
+
+        const qty = parseInt(quantityInput.value);
+        if (isNaN(qty) || qty <= 0) {
+            if (quantityFeedback) quantityFeedback.classList.remove("d-none");
+            quantityInput.focus();
+            hasError = true;
+        } else {
+            if (quantityFeedback) quantityFeedback.classList.add("d-none");
+        }
+
+        if (hasError) return;
+
+        const note = itemNoteInput.value.trim();
+
+        if (emptyTablePlaceholder) {
+            emptyTablePlaceholder.style.setProperty("display", "none", "important");
+        }
+        if (tableValidationFeedback) {
+            tableValidationFeedback.style.setProperty("display", "none", "important");
+            tableValidationFeedback.classList.add("d-none");
+        }
+
+        const existingRow = document.querySelector(`#poItemsBody tr[data-sku-id="${currentSelectedSku.id}"]`);
+        if (existingRow) {
+            const qtyCell = existingRow.querySelector(".item-qty");
+            const noteCell = existingRow.querySelector(".item-note");
+
+            const oldQty = parseInt(qtyCell.textContent);
+            qtyCell.textContent = oldQty + qty;
+
+            if (note !== "") {
+                const currentNoteText = noteCell.textContent.trim();
+                const updatedNote = (currentNoteText === "" || currentNoteText === "-")
+                    ? note
+                    : `${currentNoteText}; ${note}`;
+
+                noteCell.textContent = updatedNote;
+                noteCell.setAttribute("title", updatedNote);
+            }
+        } else {
+            const tr = document.createElement("tr");
+            tr.setAttribute("data-sku-id", currentSelectedSku.id);
+
+            const displayNote = note || '-';
+
+            tr.innerHTML = `
+                <td class="ps-3 fw-medium text-primary">${currentSelectedSku.code}</td>
+                <td class="fw-semibold text-dark">${currentSelectedSku.name}</td>
+                <td class="text-center"><span class="badge bg-light text-dark border">${currentSelectedSku.variant}</span></td>
+                <td class="text-center fw-bold item-qty">${qty}</td>
+                <td class="text-muted small item-note item-note-cell" title="${displayNote}">${displayNote}</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-delete-item" title="Xóa mặt hàng">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </td>
+            `;
+
+            tr.querySelector(".btn-delete-item").addEventListener("click", function () {
+                tr.remove();
+            });
+
+            poItemsBody.appendChild(tr);
+        }
+
+        quantityInput.value = "";
+        itemNoteInput.value = "";
+        skuHiddenInput.value = "";
+        skuTrigger.querySelector(".selected-text").textContent = "-- Chọn biến thể SKU cần nhập --";
+        skuTrigger.querySelector(".selected-text").classList.add("text-muted");
+        currentSelectedSku = null;
+    });
+
+    function clearTableItems() {
+        const rows = poItemsBody.querySelectorAll("tr:not(#emptyTablePlaceholder)");
+        rows.forEach(r => r.remove());
+    }
+
     function triggerToggleDropdown(triggerEl, containerEl, searchInputEl, otherContainerEl) {
         triggerEl.addEventListener("click", function (e) {
             e.stopPropagation();
@@ -216,13 +313,57 @@
         skuTrigger.querySelector(".selected-text").textContent = "-- Chọn biến thể SKU cần nhập --";
         skuTrigger.querySelector(".selected-text").classList.add("text-muted");
         skuOptionsUl.innerHTML = "";
+        currentSelectedSku = null;
+
+        if (skuSelectFeedback) skuSelectFeedback.classList.add("d-none");
+        if (quantityFeedback) quantityFeedback.classList.add("d-none");
     }
 
-    // Chặn đóng dropdown khi nhấn trực tiếp vào khoảng trống bên trong bảng nội dung
+    createPoForm.addEventListener("submit", function (e) {
+        const rows = poItemsBody.querySelectorAll("tr:not(#emptyTablePlaceholder)");
+
+        if (rows.length === 0) {
+            e.preventDefault(); // Ngăn chặn submit form
+
+            if (tableValidationFeedback) {
+                tableValidationFeedback.classList.remove("d-none");
+                tableValidationFeedback.style.setProperty("display", "block", "important");
+                tableValidationFeedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+        } else {
+            if (tableValidationFeedback) {
+                tableValidationFeedback.classList.add("d-none");
+                tableValidationFeedback.style.setProperty("display", "none", "important");
+            }
+        }
+
+        const oldHiddenInputs = createPoForm.querySelectorAll(".dynamic-po-item");
+        oldHiddenInputs.forEach(el => el.remove());
+
+        rows.forEach((row, index) => {
+            const skuId = row.getAttribute("data-sku-id");
+            const quantity = row.querySelector(".item-qty").textContent.trim();
+            const note = row.querySelector(".item-note").textContent.trim();
+
+            createHiddenInput(`items[${index}].skuId`, skuId);
+            createHiddenInput(`items[${index}].quantity`, quantity);
+            createHiddenInput(`items[${index}].note`, note === '-' ? '' : note);
+        });
+    });
+
+    function createHiddenInput(name, value) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        input.className = "dynamic-po-item";
+        createPoForm.appendChild(input);
+    }
+
     if (supplierDropdown) supplierDropdown.addEventListener("click", (e) => e.stopPropagation());
     if (skuDropdown) skuDropdown.addEventListener("click", (e) => e.stopPropagation());
 
-    // Click ra ngoài vùng chọn bất kỳ đâu trên màn hình thì tự động thu hồi toàn bộ Dropdown
     document.addEventListener("click", function () {
         supplierContainer.classList.remove("show");
         skuDropdownContainer.classList.remove("show");
