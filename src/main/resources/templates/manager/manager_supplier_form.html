@@ -17,19 +17,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-    
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-
 
     <link th:href="@{/css/style.css}" rel="stylesheet">
 
     
+    <link th:href="@{/css/manager_suppliers.css}" rel="stylesheet">
     <th:block></th:block>
 </head>
 <body>
@@ -63,7 +55,7 @@
 
                             <div class="card slide-up">
                                 <div class="card-header bg-transparent d-flex align-items-center gap-2">
-                                    <i class="fa-solid fa-truck-field text-primary" style="font-size: 1.2rem;"></i>
+                                    <i class="fa-solid fa-truck-field text-primary icon-action-md"></i>
                                     <span th:text="${supplier.id == 0 ? 'Thông tin nhà cung cấp mới' : 'Cập nhật thông tin nhà cung cấp'}">Thông tin</span>
                                 </div>
 
@@ -86,7 +78,10 @@
                                                 <div class="pe-md-3">
                                                     <div class="mb-3">
                                                         <label for="name" class="form-label">Tên nhà cung cấp <span class="text-danger">*</span></label>
-                                                        <input type="text" class="form-control" id="name" th:field="*{name}" placeholder="Nhập tên nhà cung cấp..." required>
+                                                        <input type="text" class="form-control" id="name" th:field="*{name}"
+                                                               pattern="^[\p{L}\s]+$"
+                                                               placeholder="Nhập tên nhà cung cấp..." required>
+                                                        <div class="invalid-feedback">Tên nhà cung cấp chỉ được chứa chữ cái, không được chứa số hoặc ký tự đặc biệt.</div>
                                                     </div>
 
                                                     <div class="mb-3">
@@ -100,18 +95,23 @@
                                                     </div>
 
                                                     <div id="externalContactFields">
-                                                        <h6 class="fw-700 text-secondary border-bottom pb-2 mt-4 mb-3" style="font-size: 0.9rem;">
+                                                        <h6 class="fw-700 text-secondary border-bottom pb-2 mt-4 mb-3 contact-title">
                                                             <i class="fa-solid fa-user-tie me-1"></i> Thông tin liên hệ
                                                         </h6>
                                                         <div class="mb-3">
-                                                            <label for="contactName" class="form-label">Người liên hệ</label>
-                                                            <input type="text" class="form-control" id="contactName" th:field="*{contactName}" placeholder="Nhập tên người đại diện...">
+                                                            <label for="contactName" class="form-label">Người liên hệ <span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" id="contactName" th:field="*{contactName}"
+                                                                   pattern="^[\p{L}\s]+$"
+                                                                   placeholder="Nhập tên người đại diện..." required>
+                                                            <div class="invalid-feedback">Tên người đại diện chỉ được chứa chữ cái, không được chứa số hoặc ký tự đặc biệt.</div>
                                                         </div>
                                                         <div class="row">
                                                             <div class="col-12 col-sm-6 mb-3">
-                                                                <label for="phone" class="form-label">Số điện thoại</label>
-                                                                <input type="text" class="form-control" id="phone" th:field="*{phone}" placeholder="Ví dụ: 0987654321" pattern="^(03|05|07|08|09)[0-9]{8}$">
-                                                                <div class="invalid-feedback">Vui lòng nhập đúng định dạng số điện thoại Việt Nam.</div>
+                                                                <label for="phone" class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                                                                <input type="text" class="form-control" id="phone" th:field="*{phone}"
+                                                                       placeholder="Ví dụ: 0987654321"
+                                                                       pattern="^0[0-9]{9}$" required>
+                                                                <div class="invalid-feedback">Vui lòng nhập đúng định dạng 10 số, bắt đầu bằng số 0.</div>
                                                             </div>
                                                             <div class="col-12 col-sm-6 mb-3">
                                                                 <label for="email" class="form-label">Email</label>
@@ -125,14 +125,13 @@
 
                                             <div class="col-12 col-md-4">
                                                 <div class="ps-md-2">
-                                                    <div class="mb-4">
-                                                        <label for="type" class="form-label">Loại hình cung cấp <span class="text-danger">*</span></label>
-                                                        <select class="form-select" id="type" name="type">
-                                                            <option value="EXTERNAL">Bên ngoài (External)</option>
-                                                            <option value="INTERNAL">Nội bộ (Internal)</option>
-                                                        </select>
-                                                    </div>
-
+<!--                                                    <div class="mb-4">-->
+<!--                                                        <label for="type" class="form-label">Loại hình cung cấp <span class="text-danger">*</span></label>-->
+<!--                                                        <select class="form-select" id="type" name="type">-->
+<!--                                                            <option value="EXTERNAL">Bên ngoài (External)</option>-->
+<!--                                                            <option value="INTERNAL">Nội bộ (Internal)</option>-->
+<!--                                                        </select>-->
+<!--                                                    </div>-->
                                                     <div class="mb-4">
                                                         <label for="status" class="form-label">Trạng thái <span class="text-danger">*</span></label>
                                                         <select class="form-select" id="status" th:field="*{active}">
@@ -165,35 +164,6 @@
             </main>
         </div>
     </div>
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                // Show/hide contact details based on type selection
-                const typeSelect = document.getElementById("type");
-                const contactFields = document.getElementById("externalContactFields");
-                
-                function toggleContactFields() {
-                    if (typeSelect.value === "INTERNAL") {
-                        contactFields.style.display = "none";
-                    } else {
-                        contactFields.style.display = "block";
-                    }
-                }
-                
-                typeSelect.addEventListener("change", toggleContactFields);
-                toggleContactFields(); // run initially
-
-                // Bootstrap form validation
-                const forms = document.querySelectorAll('.needs-validation');
-                Array.from(forms).forEach(form => {
-                    form.addEventListener('submit', event => {
-                        if (!form.checkValidity()) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                        }
-                        form.classList.add('was-validated');
-                    }, false);
-                });
-            });
-        </script>
+        <script th:src="@{/js/manager_suppliers.js}"></script>
 </body>
 </html>

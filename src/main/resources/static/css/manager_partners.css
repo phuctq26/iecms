@@ -1,0 +1,34 @@
+/* --- src/main/resources/static/css/manager_partners.css --- */
+
+/* Bảng Đối tác */
+.table-card-delay { animation-delay: 0.05s; }
+.col-id { width: 80px; }
+.col-code { width: 120px; }
+.col-action { width: 120px; }
+.col-status { width: 140px; }
+
+/* Các Icon thao tác */
+.icon-action-sm {
+    font-size: 0.9rem;
+    padding: 2px;
+}
+.icon-action-md {
+    font-size: 1.2rem;
+}
+
+/* Icon trạng thái trống */
+.icon-empty-state {
+    font-size: 2rem;
+    color: #ccc;
+}
+
+/* Chi tiết & Form Đối tác */
+.card-full-height { height: 100%; }
+.badge-code { font-size: 0.78rem; }
+.label-sm { font-size: 0.75rem; }
+.status-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+}
