@@ -42,11 +42,8 @@ public class StaffPOController {
         try {
             PODetail poDetail = poService.getPurchaseOrderDetail(poCode.trim());
 
-            // Kiểm tra quyền: chỉ cho phép Staff được gán xem chi tiết PO của mình
-            // Bất kỳ staff nào cũng có thể xem chi tiết PO được gán cho họ
-            // (poDetail.receivedBy chứa email của staff)
-            if (!poDetail.getReceivedBy().equals(currentUser.getEmail())
-                    && !poDetail.getReceivedBy().equals("N/A")) {
+            
+            if (!currentUser.getEmail().equals(poDetail.getReceivedBy())) {
                 model.addAttribute("errorMessage", "Bạn không có quyền xem đơn hàng này.");
                 model.addAttribute("activePage", "staff-po-receiving");
                 model.addAttribute("pageTitle", "Lỗi truy cập");
@@ -80,7 +77,8 @@ public class StaffPOController {
         model.addAttribute("activePage", "staff-po-receiving");
         model.addAttribute("pageTitle", "Tiếp nhận đơn hàng (PO)");
 
-        // 1. Load selected PO form if poCode is provided (transitions status APPROVED -> RECEIVING in DB)
+        // 1. Load selected PO form if poCode is provided (transitions status APPROVED
+        // -> RECEIVING in DB)
         if (poCode != null && !poCode.trim().isEmpty()) {
             try {
                 POReceivingDetailDTO selectedPO = poService.openReceivingForm(poCode.trim(), username);
@@ -114,11 +112,13 @@ public class StaffPOController {
         try {
             PODetail result = poService.completePOReceiving(form, username);
             // Redirect về trang chi tiết PO của Staff, kèm flash message thành công
-            redirectAttributes.addFlashAttribute("successMessage", "Xác nhận nhập kho thành công! Vui lòng xếp hàng theo hướng dẫn bên dưới.");
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Xác nhận nhập kho thành công! Vui lòng xếp hàng theo hướng dẫn bên dưới.");
             return "redirect:/staff/purchase-orders/detail?poCode=" + result.getCode();
 
         } catch (ObjectOptimisticLockingFailureException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Tồn kho vừa bị thay đổi bởi giao dịch khác. Vui lòng xác nhận lại.");
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Tồn kho vừa bị thay đổi bởi giao dịch khác. Vui lòng xác nhận lại.");
             return "redirect:/staff/purchase-orders/receiving?poCode=" + form.getPoCode();
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
@@ -128,6 +128,5 @@ public class StaffPOController {
             return "redirect:/staff/purchase-orders/receiving?poCode=" + form.getPoCode();
         }
     }
-
 
 }
