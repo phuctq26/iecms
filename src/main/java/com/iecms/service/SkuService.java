@@ -2,10 +2,7 @@ package com.iecms.service;
 
 import com.iecms.dto.SkuDetailDTO;
 import com.iecms.dto.SkuListDTO;
-import com.iecms.entity.Sku;
-import com.iecms.entity.SkuSupplier;
-import com.iecms.entity.StorageZone;
-import com.iecms.entity.Supplier;
+import com.iecms.entity.*;
 import com.iecms.repository.*;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -193,8 +190,8 @@ public class SkuService {
                 .build();
     }
 
-    public List<Sku> getSkusBySupplierId(int supplierId) {
-        return skuRepository.findAllActiveSkuBySupplierId(supplierId);
+    public List<Sku> getSkusByProductId(int id){
+        return skuRepository.findByProductId(id);
     }
 
     public Sku getSkuById(int skuId) {
