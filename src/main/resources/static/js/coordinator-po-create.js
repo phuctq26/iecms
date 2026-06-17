@@ -121,6 +121,12 @@
             supplierTrigger.querySelector(".selected-text").classList.remove("text-muted");
             supplierContainer.classList.remove("show");
 
+            const supplierSelectFeedback = document.getElementById("supplierSelectFeedback");
+            if (supplierSelectFeedback) {
+                supplierSelectFeedback.style.setProperty("display", "none", "important");
+                supplierSelectFeedback.classList.add("d-none");
+            }
+
             resetProductDropdownSelection();
             resetSkuDropdownSelection();
         });
@@ -278,7 +284,6 @@
             const displayNote = note || '-';
 
             tr.innerHTML = `
-                <td class="ps-3 fw-medium text-primary">${currentSelectedSku.code}</td>
                 <td class="fw-semibold text-dark">${currentSelectedSku.name}</td>
                 <td class="text-center"><span class="badge bg-light text-dark border">${currentSelectedSku.variant}</span></td>
                 <td class="text-center fw-bold item-qty">${qty}</td>
@@ -295,6 +300,8 @@
 
         quantityInput.value = "1";
         itemNoteInput.value = "";
+        resetProductDropdownSelection();
+        resetSkuDropdownSelection();
     });
 
     function triggerToggleDropdown(triggerEl, containerEl, searchInputEl, otherContainersArr) {
@@ -345,16 +352,41 @@
         lockInputFieldsSection();
     }
 
-    // --- 8. SUBMIT FORM (GENERATE INPUTS ĐỘNG) ---
     createPoForm.addEventListener("submit", function (e) {
-        const rows = poItemsBody.querySelectorAll("tr:not(#emptyTablePlaceholder)");
+        let hasSubmitError = false;
 
+        const supplierSelectFeedback = document.getElementById("supplierSelectFeedback");
+        if (!supplierHiddenInput.value) {
+            e.preventDefault(); // Chặn gửi form
+            if (supplierSelectFeedback) {
+                supplierSelectFeedback.style.setProperty("display", "block", "important");
+                supplierSelectFeedback.classList.remove("d-none");
+            }
+            hasSubmitError = true;
+        } else {
+            if (supplierSelectFeedback) {
+                supplierSelectFeedback.style.setProperty("display", "none", "important");
+                supplierSelectFeedback.classList.add("d-none");
+            }
+        }
+
+        const rows = poItemsBody.querySelectorAll("tr:not(#emptyTablePlaceholder)");
         if (rows.length === 0) {
-            e.preventDefault();
+            e.preventDefault(); // Chặn gửi form
             if (tableValidationFeedback) {
                 tableValidationFeedback.classList.remove("d-none");
                 tableValidationFeedback.style.setProperty("display", "block", "important");
+            }
+
+            if (!hasSubmitError && tableValidationFeedback) {
                 tableValidationFeedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            hasSubmitError = true;
+        }
+
+        if (hasSubmitError) {
+            if (!supplierHiddenInput.value) {
+                supplierTrigger.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
             return;
         }
