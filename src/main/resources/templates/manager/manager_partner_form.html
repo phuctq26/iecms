@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>IECMS WMS</title>
+    <meta name="description" content="Hệ thống Quản lý Kho Nội bộ IECMS">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0066B3">
+
+    <th:block></th:block>
+</head>
+<body>
+    
+    <div class="app-wrapper" id="appWrapper">
+
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-panel">
+
+            <!-- Header -->
+            <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+            <main class="content-area fade-in">
+        <div class="page-breadcrumb animate__animated animate__fadeIn">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}">Tổng quan</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/manager/partners}">Danh mục đối tác</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Tạo mới</li>
+                </ol>
+            </nav>
+            <h1 class="page-title">Thêm Đối tác mới</h1>
+        </div>
+                <div class="content-body">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+                
+                <div class="card slide-up">
+                    <div class="card-header bg-transparent d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-handshake text-primary" style="font-size: 1.2rem;"></i>
+                        <span th:text="${partner.id == 0 ? 'Thông tin đối tác mới' : 'Chỉnh sửa thông tin Đối tác: ' + partner.code}">Thông tin đối tác mới</span>
+                    </div>
+                    
+                    <div class="card-body">
+                        <form th:action="@{/manager/partners/save}" th:object="${partner}" method="POST" class="needs-validation">
+
+                            <!--thẻ này để Spring Boot biết là Thêm mới (id=0) hay Cập nhật (id>0) -->
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="row g-4">
+                                <div class="col-12 col-md-8 border-end-md">
+                                    <div class="pe-md-3">
+
+                                        <div class="mb-3">
+                                            <label for="name" class="form-label">Tên đối tác / Kênh bán <span class="text-danger">*</span></label>
+
+                                            <input type="text" class="form-control" id="name" th:field="*{name}"
+                                                   pattern="^[\p{L}\s]+$"
+                                                   placeholder="Nhập tên đối tác hoặc tên kênh bán..."
+                                                   required>
+                                            <!-- Thông báo lỗi văng ra nếu gõ bậy -->
+                                            <div class="invalid-feedback">Tên đối tác chỉ được chứa chữ cái, không được chứa số (1, 2, 3...) hoặc ký tự đặc biệt (@, #, $...).</div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="code" class="form-label">Mã đối tác</label>
+                                            <input type="text" class="form-control text-uppercase" id="code" th:field="*{code}" placeholder="Hệ thống tự sinh nếu bỏ trống">
+                                            <small class="form-text text-muted">Mã duy nhất (ví dụ: PAR-001). Nếu bỏ trống, hệ thống tự động sinh.</small>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="contactName" class="form-label">Người đại diện liên hệ <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="contactName" th:field="*{contactName}"
+                                                   placeholder="Nhập tên người đại diện liên hệ..."
+                                                   pattern="^[\p{L}\s]+$"
+                                                   required>
+                                            <div class="invalid-feedback">Tên người đại diện chỉ được chứa chữ cái, không được chứa số hoặc ký tự đặc biệt.</div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-12 col-sm-6 mb-3">
+                                                <label for="phone" class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                                                <!-- Nếu có lỗi từ Controller gửi sang, ô input tự động đổi màu viền thành đỏ (is-invalid) -->
+                                                <input type="text" class="form-control" th:classappend="${errorPhone != null ? 'is-invalid' : ''}"
+                                                       id="phone" th:field="*{phone}" placeholder="Ví dụ: 0901234567" pattern="^0[0-9]{9}$" required>
+
+                                                <!-- Lỗi do gõ sai định dạng -->
+                                                <div class="invalid-feedback" th:if="${errorPhone == null}">Vui lòng nhập đúng định dạng 10 số, bắt đầu bằng số 0.</div>
+                                                <!-- Lỗi do trùng lặp dữ liệu từ Database -->
+                                                <div class="invalid-feedback fw-bold" th:if="${errorPhone != null}" th:text="${errorPhone}"></div>
+                                            </div>
+                                            <div class="col-12 col-sm-6 mb-3">
+                                                <label for="email" class="form-label">Email liên hệ</label>
+                                                <input type="email" class="form-control" id="email" th:field="*{email}"
+                                                       placeholder="Ví dụ: contact@partner.com">
+                                                <div class="invalid-feedback">Vui lòng nhập đúng định dạng. </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="address" class="form-label">Địa chỉ bàn giao hàng <span class="text-danger">*</span></label>
+                                            <!-- Nếu có lỗi từ Controller gửi sang, ô input tự động đổi màu viền thành đỏ -->
+                                            <input type="text" class="form-control" th:classappend="${errorAddress != null ? 'is-invalid' : ''}"
+                                                   id="address" th:field="*{address}" placeholder="Nhập địa chỉ nhận hàng chính thức..." required>
+
+                                            <div class="invalid-feedback" th:if="${errorAddress == null}">Vui lòng nhập địa chỉ bàn giao hàng.</div>
+                                            <div class="invalid-feedback fw-bold" th:if="${errorAddress != null}" th:text="${errorAddress}"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <div class="ps-md-2">
+
+                                        <div class="mb-4">
+                                            <label for="partnerType" class="form-label">Phân loại đối tác <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="partnerType" th:field="*{type}">
+                                                <option value="COMPANY">Công ty hoặc cửa hàng</option>
+                                                <option value="INDIVIDUAL">Khách lẻ</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="card bg-light border-0 mb-4">
+                                            <div class="card-body p-3">
+                                                <h6 class="fw-600 mb-2" style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.5px;">Trạng thái hoạt động</h6>
+                                                <div class="form-check form-switch pt-1">
+                                                    <input class="form-check-input" type="checkbox" role="switch" id="active" th:field="*{active}">
+                                                    <label class="form-check-label fw-500" for="active" id="statusLabel">Đang hoạt động</label>
+                                                </div>
+                                                <small class="form-text text-muted d-block mt-2">
+                                                    Tắt trạng thái này sẽ chặn mọi đơn xuất kho (SO) mới khởi tạo cho đối tác này.
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="border-top pt-4 mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/manager/partners}" class="btn btn-light">Hủy bỏ</a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Lưu thông tin
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

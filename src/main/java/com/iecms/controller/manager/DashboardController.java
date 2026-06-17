@@ -27,7 +27,6 @@ public class DashboardController {
         model.addAttribute("pageTitle", "Tổng quan Kho & Vận hành");
 
         // ==========================================
-        // 1. DỮ LIỆU CHO 3 THẺ KPI
         // ==========================================
         long activeSkus = skuRepository.countByIsActiveTrue();
         long lowStockSkus = skuRepository.countLowStockSkus();

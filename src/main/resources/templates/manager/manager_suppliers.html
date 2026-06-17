@@ -69,17 +69,7 @@
                                            placeholder="Tên, mã hoặc người liên hệ..." th:value="${searchQuery}">
                                 </div>
                             </div>
-
-                            <div class="col-12 col-sm-6 col-md-3">
-                                <label for="typeFilter" class="form-label">Loại hình</label>
-                                <select class="form-select" id="typeFilter" name="type">
-                                    <option value="">Tất cả loại hình</option>
-                                    <option value="EXTERNAL" th:selected="${typeFilter == 'EXTERNAL'}">Bên ngoài (External)</option>
-                                    <option value="INTERNAL" th:selected="${typeFilter == 'INTERNAL'}">Nội bộ (Internal)</option>
-                                </select>
-                            </div>
-
-                            <div class="col-12 col-sm-6 col-md-2">
+                            <div class="col-12 col-sm-6 col-md-4">
                                 <label for="statusFilter" class="form-label">Trạng thái</label>
                                 <select class="form-select" id="statusFilter" name="status">
                                     <option value="">Tất cả trạng thái</option>
@@ -88,7 +78,7 @@
                                 </select>
                             </div>
 
-                            <div class="col-12 col-md-2 d-grid">
+                            <div class="col-12 col-md-3 d-grid">
                                 <button type="submit" class="btn btn-light text-primary border-primary">
                                     <i class="fa-solid fa-filter me-1"></i> Lọc dữ liệu
                                 </button>
@@ -107,7 +97,6 @@
                                     <th style="width: 60px;">ID</th>
                                     <th style="width: 120px;">Mã NCC</th>
                                     <th style="min-width: 200px;">Nhà cung cấp</th>
-<!--                                    <th style="width: 120px;">Loại hình</th>-->
                                     <th style="min-width: 180px;">Liên hệ</th>
                                     <th style="min-width: 150px;">Ghi chú</th>
                                     <th style="width: 140px;">Trạng thái</th>
@@ -169,6 +158,34 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+
+                    <!-- Khu vực Phân trang Nhà cung cấp-->
+                    <div class="card-footer bg-white border-0 py-3" th:if="${totalPages > 1}">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-end mb-0">
+
+                                <!-- Nút Lùi lại-->
+                                <li class="page-item" th:classappend="${currentPage == 1 ? 'disabled' : ''}">
+                                    <a class="page-link" th:href="@{/manager/suppliers(page=${currentPage - 1}, query=${searchQuery}, type=${typeFilter}, status=${statusFilter})}">
+                                        <i class="fa-solid fa-angle-left"></i>
+                                    </a>
+                                </li>
+
+                                <!-- Các trang số-->
+                                <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
+                                    th:classappend="${currentPage == i ? 'active' : ''}">
+                                    <a class="page-link" th:href="@{/manager/suppliers(page=${i}, query=${searchQuery}, type=${typeFilter}, status=${statusFilter})}" th:text="${i}">1</a>
+                                </li>
+
+                                <!-- Nút Tiến lên-->
+                                <li class="page-item" th:classappend="${currentPage == totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" th:href="@{/manager/suppliers(page=${currentPage + 1}, query=${searchQuery}, type=${typeFilter}, status=${statusFilter})}">
+                                        <i class="fa-solid fa-angle-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
                     </div>
                 </div>
             </div>
