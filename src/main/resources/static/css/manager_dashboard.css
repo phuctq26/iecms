@@ -1,0 +1,35 @@
+/* --- src/main/resources/static/css/manager_dashboard.css --- */
+
+/* 1. Hiệu ứng Animation (Trễ nhịp xuất hiện) */
+.delay-1 { animation-delay: 0.05s; }
+.delay-2 { animation-delay: 0.1s; }
+.delay-3 { animation-delay: 0.2s; }
+.delay-4 { animation-delay: 0.25s; }
+.delay-5 { animation-delay: 0.3s; }
+
+/* 2. Màu sắc các icon KPI (Tổng quan) */
+.kpi-icon-primary { background: var(--primary-light); color: var(--primary); }
+.kpi-icon-danger { background: var(--danger-light); color: var(--danger); }
+.kpi-icon-warning { background: var(--warning-light); color: var(--warning); }
+
+/* 3. Khung chứa Biểu đồ */
+.chart-card { height: 100%; }
+.chart-container {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+/* 4. Các Nút bấm & Nhãn (Badges) */
+.badge-interactive {
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.btn-action-sm {
+    border-radius: 6px;
+    font-size: 0.75rem;
+}
+
+/* 5. Chỉnh màu phụ */
+.text-sec-custom { color: var(--text-secondary); }

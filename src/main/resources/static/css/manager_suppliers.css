@@ -1,0 +1,40 @@
+/* --- src/main/resources/static/css/manager_suppliers.css --- */
+
+/* Bảng Nhà cung cấp */
+.table-card-delay { animation-delay: 0.05s; }
+.col-id { width: 60px; }
+.col-code { width: 120px; }
+.col-name { min-width: 200px; }
+.col-contact { min-width: 180px; }
+.col-note { min-width: 150px; }
+.col-status { width: 140px; }
+.col-action { width: 120px; }
+
+/* Các thành phần văn bản */
+.text-address {
+    font-size: 0.78rem;
+    display: block;
+    margin-top: 2px;
+}
+.text-contact-name {
+    font-size: 0.85rem;
+}
+.text-contact-info {
+    font-size: 0.78rem;
+    line-height: 1.2;
+}
+.text-note-content {
+    max-width: 200px;
+    white-space: normal;
+    font-size: 0.82rem;
+    line-height: 1.3;
+}
+
+/* Các Icon thao tác */
+.icon-action-sm {
+    font-size: 0.9rem;
+    padding: 2px;
+}
+.icon-action-md {
+    font-size: 1.2rem;
+}
