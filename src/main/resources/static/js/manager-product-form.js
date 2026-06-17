@@ -484,7 +484,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         <div class="searchable-select-wrapper" style="min-width: 140px;">
                             <input type="text" class="form-control searchable-select-input sku-zone-text-input"
                                    value="${zoneText}" placeholder="Kệ..." autocomplete="off">
-                            <input type="hidden" class="sku-zone-input" value="${zoneVal}">
+                            <input type="hidden" class="sku-zone-input" value="${zoneVal}" required>
                             <div class="searchable-select-dropdown d-none">
                                 ${zoneOptionsHtml}
                             </div>
@@ -507,6 +507,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 tr.querySelector(".btn-row-delete").addEventListener("click", function () {
                     tr.remove();
+                    syncTableStateToSelection();
                     updateClearAllVisibility();
                     reindexRows();
                     updateAllSkuCodes();
@@ -518,6 +519,45 @@ document.addEventListener("DOMContentLoaded", function () {
 
         initSearchableSelects();
         reindexRows();
+    }
+
+    function syncTableStateToSelection() {
+        const remainingRows = Array.from(variantsTbody.querySelectorAll("tr"));
+        const activeColors = new Set();
+        const activeSizes = new Set();
+
+        remainingRows.forEach(row => {
+            const badge = row.querySelector(".variant-badge");
+            if (badge) {
+                const color = badge.dataset.color;
+                const size = badge.dataset.size;
+                if (color) activeColors.add(color);
+                if (size) activeSizes.add(size);
+            }
+        });
+
+        selectedColors = selectedColors.filter(color => {
+            const isExisting = typeof existingColors !== 'undefined' && existingColors.includes(color);
+            return isExisting || activeColors.has(color);
+        });
+        renderSelectedColors();
+
+        document.querySelectorAll(".size-checkbox").forEach(cb => {
+            if (!cb.disabled && !activeSizes.has(cb.value)) {
+                cb.checked = false;
+            }
+        });
+
+        selectedSizes = selectedSizes.filter(size => {
+            const isExisting = typeof existingSizes !== 'undefined' && existingSizes.includes(size);
+            return isExisting || activeSizes.has(size);
+        });
+
+        customSizes = customSizes.filter(size => {
+            const isExisting = typeof existingSizes !== 'undefined' && existingSizes.includes(size);
+            return isExisting || activeSizes.has(size);
+        });
+        renderCustomSizes();
     }
 
     /** Tạo mã SKU gợi ý từ tên màu + size */
