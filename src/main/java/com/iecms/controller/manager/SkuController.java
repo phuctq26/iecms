@@ -47,11 +47,19 @@ public class SkuController {
             @RequestParam(required = false, defaultValue = "") String stockStatus,
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false, defaultValue = "") String velocity,
-            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "0") String page,
             Model model) {
 
-        // Phân trang mặc định theo mã SKU tăng dần
-        PageRequest pageable = PageRequest.of(page, PAGE_SIZE, Sort.by("code").ascending());
+        int validatedPage = 0;
+        try {
+            validatedPage = Integer.parseInt(page.trim());
+            if (validatedPage < 0) {
+                validatedPage = 0;
+            }
+        } catch (NumberFormatException e) {
+            validatedPage = 0;
+        }
+        PageRequest pageable = PageRequest.of(validatedPage, PAGE_SIZE, Sort.by("code").ascending());
         // Lấy danh sách DTO đã được lọc
         Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query, zone, stockStatus, active, velocity, pageable);
         // Lấy danh sách Zone cung cấp cho bộ lọc chọn vùng
@@ -191,8 +199,8 @@ public class SkuController {
 
     @GetMapping("/{id}/update")
     public String showSkuUpdate(@PathVariable("id") Integer id,
-                                Model model,
-                                RedirectAttributes redirectAttrs) {
+            Model model,
+            RedirectAttributes redirectAttrs) {
         Sku sku = skuRepository.findByIdWithRelations(id).orElse(null);
         if (sku == null) {
             redirectAttrs.addFlashAttribute("errorMessage", "Không tìm thấy SKU!");

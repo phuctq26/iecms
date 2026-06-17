@@ -44,7 +44,7 @@ public class SkuVelocityScheduler {
 
     @Value("${velocity.grace-period-days:30}")
     private int gracePeriodDays;
-    //cron = "0 25 1 * * *"
+    // cron = "0 25 1 * * *"
 
     @Scheduled(cron = "0 25 1 * * *")
     @Transactional
@@ -146,7 +146,7 @@ public class SkuVelocityScheduler {
 
         } catch (Exception e) {
             log.error("[SkuVelocityScheduler] Lỗi nghiêm trọng khi cập nhật velocity_label: {}", e.getMessage(), e);
+            throw e;
         }
     }
 }
-
