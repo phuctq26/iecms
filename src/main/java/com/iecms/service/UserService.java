@@ -9,6 +9,7 @@ import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +36,17 @@ public class UserService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepo.save(user);
         emailService.sendNewPasswordToEmail(email, newPassword);
+        String detail = String.format("Người dùng %s(%s) đã yêu cầu cấp lại mật khẩu mới",
+                user.getFullName(),user.getEmail());
+        SystemLog log = SystemLog.builder()
+                .performedBy(user)
+                .action(SystemAction.builder().name("RESET_PASSWORD").build())
+                .targetUser(email)
+                .detail(detail)
+                .isSuccess(true)
+                .build();
+
+        systemLogService.saveLog(log);
     }
 
     public List<User> findAll() {
@@ -94,6 +106,7 @@ public class UserService {
 
         // 3. Sử dụng List để theo dõi các thay đổi (Tránh nối chuỗi thủ công rối rắm)
         List<String> changes = new ArrayList<>();
+        String oldName = user.getFullName();
 
         if (!Objects.equals(user.getFullName(), newFullName)) {
             changes.add("đổi tên thành: " + newFullName);
@@ -112,8 +125,8 @@ public class UserService {
         }
 
         // 4. Xây dựng nội dung log hoàn chỉnh
-        String detail = String.format("Người dùng %s đã thực hiện hành động: %s.",
-                user.getEmail(), String.join(", ", changes));
+        String detail = String.format("Người dùng %s(%s) đã thực hiện hành động: %s.",
+                user.getEmail(), oldName, String.join(", ", changes));
 
         // 5. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
         // rollback để đảm bảo tính toàn vẹn dữ liệu)
