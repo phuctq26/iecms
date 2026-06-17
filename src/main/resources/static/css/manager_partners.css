@@ -21,3 +21,14 @@
     font-size: 2rem;
     color: #ccc;
 }
+
+/* Chi tiết & Form Đối tác */
+.card-full-height { height: 100%; }
+.badge-code { font-size: 0.78rem; }
+.label-sm { font-size: 0.75rem; }
+.status-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+}

@@ -38,3 +38,14 @@
 .icon-action-md {
     font-size: 1.2rem;
 }
+
+/* Chi tiết & Form Nhà cung cấp */
+.card-full-height { height: 100%; }
+.badge-code { font-size: 0.78rem; }
+.label-sm { font-size: 0.75rem; }
+.contact-title { font-size: 0.9rem; }
+.note-box {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    white-space: pre-line;
+}
