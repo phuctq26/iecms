@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 @RequestMapping("/staff")
-public class Dashboard {
+public class DashboardController {
     @GetMapping("dashboard")
     public String staffPage(Model model) {
         model.addAttribute("activePage", "staff-dashboard");
@@ -16,3 +16,51 @@ public class Dashboard {
     }
 }
 
+                
+                
+                
+                
+                
+                
+                
+                
+            
+        
+
+        
+            
+        
+
+        
+            
+        
+
+        
+            
+        
+
+        
+            
+        
+
+        
+            
+        
+
+        
+            
+        
+            
+        
+
+        
+            
+        
+
+        
+            
+        
+
+        
+            
+        

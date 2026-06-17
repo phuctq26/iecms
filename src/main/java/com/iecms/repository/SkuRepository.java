@@ -56,6 +56,12 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE s.id = :id")
         Optional<Sku> findByIdWithRelations(@Param("id") int id);
 
+        @Query("SELECT s FROM Sku s " +
+               "JOIN FETCH s.product p " +
+               "JOIN FETCH s.size sz " +
+               "JOIN FETCH s.color c")
+        List<Sku> findAllWithRelations();
+
         boolean existsByCode(String code);
 
         @Query("SELECT s FROM Sku s " +

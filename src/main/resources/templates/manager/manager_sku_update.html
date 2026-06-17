@@ -20,12 +20,12 @@
     <div class="app-wrapper" id="appWrapper">
 
         <!-- Sidebar -->
-        <div th:replace="~{fragments/sidebar-manager :: sidebar-manager(activePage='manager-skus-list')}"></div>
+        <nav th:replace="~{fragments/sidebar-manager :: sidebar-manager(activePage='manager-skus-list')}"></nav>
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
         <div class="main-panel">
             <!-- Header -->
-            <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+            <header th:replace="~{fragments/header-manager :: header-manager}"></header>
 
             <!-- Content Area -->
             <main class="content-area fade-in">
@@ -203,8 +203,6 @@
         </div>
     </div>
 
-    <!-- JS bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
