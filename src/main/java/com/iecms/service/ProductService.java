@@ -9,6 +9,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ProductService {
@@ -67,5 +69,9 @@ public class ProductService {
         cleaned = cleaned.replace("\u00A0", " ").trim();
         cleaned = cleaned.replaceAll("\\s+", " ");
         return productRepository.existsByNameIgnoreCaseAndTrimmed(cleaned);
+    }
+
+    public List<Product> getAllActiveProduct() {
+        return productRepository.findAllActiveProducts();
     }
 }
