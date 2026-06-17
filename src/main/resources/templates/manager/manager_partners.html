@@ -7,12 +7,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-
     <title>IECMS WMS</title>
     <meta name="description" content="Hệ thống Quản lý Kho Nội bộ IECMS">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#0066B3">
 
+    <link th:href="@{/css/manager_partners.css}" rel="stylesheet">
     <th:block></th:block>
 </head>
 <body>
@@ -87,21 +87,21 @@
                     </div>
                 </div>
 
-                <div class="card table-card slide-up" style="animation-delay: 0.05s;">
+                <div class="card table-card slide-up table-card-delay">
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover mb-0 align-middle">
                                 <thead>
                                 <tr>
-                                    <th style="width: 80px;">ID</th>
-                                    <th style="width: 120px;">Mã Đối tác</th>
+                                    <th class="col-id">ID</th>
+                                    <th class="col-code">Mã Đối tác</th>
                                     <th>Tên đối tác / Kênh bán</th>
                                     <th>Phân loại</th>
                                     <th>Người đại diện</th>
                                     <th>Điện thoại</th>
                                     <th>Email</th>
-                                    <th style="width: 140px;">Trạng thái</th>
-                                    <th class="text-center" style="width: 120px;">Hành động</th>
+                                    <th class="col-status">Trạng thái</th>
+                                    <th class="text-center col-action">Hành động</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -136,22 +136,19 @@
                                         <div class="d-flex justify-content-center gap-2 align-items-center">
                                             <a th:href="@{/manager/partners/edit/{id}(id=${partner.id})}"
                                                class="btn btn-sm btn-light p-1" title="Chỉnh sửa">
-                                                <i class="fa-solid fa-pen text-secondary"
-                                                   style="font-size: 0.9rem; padding: 2px;"></i>
+                                                <i class="fa-solid fa-pen text-secondary icon-action-sm"></i>
                                             </a>
                                             <!-- Form đổi trạng thái nhanh -->
                                             <form th:action="@{/manager/partners/toggle-status/{id}(id=${partner.id})}"
-                                                  method="POST" style="margin: 0;"
+                                                  method="POST" class="m-0"
                                                   th:data-confirm="${partner.isActive ? 'Ngừng hoạt động đối tác này?' : 'Kích hoạt lại đối tác này?'}"
                                                   onsubmit="return confirm(this.getAttribute('data-confirm'));">
                                                 <button type="submit" class="btn btn-sm btn-light p-1"
                                                         title="Đổi trạng thái">
                                                     <i th:if="${partner.isActive}"
-                                                       class="fa-solid fa-toggle-on text-success"
-                                                       style="font-size: 1.2rem;"></i>
+                                                       class="fa-solid fa-toggle-on text-success icon-action-md"></i>
                                                     <i th:unless="${partner.isActive}"
-                                                       class="fa-solid fa-toggle-off text-muted"
-                                                       style="font-size: 1.2rem;"></i>
+                                                       class="fa-solid fa-toggle-off text-muted icon-action-md"></i>
                                                 </button>
                                             </form>
                                         </div>
@@ -159,8 +156,7 @@
                                 </tr>
                                 <tr th:if="${#lists.isEmpty(partners)}">
                                     <td colspan="9" class="text-center py-4 text-muted">
-                                        <i class="fa-solid fa-folder-open mb-2"
-                                           style="font-size: 2rem; color: #ccc;"></i><br>
+                                        <i class="fa-solid fa-folder-open mb-2 icon-empty-state"></i><br>
                                         Chưa có dữ liệu Đối tác nào.
                                     </td>
                                 </tr>

@@ -5,13 +5,8 @@
     <meta charset="UTF-8">
     <title>Manager Dashboard</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
-
+    <link th:href="@{/css/manager_dashboard.css}" rel="stylesheet">
 
 </head>
 
@@ -45,7 +40,7 @@
 
                     <div class="col-12 col-md-4">
                         <div class="card kpi-card slide-up">
-                            <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">
+                            <div class="kpi-icon kpi-icon-primary">
                                 <i class="bi bi-box-seam-fill"></i>
                             </div>
                             <div class="kpi-value" th:text="${activeSkus}"></div>
@@ -58,8 +53,8 @@
 
 
                     <div class="col-12 col-md-4">
-                        <div class="card kpi-card slide-up" style="animation-delay: 0.05s;">
-                            <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">
+                        <div class="card kpi-card slide-up delay-1">
+                            <div class="kpi-icon kpi-icon-danger">
                                 <i class="bi bi-exclamation-octagon-fill"></i>
                             </div>
                             <div class="kpi-value text-danger" th:text="${lowStockSkus}"></div>
@@ -72,47 +67,44 @@
 
 
                     <div class="col-12 col-md-4">
-                        <div class="card kpi-card slide-up" style="animation-delay: 0.1s;">
-                            <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);">
+                        <div class="card kpi-card slide-up delay-2">
+                            <div class="kpi-icon kpi-icon-warning">
                                 <i class="bi bi-file-earmark-text-fill"></i>
                             </div>
                             <div class="kpi-value" id="mainOrderCount" th:text="${pendingOrders}"></div>
-                            <div class="kpi-label">Đơn hàng chờ duyệt</div>
+                            <div class="kpi-label" id="mainOrderLabel">Đơn Nhập kho (PO) chờ duyệt</div>
 
-                            <div class="kpi-trend" style="color: var(--text-secondary);">
+                            <div class="kpi-trend text-sec-custom">
                                 <!-- Nút hiển thị PO -->
-                                <span class="badge bg-warning bg-opacity-15 text-warning fw-600 px-2 py-1"
-                                      style="font-size: 0.7rem; cursor: pointer; transition: 0.2s;"
+                                <span class="badge bg-warning text-dark fw-600 px-2 py-1 badge-interactive"
                                       onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'"
-                                      th:onclick="|document.getElementById('mainOrderCount').innerText = ${pendingOrders}|">
-                                    <span th:text="${pendingOrders}"></span> PO
+                                      th:onclick="|document.getElementById('mainOrderCount').innerText = ${pendingOrders}; document.getElementById('mainOrderLabel').innerText = 'Đơn Nhập kho (PO) chờ duyệt';|">
+                                      <span th:text="${pendingOrders}"></span> PO
                                 </span>
 
                                 <!-- Nút hiển thị SO -->
-                                <span class="badge bg-info bg-opacity-15 text-info fw-600 px-2 py-1 ms-1"
-                                      style="font-size: 0.7rem; cursor: pointer; transition: 0.2s;"
+                                <span class="badge bg-info text-dark fw-600 px-2 py-1 ms-1 badge-interactive"
                                       onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'"
-                                      th:onclick="|document.getElementById('mainOrderCount').innerText = ${pendingSOs}|">
-                                    <span th:text="${pendingSOs}"></span> SO
+                                      th:onclick="|document.getElementById('mainOrderCount').innerText = ${pendingSOs}; document.getElementById('mainOrderLabel').innerText = 'Đơn Xuất kho (SO) chờ duyệt';|">
+                                      <span th:text="${pendingSOs}"></span> SO
                                 </span>
                             </div>
                         </div>
                     </div>
-                    <!-- Đóng row thứ nhất -->
                 </div>
 
                 <div class="row g-4 mb-4">
                     <!-- Biểu đồ Nhập kho (Bên trái) -->
                     <div class="col-12 col-lg-6">
-                        <div class="card slide-up" style="animation-delay: 0.2s; height: 100%;">
+                        <div class="card slide-up delay-3 chart-card">
                             <div class="card-header d-flex align-items-center justify-content-between">
                                 <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-box-arrow-in-down" style="color: var(--primary);"></i>
+                                    <i class="bi bi-box-arrow-in-down text-primary"></i>
                                     <span>Xu hướng Nhập Kho (6 Tháng)</span>
                                 </div>
                             </div>
                             <div class="card-body">
-                                <div style="position: relative; height: 280px; width: 100%;">
+                                <div class="chart-container">
                                     <canvas id="importChart"></canvas>
                                 </div>
                             </div>
@@ -121,15 +113,15 @@
 
                     <!-- Biểu đồ Xuất kho (Bên phải) -->
                     <div class="col-12 col-lg-6">
-                        <div class="card slide-up" style="animation-delay: 0.25s; height: 100%;">
+                        <div class="card slide-up delay-4 chart-card">
                             <div class="card-header d-flex align-items-center justify-content-between">
                                 <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-box-arrow-up" style="color: var(--info);"></i>
+                                    <i class="bi bi-box-arrow-up text-info"></i>
                                     <span>Xu hướng Xuất Kho (6 Tháng)</span>
                                 </div>
                             </div>
                             <div class="card-body">
-                                <div style="position: relative; height: 280px; width: 100%;">
+                                <div class="chart-container">
                                     <canvas id="exportChart"></canvas>
                                 </div>
                             </div>
@@ -139,10 +131,10 @@
 
                 <div class="row g-4">
                     <div class="col-12">
-                        <div class="card table-card slide-up" style="animation-delay: 0.3s;">
+                        <div class="card table-card slide-up delay-5">
                             <div class="card-header d-flex align-items-center justify-content-between">
                                 <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-graph-down-arrow" style="color: var(--danger);"></i>
+                                    <i class="bi bi-graph-down-arrow text-danger"></i>
                                     <span>Top 5 sản phẩm tồn kho thấp nhất (Cần nhập gấp)</span>
                                 </div>
                                 <a href="#" class="btn btn-light btn-sm text-primary">
@@ -188,15 +180,13 @@
                                             </td>
                                             <td class="text-center">
                                                 <button th:if="${!pendingSkuCodes.contains(sku.code)}"
-                                                        class="btn btn-outline-primary btn-sm py-1 px-2"
-                                                        style="border-radius: 6px; font-size: 0.75rem;"
+                                                        class="btn btn-outline-primary btn-sm py-1 px-2 btn-action-sm"
                                                         th:id="'btn-request-' + ${sku.id}"
                                                         th:onclick="|sendReplenishmentRequest(${sku.id})|">
                                                     <i class="bi bi-send me-1"></i> Yêu cầu nhập
                                                 </button>
                                                 <button th:if="${pendingSkuCodes.contains(sku.code)}"
-                                                        class="btn btn-success btn-sm py-1 px-2"
-                                                        style="border-radius: 6px; font-size: 0.75rem;" disabled>
+                                                        class="btn btn-success btn-sm py-1 px-2 btn-action-sm" disabled>
                                                     <i class="bi bi-check-circle-fill me-1"></i> Đã yêu cầu
                                                 </button>
                                             </td>
@@ -208,139 +198,28 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </main>
     </div>
 </div>
 
-
+<!-- 1. Thư viện ChartJS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<!-- 2. Trạm trung chuyển dữ liệu từ Java sang Javascript -->
 <script th:inline="javascript">
-    document.addEventListener("DOMContentLoaded", function () {
-        // Lấy dữ liệu từ Java (Thymeleaf)
-        const importData = /*[[${chartImportData}]]*/ [];
-        const exportData = /*[[${chartExportData}]]*/ [];
-
-        // Tìm giá trị lớn nhất của cả 2 biểu đồ để đồng bộ trục Y
-        const maxImport = importData.length > 0 ? Math.max(...importData) : 0;
-        const maxExport = exportData.length > 0 ? Math.max(...exportData) : 0;
-        const absoluteMax = Math.max(maxImport, maxExport);
-
-        // Cấu hình chung cho cả 2 biểu đồ
-        const commonOptions = {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    padding: 12,
-                    backgroundColor: '#0F1A2C',
-                    titleFont: { family: "'Inter', sans-serif", size: 12, weight: '600' },
-                    bodyFont: { family: "'Inter', sans-serif", size: 12 },
-                    callbacks: {
-                        label: function (context) {
-                            return new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' đơn vị';
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: {
-                    grid: { display: false },
-                    ticks: { font: { family: "'Inter', sans-serif", size: 11 }, color: '#64748B' }
-                },
-                y: {
-                    suggestedMax: absoluteMax,
-                    border: { dash: [4, 4] },
-                    grid: { color: '#E2E8F0' },
-                    ticks: {
-                        font: { family: "'Inter', sans-serif", size: 11 },
-                        color: '#64748B',
-                        callback: function (value) { return value >= 1000 ? (value / 1000) + 'k' : value; }
-                    }
-                }
-            }
-        };
-
-        // 1. Vẽ Biểu đồ Nhập Kho (importChart)
-        new Chart(document.getElementById('importChart').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: /*[[${chartLabels}]]*/[],
-                datasets: [{
-                    label: 'Nhập kho',
-                    data: importData,
-                    backgroundColor: '#0066B3', // KiotViet Blue
-                    borderRadius: 6,
-                    barPercentage: 0.6,
-                    categoryPercentage: 0.6
-                }]
-            },
-            options: commonOptions
-        });
-
-        // 2. Vẽ Biểu đồ Xuất Kho (exportChart)
-        new Chart(document.getElementById('exportChart').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: /*[[${chartLabels}]]*/[],
-                datasets: [{
-                    label: 'Xuất kho',
-                    data: exportData,
-                    backgroundColor: '#38BDF8', // Info Cyan
-                    borderRadius: 6,
-                    barPercentage: 0.6,
-                    categoryPercentage: 0.6
-                }]
-            },
-            options: commonOptions
-        });
-    });
+    window.dashboardData = {
+        importData: /*[[${chartImportData}]]*/ [],
+        exportData: /*[[${chartExportData}]]*/ [],
+        labelsData: /*[[${chartLabels}]]*/ [],
+        csrfHeader: /*[[${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}]]*/ 'X-CSRF-TOKEN',
+        csrfToken: /*[[${_csrf != null ? _csrf.token : ''}]]*/ ''
+    };
 </script>
-<script th:inline="javascript">
-    function sendReplenishmentRequest(skuId) {
-        const btn = document.getElementById('btn-request-' + skuId);
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang gửi...';
 
-        const csrfHeader = /*[[${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}]]*/ 'X-CSRF-TOKEN';
-        const csrfToken = /*[[${_csrf != null ? _csrf.token : ''}]]*/ '';
+<!-- 3. Liên kết file JS chứa thuật toán vẽ biểu đồ -->
+<script th:src="@{/js/manager_dashboard.js}"></script>
 
-        fetch('/api/manager/notifications/request-replenishment', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                [csrfHeader]: csrfToken
-            },
-            body: JSON.stringify({skuId: skuId})
-        })
-            .then(async response => {
-                // Đọc cục data trả về từ Java trước
-                const data = await response.json().catch(() => null);
-
-                if (!response.ok) {
-                    // Nếu Java báo lỗi (400, 500) -> quăng cái text lỗi của Java ra
-                    throw new Error(data && data.message ? data.message : 'Lỗi Server không xác định (Có thể API chưa chạy)');
-                }
-                return data;
-            })
-            .then(data => {
-                btn.innerHTML = '<i class="bi bi-check2"></i> Đã gửi';
-                btn.classList.remove('btn-outline-primary');
-                btn.classList.add('btn-success', 'text-white');
-                alert(data.message);
-            })
-            .catch(error => {
-                console.error('Lỗi chi tiết:', error);
-                btn.disabled = false;
-                btn.innerHTML = '<i class="bi bi-send me-1"></i> Yêu cầu nhập';
-                // Bật Popup báo ĐÚNG cái nguyên nhân mà thằng Java trả về!
-                alert('LỖI: ' + error.message);
-            });
-    }
-</script>
 </body>
 
 </html>

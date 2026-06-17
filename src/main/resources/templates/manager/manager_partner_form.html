@@ -10,6 +10,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#0066B3">
 
+    <link th:href="@{/css/manager_partners.css}" rel="stylesheet">
     <th:block></th:block>
 </head>
 <body>
@@ -41,7 +42,7 @@
                 
                 <div class="card slide-up">
                     <div class="card-header bg-transparent d-flex align-items-center gap-2">
-                        <i class="fa-solid fa-handshake text-primary" style="font-size: 1.2rem;"></i>
+                        <i class="fa-solid fa-handshake text-primary icon-action-md"></i>
                         <span th:text="${partner.id == 0 ? 'Thông tin đối tác mới' : 'Chỉnh sửa thông tin Đối tác: ' + partner.code}">Thông tin đối tác mới</span>
                     </div>
                     
@@ -126,7 +127,7 @@
 
                                         <div class="card bg-light border-0 mb-4">
                                             <div class="card-body p-3">
-                                                <h6 class="fw-600 mb-2" style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.5px;">Trạng thái hoạt động</h6>
+                                                <h6 class="fw-600 mb-2 status-title">Trạng thái hoạt động</h6>
                                                 <div class="form-check form-switch pt-1">
                                                     <input class="form-check-input" type="checkbox" role="switch" id="active" th:field="*{active}">
                                                     <label class="form-check-label fw-500" for="active" id="statusLabel">Đang hoạt động</label>
