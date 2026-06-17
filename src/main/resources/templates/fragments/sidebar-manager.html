@@ -66,7 +66,7 @@
                                 <a class="nav-link" th:classappend="${activePage == 'manager-products-list'} ? 'active'"
                                     th:href="@{/manager/products}">
                                     <span class="sub-dot"></span>
-                                    <span class="nav-text">Danh sách Mẫu mã</span>
+                                    <span class="nav-text">Danh sách Sản Phẩm</span>
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -98,7 +98,9 @@
                     </a>
                 </li>
 
-                <li> <hr class="sidebar-divider"></li>
+                <li>
+                    <hr class="sidebar-divider">
+                </li>
 
                 <!-- Đơn Nhập Kho (PO) -->
                 <li class="nav-item">
@@ -190,14 +192,14 @@
                         <ul class="sidebar-nav">
                             <li class="nav-item">
                                 <a class="nav-link" th:classappend="${activePage == 'manager-check-create'} ? 'active'"
-                                    th:href="@{/manager/cycle-counts/create}">
+                                    th:href="@{/manager/inventorycheck/create}">
                                     <span class="sub-dot"></span>
                                     <span class="nav-text">Tạo Đợt Kiểm Kê</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" th:classappend="${activePage == 'manager-check-list'} ? 'active'"
-                                    th:href="@{/manager/cycle-counts}">
+                                    th:href="@{/manager/inventorycheck}">
                                     <span class="sub-dot"></span>
                                     <span class="nav-text">Danh sách Đợt Kiểm Kê</span>
                                 </a>
@@ -206,7 +208,9 @@
                     </div>
                 </li>
 
-                <li>    <hr class="sidebar-divider"></li>
+                <li>
+                    <hr class="sidebar-divider">
+                </li>
 
                 <!-- Nhật ký Hệ thống -->
                 <li class="nav-item">
@@ -241,7 +245,9 @@
                     </div>
                 </li>
 
-                <li>  <hr class="sidebar-divider"></li>
+                <li>
+                    <hr class="sidebar-divider">
+                </li>
 
                 <!-- Thông báo -->
                 <li class="nav-item">

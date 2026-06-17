@@ -21,6 +21,7 @@
     <link th:href="@{/css/style.css}" rel="stylesheet">
 
     
+    <link th:href="@{/css/manager_suppliers.css}" rel="stylesheet">
     <th:block></th:block>
 </head>
 <body>
@@ -54,7 +55,7 @@
 
                             <div class="card slide-up">
                                 <div class="card-header bg-transparent d-flex align-items-center gap-2">
-                                    <i class="fa-solid fa-truck-field text-primary" style="font-size: 1.2rem;"></i>
+                                    <i class="fa-solid fa-truck-field text-primary icon-action-md"></i>
                                     <span th:text="${supplier.id == 0 ? 'Thông tin nhà cung cấp mới' : 'Cập nhật thông tin nhà cung cấp'}">Thông tin</span>
                                 </div>
 
@@ -94,7 +95,7 @@
                                                     </div>
 
                                                     <div id="externalContactFields">
-                                                        <h6 class="fw-700 text-secondary border-bottom pb-2 mt-4 mb-3" style="font-size: 0.9rem;">
+                                                        <h6 class="fw-700 text-secondary border-bottom pb-2 mt-4 mb-3 contact-title">
                                                             <i class="fa-solid fa-user-tie me-1"></i> Thông tin liên hệ
                                                         </h6>
                                                         <div class="mb-3">
@@ -163,35 +164,6 @@
             </main>
         </div>
     </div>
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                // Show/hide contact details based on type selection
-                const typeSelect = document.getElementById("type");
-                const contactFields = document.getElementById("externalContactFields");
-                
-                function toggleContactFields() {
-                    if (typeSelect.value === "INTERNAL") {
-                        contactFields.style.display = "none";
-                    } else {
-                        contactFields.style.display = "block";
-                    }
-                }
-                
-                typeSelect.addEventListener("change", toggleContactFields);
-                toggleContactFields(); // run initially
-
-                // Bootstrap form validation
-                const forms = document.querySelectorAll('.needs-validation');
-                Array.from(forms).forEach(form => {
-                    form.addEventListener('submit', event => {
-                        if (!form.checkValidity()) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                        }
-                        form.classList.add('was-validated');
-                    }, false);
-                });
-            });
-        </script>
+        <script th:src="@{/js/manager_suppliers.js}"></script>
 </body>
 </html>
