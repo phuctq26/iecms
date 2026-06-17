@@ -138,29 +138,26 @@
                                             <th class="text-nowrap" style="width: 55px;">Ảnh</th>
                                             <th class="text-nowrap sku-col-code">Mã SKU</th>
                                             <th class="sku-name-col">Sản phẩm cha</th>
-                                            <th class="text-nowrap sku-col-variant">Thuộc tính biến thể</th>
-                                            <th class="text-end text-nowrap sku-col-stock text-committed">Tồn Cam kết
-                                            </th>
-                                            <th class="text-end text-nowrap sku-col-stock text-aq">Tồn Khả dụng (AQ)
-                                            </th>
+                                            <th class="text-nowrap sku-col-variant">Biến thể</th>
+                                            <th class="text-end text-nowrap sku-col-stock">Tồn kho/ Khả dụng</th>
                                             <th class="text-end text-nowrap sku-col-threshold">Giá nhập gần nhất</th>
-                                            <th class="text-nowrap sku-col-status">Trạng thái bán</th>
+                                            <th class="text-nowrap sku-col-status">Trạng thái</th>
                                             <th class="text-nowrap sku-col-velocity">Tốc độ bán</th>
-                                            <th class="text-nowrap sku-col-status">Trạng thái hoạt động</th>
+                                            <th class="text-nowrap sku-col-status">Hoạt động</th>
                                         </tr>
                                     </thead>
                                     <tbody>
 
                                         <!-- Trường hợp không có dữ liệu -->
                                         <tr th:if="${skuPage.totalElements == 0}">
-                                            <td colspan="10" class="text-center text-muted py-5">
+                                            <td colspan="9" class="text-center text-muted py-5">
                                                 <i class="bi bi-inbox sku-empty-icon d-block mb-2"></i>
                                                 Không tìm thấy biến thể SKU nào phù hợp với bộ lọc.
                                             </td>
                                         </tr>
 
                                         <!-- Danh sách SKU -->
-                                        <tr th:each="sku : ${skuPage.content}">
+                                        <tr th:each="sku : ${skuPage.content}" class="position-relative">
 
                                             <!-- Ảnh SKU -->
                                             <td>
@@ -174,35 +171,38 @@
                                             </td>
 
                                             <!-- Mã SKU -->
-                                            <td class="fw-700 text-dark text-nowrap" th:text="${sku.code}">
-                                                SKU-001
+                                            <td class="fw-700 text-nowrap">
+                                                <a th:href="@{/coordinator/catalog/{id}(id=${sku.id})}"
+                                                    class="text-primary stretched-link"
+                                                    th:text="${sku.code}">SKU-001</a>
                                             </td>
 
                                             <!-- Sản phẩm cha -->
                                             <td class="sku-name-col">
                                                 <div class="fw-600 text-dark" th:text="${sku.productName}">Tên sản phẩm
                                                 </div>
-                                                <small class="text-dark fw-500 text-nowrap"
-                                                    th:text="${sku.productCode}">PROD-001</small>
+                                                <small class="text-muted" th:text="${sku.productCode}">PROD-001</small>
                                             </td>
 
-                                            <!-- Thuộc tính biến thể (Size + Color) -->
+                                            <!-- Biến thể (Màu trên, Size dưới) -->
                                             <td class="text-nowrap">
-                                                <span class="sku-variant-badge text-dark sku-variant-badge-dark"
-                                                    th:text="'Size: ' + ${sku.sizeName}">Size: M</span>
-                                                <span class="sku-variant-badge text-dark sku-variant-badge-dark"
-                                                    th:text="'Màu: ' + ${sku.colorName}">Màu: Trắng</span>
+                                                <div class="d-flex flex-column gap-1 align-items-start">
+                                                    <span class="sku-variant-badge text-dark sku-variant-badge-dark"
+                                                        th:text="'Màu: ' + ${sku.colorName}">Màu:</span>
+                                                    <span class="sku-variant-badge text-dark sku-variant-badge-dark"
+                                                        th:text="'Size: ' + ${sku.sizeName}">Size:</span>
+                                                </div>
                                             </td>
 
-                                            <!-- Tồn Cam kết -->
-                                            <td class="text-end fw-700 text-nowrap text-committed"
-                                                th:text="${#numbers.formatInteger(sku.committedQty, 1, 'COMMA')}">0</td>
-
-                                            <!-- Tồn Khả dụng (AQ) -->
-                                            <td class="text-end fw-700 text-nowrap"
-                                                th:classappend="${sku.getAvailableStock() > 0} ? 'text-success' : 'text-danger'"
-                                                th:text="${#numbers.formatInteger(sku.getAvailableStock(), 1, 'COMMA')}">
-                                                0</td>
+                                            <!-- Tồn kho / Khả dụng (a/b) -->
+                                            <td class="text-end text-nowrap font-monospace">
+                                                <span class="fw-700 text-dark"
+                                                    th:text="${#numbers.formatInteger(sku.stockQuantity, 1, 'COMMA')}">0</span>
+                                                <span class="text-muted"> / </span>
+                                                <span class="fw-700"
+                                                    th:classappend="${sku.getAvailableStock() > 0} ? 'text-success' : 'text-danger'"
+                                                    th:text="${#numbers.formatInteger(sku.getAvailableStock(), 1, 'COMMA')}">0</span>
+                                            </td>
 
                                             <!-- Giá nhập gần nhất -->
                                             <td class="text-end fw-700 text-dark text-nowrap">
@@ -215,17 +215,12 @@
                                                 </span>
                                             </td>
 
-
-                                            <!-- Trạng thái bán -->
+                                            <!-- Trạng thái -->
                                             <td class="text-nowrap">
-                                                <span th:if="${sku.getAvailableStock() > 0}"
-                                                    class="badge-status badge-completed">
-                                                    Sẵn sàng bán
-                                                </span>
-                                                <span th:unless="${sku.getAvailableStock() > 0}"
-                                                    class="badge-status badge-rejected">
-                                                    Hạn chế bán
-                                                </span>
+                                                <span th:if="${sku.stockStatus == 'SAFE'}"
+                                                    class="badge-status badge-completed">An toàn</span>
+                                                <span th:if="${sku.stockStatus == 'LOW'}"
+                                                    class="badge-status badge-rejected">Dưới định mức</span>
                                             </td>
 
                                             <!-- Tốc độ bán -->
@@ -245,8 +240,8 @@
 
                                             <!-- Trạng thái hoạt động -->
                                             <td class="text-nowrap">
-                                                <span th:if="${sku.active}" class="badge-status badge-completed">Đang
-                                                    hoạt động</span>
+                                                <span th:if="${sku.active}" class="badge-status badge-completed">Hoạt
+                                                    động</span>
                                                 <span th:unless="${sku.active}"
                                                     class="badge-status badge-rejected">Ngừng hoạt động</span>
                                             </td>
