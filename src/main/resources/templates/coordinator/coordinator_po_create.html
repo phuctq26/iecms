@@ -24,12 +24,13 @@
                         <li class="breadcrumb-item">
                             <a th:href="@{/coordinator/dashboard}"><i class="fa-solid fa-house me-1"></i> Tổng quan</a>
                         </li>
-                        <li class="breadcrumb-item"><a href="coordinator-po-list.html">Đơn Nhập Kho</a></li>
+                        <li class="breadcrumb-item">Đơn Nhập Kho</li>
                         <li class="breadcrumb-item active" aria-current="page">Tạo PO mới</li>
                     </ol>
                 </nav>
                 <div class="d-flex justify-content-between align-items-center">
-                    <h1 class="page-title"><i class="fa-solid fa-plus-circle me-2 text-primary"></i> Tạo Đơn Đặt Hàng Mới (PO)</h1>
+                    <h1 class="page-title"><i class="fa-solid fa-plus-circle me-2 text-primary"></i> Tạo Đơn Đặt Hàng
+                        Mới (PO)</h1>
                 </div>
             </div>
 
@@ -44,30 +45,39 @@
                             </div>
 
                             <div class="card-body p-4">
-                                <form method="POST" id="createPoForm" class="needs-validation" th:action="@{/coordinator/purchase-orders/create/submit}">
+                                <form method="POST" id="createPoForm" class="needs-validation"
+                                      th:action="@{/coordinator/purchase-orders/create/submit}">
 
                                     <div class="row g-3 mb-4 bg-light p-3 border-0" style="border-radius: 10px;">
                                         <h6 class="fw-bold text-dark mb-1">
-                                            <i class="fa-solid fa-file-invoice text-primary me-2"></i> 1. Thông tin chung đơn hàng
+                                            <i class="fa-solid fa-file-invoice text-primary me-2"></i> Thông tin chung
+                                            đơn hàng
                                         </h6>
                                         <div class="col-12 col-md-4">
-                                            <label for="poCode" class="form-label small fw-semibold text-secondary">Mã đơn hàng</label>
-                                            <input type="text" class="form-control fw-bold text-primary" id="poCode" name="poCode" readonly style="background-color: #E2E8F0;">
+                                            <label for="poCode" class="form-label small fw-semibold text-secondary">Mã
+                                                đơn hàng</label>
+                                            <input type="text" class="form-control fw-bold text-primary" id="poCode"
+                                                   name="poCode" readonly style="background-color: #E2E8F0;">
                                         </div>
                                         <div class="col-12 col-md-4">
-                                            <label for="createdDate" class="form-label small fw-semibold text-secondary">Ngày tạo</label>
+                                            <label for="createdDate"
+                                                   class="form-label small fw-semibold text-secondary">Ngày tạo</label>
                                             <input type="text" class="form-control" id="createdDate" name="createdDate"
-                                                   th:value="${#dates.format(#dates.createNow(), 'dd/MM/yyyy HH:mm')}" readonly style="background-color: #E2E8F0;">
+                                                   th:value="${#dates.format(#dates.createNow(), 'dd/MM/yyyy HH:mm')}"
+                                                   readonly style="background-color: #E2E8F0;">
                                         </div>
                                         <div class="col-12 col-md-4">
-                                            <label for="createdBy" class="form-label small fw-semibold text-secondary">Người tạo đơn</label>
+                                            <label for="createdBy" class="form-label small fw-semibold text-secondary">Người
+                                                tạo đơn</label>
                                             <input type="text" class="form-control" id="createdBy" name="createdBy"
-                                                   th:value="${currentUserEmail}" readonly style="background-color: #E2E8F0;">
+                                                   th:value="${currentUserEmail}" readonly
+                                                   style="background-color: #E2E8F0;">
                                         </div>
                                     </div>
 
                                     <div class="mb-4">
-                                        <label class="form-label fw-bold text-dark">2. Chọn Nhà cung cấp <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-bold text-dark">Chọn Nhà cung cấp <span
+                                                class="text-danger">*</span></label>
                                         <div class="custom-select-container" id="supplierDropdownContainer">
                                             <div class="custom-select-trigger" id="supplierSelectTrigger">
                                                 <span class="selected-text text-muted">-- Chọn nhà cung cấp từ danh sách --</span>
@@ -78,8 +88,11 @@
                                             <div class="custom-select-dropdown" id="supplierSelectDropdown">
                                                 <div class="custom-select-search-wrapper">
                                                     <div class="input-group input-group-sm">
-                                                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-                                                        <input type="text" id="supplierSearchInput" class="form-control border-start-0 custom-select-search" placeholder="Tìm nhanh tên hoặc mã nhà cung cấp...">
+                                                        <span class="input-group-text bg-white border-end-0 text-muted"><i
+                                                                class="fa-solid fa-magnifying-glass"></i></span>
+                                                        <input type="text" id="supplierSearchInput"
+                                                               class="form-control border-start-0 custom-select-search"
+                                                               placeholder="Tìm nhanh tên hoặc mã nhà cung cấp...">
                                                     </div>
                                                 </div>
                                                 <ul class="custom-select-options" id="supplierSelectOptions">
@@ -89,8 +102,11 @@
                                                             th:data-search="${supplier.name + ' ' + supplier.code}">
                                                             <div class="d-flex justify-content-between align-items-center">
                                                                 <div>
-                                                                    <div class="fw-semibold text-dark" th:text="${supplier.name}">Tên Nhà Cung Cấp</div>
-                                                                    <small class="text-muted" th:text="${supplier.code}">SUP-001</small>
+                                                                    <div class="fw-semibold text-dark"
+                                                                         th:text="${supplier.name}">Tên Nhà Cung Cấp
+                                                                    </div>
+                                                                    <small class="text-muted"
+                                                                           th:text="${supplier.code}">SUP-001</small>
                                                                 </div>
                                                             </div>
                                                         </li>
@@ -98,52 +114,129 @@
                                                 </ul>
                                             </div>
                                         </div>
-                                        <div class="invalid-feedback" id="supplierSelectFeedback">Vui lòng chọn nhà cung cấp.</div>
+                                        <div class="invalid-feedback" id="supplierSelectFeedback">Vui lòng chọn nhà cung
+                                            cấp.
+                                        </div>
                                     </div>
 
-                                    <div class="card p-3 mb-4 bg-light border-0 pe-none opacity-50" id="skuInputSection" style="border-radius: 10px; transition: all 0.3s ease;">
+                                    <div class="card p-3 mb-4 bg-light border-0" id="skuInputSection"
+                                         style="border-radius: 10px; transition: all 0.3s ease;">
                                         <h6 class="fw-bold text-dark mb-3">
-                                            <i class="fa-solid fa-cart-plus text-primary me-2"></i> 3. Nhập mặt hàng đưa vào đơn
-                                            <small class="text-danger fw-normal ms-2" id="supplierAlertText">(Vui lòng chọn nhà cung cấp)</small>
+                                            <i class="fa-solid fa-cart-plus text-primary me-2"></i> Nhập mặt hàng đưa
+                                            vào đơn
                                         </h6>
 
-                                        <div class="mb-3">
-                                            <label class="form-label small fw-semibold text-secondary">Chọn mặt hàng (SKU Biến thể) <span class="text-danger">*</span></label>
-                                            <div class="custom-select-container" id="skuDropdownContainer">
-                                                <div class="custom-select-trigger" id="skuSelectTrigger">
-                                                    <span class="selected-text text-muted">-- Chọn biến thể SKU cần nhập --</span>
-                                                    <i class="fa-solid fa-chevron-down text-secondary"></i>
-                                                </div>
-                                                <div id="skuSelectFeedback" class="text-danger small mt-1 d-none">Vui lòng chọn một mặt hàng (SKU Biến thể) từ danh sách.</div>
-                                                <input type="hidden" id="skuSelectHidden">
-
-                                                <div class="custom-select-dropdown" id="skuSelectDropdown">
-                                                    <div class="custom-select-search-wrapper">
-                                                        <div class="input-group input-group-sm">
-                                                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-                                                            <input type="text" id="skuSearchInput" class="form-control border-start-0 custom-select-search" placeholder="Tìm nhanh tên sản phẩm hoặc mã SKU...">
-                                                        </div>
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-12 col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">Chọn Sản phẩm
+                                                    <span class="text-danger">*</span></label>
+                                                <div class="custom-select-container" id="productDropdownContainer">
+                                                    <div class="custom-select-trigger" id="productSelectTrigger">
+                                                        <span class="selected-text text-muted" id="productSelectedText">-- Chọn sản phẩm --</span>
+                                                        <i class="fa-solid fa-chevron-down text-secondary"></i>
                                                     </div>
-                                                    <ul class="custom-select-options" id="skuSelectOptions"></ul>
+                                                    <input type="hidden" id="productSelectHidden">
+
+                                                    <div class="custom-select-dropdown" id="productSelectDropdown">
+                                                        <div class="custom-select-search-wrapper">
+                                                            <div class="input-group input-group-sm">
+                                                                <span class="input-group-text bg-white border-end-0 text-muted"><i
+                                                                        class="fa-solid fa-magnifying-glass"></i></span>
+                                                                <input type="text" id="productSearchInput"
+                                                                       class="form-control border-start-0 custom-select-search"
+                                                                       placeholder="Tìm nhanh theo tên sản phẩm...">
+                                                            </div>
+                                                        </div>
+                                                        <ul class="custom-select-options" id="productSelectOptions">
+                                                            <th:block th:each="product : ${products}">
+                                                                <li class="custom-select-option"
+                                                                    th:data-value="${product.id != null ? product.id : ''}"
+                                                                    th:data-search="${product.name + ' ' + product.code}">
+                                                                    <div class="d-flex justify-content-between align-items-center">
+                                                                        <div class="d-flex align-items-center">
+                                                                            <th:block
+                                                                                    th:if="${product.imageURL != null and !product.imageURL.empty}">
+                                                                                <img th:src="${product.imageURL}"
+                                                                                     class="rounded me-2"
+                                                                                     style="width: 32px; height: 32px; object-fit: cover;">
+                                                                            </th:block>
+                                                                            <div>
+                                                                                <div class="fw-semibold text-dark"
+                                                                                     th:text="${product.name}">Tên Sản
+                                                                                    Phẩm
+                                                                                </div>
+                                                                                <small class="text-muted">
+                                                                                    <span class="badge bg-secondary-subtle text-secondary small me-1"
+                                                                                          th:text="${product.code}">PROD-001</span>
+                                                                                    Danh mục: <span
+                                                                                        th:text="${product.category}">Category</span>
+                                                                                </small>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </li>
+                                                            </th:block>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                                <div id="productSelectFeedback" class="text-danger small mt-1 d-none">
+                                                    Vui lòng chọn một sản phẩm.
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">Chọn Biến thể
+                                                    (SKU) <span class="text-danger">*</span></label>
+                                                <div class="custom-select-container pe-none opacity-50"
+                                                     id="skuDropdownContainer">
+                                                    <div class="custom-select-trigger" id="skuSelectTrigger">
+                                                        <span class="selected-text text-muted" id="skuSelectedText">-- Chọn kích cỡ, màu sắc (Mã SKU) --</span>
+                                                        <i class="fa-solid fa-chevron-down text-secondary"></i>
+                                                    </div>
+                                                    <input type="hidden" id="skuSelectHidden" name="skuId">
+                                                    <div class="custom-select-dropdown" id="skuSelectDropdown">
+                                                        <div class="custom-select-search-wrapper">
+                                                            <div class="input-group input-group-sm">
+                                                                <span class="input-group-text bg-white border-end-0 text-muted"><i
+                                                                        class="fa-solid fa-magnifying-glass"></i></span>
+                                                                <input type="text" id="skuSearchInput"
+                                                                       class="form-control border-start-0 custom-select-search"
+                                                                       placeholder="Tìm nhanh mã SKU hoặc thuộc tính...">
+                                                            </div>
+                                                        </div>
+                                                        <ul class="custom-select-options" id="skuSelectOptions">
+                                                            <li class="text-muted text-center py-2">Vui lòng chọn Sản
+                                                                phẩm trước...
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                                <div id="skuSelectFeedback" class="text-danger small mt-1 d-none">Vui
+                                                    lòng chọn một biến thể SKU cụ thể.
                                                 </div>
                                             </div>
                                         </div>
 
                                         <div class="row g-3">
                                             <div class="col-12 col-md-4">
-                                                <label for="quantityInput" class="form-label small fw-semibold text-secondary">Số lượng đặt hàng <span class="text-danger">*</span></label>
+                                                <label for="quantityInput" class="form-label small fw-semibold text-secondary">
+                                                    Số lượng đặt hàng <span class="text-danger">*</span>
+                                                </label>
                                                 <div class="input-group">
                                                     <input type="number" class="form-control" id="quantityInput" min="1" placeholder="Số lượng..." disabled>
                                                     <span class="input-group-text bg-white text-muted small">Cái</span>
                                                 </div>
-                                                <div id="quantityFeedback" class="text-danger small mt-1 d-none">Số lượng phải lớn hơn 0.</div>
+                                                <div id="quantityFeedback" class="text-danger small mt-1 d-none">
+                                                    Số lượng phải lớn hơn 0.
+                                                </div>
                                             </div>
                                             <div class="col-12 col-md-5">
                                                 <label for="itemNoteInput" class="form-label small fw-semibold text-secondary">Ghi chú mặt hàng</label>
                                                 <textarea class="form-control" id="itemNoteInput" rows="1" placeholder="Ví dụ: Hàng dễ vỡ, đóng gói kỹ..." disabled style="resize: none; min-height: 41px; padding-top: 9px;"></textarea>
                                             </div>
-                                            <div class="col-12 col-md-3 d-flex align-items-end">
-                                                <button type="button" class="btn btn-outline-primary w-100 fw-bold" id="btnAddItem" style="height: 41px;" disabled>
+
+                                            <div class="col-12 col-md-3">
+                                                <button type="button" class="btn btn-outline-primary w-100 fw-bold mt-2 mt-md-4" id="btnAddItem" style="height: 41px;" disabled>
                                                     <i class="fa-solid fa-plus me-1"></i> Thêm vào đơn
                                                 </button>
                                             </div>
@@ -151,12 +244,11 @@
                                     </div>
 
                                     <div class="mb-4">
-                                        <label class="form-label fw-bold text-dark">4. Danh sách mặt hàng đặt mua (Tổng hợp) <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-bold text-dark">Danh sách mặt hàng đặt mua</label>
                                         <div class="table-responsive border rounded-3 bg-white table-responsive-scroll">
                                             <table class="table table-hover align-middle mb-0" id="poItemsTable">
                                                 <thead class="table-light">
                                                 <tr>
-                                                    <th class="ps-3" style="width: 15%;">Mã SKU</th>
                                                     <th style="width: 25%;">Tên Sản phẩm</th>
                                                     <th class="text-center" style="width: 15%;">Màu / Cỡ</th>
                                                     <th class="text-center" style="width: 10%;">Số lượng</th>
@@ -167,20 +259,24 @@
                                                 <tbody id="poItemsBody">
                                                 <tr id="emptyTablePlaceholder">
                                                     <td colspan="7" class="text-center py-5 text-muted">
-                                                        <i class="fa-solid fa-boxes-stacked d-block mb-2 fs-3 text-secondary" style="opacity: 0.5;"></i>
+                                                        <i class="fa-solid fa-boxes-stacked d-block mb-2 fs-3 text-secondary"
+                                                           style="opacity: 0.5;"></i>
                                                         Chưa có mặt hàng nào được chọn.
                                                     </td>
                                                 </tr>
                                                 </tbody>
                                             </table>
                                         </div>
-                                        <div id="tableValidationFeedback" class="text-danger small mt-2 fw-semibold d-none" style="display: none;">
-                                            <i class="fa-solid fa-circle-exclamation me-1"></i> Đơn hàng PO yêu cầu phải có ít nhất một mặt hàng để tiến hành gửi duyệt!
+                                        <div id="tableValidationFeedback"
+                                             class="text-danger small mt-2 fw-semibold d-none" style="display: none;">
+                                            <i class="fa-solid fa-circle-exclamation me-1"></i> Đơn hàng PO yêu cầu phải
+                                            có ít nhất một mặt hàng để tiến hành gửi duyệt!
                                         </div>
                                     </div>
 
                                     <div class="d-flex gap-3 justify-content-end mt-5 pt-3 border-top">
-                                        <button type="submit" class="btn btn-primary px-5" style="background-color: #0066B3; border: none;" id="btnSubmitPo">
+                                        <button type="submit" class="btn btn-primary px-5"
+                                                style="background-color: #0066B3; border: none;" id="btnSubmitPo">
                                             <i class="fa-solid fa-paper-plane me-2"></i> Gửi Đơn
                                         </button>
                                     </div>

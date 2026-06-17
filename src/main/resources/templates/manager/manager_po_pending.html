@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>IECMS WMS</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/js/manager-accept-reject-po.js"></script>
+    <script src="/js/manager-po-pending.js"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -89,6 +89,7 @@
 
                                     <td class="text-center">
                                         <span class="badge bg-warning text-dark">PENDING</span>
+                                    </td>
                                     <td>
                                         <div class="d-flex flex-column gap-1 align-items-stretch">
                                             <a th:href="@{/manager/purchase-orders/detail(poCode=${po.code})}"
@@ -101,19 +102,13 @@
 
                                     <td style="padding-right: 20px;">
                                         <div class="d-flex justify-content-center gap-2">
-                                            <form id="poActionForm" th:action="@{/manager/purchase-orders/approve}" method="POST" style="display: none;">
-                                                <input type="hidden" name="poCode" th:value="${po.code}">
-                                                <input type="hidden" name="rejectReason" id="formRejectReason">
-                                                <input type="hidden" name="assignedStaffId" id="formAssignedStaffId">
-                                            </form>
-
-                                            <button type="button" onclick="handleReject()"
+                                            <button type="button" th:onclick="handleReject([[${po.code}]])"
                                                     class="btn btn-sm btn-danger text-white fw-semibold px-2 py-1"
                                                     style="border-radius: 6px; font-size: 0.85rem;">
                                                 <i class="fa-solid fa-ban me-1"></i> Từ chối
                                             </button>
 
-                                            <button type="button" onclick="handleApprove()"
+                                            <button type="button" th:onclick="handleApprove([[${po.code}]])"
                                                     class="btn btn-sm btn-success text-white fw-semibold px-2 py-1"
                                                     style="border-radius: 8px; font-size: 0.85rem;">
                                                 <i class="fa-solid fa-check-double me-1"></i> Phê duyệt
@@ -123,6 +118,11 @@
                                 </tr>
                                 </tbody>
                             </table>
+                            <form id="globalPoActionForm" th:action="@{/manager/purchase-orders/approve}" method="POST" style="display: none;">
+                                <input type="hidden" name="poCode" id="formPoCode">
+                                <input type="hidden" name="rejectReason" id="formRejectReason">
+                                <input type="hidden" name="assignedStaffId" id="formAssignedStaffId">
+                            </form>
                         </div>
                     </div>
                 </div>

@@ -89,6 +89,7 @@ public class POListController {
     @PostMapping("/reject")
     public String rejectPO(@RequestParam("poCode") String poCode, @RequestParam("rejectReason") String rejectReason) {
         poService.rejectPO(poCode, rejectReason);
+        System.out.println(poCode + " " + rejectReason);
         return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
     }
 
