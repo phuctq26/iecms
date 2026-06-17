@@ -6,6 +6,7 @@ import com.iecms.entity.PurchaseOrderItem;
 import com.iecms.entity.User;
 import com.iecms.repository.POItemRepository;
 import com.iecms.repository.PORepository;
+import com.iecms.repository.SkuSupplierRepository;
 import com.iecms.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,6 +25,7 @@ public class POService {
     private final PORepository poRepo;
     private final POItemRepository poItemRepo;
     private final UserRepository userRepo;
+    private final SkuSupplierRepository skuSupplierRepo;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -106,6 +108,7 @@ public class POService {
             item.setAcceptedQty(0);
             item.setDefectiveQty(0);
 
+            skuSupplierRepo.saveIfNotExist(item.getSku().getId(), po.getSupplier().getId());
             poItemRepo.save(item);
         }
     }
