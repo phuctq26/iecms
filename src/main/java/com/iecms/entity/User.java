@@ -37,6 +37,9 @@ public class User {
     @Column(name="is_active",  nullable = false)
     private boolean isActive;
 
+    @Column(name="force_password_change", nullable = false)
+    private boolean forcePasswordChange;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
