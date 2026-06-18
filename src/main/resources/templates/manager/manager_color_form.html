@@ -18,12 +18,12 @@
     <div class="app-wrapper" id="appWrapper">
 
         <!-- Sidebar -->
-        <div th:replace="~{fragments/sidebar-manager :: sidebar-manager(activePage='manager-colors')}"></div>
+        <nav th:replace="~{fragments/sidebar-manager :: sidebar-manager(activePage='manager-colors')}"></nav>
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
         <div class="main-panel">
             <!-- Header -->
-            <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+            <header th:replace="~{fragments/header-manager :: header-manager}"></header>
 
             <main class="content-area fade-in">
 
@@ -154,8 +154,6 @@
     </div>
 
     <!-- JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script th:src="@{/js/sidebar.js}"></script>
     <script th:src="@{/js/manager-color-form.js}"></script>
 
 </body>

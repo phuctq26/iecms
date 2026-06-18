@@ -1,0 +1,128 @@
+/* =============================================================
+   IECMS WMS — Manager Inventory Check Create CSS (manager-check-create.css)
+   ============================================================= */
+
+.form-check-card {
+    max-width: 800px;
+    margin: var(--space-4) auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    background-color: var(--card-bg);
+}
+
+.form-check-card .card-header {
+    border-bottom: 1px solid var(--border-color);
+    padding: var(--space-4) var(--space-5);
+    background-color: transparent;
+}
+
+.form-check-card .card-body {
+    padding: var(--space-5);
+}
+
+.text-danger-indicator {
+    color: var(--danger);
+    font-weight: 600;
+    margin-left: 2px;
+}
+
+.select-desc-text {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* =============================================================
+   CUSTOM SEARCHABLE DROPDOWN
+   ============================================================= */
+.custom-select-container {
+    position: relative;
+}
+
+.custom-select-trigger {
+    background-color: var(--card-bg) !important;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.custom-select-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100% !important;
+    margin-top: 4px;
+    z-index: 1050;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.custom-select-options {
+    max-height: 200px;
+    overflow-y: auto;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+
+.custom-select-option {
+    cursor: pointer;
+    padding: 8px 12px;
+    font-size: var(--font-size-sm);
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.custom-select-option:hover {
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.custom-select-option.selected {
+    background-color: var(--primary);
+    color: white;
+}
+
+.custom-select-option.no-results {
+    text-align: center;
+    color: var(--text-muted);
+    padding: var(--space-3);
+    cursor: default;
+}
+
+.custom-select-option.no-results:hover {
+    background-color: transparent;
+    color: var(--text-muted);
+}
+
+.custom-select-trigger {
+    background-color: var(--card-bg) !important;
+    cursor: pointer;
+    text-align: left;
+}
+
+.custom-select-options {
+    max-height: 200px;
+    /* Giới hạn chiều cao danh sách */
+    overflow-y: auto;
+    /* Hiện thanh cuộn khi danh sách quá dài */
+}
+
+.custom-select-option {
+    cursor: pointer;
+    padding: 8px 12px;
+    transition: background-color 0.15s ease;
+}
+
+.custom-select-option:hover {
+    background-color: var(--primary-light);
+    /* Highlight khi rê chuột */
+    color: var(--primary-dark);
+}
+
+.custom-select-option.selected {
+    background-color: var(--primary);
+    /* Đánh dấu lựa chọn hiện tại */
+    color: white;
+}

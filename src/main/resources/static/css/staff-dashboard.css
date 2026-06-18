@@ -1,0 +1,162 @@
+/* =============================================================
+   IECMS WMS — Staff Dashboard Styling (staff-dashboard.css)
+   ============================================================= */
+
+/* --- KPI Card Border Colors --- */
+.kpi-card.kpi-card-po {
+    border-left: 4px solid var(--primary);
+}
+
+.kpi-card.kpi-card-so {
+    border-left: 4px solid var(--info);
+    animation-delay: 0.05s;
+}
+
+.kpi-card.kpi-card-cc {
+    border-left: 4px solid var(--warning);
+    animation-delay: 0.1s;
+}
+
+/* --- KPI Icons --- */
+.kpi-card-po .kpi-icon {
+    background: var(--primary-light) !important;
+    color: var(--primary) !important;
+    margin-bottom: 0 !important;
+}
+
+.kpi-card-so .kpi-icon {
+    background: var(--info-light) !important;
+    color: #0284C7 !important;
+    margin-bottom: 0 !important;
+}
+
+.kpi-card-cc .kpi-icon {
+    background: var(--warning-light) !important;
+    color: var(--warning) !important;
+    margin-bottom: 0 !important;
+}
+
+/* --- KPI Trends --- */
+.kpi-trend-info {
+    font-size: 0.75rem;
+}
+
+/* --- Table Card & Header Badges --- */
+.table-card-urgent {
+    animation-delay: 0.15s;
+    height: 100%;
+}
+
+.badge-header-priority {
+    font-size: 0.75rem;
+}
+
+/* --- Action Buttons --- */
+.btn-action-sm {
+    font-size: 0.75rem !important;
+}
+
+/* --- Purple Badge CC --- */
+.badge-status-cc {
+    color: #7C3AED;
+    background-color: #F3E8FF;
+}
+
+/* --- Announcement Card --- */
+.card-announcement-wrapper {
+    animation-delay: 0.2s;
+}
+
+.announcement-badge-urgent {
+    font-size: 0.7rem;
+}
+
+.announcement-badge-news {
+    font-size: 0.7rem;
+}
+
+.text-announcement-time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.text-announcement-title {
+    font-size: 0.85rem;
+}
+
+.text-announcement-desc {
+    font-size: 0.8rem;
+}
+
+/* --- 5S Safety Card --- */
+.card-5s-wrapper {
+    animation-delay: 0.25s;
+}
+
+.card-body-5s {
+    background: linear-gradient(135deg, rgba(34,197,94,0.03) 0%, rgba(56,189,248,0.03) 100%);
+}
+
+.icon-5s-container {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+.icon-5s-check {
+    font-size: 1rem;
+}
+
+.text-5s-title {
+    font-size: 0.85rem;
+}
+
+.text-5s-desc {
+    font-size: 0.78rem;
+}
+
+/* --- Demo Role Switcher --- */
+.switcher-container {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    margin: 1.5rem;
+    z-index: 1050;
+}
+
+.switcher-btn {
+    width: 56px;
+    height: 56px;
+    background-color: #0066B3;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0, 102, 179, 0.4) !important;
+}
+
+.switcher-btn i {
+    font-size: 1.5rem;
+    color: white;
+}
+
+.switcher-menu {
+    min-width: 220px;
+    border-radius: 12px !important;
+}
+
+.switcher-header {
+    font-size: 0.75rem;
+}
+
+.switcher-item {
+    border-radius: 8px;
+}
+
+.switcher-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 0.8rem;
+}
+
+/* --- Toast Custom --- */
+.toast-container-custom {
+    z-index: 9999;
+}

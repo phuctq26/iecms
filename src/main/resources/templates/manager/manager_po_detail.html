@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/js/manager-accept-reject-po.js"></script>
+    <script src="/js/manager-po-detail.js"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -96,14 +96,16 @@
 
                         <div class="table-responsive border rounded mb-4" style="border-radius: 8px; overflow: hidden;">
                             <table class="table align-middle mb-0 table-hover">
-                                <thead class="table-light">
+                                <thead class="table-light text-secondary small text-uppercase">
                                 <tr>
-                                    <th style="padding-left: 15px;">Sản phẩm / Biến thể</th>
-                                    <th>Mã SKU sản phẩm</th>
-                                    <th class="text-center" style="width: 140px;">Số lượng đặt</th>
-                                    <th th:if="${poDetail.status == 'COMPLETED'}" class="text-center text-success" style="width: 140px;">Thực nhận</th>
-                                    <th th:if="${poDetail.status == 'COMPLETED'}" class="text-center text-danger" style="width: 140px;">Lỗi hỏng</th>
-                                    <th>Ghi chú</th>
+                                    <th style="padding-left: 15px; width: 25%;">Sản phẩm / Biến thể</th>
+                                    <th style="width: 15%;">Mã SKU sản phẩm</th>
+                                    <th class="text-center" style="width: 120px;">Số lượng đặt</th>
+                                    <th class="text-end" style="width: 130px;">Đơn giá</th>
+                                    <th class="text-end" style="width: 145px;">Tổng giá</th>
+                                    <th th:if="${poDetail.status == 'COMPLETED'}" class="text-center text-success" style="width: 120px;">Thực nhận</th>
+                                    <th th:if="${poDetail.status == 'COMPLETED'}" class="text-center text-danger" style="width: 120px;">Lỗi hỏng</th>
+                                    <th style="padding-right: 15px;">Ghi chú</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -111,16 +113,37 @@
                                     <td style="padding-left: 15px;">
                                         <div class="fw-semibold text-dark" th:text="${item.productName}">Tên sản phẩm mặc định</div>
                                     </td>
-                                    <td><code class="text-secondary font-monospace" th:text="${item.skuCode}">SKU-000</code></td>
-                                    <td class="text-center fw-bold fs-6" th:text="${item.expectedQty}">0</td>
+                                    <td><code class="text-secondary font-monospace bg-light px-2 py-1 rounded small" th:text="${item.skuCode}">SKU-000</code></td>
+                                    <td class="text-center fw-bold text-dark fs-6" th:text="${item.expectedQty}">0</td>
+
+                                    <td class="text-end fw-semibold text-muted text-nowrap"
+                                        th:text="${#numbers.formatInteger(item.price == null ? 0 : item.price, 3, 'POINT')} + ' đ'">0 đ</td>
+                                    <td class="text-end fw-bold text-dark text-nowrap"
+                                        th:text="${#numbers.formatInteger(item.expectedQty * (item.price == null ? 0 : item.price), 3, 'POINT')} + ' đ'">0 đ</td>
 
                                     <td th:if="${poDetail.status == 'COMPLETED'}" class="text-center fw-bold text-success fs-6" th:text="${item.acceptedQty}">0</td>
                                     <td th:if="${poDetail.status == 'COMPLETED'}" class="text-center fw-bold text-danger fs-6" th:text="${item.defectiveQty}">0</td>
-                                    <td>
-                                        <span th:text="${item.note != null && !item.note.isEmpty()} ? ${item.note} : 'N/A'" class="text-muted small text-wrap"></span>
+                                    <td style="padding-right: 15px;">
+                                        <div th:text="${item.note != null && !item.note.isEmpty()} ? ${item.note} : '-'"
+                                             class="text-muted small text-wrap" style="max-width: 200px;">-</div>
                                     </td>
                                 </tr>
                                 </tbody>
+                                <tfoot class="table-light border-top-2">
+                                <tr>
+                                    <td colspan="4" class="text-end fw-bold py-3 text-nowrap">
+                                        Tổng tiền đơn hàng:
+                                    </td>
+
+                                    <td class="text-end fw-bold text-primary py-3 text-nowrap fs-5"
+                                        th:with="grandTotal=${#aggregates.sum(poDetail.items.![expectedQty * (price == null ? 0 : price)])}"
+                                        th:text="${#numbers.formatInteger(grandTotal, 3, 'POINT')} + ' đ'">
+                                        0 đ
+                                    </td>
+
+                                    <td class="bg-light"></td>
+                                </tr>
+                                </tfoot>
                             </table>
                         </div>
 
