@@ -147,6 +147,15 @@ public class SkuController {
             return "redirect:/manager/skus/add?productId=" + form.getProductId();
         }
 
+        // Kiểm tra ảnh của SKU
+        for (int i = 0; i < form.getSkus().size(); i++) {
+            SkuSubForm subForm = form.getSkus().get(i);
+            if (subForm.getImageFile() == null || subForm.getImageFile().isEmpty()) {
+                redirectAttrs.addFlashAttribute("errorMessage", "Vui lòng đăng tải ảnh cho từng biến thể!");
+                return "redirect:/manager/skus/add?productId=" + form.getProductId();
+            }
+        }
+
         // ============================================================
         // 1. KIỂM TRA TRÙNG MÃ SKU HÀNG LOẠT (BULK EXISTENCE CHECK)
         // ============================================================
