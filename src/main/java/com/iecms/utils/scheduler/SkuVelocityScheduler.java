@@ -6,7 +6,6 @@ import com.iecms.repository.InventoryLogRepository;
 import com.iecms.repository.SkuRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,20 +32,16 @@ public class SkuVelocityScheduler {
     private final SkuRepository skuRepository;
     private final InventoryLogRepository inventoryLogRepository;
 
-    @Value("${velocity.cumulative.fast-threshold:70.0}")
-    private double fastThreshold;
+    private final double fastThreshold = 70.0;
 
-    @Value("${velocity.cumulative.slow-threshold:95.0}")
-    private double slowThreshold;
+    private final double slowThreshold = 95.0;
 
-    @Value("${velocity.min-qty-threshold:5}")
-    private int minQtyThreshold;
+    private final int minQtyThreshold = 5;
 
-    @Value("${velocity.grace-period-days:30}")
-    private int gracePeriodDays;
-    //cron = "0 25 1 * * *"
+    private final int gracePeriodDays = 30;
+    // cron = "0 0 0 * * *"
 
-    @Scheduled(cron = "0 25 1 * * *")
+    @Scheduled(cron = "0 0 0 * * *")
     @Transactional
     public void updateVelocityLabels() {
         log.info("[SkuVelocityScheduler] Bắt đầu cập nhật velocity_label lúc {}", LocalDateTime.now());
@@ -146,7 +141,7 @@ public class SkuVelocityScheduler {
 
         } catch (Exception e) {
             log.error("[SkuVelocityScheduler] Lỗi nghiêm trọng khi cập nhật velocity_label: {}", e.getMessage(), e);
+            throw e;
         }
     }
 }
-

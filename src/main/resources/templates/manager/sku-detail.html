@@ -341,7 +341,7 @@
                                                             </td>
                                                             <td class="text-end">
                                                                 <span th:if="${sup.totalExpected == 0}"
-                                                                    class="text-muted">— (Chưa giao dịch)</span>
+                                                                    class="text-muted">(Chưa giao dịch)</span>
                                                                 <span th:unless="${sup.totalExpected == 0}"
                                                                     class="badge-status"
                                                                     th:classappend="${sup.acceptanceRate >= 90.0} ? 'badge-completed' : (${sup.acceptanceRate >= 75.0} ? 'badge-picking' : 'badge-rejected')"

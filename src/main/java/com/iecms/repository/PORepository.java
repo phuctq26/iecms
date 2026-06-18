@@ -45,7 +45,9 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                 "WHERE po.receivedBy.id = :staffId " +
                 "AND po.status in :statuses " +
                 "GROUP BY po.code, po.supplier.name, po.createdAt, po.status " +
-                "ORDER BY po.createdAt DESC")
+                "ORDER BY CASE WHEN po.status = com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING THEN 0 ELSE 1 END ASC, " +
+                "CASE WHEN po.status = com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING THEN po.createdAt END ASC, " +
+                "po.createdAt DESC")
         List<Object[]> findApprovedPOsWithTotalQty(
                 @Param("staffId") int staffId,
                 @Param("statuses") List<PurchaseOrder.PoStatus> statuses);
