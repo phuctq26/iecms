@@ -168,7 +168,8 @@ public class UserManagerController {
             @Valid @ModelAttribute("userDTO") com.iecms.dto.UserUpdate userDTO,
             org.springframework.validation.BindingResult result,
             org.springframework.ui.Model model,
-            RedirectAttributes ra) {
+            RedirectAttributes ra,
+                             Authentication authentication) {
 
         // Bắt lỗi validate: Trả lại màn hình form kèm lỗi màu đỏ
         if (result.hasErrors()) {
@@ -191,6 +192,22 @@ public class UserManagerController {
 
         // 3. Lưu đè lại vào Database
         userService.save(existingUser);
+
+        // Ghi System Log cập nhật tài khoản
+        try {
+            User performedBy = userRepository.findByEmailWithRole(authentication.getName()).orElse(null);
+            systemLogService.saveLog(SystemLog.builder()
+                    .performedBy(performedBy)
+                    .action(SystemAction.builder().name("USER_UPDATE").build())
+                    .targetUser(existingUser.getEmail())
+                    .detail(String.format("Admin %s đã cập nhật thông tin tài khoản: %s",
+                            performedBy != null ? performedBy.getFullName() : authentication.getName(),
+                            existingUser.getEmail()))
+                    .isSuccess(true)
+                    .build());
+        } catch (Exception e) {
+            // Bỏ qua lỗi ghi log
+        }
 
         // 4. Trả về thông báo thành công và chuyển hướng về danh sách
         ra.addFlashAttribute("successMessage", "Cập nhật thông tin tài khoản thành công!");
