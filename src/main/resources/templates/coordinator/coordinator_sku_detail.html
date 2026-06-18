@@ -82,7 +82,7 @@
                                                 class="text-primary text-decoration-none"
                                                 th:text="${sku.productName}">Tên sản phẩm</a>
                                         </h3>
-                                        <div class="fw-600 text-secondary mb-2" >
+                                        <div class="fw-600 text-secondary mb-2">
                                             Mã SKU: <span class="text-dark" th:text="${sku.code}">SKU-001</span>
                                         </div>
                                         <span th:if="${sku.active}"
@@ -106,16 +106,6 @@
                                             <span
                                                 class="badge bg-info bg-opacity-10 text-info d-inline-block sku-detail-badge"
                                                 th:text="'Màu: ' + ${sku.colorName}">Màu: Trắng</span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Vị trí phân khu -->
-                                    <div class="mb-3 border-bottom pb-2">
-                                        <label class="form-label text-muted mb-0 sku-field-label">Phân khu lưu
-                                            kho</label>
-                                        <div class="sku-field-value">
-                                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>
-                                            <span th:text="${sku.zoneName}">Khu A</span>
                                         </div>
                                     </div>
 
@@ -187,9 +177,9 @@
                                 <div class="card-header p-0 border-bottom">
                                     <ul class="nav nav-tabs border-0" id="skuTab" role="tablist">
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link active sku-tab-btn" id="suppliers-tab" data-bs-toggle="tab"
-                                                data-bs-target="#suppliers" type="button" role="tab"
-                                                aria-controls="suppliers" aria-selected="true">
+                                            <button class="nav-link active sku-tab-btn" id="suppliers-tab"
+                                                data-bs-toggle="tab" data-bs-target="#suppliers" type="button"
+                                                role="tab" aria-controls="suppliers" aria-selected="true">
                                                 <i class="bi bi-truck me-1"></i> Nhà cung cấp
                                             </button>
                                         </li>
@@ -242,13 +232,13 @@
                                                                     th:text="${#numbers.formatInteger(sup.totalExpected, 1, 'COMMA')}">0</span>
                                                                 <div th:if="${sup.totalDefective > 0}"
                                                                     class="text-danger fw-500"
-                                                                    >
+                                                                >
                                                                     Lỗi: <span th:text="${sup.totalDefective}">0</span>
                                                                 </div>
                                                             </td>
                                                             <td class="text-end">
                                                                 <span th:if="${sup.totalExpected == 0}"
-                                                                    class="text-muted">— (Chưa giao dịch)</span>
+                                                                    class="text-muted">(Chưa giao dịch)</span>
                                                                 <span th:unless="${sup.totalExpected == 0}"
                                                                     class="badge-status"
                                                                     th:classappend="${sup.acceptanceRate >= 90.0} ? 'badge-completed' : (${sup.acceptanceRate >= 75.0} ? 'badge-picking' : 'badge-rejected')"

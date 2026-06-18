@@ -50,7 +50,6 @@ public class UserService {
     }
 
     public List<User> findAll() {
-        // JOIN FETCH role → chỉ 1 câu SQL, loại bỏ hoàn toàn N+1 query
         return userRepo.findAllWithRole();
     }
 
@@ -74,11 +73,6 @@ public class UserService {
     public long countInactive() {
         return userRepo.countByIsActive(false);
     }
-
-    // public long countForcePasswordChange() {
-    // // DB tự đếm bằng SELECT COUNT, không load entity nào về Java
-    // return userRepo.countByForcePasswordChange(true);
-    // }
 
     public java.util.List<Object[]> countGroupByRole() {
         return userRepo.countGroupByRole();
@@ -144,27 +138,27 @@ public class UserService {
 
     @Transactional
     public void changePassword(String email, ChangePasswordForm form) {
-        // [1] Tải user trước — fail-fast nếu email không tồn tại
+        // 1 Tải user trước — fail-fast nếu email không tồn tại
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
 
-        // [2] Xác minh mật khẩu hiện tại — luôn phải check trước các rule khác
+        // 2 Xác minh mật khẩu hiện tại — luôn phải check trước các rule khác
         if (!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác");
         }
 
-        // [3] Mật khẩu mới không được trùng với mật khẩu cũ
+        // 3 Mật khẩu mới không được trùng với mật khẩu cũ
         if (passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
         }
 
-        // [4] Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng
+        // 4 Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng
         // validate)
         if (!form.getNewPassword().equals(form.getConfirmPassword())) {
             throw new IllegalArgumentException("Mật khẩu xác nhận không khớp với mật khẩu mới");
         }
 
-        // [5] Encode & lưu — dirty-checking tự commit trong @Transactional
+        // 5 Encode & lưu — dirty-checking tự commit trong @Transactional
         user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
 
         // [6]. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
