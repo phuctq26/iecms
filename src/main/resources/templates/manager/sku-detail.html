@@ -53,6 +53,26 @@
                 </div>
 
                 <div class="content-body">
+                    <!-- Success Message Alert -->
+                    <div th:if="${successMessage}"
+                        class="alert alert-success alert-dismissible fade show mb-4 shadow-sm" role="alert" style="border-radius: 8px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 1.2rem;"></i>
+                            <span th:text="${successMessage}">Thao tác thành công</span>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Error Message Alert -->
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm"
+                        role="alert" style="border-radius: 8px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 1.2rem;"></i>
+                            <span th:text="${errorMessage}">Thao tác thất bại</span>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
                     <div class="row g-4">
 
                         <!-- ══════════════════════════════════════════════════

@@ -9,4 +9,6 @@ import java.util.Optional;
 @Repository
 public interface StorageZoneRepository extends JpaRepository<StorageZone, Integer> {
     Optional<StorageZone> findByName(String name);
+    java.util.List<StorageZone> findAllByNameIn(java.util.Collection<String> names);
+
 }
