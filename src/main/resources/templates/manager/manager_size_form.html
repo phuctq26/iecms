@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' — IECMS WMS'">Quản lý Size — IECMS WMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/admin-content.css}" rel="stylesheet">
+
+    <link th:href="@{/css/manager-size-form.css}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-wrapper" id="appWrapper">
+
+        <!-- Sidebar -->
+        <nav th:replace="~{fragments/sidebar-manager :: sidebar-manager(activePage='manager-sizes')}"></nav>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-panel">
+            <!-- Header -->
+            <header th:replace="~{fragments/header-manager :: header-manager}"></header>
+
+            <main class="content-area fade-in">
+
+                <!-- Breadcrumb -->
+                <div class="page-breadcrumb">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}">Tổng quan</a></li>
+                            <li class="breadcrumb-item active">Quản lý Size</li>
+                        </ol>
+                    </nav>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="page-title">Quản lý Size sản phẩm</h1>
+                    </div>
+                </div>
+
+                <!-- Flash messages -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="row g-4">
+
+                    <!-- ══════════════ LEFT: Add Form ══════════════ -->
+                    <div class="col-12 col-lg-5">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-light fw-semibold d-flex align-items-center gap-2">
+                                <i class="bi bi-plus-circle text-primary"></i> Thêm Size mới
+                            </div>
+                            <div class="card-body">
+
+                                <!-- Step 1: Chọn loại size -->
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold mb-2">
+                                        Bước 1 — Chọn loại size
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="type-toggle-group" id="typeToggleGroup">
+                                        <button type="button" class="type-toggle-btn active" id="btnLetter"
+                                            onclick="selectType('LETTER')">
+                                            <i class="bi bi-fonts"></i> Size chữ
+                                            <span class="ms-1" style="font-size:0.75rem;opacity:0.7">(XS, S, M,
+                                                L…)</span>
+                                        </button>
+                                        <button type="button" class="type-toggle-btn" id="btnNumber"
+                                            onclick="selectType('NUMBER')">
+                                            <i class="bi bi-123"></i> Size số
+                                            <span class="ms-1" style="font-size:0.75rem;opacity:0.7">(36, 38,
+                                                40…)</span>
+                                        </button>
+                                    </div>
+                                    <input type="hidden" id="selectedType" value="LETTER">
+                                </div>
+
+                                <!-- Step 2: Add sizes -->
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold mb-2">
+                                        Bước 2 — Thêm các size
+                                        <span class="summary-count ms-1" id="tagCount">0 size</span>
+                                    </label>
+
+                                    <!-- Letter presets (chỉ hiện khi chọn LETTER) -->
+                                    <div id="letterPresetsBox" class="mb-3">
+                                        <p class="text-muted small mb-2">Chọn nhanh:</p>
+                                        <div class="letter-presets">
+                                            <span class="preset-chip" onclick="addPreset('2XS')">2XS</span>
+                                            <span class="preset-chip" onclick="addPreset('XS')">XS</span>
+                                            <span class="preset-chip" onclick="addPreset('S')">S</span>
+                                            <span class="preset-chip" onclick="addPreset('M')">M</span>
+                                            <span class="preset-chip" onclick="addPreset('L')">L</span>
+                                            <span class="preset-chip" onclick="addPreset('XL')">XL</span>
+                                            <span class="preset-chip" onclick="addPreset('2XL')">2XL</span>
+                                            <span class="preset-chip" onclick="addPreset('3XL')">3XL</span>
+                                            <span class="preset-chip" onclick="addPreset('4XL')">4XL</span>
+                                            <span class="preset-chip" onclick="addPreset('FREESIZE')">FREESIZE</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Input row -->
+                                    <div class="add-input-row mb-3">
+                                        <input type="text" id="sizeInput" class="form-control"
+                                            placeholder="Nhập size rồi nhấn Thêm hoặc Enter..." autocomplete="off"
+                                            oninput="validateSizeInput(this)"
+                                            onkeydown="if(event.key==='Enter'){event.preventDefault();addSize();}">
+                                        <button type="button" class="btn btn-primary px-3" onclick="addSize()">
+                                            <i class="bi bi-plus-lg"></i> Thêm
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger px-3" onclick="clearAll()"
+                                            title="Xóa tất cả">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </div>
+                                    <div id="inputError" class="text-danger small mb-2" style="display:none;"></div>
+
+                                    <!-- Tag container -->
+                                    <div id="sizeTagContainer">
+                                        <span class="empty-hint" id="emptyHint">Chưa có size nào được thêm</span>
+                                    </div>
+                                </div>
+
+                                <!-- Submit -->
+                                <form id="sizeForm" method="POST" th:action="@{/manager/sizes/create}">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <input type="hidden" name="type" id="formType" value="LETTER">
+                                    <!-- Hidden inputs sẽ được inject bởi JS trước khi submit -->
+                                    <div id="hiddenInputsContainer"></div>
+
+                                    <div class="d-flex gap-2 pt-3 border-top mt-3">
+                                        <button type="button" class="btn btn-primary px-4 fw-semibold" id="submitBtn"
+                                            onclick="submitForm()">
+                                            <i class="bi bi-save me-1"></i> Lưu tất cả size
+                                        </button>
+                                        <button type="button" class="btn btn-light border px-3" onclick="clearAll()">
+                                            Làm mới
+                                        </button>
+                                    </div>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ══════════════ RIGHT: Existing sizes ══════════════ -->
+                    <div class="col-12 col-lg-7">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-light fw-semibold d-flex align-items-center gap-2">
+                                <i class="bi bi-list-ul text-primary"></i> Danh sách Size hiện có
+                            </div>
+                            <div class="card-body p-0">
+
+                                <!-- Letter sizes -->
+                                <div class="p-3 border-bottom">
+                                    <p class="fw-semibold text-muted small mb-2">
+                                        <i class="bi bi-fonts me-1"></i> SIZE CHỮ
+                                        <span class="badge bg-primary ms-1"
+                                            th:text="${letterSizes != null ? letterSizes.size() : 0}">0</span>
+                                    </p>
+                                    <div class="d-flex flex-wrap gap-2" id="letterSizeList">
+                                        <span th:each="size : ${letterSizes}" class="size-tag letter-tag">
+                                            <i class="bi bi-fonts" style="font-size:0.75rem;"></i>
+                                            <span th:text="${size.name}">M</span>
+                                        </span>
+                                        <span th:if="${letterSizes == null or letterSizes.isEmpty()}"
+                                            class="text-muted small">Chưa có size chữ nào.</span>
+                                    </div>
+                                </div>
+
+                                <!-- Number sizes -->
+                                <div class="p-3">
+                                    <p class="fw-semibold text-muted small mb-2">
+                                        <i class="bi bi-123 me-1"></i> SIZE SỐ
+                                        <span class="badge bg-success ms-1"
+                                            th:text="${numberSizes != null ? numberSizes.size() : 0}">0</span>
+                                    </p>
+                                    <div class="d-flex flex-wrap gap-2" id="numberSizeList">
+                                        <span th:each="size : ${numberSizes}" class="size-tag number-tag">
+                                            <i class="bi bi-hash" style="font-size:0.75rem;"></i>
+                                            <span th:text="${size.name}">38</span>
+                                        </span>
+                                        <span th:if="${numberSizes == null or numberSizes.isEmpty()}"
+                                            class="text-muted small">Chưa có size số nào.</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script th:src="@{/js/manager-size-form.js}"></script>
+
+</body>
+
+</html>

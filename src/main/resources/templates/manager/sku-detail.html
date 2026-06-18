@@ -53,6 +53,26 @@
                 </div>
 
                 <div class="content-body">
+                    <!-- Success Message Alert -->
+                    <div th:if="${successMessage}"
+                        class="alert alert-success alert-dismissible fade show mb-4 shadow-sm" role="alert" style="border-radius: 8px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 1.2rem;"></i>
+                            <span th:text="${successMessage}">Thao tác thành công</span>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Error Message Alert -->
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm"
+                        role="alert" style="border-radius: 8px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 1.2rem;"></i>
+                            <span th:text="${errorMessage}">Thao tác thất bại</span>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
                     <div class="row g-4">
 
                         <!-- ══════════════════════════════════════════════════
@@ -78,11 +98,11 @@
                                     <div class="text-center p-3 mb-4 rounded bg-light border">
                                         <!-- Tên sản phẩm hiển thị to và nổi bật, click để về sản phẩm cha -->
                                         <h3 class="fw-700 mb-2">
-                                            <a th:href="@{/manager/products/{id}(id=${sku.productId})}"
+                                            <a th:href="@{/manager/products/{id}/detail(id=${sku.productId})}"
                                                 class="text-primary text-decoration-none"
                                                 th:text="${sku.productName}">Tên sản phẩm</a>
                                         </h3>
-                                        <div class="fw-600 text-secondary mb-2" style="font-size: 0.9rem;">
+                                        <div class="fw-600 text-secondary mb-2" >
                                             Mã SKU: <span class="text-dark" th:text="${sku.code}">SKU-001</span>
                                         </div>
                                         <span th:if="${sku.active}"
@@ -282,8 +302,7 @@
                                                             <th>Mã nhà cung cấp</th>
                                                             <th>Tên nhà cung cấp</th>
                                                             <th>Thông tin liên hệ</th>
-                                                            <th>Địa chỉ</th>
-                                                            <th class="text-end">Hàng đạt / Tổng nhập (PO)</th>
+                                                            <th class="text-end">Số lượng nhập</th>
                                                             <th class="text-end">Tỷ lệ đạt yêu cầu</th>
                                                         </tr>
                                                     </thead>
@@ -308,7 +327,6 @@
                                                                 <small class="text-muted"
                                                                     th:text="${sup.email}">email@supplier.com</small>
                                                             </td>
-                                                            <td th:text="${sup.address}">Địa chỉ</td>
                                                             <td class="text-end">
                                                                 <span class="fw-600 text-success"
                                                                     th:text="${#numbers.formatInteger(sup.totalAccepted, 1, 'COMMA')}">0</span>
@@ -317,13 +335,13 @@
                                                                     th:text="${#numbers.formatInteger(sup.totalExpected, 1, 'COMMA')}">0</span>
                                                                 <div th:if="${sup.totalDefective > 0}"
                                                                     class="text-danger fw-500"
-                                                                    style="font-size: 0.75rem;">
-                                                                    Lỗi: <span th:text="${sup.totalDefective}">0</span>)
+                                                                    >
+                                                                    Lỗi: <span th:text="${sup.totalDefective}">0</span>
                                                                 </div>
                                                             </td>
                                                             <td class="text-end">
                                                                 <span th:if="${sup.totalExpected == 0}"
-                                                                    class="text-muted">— (Chưa giao dịch)</span>
+                                                                    class="text-muted">(Chưa giao dịch)</span>
                                                                 <span th:unless="${sup.totalExpected == 0}"
                                                                     class="badge-status"
                                                                     th:classappend="${sup.acceptanceRate >= 90.0} ? 'badge-completed' : (${sup.acceptanceRate >= 75.0} ? 'badge-picking' : 'badge-rejected')"

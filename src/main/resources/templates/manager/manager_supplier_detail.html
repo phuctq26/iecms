@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    
+    <title>IECMS WMS</title>
+    <meta name="description" content="Hệ thống Quản lý Kho Nội bộ IECMS">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0066B3">
+
+    <link th:href="@{/css/manager_suppliers.css}" rel="stylesheet">
+    <th:block></th:block>
+</head>
+<body>
+    
+    <div class="app-wrapper" id="appWrapper">
+
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+        
+        <div class="main-panel">
+
+            <!-- Header -->
+            <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+            
+            <main class="content-area fade-in">
+                <div class="page-breadcrumb animate__animated animate__fadeIn">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}">Tổng quan</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/manager/suppliers}">Danh mục Nhà cung cấp</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Chi tiết Nhà cung cấp</li>
+                        </ol>
+                    </nav>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="page-title">Chi tiết Nhà cung cấp</h1>
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/manager/suppliers}" class="btn btn-light">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+                            </a>
+                            <a th:href="@{/manager/suppliers/edit/{id}(id=${supplier.id})}" class="btn btn-primary">
+                                <i class="fa-solid fa-pencil me-1"></i> Chỉnh sửa
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-body">
+                    <div class="row g-4">
+
+                        <div class="col-12 col-lg-5">
+                            <div class="card slide-up card-full-height">
+                                <div class="card-header bg-transparent d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-circle-info text-primary"></i>
+                                    <span>Thông tin tổng quan</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <span class="badge bg-primary text-white px-2 py-1 badge-code" th:text="${supplier.code}">SUP</span>
+                                        <div>
+                                            <span th:if="${supplier.isActive}" class="badge-status badge-completed text-nowrap">Hoạt động</span>
+                                            <span th:unless="${supplier.isActive}" class="badge-status badge-rejected text-nowrap">Ngừng hoạt động</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-0 label-sm">Tên nhà cung cấp</label>
+                                        <h5 class="fw-700 text-dark" th:text="${supplier.name}">Tên NCC</h5>
+                                    </div>
+
+<!--                                    <div class="mb-3">-->
+<!--                                        <label class="form-label text-muted mb-0 label-sm">Loại hình cung cấp</label>-->
+<!--                                        <div>-->
+<!--                                            <span class="badge bg-secondary text-white">Chưa phân loại</span>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-0 label-sm">Ngày khởi tạo</label>
+                                        <div class="fw-500 text-secondary" th:text="${#temporals.format(supplier.createdAt, 'dd/MM/yyyy HH:mm')}">13/05/2026</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-7">
+                            <div class="card slide-up table-card-delay card-full-height">
+                                <div class="card-header bg-transparent d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-address-book text-primary"></i>
+                                    <span>Thông tin liên hệ & Địa chỉ</span>
+                                </div>
+                                <div class="card-body">
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-0 label-sm">Người liên hệ trực tiếp</label>
+                                        <div class="fw-600 text-dark" th:text="${supplier.contactName}">Tên liên hệ</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-0 label-sm">Số điện thoại</label>
+                                        <div class="fw-600 text-dark">
+                                            <i class="fa-solid fa-phone text-muted me-1"></i>
+                                            <span th:text="${supplier.phone}">SĐT</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-0 label-sm">Địa chỉ Email</label>
+                                        <div class="fw-600 text-dark">
+                                            <i class="fa-solid fa-envelope text-muted me-1"></i>
+                                            <span th:text="${supplier.email}">Email</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted mb-0 label-sm">Địa chỉ</label>
+                                        <div class="fw-500 text-secondary" th:text="${supplier.address}">Địa chỉ</div>
+                                    </div>
+
+                                    <div class="mb-0">
+                                        <label class="form-label text-muted mb-1 label-sm">Ghi chú hoạt động</label>
+                                        <div class="bg-light p-3 rounded text-secondary note-box" th:text="${supplier.notes}">Ghi chú</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

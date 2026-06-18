@@ -3,6 +3,7 @@ package com.iecms.dto;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Getter
@@ -29,6 +30,10 @@ public class PODetail {
         private int expectedQty;
         private int acceptedQty;
         private int defectiveQty;
+        private BigDecimal price;
         private String note;
+        private String colorName;
+        private String sizeName;
+        private String storageZoneName;
     }
 }

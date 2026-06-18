@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
 
 <head>
@@ -16,8 +16,6 @@
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 
-    <!-- IECMS Design System (sidebar, header, base layout) -->
-    <link th:href="@{/css/style.css}" rel="stylesheet">
     <!-- IECMS Admin Components (breadcrumb, cards, badges, buttons...) -->
     <link th:href="@{/css/admin-content.css}" rel="stylesheet">
     <!-- Trang-specific styles -->
@@ -154,6 +152,11 @@
                                                 th:text="${cat.name}" class="searchable-select-option">
                                             </div>
                                         </div>
+                                        <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal"
+                                            data-bs-target="#addCategoryModal" type="button"
+                                            id="btn-add-custom-category">
+                                            <i class="bi bi-plus-lg me-1"></i>Thêm mới
+                                        </button>
                                     </div>
                                 </div>
 
@@ -221,8 +224,9 @@
                                                         <input type="text" class="form-control border-start-0"
                                                             id="color-search-input" placeholder="Gõ tên màu để chọn..."
                                                             autocomplete="off">
-                                                        <button class="btn btn-primary px-3 fw-semibold" type="button"
-                                                            id="btn-add-custom-color">
+                                                        <button class="btn btn-primary px-3 fw-semibold"
+                                                            data-bs-toggle="modal" data-bs-target="#addColorModal"
+                                                            type="button" id="btn-add-custom-color">
                                                             <i class="bi bi-plus-lg me-1"></i>Thêm mới
                                                         </button>
                                                     </div>
@@ -282,27 +286,9 @@
 
                                                 <!-- Size tự gõ thêm -->
                                                 <div class="mt-2">
-                                                    <label class="form-label-sm mb-2">
-                                                        <i class="bi bi-pencil-square me-1 text-primary"></i>
-                                                        Thêm size tuỳ chỉnh khác
-                                                    </label>
-
-                                                    <div class="d-flex flex-wrap gap-2 mb-2"
-                                                        id="custom-sizes-container">
-                                                    </div>
-
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <div class="input-group input-group-sm"
-                                                            style="max-width: 280px;">
-                                                            <input type="text" class="form-control"
-                                                                id="custom-size-input"
-                                                                placeholder="Ví dụ: 3XL, 34, 35…">
-                                                            <button class="btn btn-outline-primary px-3 fw-semibold"
-                                                                type="button" id="btn-add-custom-size">
-                                                                <i class="bi bi-plus-lg"></i>
-                                                            </button>
-                                                        </div>
-                                                    </div>
+                                                    <button type="button" class="btn btn-primary px-3 fw-semibold"
+                                                        data-bs-toggle="modal" data-bs-target="#addSizeModal">
+                                                        <i class="bi bi-plus-lg me-1"></i>Thêm mới</button>
                                                 </div>
 
                                             </div>
@@ -328,12 +314,17 @@
                                                     placeholder="Tìm kiếm kệ kho..." autocomplete="off">
                                                 <input type="hidden" id="defaultZone" th:value="*{defaultZone}">
                                                 <div class="searchable-select-dropdown d-none">
-                                                    <div th:each="zone : ${warehouseZones}" th:data-value="${zone.code}"
-                                                        th:text="${zone.code} + ' — ' + ${zone.name}"
+                                                    <div th:each="zone : ${warehouseZones}" th:data-value="${zone.name}"
+                                                        th:text="${zone.name}"
                                                         class="searchable-select-option">
                                                     </div>
                                                 </div>
                                             </div>
+                                            <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal"
+                                                    data-bs-target="#addZoneModal" type="button"
+                                                    id="btn-add-custom-zone">
+                                                <i class="bi bi-plus-lg me-1"></i>Thêm mới
+                                            </button>
                                         </div>
 
                                         <div class="row g-3 mb-3">
@@ -449,10 +440,6 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS Bundle (bắt buộc cho Collapse, Dropdown) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Sidebar toggle logic -->
-    <script th:src="@{/js/sidebar.js}"></script>
     <!-- Inline script to pass DB colors, sizes and warehouse zones lists to JS -->
     <script th:inline="javascript">
         /*<![CDATA[*/
@@ -462,6 +449,14 @@
         const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
         /*]]>*/
     </script>
+    <script th:src="@{/js/quick-add-size.js}"></script>
+    <script th:src="@{/js/quick-add-color.js}"></script>
+    <script th:src="@{/js/quick-add-category.js}"></script>
+    <script th:src="@{/js/quick-add-zone.js}"></script>
+    <div th:replace="~{fragments/modal-add-zone :: modal-add-zone}"></div>
+    <div th:replace="~{fragments/modal-add-size :: modal-add-size}"></div>
+    <div th:replace="~{fragments/modal-add-category :: modal-add-category}"></div>
+    <div th:replace="~{fragments/modal-add-color :: modal-add-color}"></div>
     <!-- Trang-specific logic -->
     <script th:src="@{/js/manager-product-form.js?v=2}"></script>
 

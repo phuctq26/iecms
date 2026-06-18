@@ -15,6 +15,7 @@
     box-shadow: var(--shadow-sm);
     font-size: 1.1rem;
 }
+
 .sku-img-thumb {
     width: 100%;
     height: 100%;
@@ -31,39 +32,79 @@
     color: #6c757d;
     border-radius: 4px;
     padding: 2px 8px;
-    margin-right: 3px;
+    margin-right: 0;
+    width: fit-content;
 }
 
 /* ── Bảng: Chiều rộng cột ── */
-.sku-col-code      { width: 150px; }
-.sku-col-stock     { width: 110px; }
-.sku-col-threshold { width: 120px; }
-.sku-col-action    { width: 140px; }
-.sku-col-variant   { width: 180px; }
-.sku-col-zone      { width: 110px; }
-.sku-col-velocity  { width: 110px; }
-.sku-col-status    { width: 140px; }
-.sku-name-col      { width: 30%; min-width: 200px; }
+.sku-col-code {
+    width: 100px;
+}
+
+
+.sku-col-stock-threshold {
+    width: 105px;
+}
+
+.sku-col-action {
+    width: 95px;
+}
+
+.sku-col-variant {
+    width: 50px;
+}
+
+.sku-col-zone {
+    width: 90px;
+}
+
+.sku-col-velocity {
+    width: 95px;
+}
+
+.sku-col-status {
+    width: 115px;
+}
+
+.sku-name-col {
+    width: auto;
+    min-width: 150px;
+}
 
 /* ── Bảng: Icon action ── */
-.sku-action-icon { font-size: 1rem; }
+.sku-action-icon {
+    font-size: 1rem;
+}
 
 /* ── Trạng thái rỗng ── */
-.sku-empty-icon { font-size: 2.5rem; opacity: 0.4; }
+.sku-empty-icon {
+    font-size: 2.5rem;
+    opacity: 0.4;
+}
 
 /* ── Modal toggle trạng thái ── */
-.sku-modal-sm   { max-width: 420px; }
+.sku-modal-sm {
+    max-width: 420px;
+}
+
 .sku-modal-content {
     border-radius: var(--radius-lg);
     border: none;
     box-shadow: var(--shadow-lg);
 }
+
 .sku-modal-icon-bg {
     width: 56px;
     height: 56px;
 }
-.sku-modal-icon { font-size: 1.8rem; }
-.sku-modal-text { font-size: 0.85rem; }
+
+.sku-modal-icon {
+    font-size: 1.8rem;
+}
+
+.sku-modal-text {
+    font-size: 0.85rem;
+}
 
 /* ── Detail: Ảnh SKU lớn ── */
 .sku-detail-img-wrapper {
@@ -77,7 +118,12 @@
     box-shadow: var(--shadow-sm);
     overflow: hidden;
 }
-.sku-detail-img-icon { font-size: 4rem; opacity: 0.35; }
+
+.sku-detail-img-icon {
+    font-size: 4rem;
+    opacity: 0.35;
+}
+
 .sku-detail-img {
     max-width: 100%;
     max-height: 100%;
@@ -86,7 +132,10 @@
 }
 
 /* ── Detail: Badge trạng thái ── */
-.sku-status-badge { font-size: 0.85rem; padding: 4px 8px; }
+.sku-status-badge {
+    font-size: 0.85rem;
+    padding: 4px 8px;
+}
 
 /* ── Detail: Field label ── */
 .sku-field-label {
@@ -110,13 +159,29 @@
 }
 
 /* ── Detail: 3 thẻ KPI ── */
-.sku-kpi-card { box-shadow: var(--shadow-sm); }
-.sku-kpi-label { font-size: 0.78rem; }
+.sku-kpi-card {
+    box-shadow: var(--shadow-sm);
+}
 
-.sku-kpi-warning-label { color: #B45309; }
-.sku-kpi-warning-value { color: #B45309; }
-.sku-kpi-success-label { color: #15803D; }
-.sku-kpi-success-value { color: #15803D; }
+.sku-kpi-label {
+    font-size: 0.78rem;
+}
+
+.sku-kpi-warning-label {
+    color: #B45309;
+}
+
+.sku-kpi-warning-value {
+    color: #B45309;
+}
+
+.sku-kpi-success-label {
+    color: #15803D;
+}
+
+.sku-kpi-success-value {
+    color: #15803D;
+}
 
 /* ── Detail: Tab buttons ── */
 .sku-tab-btn {
@@ -126,10 +191,17 @@
     color: var(--text-secondary);
     padding: 12px 20px;
 }
+
 .sku-tab-btn.active {
     color: var(--primary);
     border-bottom: 2px solid var(--primary) !important;
 }
+
+.sku-action-cell {
+    position: relative;
+    z-index: 2;
+}
+
 .sku-action-cell {
     position: relative;
     z-index: 2;

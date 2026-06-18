@@ -1,6 +1,7 @@
 package com.iecms.repository;
 
 import com.iecms.entity.PurchaseOrder;
+import com.iecms.entity.PurchaseOrderItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -36,4 +37,27 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
 
         // Đếm số đơn theo trạng thái (chờ duyệt)
         long countByStatus(PurchaseOrder.PoStatus status);
+
+        // Lay ra danh sach po gan cho staff o trang thai approved hoac receiving
+        @Query("SELECT po.code, po.supplier.name, SUM(poi.expectedQty), po.createdAt, po.status " +
+                "FROM PurchaseOrder po " +
+                "LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder = po " +
+                "WHERE po.receivedBy.id = :staffId " +
+                "AND po.status in :statuses " +
+                "GROUP BY po.code, po.supplier.name, po.createdAt, po.status " +
+                "ORDER BY CASE WHEN po.status = com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING THEN 0 ELSE 1 END ASC, " +
+                "CASE WHEN po.status = com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING THEN po.createdAt END ASC, " +
+                "po.createdAt DESC")
+        List<Object[]> findApprovedPOsWithTotalQty(
+                @Param("staffId") int staffId,
+                @Param("statuses") List<PurchaseOrder.PoStatus> statuses);
+
+        // Lay ra po tuong ung kem theo supplier va staff
+        @Query("SELECT po FROM PurchaseOrder po " +
+                "JOIN FETCH po.supplier " +
+                "JOIN FETCH po.receivedBy " +
+                "WHERE po.code = :code")
+        Optional<PurchaseOrder> findByCodeWithSupplierAndReceiver(@Param("code") String code);
+
+
 }

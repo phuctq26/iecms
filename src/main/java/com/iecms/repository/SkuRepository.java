@@ -1,5 +1,6 @@
 package com.iecms.repository;
 
+import com.iecms.dto.SkuListDTO;
 import com.iecms.entity.Sku;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,7 +26,8 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "AND (:active IS NULL OR s.isActive = :active) " +
                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
-                        "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold))", countQuery = "SELECT COUNT(s) FROM Sku s "
+                        "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold)) " +
+                        "AND (:velocityLabel IS NULL OR :velocityLabel = '' OR s.velocityLabel = :velocityLabel)" ,countQuery = "SELECT COUNT(s) FROM Sku s "
                                         +
                                         "JOIN s.product p " +
                                         "LEFT JOIN s.storageZone z " +
@@ -36,11 +38,14 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                                         "AND (:active IS NULL OR s.isActive = :active) " +
                                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
-                                        "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold))")
+                                        "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold)) " +
+                                        "AND (:velocityLabel IS NULL OR :velocityLabel = '' OR s.velocityLabel = :velocityLabel)"
+        )
         Page<Sku> findSkusFiltered(@Param("keyword") String keyword,
                         @Param("zoneId") Integer zoneId,
                         @Param("stockStatus") String stockStatus,
                         @Param("active") Boolean active,
+                        @Param("velocityLabel") SkuListDTO.VelocityLabel velocityLabel,
                         Pageable pageable);
 
         @Query("SELECT s FROM Sku s " +
@@ -50,6 +55,12 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "LEFT JOIN FETCH s.storageZone z " +
                         "WHERE s.id = :id")
         Optional<Sku> findByIdWithRelations(@Param("id") int id);
+
+        @Query("SELECT s FROM Sku s " +
+               "JOIN FETCH s.product p " +
+               "JOIN FETCH s.size sz " +
+               "JOIN FETCH s.color c")
+        List<Sku> findAllWithRelations();
 
         boolean existsByCode(String code);
 
@@ -61,23 +72,8 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE p.id = :productId")
         List<Sku> findByProductId(@Param("productId") int productId);
 
-        @Query(value = "SELECT s FROM Sku s " +
-                        "JOIN FETCH s.product p " +
-                        "JOIN FETCH s.size sz " +
-                        "JOIN FETCH s.color c " +
-                        "LEFT JOIN FETCH s.storageZone z " +
-                        "WHERE (:keyword IS NULL OR :keyword = '' " +
-                        "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-                        "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                        "AND (:zoneId IS NULL OR z.id = :zoneId) " +
-                        "AND (:active IS NULL OR s.isActive = :active) " +
-                        "AND (:stockStatus IS NULL OR :stockStatus = '' " +
-                        "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
-                        "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold))")
-        List<Sku> findSkusFilteredList(@Param("keyword") String keyword,
-                        @Param("zoneId") Integer zoneId,
-                        @Param("stockStatus") String stockStatus,
-                        @Param("active") Boolean active);
+        @Query("SELECT s FROM Sku s WHERE s.isActive = true")
+        List<Sku> findAllActiveForVelocityUpdate();
 
         @Query("SELECT COUNT(s) FROM Sku s WHERE s.product.id = :productId")
         int countByProductId(@Param("productId") int productId);
@@ -98,4 +94,13 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "WHERE s.stockQuantity < s.minimumThreshold " +
                 "ORDER BY s.stockQuantity ASC")
         java.util.List<Sku> findLowStockSkus(org.springframework.data.domain.Pageable pageable);
+
+        @Query("SELECT ss.sku FROM SkuSupplier ss " +
+                "LEFT JOIN FETCH ss.sku.product " +
+                "LEFT JOIN FETCH ss.sku.size " +
+                "LEFT JOIN FETCH ss.sku.color " +
+                "WHERE ss.supplier.id = :supplierId AND ss.sku.isActive = true")
+        List<Sku> findAllActiveSkuBySupplierId(@Param("supplierId") int supplierId);
+        java.util.List<Sku> findByCodeIn(java.util.Collection<String> codes);
+
 }

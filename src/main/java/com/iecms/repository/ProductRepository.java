@@ -8,9 +8,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface ProductRepository extends JpaRepository<Product, Integer> {
 
-    // BẠN CHỈ CẦN THÊM ĐÚNG 1 DÒNG NÀY VÀO LÀ XONG:
     @EntityGraph(attributePaths = { "category" })
     @Query("SELECT p FROM Product p WHERE " +
             "(:keyword IS NULL OR LOWER(p.code) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) "
@@ -35,4 +36,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     @Query("SELECT p.code FROM Product p WHERE p.code LIKE 'PROD%'")
     java.util.List<String> findProductCodesWithPrefix();
+
+    @Query("SELECT p FROM Product p JOIN FETCH p.category WHERE p.isActive = true")
+    List<Product> findAllActiveProducts();
 }

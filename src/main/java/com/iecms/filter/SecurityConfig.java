@@ -29,7 +29,7 @@ public class SecurityConfig {
                                 // Authorize requests
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
-                                                .requestMatchers("/login", "/forgot-password").permitAll()
+                                                .requestMatchers("/login", "/forgot-password", "/error").permitAll()
                                                 .requestMatchers("/admin/**").hasAuthority("ADMIN")
                                                 .requestMatchers("/manager/**").hasAuthority("MANAGER")
                                                 .requestMatchers("/staff/**").hasAuthority("STAFF")

@@ -1,11 +1,16 @@
 package com.iecms.service;
 
 import com.iecms.dto.PODetail;
+import com.iecms.dto.POReceivingDetailDTO;
+import com.iecms.dto.POReceivingForm;
+import com.iecms.entity.*;
+import com.iecms.repository.*;
 import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.PurchaseOrderItem;
 import com.iecms.entity.User;
 import com.iecms.repository.POItemRepository;
 import com.iecms.repository.PORepository;
+import com.iecms.repository.SkuSupplierRepository;
 import com.iecms.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -15,8 +20,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +32,9 @@ public class POService {
     private final PORepository poRepo;
     private final POItemRepository poItemRepo;
     private final UserRepository userRepo;
+    private final SkuRepository skuRepo;
+    private final InventoryLogRepository inventoryLogRepository;
+    private final SkuSupplierRepository skuSupplierRepo;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -69,16 +80,33 @@ public class POService {
         var totalAcceptedQty = items.stream().mapToInt(PurchaseOrderItem::getAcceptedQty).sum();
         var totalDefectiveQty = items.stream().mapToInt(PurchaseOrderItem::getDefectiveQty).sum();
 
-        List<PODetail.Item> itemDTOs = items.stream().map(i ->
-                PODetail.Item.builder()
-                        .productName(i.getSku().getProduct().getName())
-                        .skuCode(i.getSku().getCode())
-                        .expectedQty(i.getExpectedQty())
-                        .acceptedQty(i.getAcceptedQty())
-                        .defectiveQty(i.getDefectiveQty())
-                        .note(i.getNote())
-                        .build()
-                ).toList();
+        List<PODetail.Item> itemDTOs = items.stream().map(i -> {
+            Sku sku = i.getSku();
+            return PODetail.Item.builder()
+                    .productName(i.getSku().getProduct().getName())
+                    .skuCode(i.getSku().getCode())
+                    .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
+                    .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
+                    .storageZoneName(sku.getStorageZone() != null ? sku.getStorageZone().getName() : "Chưa cấu hình")
+                    .expectedQty(i.getExpectedQty())
+                    .acceptedQty(i.getAcceptedQty())
+                    .defectiveQty(i.getDefectiveQty())
+                    .price(i.getPrice())
+                    .note(i.getNote())
+                    .build();
+        }).sorted((a, b) -> {
+            String zoneA = a.getStorageZoneName();
+            String zoneB = b.getStorageZoneName();
+            boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
+            boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
+            if (isAUnassigned && !isBUnassigned)
+                return 1;
+            if (!isAUnassigned && isBUnassigned)
+                return -1;
+            if (isAUnassigned && isBUnassigned)
+                return 0;
+            return zoneA.compareToIgnoreCase(zoneB);
+        }).toList();
 
         return PODetail.builder()
                 .code(po.getCode())
@@ -95,4 +123,195 @@ public class POService {
                 .items(itemDTOs)
                 .build();
     }
+
+    @Transactional
+    public void savePO(PurchaseOrder po, List<PurchaseOrderItem> items) {
+        PurchaseOrder savedPo = poRepo.save(po);
+
+        for (PurchaseOrderItem item : items) {
+            item.setPurchaseOrder(savedPo);
+
+            item.setAcceptedQty(0);
+            item.setDefectiveQty(0);
+
+            skuSupplierRepo.saveIfNotExist(item.getSku().getId(), po.getSupplier().getId());
+            poItemRepo.save(item);
+        }
+    }
+
+    @Transactional
+    public POReceivingDetailDTO openReceivingForm(String poCode, String username) {
+        // Tải thông tin User và PO từ database
+        User user = userRepo.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+        PurchaseOrder po = poRepo.findByCodeWithSupplierAndReceiver(poCode)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + poCode));
+
+        // 1. Kiểm tra nếu PO chưa được gán cho ai HOẶC ID của người được gán khác ID
+        // của User đang đăng nhập
+        if (po.getReceivedBy() == null || po.getReceivedBy().getId() != user.getId()) {
+            throw new IllegalStateException("Đơn hàng này không được gán cho bạn!");
+        }
+
+        // 2. Kiểm tra nếu trạng thái PO khác APPROVED và cũng khác RECEIVING
+        if (!PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())
+                && !PurchaseOrder.PoStatus.RECEIVING.equals(po.getStatus())) {
+            throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng tiếp nhận!");
+        }
+
+        // 3. Nếu trạng thái PO đang là APPROVED, hãy đổi sang trạng thái RECEIVING và
+        // lưu lại
+        if (PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())) {
+            po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
+            poRepo.save(po);
+        }
+
+        // 4. Lấy danh sách sản phẩm của PO kèm thông tin SKU đầy đủ
+        List<PurchaseOrderItem> items = poItemRepo.getItemsByPoCodeWithFullSku(poCode);
+
+        // 5. Ánh xạ danh sách Entity sang danh sách DTO để hiển thị lên View
+        List<POReceivingDetailDTO.ItemDTO> itemDTOs = items.stream().map(i -> POReceivingDetailDTO.ItemDTO.builder()
+                .skuCode(i.getSku().getCode())
+                .productName(i.getSku().getProduct() != null ? i.getSku().getProduct().getName() : "N/A")
+                .sizeName(i.getSku().getSize() != null ? i.getSku().getSize().getName() : "N/A")
+                .colorName(i.getSku().getColor() != null ? i.getSku().getColor().getName() : "N/A")
+                .orderedQty(i.getExpectedQty())
+                .storageZoneName(i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "N/A")
+                .build()).toList();
+
+        int totalExpectedQty = items.stream().mapToInt(PurchaseOrderItem::getExpectedQty).sum();
+
+        return POReceivingDetailDTO.builder()
+                .code(po.getCode())
+                .supplierName(po.getSupplier().getName())
+                .totalOrderedQty(totalExpectedQty)
+                .createdDate(po.getCreatedAt())
+                .status(po.getStatus().name())
+                .items(itemDTOs)
+                .build();
+    }
+
+    @Transactional
+    public PODetail completePOReceiving(POReceivingForm form, String username) {
+        User user = userRepo.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản" + username));
+        PurchaseOrder po = poRepo.findByCodeWithSupplierAndReceiver(form.getPoCode())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + form.getPoCode()));
+
+        // 1. Phân quyền và kiểm tra trạng thái
+        if (po.getReceivedBy() == null || po.getReceivedBy().getId() != user.getId()) {
+            throw new IllegalStateException("Đơn hàng này không được gán cho bạn!");
+        }
+        if (po.getStatus() != PurchaseOrder.PoStatus.APPROVED && po.getStatus() != PurchaseOrder.PoStatus.RECEIVING) {
+            throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng tiếp nhận!");
+        }
+        if (form.getItems() == null || form.getItems().isEmpty()) {
+            throw new IllegalArgumentException("Danh sách sản phẩm tiếp nhận không được trống!");
+        }
+
+        List<PurchaseOrderItem> dbItems = poItemRepo.getItemsByPoCodeWithFullSku(po.getCode());
+        Map<String, PurchaseOrderItem> dbItemMap = dbItems.stream()
+                .collect(Collectors.toMap(i -> i.getSku().getCode(), i -> i));
+
+        // Duyệt qua từng sản phẩm từ form gửi lên
+        for (POReceivingForm.ReceivingItem formItem : form.getItems()) {
+            PurchaseOrderItem dbItem = dbItemMap.get(formItem.getSkuCode());
+            if (dbItem == null) {
+                throw new IllegalArgumentException("Sản phẩm không thuộc đơn hàng: " + formItem.getSkuCode());
+            }
+
+            int acceptedQty = formItem.getActualQty();
+            int defectiveQty = formItem.getDefectiveQty();
+            int totalReceived = acceptedQty + defectiveQty;
+
+            // 2. Validate không cho số lượng âm
+            if (acceptedQty < 0 || defectiveQty < 0) {
+                throw new IllegalArgumentException("Số lượng không được phép âm!");
+            }
+
+            // 3. Validate tổng số lượng thực nhận không vượt quá số lượng đặt
+            if (totalReceived > dbItem.getExpectedQty()) {
+                throw new IllegalArgumentException("Tổng số lượng thực nhận và hàng lỗi (" + totalReceived
+                        + ") không được vượt quá số lượng đặt hàng (" + dbItem.getExpectedQty() + ") đối với SKU: "
+                        + formItem.getSkuCode());
+            }
+
+            // Cập nhật số lượng kiểm đếm vào POItem
+            dbItem.setAcceptedQty(acceptedQty);
+            dbItem.setDefectiveQty(defectiveQty);
+            dbItem.setNote(formItem.getNote());
+            poItemRepo.save(dbItem);
+
+            // 4. Cập nhật tồn kho SKU (Optimistic Lock)
+            Sku sku = dbItem.getSku();
+            int stockBefore = sku.getStockQuantity();
+
+            int stockAfter = stockBefore + acceptedQty;
+            sku.setStockQuantity(stockAfter);
+            skuRepo.save(sku); // Kích hoạt @Version
+
+            // Test Locking
+            if ("PO-2026-RCV209".equals(po.getCode())) {
+                try {
+                    Thread.sleep(5000); // Sleep 5 seconds to give user time to submit
+
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+
+            // 5. Ghi log thay đổi kho
+            inventoryLogRepository.save(InventoryLog.builder()
+                    .sku(sku)
+                    .adjustSrc(InventoryLog.AdjustSrc.PO)
+                    .changeType(InventoryLog.ChangeType.INCREASE)
+                    .stockBefore(stockBefore)
+                    .stockAfter(stockAfter)
+                    .referenceCode(form.getPoCode())
+                    .performedBy(user)
+                    .build());
+        }
+
+        // 6. Cập nhật trạng thái đơn hàng PO sang Hoàn thành (COMPLETED)
+        po.setStatus(PurchaseOrder.PoStatus.COMPLETED);
+        poRepo.save(po);
+
+        // 7. Gọi lại hàm có sẵn để trả về thông tin chi tiết PO dưới dạng PODetail
+        return getPurchaseOrderDetail(po.getCode());
+    }
+
+    @Transactional(readOnly = true)
+    public List<POReceivingDetailDTO> getApprovedPOsForStaff(String username) {
+        // 1. Tìm User đăng nhập theo email
+        User user = userRepo.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+
+        // 2. Gọi Repository lấy danh sách Object[] chứa thông tin PO
+        List<Object[]> rows = poRepo.findApprovedPOsWithTotalQty(
+                user.getId(),
+                List.of(PurchaseOrder.PoStatus.APPROVED, PurchaseOrder.PoStatus.RECEIVING));
+
+        // 3. Duyệt danh sách rows và ánh xạ sang List<POReceivingDetailDTO>
+        return rows.stream().map(row -> {
+            // Thứ tự các cột lấy từ câu Query JPQL ở PORepository:
+            String code = (String) row[0];
+            String supplierName = (String) row[1];
+
+            Number totalExpectedQtyVal = (Number) row[2];
+            int totalExpectedQty = totalExpectedQtyVal != null ? totalExpectedQtyVal.intValue() : 0;
+
+            LocalDateTime createdAt = (LocalDateTime) row[3];
+            PurchaseOrder.PoStatus status = (PurchaseOrder.PoStatus) row[4];
+
+            // Điền các biến đã lấy ở trên vào đúng vị trí Builder của DTO
+            return POReceivingDetailDTO.builder()
+                    .code(code)
+                    .supplierName(supplierName)
+                    .totalOrderedQty(totalExpectedQty)
+                    .createdDate(createdAt)
+                    .status(status.name())
+                    .build();
+        }).toList();
+    }
+
 }

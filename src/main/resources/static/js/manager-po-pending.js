@@ -1,5 +1,4 @@
-﻿
-function handleApprove() {
+﻿function handleApprove(poCode) {
     fetch('/manager/purchase-orders/api/active-staffs')
         .then(response => {
             if (!response.ok) throw new Error('Không thể tải danh sách nhân viên');
@@ -17,7 +16,6 @@ function handleApprove() {
                         <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
                         <input type="text" id="swalStaffSearch" class="form-control border-start-0 ps-1" placeholder="Nhập tên hoặc email để tìm nhanh...">
                     </div>
-                    
                     <div id="swalStaffContainer" class="border rounded p-2 bg-light" style="max-height: 200px; overflow-y: auto;">
                         ${renderStaffList(staffList)}
                     </div>
@@ -28,30 +26,22 @@ function handleApprove() {
                 title: 'Phê duyệt & Bàn giao đơn',
                 text: 'Vui lòng chỉ định nhân viên tiếp nhận đơn hàng này tại kho:',
                 icon: 'question',
-                html: popupHtml, // Nạp khối giao diện tự dựng vào đây
+                html: popupHtml,
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Xác nhận & Duyệt',
                 cancelButtonText: 'Hủy bỏ',
-                customClass: {
-                    popup: 'animate__animated animate__zoomIn animate__faster'
-                },
+                customClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
                 didOpen: () => {
                     const searchInput = document.getElementById('swalStaffSearch');
-                    searchInput.focus(); // Tự động focus vào ô search khi mở popup
-
+                    searchInput.focus();
                     searchInput.addEventListener('input', (e) => {
                         const keyword = e.target.value.toLowerCase().trim();
-                        // Lọc danh sách staff theo từ khóa
-                        const filtered = staffList.filter(staff =>
-                            staff.label.toLowerCase().includes(keyword)
-                        );
-                        // Cập nhật lại vùng hiển thị danh sách
+                        const filtered = staffList.filter(staff => staff.label.toLowerCase().includes(keyword));
                         document.getElementById('swalStaffContainer').innerHTML = renderStaffList(filtered);
                     });
                 },
-                // Kiểm tra ràng buộc bắt buộc chọn trước khi submit form
                 preConfirm: () => {
                     const selectedStaff = document.querySelector('input[name="swalSelectedStaff"]:checked');
                     if (!selectedStaff) {
@@ -62,21 +52,18 @@ function handleApprove() {
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    // Điền giá trị ID lấy từ preConfirm vào form ẩn và gửi lên server
+                    document.getElementById('formPoCode').value = poCode;
                     document.getElementById('formAssignedStaffId').value = result.value;
-                    const form = document.getElementById('poActionForm');
+                    document.getElementById('formRejectReason').value = '';
+
+                    const form = document.getElementById('globalPoActionForm');
                     form.action = '/manager/purchase-orders/approve';
                     form.submit();
                 }
             });
         })
         .catch(error => {
-            Swal.fire({
-                title: 'Lỗi hệ thống',
-                text: error.message,
-                icon: 'error',
-                confirmButtonColor: '#dc3545'
-            });
+            Swal.fire({ title: 'Lỗi hệ thống', text: error.message, icon: 'error', confirmButtonColor: '#dc3545' });
         });
 }
 
@@ -84,7 +71,6 @@ function renderStaffList(list) {
     if (list.length === 0) {
         return `<div class="text-muted text-center py-3 fs-6">Không tìm thấy nhân viên nào phù hợp.</div>`;
     }
-
     return list.map(staff => `
         <label class="d-flex align-items-center gap-3 p-2 mb-1 rounded bg-white border cursor-pointer hover-shadow" style="cursor: pointer; transition: all 0.2s;">
             <input type="radio" name="swalSelectedStaff" value="${staff.id}" class="form-check-input m-0 ms-1" style="transform: scale(1.1);">
@@ -93,9 +79,9 @@ function renderStaffList(list) {
     `).join('');
 }
 
-function handleReject() {
+function handleReject(poCode) {
     Swal.fire({
-        title: 'Từ chối đơn hàng',
+        title: `Từ chối đơn hàng ${poCode}`,
         text: 'Vui lòng nhập lý do từ chối nhập kho (bắt buộc):',
         input: 'textarea',
         inputPlaceholder: 'Nhập lý do tại đây...',
@@ -103,11 +89,9 @@ function handleReject() {
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Gửi từ chối',
+        confirmButtonText: 'Từ chối',
         cancelButtonText: 'Hủy',
-        customClass: {
-            popup: 'animate__animated animate__zoomIn animate__faster'
-        },
+        customClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
         inputValidator: (value) => {
             if (!value || !value.trim()) {
                 return 'Bạn bắt buộc phải nhập lý do từ chối!';
@@ -115,8 +99,11 @@ function handleReject() {
         }
     }).then((result) => {
         if (result.isConfirmed) {
+            document.getElementById('formPoCode').value = poCode;
             document.getElementById('formRejectReason').value = result.value.trim();
-            const form = document.getElementById('poActionForm');
+            document.getElementById('formAssignedStaffId').value = '';
+
+            const form = document.getElementById('globalPoActionForm');
             form.action = '/manager/purchase-orders/reject';
             form.submit();
         }
