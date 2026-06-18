@@ -58,6 +58,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let selectedColors = [];
     let selectedSizes = [];   // tất cả size đã chọn (chữ + số + custom)
     let customSizes = [];   // size người dùng tự gõ thêm
+    let skuImagesCache = {}; // Cache lưu file ảnh biến thể để không bị mất khi render lại bảng
 
     if (typeof existingColors !== 'undefined' && Array.isArray(existingColors)) {
         selectedColors = [...new Set(existingColors)];
@@ -505,7 +506,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </td>
                     <td>
                         <input type="file" class="form-control sku-image-input"
-                               accept="image/*" style="font-size: 0.72rem; padding: 4px 6px;">
+                               accept="image/*" style="font-size: 0.72rem; padding: 4px 6px;" required>
                     </td>
                     <td>
                         <input type="number" class="form-control sku-min-input"
@@ -518,8 +519,28 @@ document.addEventListener("DOMContentLoaded", function () {
                     </td>
                 `;
 
+                const fileInput = tr.querySelector(".sku-image-input");
+                
+                // Phục hồi file từ cache nếu có
+                const cachedFile = skuImagesCache[`${color}_${size}`];
+                if (cachedFile) {
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(cachedFile);
+                    fileInput.files = dataTransfer.files;
+                }
+
+                // Lắng nghe sự thay đổi file để cập nhật cache
+                fileInput.addEventListener("change", function () {
+                    if (this.files && this.files[0]) {
+                        skuImagesCache[`${color}_${size}`] = this.files[0];
+                    } else {
+                        delete skuImagesCache[`${color}_${size}`];
+                    }
+                });
+
                 tr.querySelector(".btn-row-delete").addEventListener("click", function () {
                     tr.remove();
+                    delete skuImagesCache[`${color}_${size}`];
                     syncTableStateToSelection();
                     updateClearAllVisibility();
                     reindexRows();
@@ -603,6 +624,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
             }
             renderCustomSizes();
+            skuImagesCache = {}; // Xóa cache ảnh
             triggerGeneration();
         });
     }
