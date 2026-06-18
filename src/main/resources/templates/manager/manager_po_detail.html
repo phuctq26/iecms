@@ -117,9 +117,9 @@
                                     <td class="text-center fw-bold text-dark fs-6" th:text="${item.expectedQty}">0</td>
 
                                     <td class="text-end fw-semibold text-muted text-nowrap"
-                                        th:text="${#numbers.formatInteger(item.price, 3, 'POINT')} + ' đ'">0 đ</td>
+                                        th:text="${#numbers.formatInteger(item.price == null ? 0 : item.price, 3, 'POINT')} + ' đ'">0 đ</td>
                                     <td class="text-end fw-bold text-dark text-nowrap"
-                                        th:text="${#numbers.formatInteger(item.expectedQty * item.price, 3, 'POINT')} + ' đ'">0 đ</td>
+                                        th:text="${#numbers.formatInteger(item.expectedQty * (item.price == null ? 0 : item.price), 3, 'POINT')} + ' đ'">0 đ</td>
 
                                     <td th:if="${poDetail.status == 'COMPLETED'}" class="text-center fw-bold text-success fs-6" th:text="${item.acceptedQty}">0</td>
                                     <td th:if="${poDetail.status == 'COMPLETED'}" class="text-center fw-bold text-danger fs-6" th:text="${item.defectiveQty}">0</td>
@@ -129,6 +129,21 @@
                                     </td>
                                 </tr>
                                 </tbody>
+                                <tfoot class="table-light border-top-2">
+                                <tr>
+                                    <td colspan="4" class="text-end fw-bold py-3 text-nowrap">
+                                        Tổng tiền đơn hàng:
+                                    </td>
+
+                                    <td class="text-end fw-bold text-primary py-3 text-nowrap fs-5"
+                                        th:with="grandTotal=${#aggregates.sum(poDetail.items.![expectedQty * (price == null ? 0 : price)])}"
+                                        th:text="${#numbers.formatInteger(grandTotal, 3, 'POINT')} + ' đ'">
+                                        0 đ
+                                    </td>
+
+                                    <td class="bg-light"></td>
+                                </tr>
+                                </tfoot>
                             </table>
                         </div>
 
