@@ -290,6 +290,21 @@ public class ManagerProductController {
             redirectAttrs.addFlashAttribute("errorMessage", "Không tìm thấy sản phẩm!");
             return "redirect:/manager/products";
         }
+
+        // Restore pre-filled data if there was a validation error from redirection
+        if (model.asMap().containsKey("tempName")) {
+            product.setName((String) model.asMap().get("tempName"));
+        }
+        if (model.asMap().containsKey("tempDescription")) {
+            product.setDescription((String) model.asMap().get("tempDescription"));
+        }
+        if (model.asMap().containsKey("tempCategoryId")) {
+            Integer catId = (Integer) model.asMap().get("tempCategoryId");
+            if (catId != null) {
+                categoryRepository.findById(catId).ifPresent(product::setCategory);
+            }
+        }
+
         model.addAttribute("product", product);
         model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
         return "manager/manager_product_update";
@@ -311,6 +326,14 @@ public class ManagerProductController {
             return "redirect:/manager/products";
         }
 
+        if (productService.existsByNameAndIdNot(productName, id)) {
+            redirectAttrs.addFlashAttribute("errorMessage", "Tên sản phẩm này đã tồn tại. Vui lòng chọn tên khác!");
+            redirectAttrs.addFlashAttribute("tempName", productName);
+            redirectAttrs.addFlashAttribute("tempDescription", description);
+            redirectAttrs.addFlashAttribute("tempCategoryId", categoryId);
+            return "redirect:/manager/products/" + id + "/update";
+        }
+
         // 2. Cập nhật các thông tin cơ bản
         product.setName(productName);
         product.setDescription(description);
@@ -326,6 +349,9 @@ public class ManagerProductController {
                 product.setImageUrl(newImageUrl);
             } catch (Exception e) {
                 redirectAttrs.addFlashAttribute("errorMessage", "Lỗi tải ảnh lên hệ thống: " + e.getMessage());
+                redirectAttrs.addFlashAttribute("tempName", productName);
+                redirectAttrs.addFlashAttribute("tempDescription", description);
+                redirectAttrs.addFlashAttribute("tempCategoryId", categoryId);
                 return "redirect:/manager/products/" + id + "/update";
             }
         }
