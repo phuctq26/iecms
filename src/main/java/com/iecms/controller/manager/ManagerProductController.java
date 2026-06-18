@@ -145,6 +145,17 @@ public class ManagerProductController {
                     "Tên sản phẩm này đã tồn tại. Vui lòng chọn tên khác!");
         }
 
+        // Kiểm tra ảnh của SKU
+        if (form.getSkus() != null) {
+            for (int i = 0; i < form.getSkus().size(); i++) {
+                SkuSubForm subForm = form.getSkus().get(i);
+                if (subForm.getImageFile() == null || subForm.getImageFile().isEmpty()) {
+                    bindingResult.rejectValue("skus[" + i + "].imageFile", "error.imageFile",
+                            "Vui lòng đăng tải ảnh cho từng biến thể");
+                }
+            }
+        }
+
         if (bindingResult.hasErrors()) {
             loadFormData(model); // BẮT BUỘC: Nạp lại dữ liệu dropdown
             return "manager/manager_product_form"; // Trả thẳng về view, không redirect
