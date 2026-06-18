@@ -76,11 +76,9 @@
 
                                     <!-- Thông tin chính: Tên Product + Mã SKU + Trạng thái -->
                                     <div class="text-center p-3 mb-4 rounded bg-light border">
-                                        <!-- Tên sản phẩm hiển thị to và nổi bật, click để về sản phẩm cha -->
                                         <h3 class="fw-700 mb-2">
-                                            <a th:href="@{/coordinator/products/{id}(id=${sku.productId})}"
-                                                class="text-primary text-decoration-none"
-                                                th:text="${sku.productName}">Tên sản phẩm</a>
+                                            <span class="text-primary text-decoration-none"
+                                                th:text="${sku.productName}">Tên sản phẩm</span>
                                         </h3>
                                         <div class="fw-600 text-secondary mb-2">
                                             Mã SKU: <span class="text-dark" th:text="${sku.code}">SKU-001</span>
@@ -231,8 +229,7 @@
                                                                 <span class="text-secondary"
                                                                     th:text="${#numbers.formatInteger(sup.totalExpected, 1, 'COMMA')}">0</span>
                                                                 <div th:if="${sup.totalDefective > 0}"
-                                                                    class="text-danger fw-500"
-                                                                >
+                                                                    class="text-danger fw-500">
                                                                     Lỗi: <span th:text="${sup.totalDefective}">0</span>
                                                                 </div>
                                                             </td>

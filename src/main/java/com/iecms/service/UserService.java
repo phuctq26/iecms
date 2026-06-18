@@ -204,8 +204,6 @@ public class UserService {
         user.setRole(role);
         user.setActive(true);
 
-        user.setForcePasswordChange(false);
-
         // 4. Lưu xuống Database
         userRepo.save(user);
 

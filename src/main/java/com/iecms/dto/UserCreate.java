@@ -12,7 +12,7 @@ public class UserCreate {
     private String email;
 
     @NotBlank(message = "Mật khẩu ban đầu không được phép để trống.")
-    @Size(min = 6, max = 60, message = "Mật khẩu nội bộ bắt buộc từ 6 đến 60 ký tự.")
+    @Size(min = 8, max = 60, message = "Mật khẩu nội bộ bắt buộc từ 8 đến 60 ký tự.")
     private String password;
 
     @NotBlank(message = "Họ và tên nhân viên không được để trống.")
