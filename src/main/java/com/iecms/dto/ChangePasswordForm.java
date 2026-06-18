@@ -10,10 +10,9 @@ public class ChangePasswordForm {
     private String currentPassword;
 
     @NotBlank(message = "Mật khẩu mới không được để trống")
-    @Size(min = 8, message = "Mật khẩu mới phải có tối thiểu 8 ký tự")
+    @Size(min = 8, max = 60, message = "Mật khẩu mới phải có tối thiểu 8 ký tự và tối đa 60 ký tự")
     private String newPassword;
 
     @NotBlank(message = "Xác nhận mật khẩu mới không được để trống")
     private String confirmPassword;
 }
-

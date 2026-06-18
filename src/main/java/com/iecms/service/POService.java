@@ -241,14 +241,14 @@ public class POService {
             skuRepo.save(sku); // Kích hoạt @Version
 
             // Test Locking
-            // if ("PO-2026-PEND103".equals(po.getCode())) {
-            // try {
-            // Thread.sleep(10000); // Sleep 10 seconds to give user time to submit
-            // PO-TEST-LOCK02
-            // } catch (InterruptedException e) {
-            // Thread.currentThread().interrupt();
-            // }
-            // }
+            if ("PO-2026-RCV209".equals(po.getCode())) {
+                try {
+                    Thread.sleep(5000); // Sleep 5 seconds to give user time to submit
+
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
 
             // 5. Ghi log thay đổi kho
             inventoryLogRepository.save(InventoryLog.builder()
