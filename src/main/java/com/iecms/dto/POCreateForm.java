@@ -3,6 +3,7 @@ package com.iecms.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -18,6 +19,7 @@ public class POCreateForm {
     public static class POItem {
         private Integer skuId;
         private Integer quantity;
+        private BigDecimal price;
         private String note;       
     }
 }

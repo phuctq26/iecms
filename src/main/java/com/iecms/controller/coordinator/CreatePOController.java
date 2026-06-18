@@ -1,12 +1,10 @@
 package com.iecms.controller.coordinator;
 
 import com.iecms.dto.POCreateForm;
+import com.iecms.dto.ProductDTO;
 import com.iecms.dto.SkuListDTO;
 import com.iecms.entity.*;
-import com.iecms.service.POService;
-import com.iecms.service.SkuService;
-import com.iecms.service.SupplierService;
-import com.iecms.service.UserService;
+import com.iecms.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,23 +24,38 @@ public class CreatePOController {
     private final SkuService skuService;
     private final POService poService;
     private final UserService userService;
+    private final ProductService productService;
 
 
     @RequestMapping
-    public String createPO(Model model, Principal principal) {
-        model.addAttribute("pageTitle", "Tạo PO mới");
-        model.addAttribute("suppliers", supplierService.getAllSuppliers());
-
+    public String showCreateForm(Model model, Principal principal) {
         if (principal == null)
             throw new RuntimeException();
 
+        List<ProductDTO> products = productService.getAllActiveProduct().stream().map(p -> ProductDTO.builder()
+                .id(p.getId())
+                .code(p.getCode())
+                .name(p.getName())
+                .category(p.getCategory().getName())
+                .imageURL(p.getImageUrl())
+                .build()).toList();
+
+        model.addAttribute("pageTitle", "Tạo PO mới");
+        model.addAttribute("suppliers", supplierService.getAllSuppliers());
         model.addAttribute("currentUserEmail", principal.getName());
+        model.addAttribute("products", products);
 
         return "coordinator/coordinator_po_create";
     }
 
     @PostMapping("/submit")
     public String submitPO(@ModelAttribute POCreateForm form) {
+        form.getItems().forEach(item -> {
+            System.out.println("SKU ID: " + item.getSkuId());
+            System.out.println("Số lượng: " + item.getQuantity());
+            System.out.println("Đơn giá từ Frontend: " + item.getPrice()); // Đã có giá ở đây!
+        });
+
         String code = form.getPoCode();
         Integer supplierId = form.getSupplierId();
         String creatorEmail = form.getCreatedBy();
@@ -73,6 +86,7 @@ public class CreatePOController {
                     .purchaseOrder(po)
                     .sku(sku)
                     .expectedQty(itemForm.getQuantity())
+                    .price(itemForm.getPrice())
                     .note(itemForm.getNote())
                     .build();
         }).toList();
@@ -84,8 +98,8 @@ public class CreatePOController {
 
     @GetMapping("/api/skus")
     @ResponseBody
-    public List<SkuListDTO> getSkusBySupplier(@RequestParam("supplierId") int supplierId) {
-        List<Sku> skus = skuService.getSkusBySupplierId(supplierId);
+    public List<SkuListDTO> getSkusByProduct(@RequestParam("productId") int productId) {
+        List<Sku> skus = skuService.getSkusByProductId(productId);
         if (skus == null) return List.of();
 
         return skus.stream().map(sku -> SkuListDTO.builder()

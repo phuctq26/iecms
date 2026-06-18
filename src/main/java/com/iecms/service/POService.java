@@ -5,6 +5,13 @@ import com.iecms.dto.POReceivingDetailDTO;
 import com.iecms.dto.POReceivingForm;
 import com.iecms.entity.*;
 import com.iecms.repository.*;
+import com.iecms.entity.PurchaseOrder;
+import com.iecms.entity.PurchaseOrderItem;
+import com.iecms.entity.User;
+import com.iecms.repository.POItemRepository;
+import com.iecms.repository.PORepository;
+import com.iecms.repository.SkuSupplierRepository;
+import com.iecms.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -13,11 +20,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +31,7 @@ public class POService {
     private final UserRepository userRepo;
     private final SkuRepository skuRepo;
     private final InventoryLogRepository inventoryLogRepository;
+    private final SkuSupplierRepository skuSupplierRepo;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -66,7 +71,7 @@ public class POService {
     public PODetail getPurchaseOrderDetail(String code) {
         PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
 
-        List<PurchaseOrderItem> items = poItemRepo.getItemsByPoCodeWithFullSku(code);
+        List<PurchaseOrderItem> items = poItemRepo.getItemsByPoCode(code);
 
         var totalExpectedQty = items.stream().mapToInt(PurchaseOrderItem::getExpectedQty).sum();
         var totalAcceptedQty = items.stream().mapToInt(PurchaseOrderItem::getAcceptedQty).sum();
@@ -83,6 +88,7 @@ public class POService {
                     .expectedQty(i.getExpectedQty())
                     .acceptedQty(i.getAcceptedQty())
                     .defectiveQty(i.getDefectiveQty())
+                    .price(i.getPrice())
                     .note(i.getNote())
                     .build();
         }).sorted((a, b) -> {
@@ -125,6 +131,7 @@ public class POService {
             item.setAcceptedQty(0);
             item.setDefectiveQty(0);
 
+            skuSupplierRepo.saveIfNotExist(item.getSku().getId(), po.getSupplier().getId());
             poItemRepo.save(item);
         }
     }

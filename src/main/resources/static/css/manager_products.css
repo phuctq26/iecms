@@ -1,0 +1,16 @@
+/* --- src/main/resources/static/css/manager_products.css --- */
+
+/* 1. Bảng Sản phẩm & Trạng thái trống */
+.table-card-delay { animation-delay: 0.05s; }
+.empty-state-delay { animation-delay: 0.1s; }
+.col-id { width: 80px; }
+.col-action { width: 160px; }
+.icon-md { font-size: 1rem; }
+.icon-lg { font-size: 2rem; }
+
+/* 2. Modal Cập nhật Trạng thái */
+.modal-sm-custom { max-width: 420px; }
+.modal-content-custom { border-radius: var(--radius-lg); border: none; box-shadow: var(--shadow-lg); }
+.modal-icon-bg { width: 56px; height: 56px; }
+.modal-icon { font-size: 1.8rem; }
+.modal-desc { font-size: 0.85rem; }

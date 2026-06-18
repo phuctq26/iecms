@@ -23,8 +23,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/manager/skus")
@@ -141,48 +142,111 @@ public class SkuController {
         Product product = productRepository.findById(form.getProductId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm"));
 
-        if (form.getSkus() != null) {
-            for (SkuSubForm subForm : form.getSkus()) {
-                if (skuRepository.existsByCode(subForm.getCode())) {
-                    redirectAttrs.addFlashAttribute("errorMessage", "Mã SKU '" + subForm.getCode() + "' đã tồn tại!");
-                    return "redirect:/manager/skus/add?productId=" + form.getProductId();
-                }
+        if (form.getSkus() == null || form.getSkus().isEmpty()) {
+            redirectAttrs.addFlashAttribute("errorMessage", "Danh sách biến thể SKU trống!");
+            return "redirect:/manager/skus/add?productId=" + form.getProductId();
+        }
 
-                Color color = colorRepository.findById(subForm.getColorId()).orElse(null);
-                Size size = sizeRepository.findById(subForm.getSizeId()).orElse(null);
-                StorageZone zone = storageZoneRepository.findByName(subForm.getZoneCode()).orElse(null);
+        // ============================================================
+        // 1. KIỂM TRA TRÙNG MÃ SKU HÀNG LOẠT (BULK EXISTENCE CHECK)
+        // ============================================================
+        List<String> skuCodes = form.getSkus().stream()
+                .map(SkuSubForm::getCode)
+                .filter(c -> c != null && !c.isBlank())
+                .collect(Collectors.toList());
 
-                // Tải ảnh SKU lên Cloudinary nếu có
-                String skuImageUrl = null;
-                if (subForm.getImageFile() != null && !subForm.getImageFile().isEmpty()) {
+        List<Sku> existingSkus = skuRepository.findByCodeIn(skuCodes);
+        if (!existingSkus.isEmpty()) {
+            String duplicateCodes = existingSkus.stream().map(Sku::getCode).collect(Collectors.joining(", "));
+            redirectAttrs.addFlashAttribute("errorMessage", "Mã SKU sau đã tồn tại trong hệ thống: " + duplicateCodes);
+            return "redirect:/manager/skus/add?productId=" + form.getProductId();
+        }
+
+        // ============================================================
+        // 2. TẢI ẢNH LÊN CLOUDINARY SONG SONG (PARALLEL UPLOADS)
+        // ============================================================
+        List<CompletableFuture<Void>> uploadFutures = new ArrayList<>();
+        Map<Integer, String> skuImagesMap = new java.util.concurrent.ConcurrentHashMap<>();
+
+        for (int i = 0; i < form.getSkus().size(); i++) {
+            final int idx = i;
+            SkuSubForm subForm = form.getSkus().get(i);
+            if (subForm.getImageFile() != null && !subForm.getImageFile().isEmpty()) {
+                uploadFutures.add(CompletableFuture.runAsync(() -> {
                     try {
-                        skuImageUrl = cloudinaryService.uploadFile(subForm.getImageFile(), "skus");
+                        String url = cloudinaryService.uploadFile(subForm.getImageFile(), "skus");
+                        skuImagesMap.put(idx, url);
                     } catch (Exception e) {
-                        redirectAttrs.addFlashAttribute("errorMessage",
-                                "Lỗi khi tải ảnh biến thể SKU lên Cloudinary: " + e.getMessage());
-                        return "redirect:/manager/skus/add?productId=" + form.getProductId();
+                        throw new RuntimeException("Lỗi upload ảnh SKU tại dòng " + (idx + 1) + ": " + e.getMessage());
                     }
-                }
-
-                Sku sku = Sku.builder()
-                        .code(subForm.getCode())
-                        .product(product)
-                        .color(color)
-                        .size(size)
-                        .storageZone(zone)
-                        .stockQuantity(0) // Mặc định tồn kho đầu kỳ = 0 khi tạo mới
-                        .minimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10)
-                        .imageUrl(skuImageUrl)
-                        .isActive(true)
-                        .build();
-
-                skuRepository.save(sku);
+                }));
             }
         }
+
+        if (!uploadFutures.isEmpty()) {
+            try {
+                CompletableFuture.allOf(uploadFutures.toArray(new CompletableFuture[0])).join();
+            } catch (Exception e) {
+                redirectAttrs.addFlashAttribute("errorMessage", e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
+                return "redirect:/manager/skus/add?productId=" + form.getProductId();
+            }
+        }
+
+        // ============================================================
+        // 3. TRUY VẤN DỮ LIỆU LIÊN QUAN HÀNG LOẠT (BULK SELECT)
+        // ============================================================
+        Set<Integer> colorIds = form.getSkus().stream().map(SkuSubForm::getColorId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode).filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
+
+        Map<Integer, Color> colorMap = colorRepository.findAllById(colorIds).stream()
+                .collect(Collectors.toMap(Color::getId, java.util.function.Function.identity()));
+
+        Map<Integer, Size> sizeMap = sizeRepository.findAllById(sizeIds).stream()
+                .collect(Collectors.toMap(Size::getId, java.util.function.Function.identity()));
+
+        Map<String, StorageZone> zoneMap = storageZoneRepository.findAllByNameIn(zoneNames).stream()
+                .collect(Collectors.toMap(StorageZone::getName, java.util.function.Function.identity()));
+
+        // ============================================================
+        // 4. DỰNG DANH SÁCH THỰC THỂ SKU VÀ BATCH SAVE
+        // ============================================================
+        List<Sku> skusToSave = new ArrayList<>();
+        for (int i = 0; i < form.getSkus().size(); i++) {
+            SkuSubForm subForm = form.getSkus().get(i);
+            Color color = colorMap.get(subForm.getColorId());
+            Size size = sizeMap.get(subForm.getSizeId());
+
+            if (color == null || size == null) {
+                redirectAttrs.addFlashAttribute("errorMessage", "Thông tin màu sắc hoặc kích cỡ của biến thể không hợp lệ!");
+                return "redirect:/manager/skus/add?productId=" + form.getProductId();
+            }
+
+            StorageZone zone = zoneMap.get(subForm.getZoneCode());
+            String skuImageUrl = skuImagesMap.get(i);
+
+            Sku sku = Sku.builder()
+                    .code(subForm.getCode())
+                    .product(product)
+                    .color(color)
+                    .size(size)
+                    .storageZone(zone)
+                    .stockQuantity(0)
+                    .minimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10)
+                    .imageUrl(skuImageUrl)
+                    .isActive(true)
+                    .build();
+
+            skusToSave.add(sku);
+        }
+
+        // Gọi SkuService thực hiện lưu transaction hàng loạt
+        skuService.saveAllSkus(skusToSave);
 
         redirectAttrs.addFlashAttribute("successMessage", "Thêm mới biến thể SKU thành công!");
         return "redirect:/manager/skus";
     }
+
 
     @PostMapping("/{id}/toggle-status")
     public String toggleSkuStatus(@PathVariable("id") int id, RedirectAttributes redirectAttrs) {

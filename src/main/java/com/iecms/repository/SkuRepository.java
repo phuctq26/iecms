@@ -56,6 +56,12 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE s.id = :id")
         Optional<Sku> findByIdWithRelations(@Param("id") int id);
 
+        @Query("SELECT s FROM Sku s " +
+               "JOIN FETCH s.product p " +
+               "JOIN FETCH s.size sz " +
+               "JOIN FETCH s.color c")
+        List<Sku> findAllWithRelations();
+
         boolean existsByCode(String code);
 
         @Query("SELECT s FROM Sku s " +
@@ -95,4 +101,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "LEFT JOIN FETCH ss.sku.color " +
                 "WHERE ss.supplier.id = :supplierId AND ss.sku.isActive = true")
         List<Sku> findAllActiveSkuBySupplierId(@Param("supplierId") int supplierId);
+        java.util.List<Sku> findByCodeIn(java.util.Collection<String> codes);
+
 }
