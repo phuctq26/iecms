@@ -72,6 +72,14 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE p.id = :productId")
         List<Sku> findByProductId(@Param("productId") int productId);
 
+        @Query("SELECT s FROM Sku s " +
+                "JOIN FETCH s.product p " +
+                "JOIN FETCH s.color c " +
+                "JOIN FETCH s.size sz " +
+                "LEFT JOIN FETCH s.storageZone z " +
+                "WHERE p.id = :productId AND s.isActive = true")
+        List<Sku> findActiveByProductId(@Param("productId") int productId);
+
         @Query("SELECT s FROM Sku s WHERE s.isActive = true")
         List<Sku> findAllActiveForVelocityUpdate();
 
