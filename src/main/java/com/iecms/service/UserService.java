@@ -204,8 +204,26 @@ public class UserService {
         user.setRole(role);
         user.setActive(true);
 
+        user.setForcePasswordChange(false);
+
         // 4. Lưu xuống Database
         userRepo.save(user);
+
+        // Ghi System Log tạo tài khoản mới
+        try {
+            String adminEmail = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
+            User performedBy = userRepo.findByEmail(adminEmail).orElse(null);
+            SystemLog log = SystemLog.builder()
+                    .performedBy(performedBy)
+                    .action(SystemAction.builder().name("USER_CREATE").build())
+                    .targetUser(user.getEmail())
+                    .detail("Admin đã tạo mới tài khoản cho: " + user.getEmail())
+                    .isSuccess(true)
+                    .build();
+            systemLogService.saveLog(log);
+        } catch (Exception e) {
+            // Bỏ qua lỗi ghi log để không làm sập chức năng chính
+        }
     }
 
     public List<User> getAllActiveStaffs() {
