@@ -25,6 +25,7 @@
     const skuSearchInput = document.getElementById("skuSearchInput");
 
     const quantityInput = document.getElementById("quantityInput");
+    const priceInput = document.getElementById("priceInput");
     const itemNoteInput = document.getElementById("itemNoteInput");
     const btnAddItem = document.getElementById("btnAddItem");
     const poItemsBody = document.getElementById("poItemsBody");
@@ -33,6 +34,7 @@
 
     const skuSelectFeedback = document.getElementById("skuSelectFeedback");
     const quantityFeedback = document.getElementById("quantityFeedback");
+    const priceFeedback = document.getElementById("priceFeedback");
     const tableValidationFeedback = document.getElementById("tableValidationFeedback");
 
     let currentSelectedSku = null;
@@ -43,7 +45,7 @@
         const hashArray = Array.from(new Uint8Array(hashBuffer));
         const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
         const prefix = "PO-";
-        const hashPart = hashHex.substring(0, 20 - prefix.length).toUpperCase();
+        const hashPart = hashHex.substring(0, 10).toUpperCase();
         return prefix + hashPart;
     }
 
@@ -211,6 +213,7 @@
                         };
 
                         quantityInput.value = "1";
+                        priceInput.value = "1000";
                         if (quantityFeedback) quantityFeedback.classList.add("d-none");
                         skuDropdownContainer.classList.remove("show");
 
@@ -237,6 +240,15 @@
         });
     }
 
+    if (priceInput) {
+        priceInput.addEventListener("input", function() {
+            const val = parseInt(this.value);
+            if (!isNaN(val) && val > 0 && priceFeedback) {
+                quantityFeedback.classList.add("d-none");
+            }
+        });
+    }
+
     btnAddItem.addEventListener("click", function () {
         let hasError = false;
 
@@ -256,6 +268,12 @@
             quantityInput.focus();
             hasError = true;
         }
+        const price = parseInt(priceInput.value);
+        if (isNaN(price) || price <= 0) {
+            if (priceFeedback) priceFeedback.classList.remove("d-none");
+            priceInput.focus();
+            hasError = true;
+        }
 
         if (hasError) return;
 
@@ -269,8 +287,10 @@
         const existingRow = document.querySelector(`#poItemsBody tr[data-sku-id="${currentSelectedSku.id}"]`);
         if (existingRow) {
             const qtyCell = existingRow.querySelector(".item-qty");
+            const totalCell = existingRow.querySelector(".total-price");
             const noteCell = existingRow.querySelector(".item-note");
             qtyCell.textContent = parseInt(qtyCell.textContent) + qty;
+            totalCell.textContent = parseInt(totalCell.textContent) + (qty * price);
 
             if (note !== "") {
                 const currentNoteText = noteCell.textContent.trim();
@@ -287,6 +307,8 @@
                 <td class="fw-semibold text-dark">${currentSelectedSku.name}</td>
                 <td class="text-center"><span class="badge bg-light text-dark border">${currentSelectedSku.variant}</span></td>
                 <td class="text-center fw-bold item-qty">${qty}</td>
+                <td class="text-center fw-bold item-price">${price}</td>
+                <td class="text-center fw-bold total-price">${(qty * price)}</td>
                 <td class="text-muted small item-note item-note-cell" title="${displayNote}">${displayNote}</td>
                 <td class="text-center">
                     <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-delete-item" title="Xóa mặt hàng">
@@ -294,11 +316,20 @@
                     </button>
                 </td>
             `;
-            tr.querySelector(".btn-delete-item").addEventListener("click", () => tr.remove());
+            tr.querySelector(".btn-delete-item").addEventListener("click", () => {
+                tr.remove();
+                if (poItemsBody.querySelectorAll("tr:not(#emptyTablePlaceholder)").length === 0) {
+                    emptyTablePlaceholder.style.setProperty("display", "table-row", "important");
+                }
+                updateGrandTotal();
+            });
             poItemsBody.appendChild(tr);
         }
 
+        updateGrandTotal();
+
         quantityInput.value = "1";
+        priceInput.value = "1000";
         itemNoteInput.value = "";
         resetProductDropdownSelection();
         resetSkuDropdownSelection();
@@ -320,15 +351,18 @@
 
     function unlockInputFieldsSection() {
         quantityInput.removeAttribute("disabled");
+        priceInput.removeAttribute("disabled");
         itemNoteInput.removeAttribute("disabled");
         btnAddItem.removeAttribute("disabled");
     }
 
     function lockInputFieldsSection() {
         quantityInput.setAttribute("disabled", "true");
+        priceInput.setAttribute("disabled", "true");
         itemNoteInput.setAttribute("disabled", "true");
         btnAddItem.setAttribute("disabled", "true");
         quantityInput.value = "";
+        priceInput.value = "";
         itemNoteInput.value = "";
     }
 
@@ -396,10 +430,12 @@
         rows.forEach((row, index) => {
             const skuId = row.getAttribute("data-sku-id");
             const quantity = row.querySelector(".item-qty").textContent.trim();
+            const price = row.querySelector(".item-price").textContent.trim();
             const note = row.querySelector(".item-note").textContent.trim();
 
             createHiddenInput(`items[${index}].skuId`, skuId);
             createHiddenInput(`items[${index}].quantity`, quantity);
+            createHiddenInput(`items[${index}].price`, price);
             createHiddenInput(`items[${index}].note`, note === '-' ? '' : note);
         });
     });
@@ -412,6 +448,31 @@
         input.className = "dynamic-po-item";
         createPoForm.appendChild(input);
     }
+
+    function updateGrandTotal() {
+        const rows = document.querySelectorAll("#poItemsBody tr:not(#emptyTablePlaceholder)");
+        let grandTotal = 0;
+
+        rows.forEach(row => {
+            const totalCell = row.querySelector(".total-price");
+            if (totalCell) {
+                const rowTotal = parseInt(totalCell.textContent.trim()) || 0;
+                grandTotal += rowTotal;
+            }
+        });
+
+        const footerTotal = document.getElementById("grandTotalValue");
+        const footerSection = document.getElementById("poTableFooter");
+
+        if (footerTotal) {
+            footerTotal.textContent = grandTotal.toLocaleString('vi-VN') + " VNĐ";
+        }
+
+        if (footerSection) {
+            footerSection.style.display = rows.length > 0 ? "table-footer-group" : "none";
+        }
+    }
+
 
     if (supplierDropdown) supplierDropdown.addEventListener("click", (e) => e.stopPropagation());
     if (productDropdown) productDropdown.addEventListener("click", (e) => e.stopPropagation());

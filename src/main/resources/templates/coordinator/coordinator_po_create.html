@@ -219,24 +219,46 @@
 
                                         <div class="row g-3">
                                             <div class="col-12 col-md-4">
-                                                <label for="quantityInput" class="form-label small fw-semibold text-secondary">
+                                                <label for="quantityInput"
+                                                       class="form-label small fw-semibold text-secondary">
                                                     Số lượng đặt hàng <span class="text-danger">*</span>
                                                 </label>
                                                 <div class="input-group">
-                                                    <input type="number" class="form-control" id="quantityInput" min="1" placeholder="Số lượng..." disabled>
+                                                    <input type="number" class="form-control" id="quantityInput" min="1"
+                                                           placeholder="Số lượng..." disabled>
                                                     <span class="input-group-text bg-white text-muted small">Cái</span>
                                                 </div>
                                                 <div id="quantityFeedback" class="text-danger small mt-1 d-none">
                                                     Số lượng phải lớn hơn 0.
                                                 </div>
                                             </div>
-                                            <div class="col-12 col-md-5">
-                                                <label for="itemNoteInput" class="form-label small fw-semibold text-secondary">Ghi chú mặt hàng</label>
-                                                <textarea class="form-control" id="itemNoteInput" rows="1" placeholder="Ví dụ: Hàng dễ vỡ, đóng gói kỹ..." disabled style="resize: none; min-height: 41px; padding-top: 9px;"></textarea>
+                                            <div class="col-12 col-md-4">
+                                                <label for="quantityInput"
+                                                       class="form-label small fw-semibold text-secondary">
+                                                    Đơn giá <span class="text-danger">*</span>
+                                                </label>
+                                                <div class="input-group">
+                                                    <input type="number" class="form-control" id="priceInput" min="1"
+                                                           placeholder="Đơn giá..." disabled>
+                                                    <span class="input-group-text bg-white text-muted small">VNĐ</span>
+                                                </div>
+                                                <div id="priceFeedback" class="text-danger small mt-1 d-none">
+                                                    Đơn giá phải lớn hơn 0.
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-md-4">
+                                                <label for="itemNoteInput"
+                                                       class="form-label small fw-semibold text-secondary">Ghi chú mặt
+                                                    hàng</label>
+                                                <textarea class="form-control" id="itemNoteInput" rows="1"
+                                                          placeholder="Ví dụ: Hàng dễ vỡ, đóng gói kỹ..." disabled
+                                                          style="resize: none; min-height: 41px; padding-top: 9px;"></textarea>
                                             </div>
 
-                                            <div class="col-12 col-md-3">
-                                                <button type="button" class="btn btn-outline-primary w-100 fw-bold mt-2 mt-md-4" id="btnAddItem" style="height: 41px;" disabled>
+                                            <div class="col-12 col-md-3 offset-md-9">
+                                                <button type="button"
+                                                        class="btn btn-outline-primary w-100 fw-bold mt-2 mt-md-4"
+                                                        id="btnAddItem" style="height: 41px;" disabled>
                                                     <i class="fa-solid fa-plus me-1"></i> Thêm vào đơn
                                                 </button>
                                             </div>
@@ -250,9 +272,11 @@
                                                 <thead class="table-light">
                                                 <tr>
                                                     <th style="width: 25%;">Tên Sản phẩm</th>
-                                                    <th class="text-center" style="width: 15%;">Màu / Cỡ</th>
+                                                    <th class="text-center" style="width: 5%;">Màu / Cỡ</th>
                                                     <th class="text-center" style="width: 10%;">Số lượng</th>
-                                                    <th class="item-note-cell" style="width: 15%;">Ghi chú</th>
+                                                    <th class="text-center" style="width: 10%;">Đơn giá</th>
+                                                    <th class="text-center" style="width: 10%;">Tổng giá</th>
+                                                    <th class="item-note-cell" style="width: 22%;">Ghi chú</th>
                                                     <th class="text-center" style="width: 8%;">Xóa</th>
                                                 </tr>
                                                 </thead>
@@ -265,6 +289,16 @@
                                                     </td>
                                                 </tr>
                                                 </tbody>
+                                                <tfoot id="poTableFooter" class="table-light border-top-2" style="display: none;">
+                                                <tr>
+                                                    <td colspan="4" class="text-end fw-bold py-3">Tổng tiền đơn hàng:
+                                                    </td>
+                                                    <td class="text-center fw-bold text-primary py-3 text-nowrap"
+                                                        id="grandTotalValue" style="font-size: 1.1rem;">0
+                                                    </td>
+                                                    <td colspan="2" class="bg-light"></td>
+                                                </tr>
+                                                </tfoot>
                                             </table>
                                         </div>
                                         <div id="tableValidationFeedback"
