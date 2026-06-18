@@ -34,6 +34,9 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     @Query("SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END FROM Product p WHERE TRIM(p.name) = TRIM(:name)")
     boolean existsByNameIgnoreCaseAndTrimmed(@Param("name") String name);
 
+    @Query("SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END FROM Product p WHERE TRIM(p.name) = TRIM(:name) AND p.id != :id")
+    boolean existsByNameIgnoreCaseAndTrimmedAndIdNot(@Param("name") String name, @Param("id") Integer id);
+
     @Query("SELECT p.code FROM Product p WHERE p.code LIKE 'PROD%'")
     java.util.List<String> findProductCodesWithPrefix();
 
