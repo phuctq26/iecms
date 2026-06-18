@@ -78,6 +78,7 @@ public class POService {
                         .expectedQty(i.getExpectedQty())
                         .acceptedQty(i.getAcceptedQty())
                         .defectiveQty(i.getDefectiveQty())
+                        .price(i.getPrice())
                         .note(i.getNote())
                         .build()
                 ).toList();

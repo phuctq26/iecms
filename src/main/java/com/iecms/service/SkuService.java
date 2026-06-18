@@ -170,6 +170,11 @@ public class SkuService {
                 .inventoryLogs(logs)
                 .build();
     }
+    @Transactional
+    public void saveAllSkus(List<Sku> skus) {
+        skuRepository.saveAll(skus);
+    }
+
 
     private SkuListDTO mapToListDTO(Sku sku) {
         String status = sku.getStockQuantity() >= sku.getMinimumThreshold() ? "SAFE" : "LOW";

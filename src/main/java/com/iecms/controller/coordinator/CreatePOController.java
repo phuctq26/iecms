@@ -50,6 +50,12 @@ public class CreatePOController {
 
     @PostMapping("/submit")
     public String submitPO(@ModelAttribute POCreateForm form) {
+        form.getItems().forEach(item -> {
+            System.out.println("SKU ID: " + item.getSkuId());
+            System.out.println("Số lượng: " + item.getQuantity());
+            System.out.println("Đơn giá từ Frontend: " + item.getPrice()); // Đã có giá ở đây!
+        });
+
         String code = form.getPoCode();
         Integer supplierId = form.getSupplierId();
         String creatorEmail = form.getCreatedBy();
@@ -80,6 +86,7 @@ public class CreatePOController {
                     .purchaseOrder(po)
                     .sku(sku)
                     .expectedQty(itemForm.getQuantity())
+                    .price(itemForm.getPrice())
                     .note(itemForm.getNote())
                     .build();
         }).toList();
