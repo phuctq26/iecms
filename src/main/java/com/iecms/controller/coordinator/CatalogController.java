@@ -2,8 +2,6 @@ package com.iecms.controller.coordinator;
 
 import com.iecms.dto.SkuDetailDTO;
 import com.iecms.dto.SkuListDTO;
-import com.iecms.entity.StorageZone;
-import com.iecms.repository.StorageZoneRepository;
 import com.iecms.service.SkuService;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -18,8 +16,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
-
 @Controller("coordinator_catalog")
 @RequestMapping("/coordinator")
 @RequiredArgsConstructor
@@ -27,11 +23,9 @@ public class CatalogController {
     private final int PAGE_SIZE = 10;
 
     private final SkuService skuService;
-    private final StorageZoneRepository storageZoneRepository;
 
     @GetMapping("/catalog")
     public String listSkus(@RequestParam(required = false, defaultValue = "") String query,
-            @RequestParam(required = false) Integer zone,
             @RequestParam(required = false, defaultValue = "") String stockStatus,
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false, defaultValue = "") String velocity,
@@ -50,18 +44,14 @@ public class CatalogController {
 
         Page<SkuListDTO> skuPage = skuService.findSkusFiltered(
                 query.isBlank() ? null : query,
-                zone,
+                null,
                 stockStatus,
                 active,
                 velocity.isBlank() ? null : velocity,
                 pageable);
 
-        List<StorageZone> zones = storageZoneRepository.findAll();
-
         model.addAttribute("skuPage", skuPage);
-        model.addAttribute("zones", zones);
         model.addAttribute("query", query);
-        model.addAttribute("selectedZone", zone);
         model.addAttribute("selectedStockStatus", stockStatus);
         model.addAttribute("selectedActive", active);
         model.addAttribute("selectedVelocity", velocity);

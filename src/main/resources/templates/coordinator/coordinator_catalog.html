@@ -51,7 +51,7 @@
                             <form method="GET" th:action="@{/coordinator/catalog}" class="row g-3 align-items-end">
 
                                 <!-- Tìm kiếm theo mã SKU / tên sản phẩm -->
-                                <div class="col-12 col-md-3">
+                                <div class="col-12 col-md-5">
                                     <label for="searchQuery" class="form-label">Tìm kiếm SKU / Sản phẩm</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-transparent border-end-0 text-muted">
@@ -73,17 +73,6 @@
                                         </option>
                                         <option value="LOW" th:selected="${selectedStockStatus == 'LOW'}">Cảnh báo thiếu
                                             hụt</option>
-                                    </select>
-                                </div>
-
-                                <!-- Lọc theo phân khu -->
-                                <div class="col-12 col-sm-6 col-md-2">
-                                    <label for="zoneFilter" class="form-label">Phân khu lưu kho</label>
-                                    <select class="form-select" id="zoneFilter" name="zone">
-                                        <option value="" th:selected="${selectedZone == null}">Tất cả phân khu</option>
-                                        <option th:each="z : ${zones}" th:value="${z.id}" th:text="${z.name}"
-                                            th:selected="${selectedZone != null and selectedZone == z.id}">
-                                        </option>
                                     </select>
                                 </div>
 
@@ -264,7 +253,7 @@
                             <!-- Trang đầu -->
                             <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=0)}"
+                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=0)}"
                                     aria-label="Trang đầu">
                                     <i class="bi bi-chevron-double-left"></i>
                                 </a>
@@ -273,7 +262,7 @@
                             <!-- Trang trước -->
                             <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number - 1})}"
+                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number - 1})}"
                                     aria-label="Trang trước">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
@@ -283,14 +272,14 @@
                             <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
                                 th:classappend="${i == skuPage.number} ? 'active'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${i})}"
+                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${i})}"
                                     th:text="${i + 1}">1</a>
                             </li>
 
                             <!-- Trang sau -->
                             <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number + 1})}"
+                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number + 1})}"
                                     aria-label="Trang sau">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
@@ -299,7 +288,7 @@
                             <!-- Trang cuối -->
                             <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.totalPages - 1})}"
+                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.totalPages - 1})}"
                                     aria-label="Trang cuối">
                                     <i class="bi bi-chevron-double-right"></i>
                                 </a>
