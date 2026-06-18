@@ -1,0 +1,221 @@
+/* IECMS WMS - Staff PO Receiving Custom Style */
+
+.split-container {
+    display: flex;
+    gap: 1.5rem;
+    min-height: calc(100vh - var(--header-height) - 3rem);
+}
+
+.sidebar-po-list {
+    flex: 0 0 320px;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.main-form-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.po-card-item {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    background-color: var(--card-bg);
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+}
+
+.po-card-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.po-card-item.active {
+    border-color: var(--primary);
+    background-color: var(--primary-light);
+    box-shadow: var(--shadow-md);
+}
+
+.po-card-item .po-code {
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.po-card-item .po-supplier {
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.po-card-item .po-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.badge-status {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+}
+
+.badge-status::before {
+    display: none !important;
+}
+
+.badge-approved {
+    background-color: var(--warning-light) !important;
+    color: var(--warning) !important;
+}
+
+.badge-receiving {
+    background-color: var(--primary-light) !important;
+    color: var(--primary) !important;
+}
+
+.po-card-item.active .badge-status.badge-approved {
+    background-color: var(--warning) !important;
+    color: #FFFFFF !important;
+}
+
+.po-card-item.active .badge-status.badge-receiving {
+    background-color: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+/* Glassmorphism empty state placeholder */
+.empty-state-card {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    text-align: center;
+    min-height: 400px;
+    color: var(--text-secondary);
+}
+
+.empty-state-icon {
+    font-size: 3.5rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    background: var(--primary-light);
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+/* Table responsive custom styling */
+.table-receiving th {
+    background-color: #F8FAFC;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border-color);
+    padding: 0.75rem 1rem;
+    text-align: center;
+}
+
+.table-receiving td {
+    vertical-align: middle;
+    padding: 1rem;
+}
+
+.input-qty {
+    width: 80px;
+    font-weight: 600;
+    text-align: center;
+    display: inline-block;
+}
+
+.product-meta-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    margin-right: 0.25rem;
+    background-color: #F1F5F9;
+    color: #475569;
+}
+
+.location-badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    background-color: var(--success-light);
+    color: var(--success);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+@media (max-width: 768px) {
+    .split-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .sidebar-po-list {
+        flex: 1;
+        max-width: 100%;
+        width: 100%;
+    }
+    .main-form-area {
+        width: 100%;
+    }
+    .po-card-item {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .po-card-item .po-meta {
+        width: 100%;
+        margin-top: 0.25rem;
+    }
+    /* Table responsive styling for mobile scrolling */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .table-receiving th, .table-receiving td {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.75rem;
+    }
+    .input-qty {
+        width: 65px;
+        font-size: 0.75rem;
+        padding: 0.25rem;
+    }
+    .product-meta-badge {
+        font-size: 0.65rem;
+        padding: 0.1rem 0.25rem;
+    }
+    .location-badge {
+        font-size: 0.7rem;
+        padding: 0.15rem 0.35rem;
+    }
+}

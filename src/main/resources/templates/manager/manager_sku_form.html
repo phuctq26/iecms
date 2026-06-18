@@ -164,13 +164,15 @@
                                 <!-- Ảnh sản phẩm -->
                                 <div class="col-12 col-md-4 mb-3" th:if="${selectedProduct != null}">
                                     <img th:if="${selectedProduct != null and !selectedProduct.name.isEmpty()}"
-                                        th:src="${selectedProduct.imageUrl}" alt="Ảnh sản phẩm"
+                                        th:src="${selectedProduct.imageUrl}"
                                         class="img-fluid rounded shadow-sm"
                                         style="max-height: 250px; object-fit: contain;">
 
                                     <!-- Nếu sản phẩm không có ảnh đại diện -->
-                                    <i th:unless="${selectedProduct.imageUrl != null and !selectedProduct.imageUrl.isEmpty()}"
-                                        class="bi bi-box text-secondary" style="font-size: 5rem;"></i>
+                                    <span th:unless="${selectedProduct.imageUrl != null and !selectedProduct.imageUrl.isEmpty()}"
+                                          class="text-muted d-block mb-2">
+                                          <i class="bi bi-image"></i> Chưa có ảnh
+                                    </span>
                                 </div>
                             </div>
                         </div>

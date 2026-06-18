@@ -14,6 +14,7 @@
     <!-- CSS hệ thống -->
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/css/admin-content.css}" rel="stylesheet">
+    <link th:href="@{/css/manager-product-form.css}" rel="stylesheet">
 </head>
 
 <body>
@@ -159,16 +160,25 @@
 
                                     <!-- Kệ kho -->
                                     <div class="mb-4">
-                                        <label for="zoneCode" class="form-label fw-semibold">
+                                        <label for="zoneSearchInput" class="form-label fw-semibold">
                                             Kệ kho <span class="text-danger">*</span>
                                         </label>
-                                        <select id="zoneCode" name="zoneCode" class="form-select" required>
-                                            <option value="">— Chọn kệ kho —</option>
-                                            <option th:each="zone : ${warehouseZones}" th:value="${zone.name}"
-                                                 th:text="${zone.name}"
-                                                 th:selected="${sku.storageZone != null and sku.storageZone.name == zone.name}">
-                                            </option>
-                                        </select>
+                                        <div class="searchable-select-wrapper">
+                                            <input type="text" class="form-control searchable-select-input"
+                                                id="zoneSearchInput"
+                                                placeholder="Tìm kiếm kệ kho..." autocomplete="off"
+                                                th:value="${sku.storageZone != null ? sku.storageZone.name : ''}">
+                                            <input type="hidden" id="zoneCode" name="zoneCode" required
+                                                th:value="${sku.storageZone != null ? sku.storageZone.name : ''}">
+                                            <div class="invalid-feedback">Vui lòng chọn kệ kho.</div>
+                                            <div class="searchable-select-dropdown d-none">
+                                                <div th:each="zone : ${warehouseZones}" th:data-value="${zone.name}"
+                                                    th:text="${zone.name}"
+                                                    class="searchable-select-option"
+                                                    th:classappend="${sku.storageZone != null and sku.storageZone.name == zone.name} ? 'is-selected' : ''">
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <!-- Ngưỡng tồn kho tối thiểu -->
@@ -202,6 +212,9 @@
             </main>
         </div>
     </div>
+    
+    <!-- Script cho ô tìm kiếm thời gian thực (Searchable Select) -->
+    <script th:src="@{/js/manager-sku-update.js}"></script>
 
 </body>
 

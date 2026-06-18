@@ -109,4 +109,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "LEFT JOIN FETCH ss.sku.color " +
                 "WHERE ss.supplier.id = :supplierId AND ss.sku.isActive = true")
         List<Sku> findAllActiveSkuBySupplierId(@Param("supplierId") int supplierId);
+        java.util.List<Sku> findByCodeIn(java.util.Collection<String> codes);
+
 }

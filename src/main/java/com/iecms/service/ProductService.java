@@ -1,13 +1,16 @@
 package com.iecms.service;
 
 import com.iecms.entity.Product;
+import com.iecms.entity.Sku;
 import com.iecms.repository.ProductRepository;
+import com.iecms.repository.SkuRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -15,7 +18,21 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProductService {
 
+
     private final ProductRepository productRepository;
+    private final SkuRepository skuRepository;
+
+    @Transactional
+    public void saveProductWithSkus(Product product, List<Sku> skus) {
+        save(product);
+        if (skus != null && !skus.isEmpty()) {
+            for (Sku sku : skus) {
+                sku.setProduct(product); // Gán khóa ngoại product vào từng SKU
+            }
+            // Lưu toàn bộ SKU bằng Batch Save
+            skuRepository.saveAll(skus);
+        }
+    }
 
     public Page<Product> getProducts(String keyword, Boolean isActive, int page, int size) {
         // Spring Data JPA tính page từ 0

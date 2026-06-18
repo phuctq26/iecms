@@ -14,6 +14,7 @@
     <!-- CSS hệ thống -->
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/css/admin-content.css}" rel="stylesheet">
+    <link th:href="@{/css/manager-product-form.css}" rel="stylesheet">
 </head>
 
 <body>
@@ -79,14 +80,22 @@
 
                     <!-- Danh mục -->
                     <div class="mb-3">
-                        <label for="categoryId" class="form-label fw-bold">Danh mục <span
+                        <label for="categorySearchInput" class="form-label fw-bold">Danh mục <span
                                 class="text-danger">*</span></label>
-                        <select id="categoryId" name="categoryId" class="form-select" required>
-                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
-                                th:selected="${product.category != null and product.category.id == cat.id}">
-                                Tên danh mục
-                            </option>
-                        </select>
+                        <div class="searchable-select-wrapper">
+                            <input type="text" class="form-control searchable-select-input" id="categorySearchInput"
+                                placeholder="Tìm kiếm danh mục..." autocomplete="off"
+                                th:value="${product.category != null ? product.category.name : ''}">
+                            <input type="hidden" id="categoryId" name="categoryId" required
+                                th:value="${product.category != null ? product.category.id : ''}">
+                            <div class="invalid-feedback">Vui lòng chọn danh mục.</div>
+                            <div class="searchable-select-dropdown d-none">
+                                <div th:each="cat : ${categories}" th:data-value="${cat.id}" th:text="${cat.name}"
+                                    class="searchable-select-option"
+                                    th:classappend="${product.category != null and product.category.id == cat.id} ? 'is-selected' : ''">
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="mt-4 pt-2 border-top d-flex gap-2">
@@ -102,5 +111,9 @@
             </main>
         </div>
     </div>
+
+    <!-- Script cho ô tìm kiếm thời gian thực (Searchable Select) -->
+    <script th:src="@{/js/manager-product-update.js}"></script>
 </body>
+
 </html>

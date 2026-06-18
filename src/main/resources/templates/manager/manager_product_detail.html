@@ -48,6 +48,39 @@
                     </div>
                 </div>
 
+                <!-- ── Flash Messages (Toasts) ── -->
+                <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                    <div class="toast-body">
+                        <div class="toast-content-wrapper">
+                            <i class="fa-solid fa-circle-check toast-icon"></i>
+                            <div class="toast-text">
+                                <h6 class="toast-title">Thành công</h6>
+                                <p class="toast-message" th:text="${successMessage}"></p>
+                            </div>
+                        </div>
+                        <div class="toast-action-bar">
+                            <button type="button" class="btn-success-toast-close"
+                                onclick="closeToast('successToast')">Đóng</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
+                    <div class="toast-body">
+                        <div class="toast-content-wrapper">
+                            <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                            <div class="toast-text">
+                                <h6 class="toast-title">Thất bại</h6>
+                                <p class="toast-message" th:text="${errorMessage}"></p>
+                            </div>
+                        </div>
+                        <div class="toast-action-bar">
+                            <button type="button" class="btn-error-toast-close"
+                                onclick="closeToast('errorToast')">Đóng</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Thẻ chứa thông tin chi tiết -->
                 <div class="card slide-up mt-4">
                     <div class="card-header bg-transparent py-3">
@@ -68,8 +101,12 @@
                                         style="max-height: 240px; object-fit: contain;">
 
                                     <!-- Nếu sản phẩm không có ảnh đại diện -->
-                                    <i th:unless="${product.imageUrl != null and !product.imageUrl.isEmpty()}"
-                                        class="bi bi-box text-secondary" style="font-size: 5rem;"></i>
+<!--                                    <i th:unless="${product.imageUrl != null and !product.imageUrl.isEmpty()}"-->
+<!--                                        class="bi bi-box text-secondary" style="font-size: 5rem;"></i>-->
+                                    <span th:unless="${product.imageUrl != null and !product.imageUrl.isEmpty()}"
+                                          class="text-muted d-block mb-2">
+                                          <i class="bi bi-image"></i> Chưa có ảnh
+                                   </span>
                                 </div>
                             </div>
 
@@ -123,5 +160,33 @@
             </main>
         </div>
     </div>
+
+    <script>
+        function closeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateX(100px)";
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Tự động đóng Toast sau 8 giây
+            const toasts = document.querySelectorAll(".toast-custom");
+            toasts.forEach(toast => {
+                setTimeout(() => {
+                    if (document.getElementById(toast.id)) {
+                        closeToast(toast.id);
+                    }
+                }, 8000);
+            });
+        });
+    </script>
 </body>
 </html>

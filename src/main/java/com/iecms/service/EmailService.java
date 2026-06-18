@@ -29,5 +29,6 @@ public class EmailService {
         message.setText(content);
         mailSender.send(message);
         log.info("Gửi email khôi phục mật khẩu thành công tới: {}", email);
+        log.info(String.format("Mật khẩu mới cho tài khoản %s là %s", email, newPassword));
     }
 }

@@ -49,9 +49,9 @@
                 <!-- Sản phẩm & SKU -->
                 <li class="nav-item">
                     <a class="nav-link"
-                        th:classappend="${activePage != null and activePage.startsWith('manager-products')} ? 'active'"
+                        th:classappend="${activePage != null and (activePage.startsWith('manager-products') or activePage.startsWith('manager-skus'))} ? 'active'"
                         data-bs-toggle="collapse" href="#submenu-mgr-products" role="button"
-                        th:attr="aria-expanded=${activePage != null and activePage.startsWith('manager-products')}"
+                        th:attr="aria-expanded=${activePage != null and (activePage.startsWith('manager-products') or activePage.startsWith('manager-skus'))}"
                         aria-controls="submenu-mgr-products">
                         <i class="fa-solid fa-boxes-stacked nav-icon"></i>
                         <span class="nav-text">Mẫu mã &amp; Hàng hóa</span>
@@ -59,8 +59,9 @@
                     </a>
 
                     <div class="collapse sidebar-submenu"
-                        th:classappend="${activePage != null and activePage.startsWith('manager-products')} ? 'show'"
+                        th:classappend="${activePage != null and (activePage.startsWith('manager-products') or activePage.startsWith('manager-skus'))} ? 'show'"
                         id="submenu-mgr-products">
+
                         <ul class="sidebar-nav">
                             <li class="nav-item">
                                 <a class="nav-link" th:classappend="${activePage == 'manager-products-list'} ? 'active'"

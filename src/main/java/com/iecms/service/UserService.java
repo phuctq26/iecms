@@ -9,6 +9,7 @@ import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -35,10 +36,20 @@ public class UserService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepo.save(user);
         emailService.sendNewPasswordToEmail(email, newPassword);
+        String detail = String.format("Người dùng %s(%s) đã yêu cầu cấp lại mật khẩu mới",
+                user.getFullName(),user.getEmail());
+        SystemLog log = SystemLog.builder()
+                .performedBy(user)
+                .action(SystemAction.builder().name("RESET_PASSWORD").build())
+                .targetUser(email)
+                .detail(detail)
+                .isSuccess(true)
+                .build();
+
+        systemLogService.saveLog(log);
     }
 
     public List<User> findAll() {
-        // JOIN FETCH role → chỉ 1 câu SQL, loại bỏ hoàn toàn N+1 query
         return userRepo.findAllWithRole();
     }
 
@@ -62,11 +73,6 @@ public class UserService {
     public long countInactive() {
         return userRepo.countByIsActive(false);
     }
-
-    // public long countForcePasswordChange() {
-    // // DB tự đếm bằng SELECT COUNT, không load entity nào về Java
-    // return userRepo.countByForcePasswordChange(true);
-    // }
 
     public java.util.List<Object[]> countGroupByRole() {
         return userRepo.countGroupByRole();
@@ -94,6 +100,7 @@ public class UserService {
 
         // 3. Sử dụng List để theo dõi các thay đổi (Tránh nối chuỗi thủ công rối rắm)
         List<String> changes = new ArrayList<>();
+        String oldName = user.getFullName();
 
         if (!Objects.equals(user.getFullName(), newFullName)) {
             changes.add("đổi tên thành: " + newFullName);
@@ -112,8 +119,8 @@ public class UserService {
         }
 
         // 4. Xây dựng nội dung log hoàn chỉnh
-        String detail = String.format("Người dùng %s đã thực hiện hành động: %s.",
-                user.getEmail(), String.join(", ", changes));
+        String detail = String.format("Người dùng %s(%s) đã thực hiện hành động: %s.",
+                user.getEmail(), oldName, String.join(", ", changes));
 
         // 5. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
         // rollback để đảm bảo tính toàn vẹn dữ liệu)
@@ -131,27 +138,27 @@ public class UserService {
 
     @Transactional
     public void changePassword(String email, ChangePasswordForm form) {
-        // [1] Tải user trước — fail-fast nếu email không tồn tại
+        // 1 Tải user trước — fail-fast nếu email không tồn tại
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
 
-        // [2] Xác minh mật khẩu hiện tại — luôn phải check trước các rule khác
+        // 2 Xác minh mật khẩu hiện tại — luôn phải check trước các rule khác
         if (!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác");
         }
 
-        // [3] Mật khẩu mới không được trùng với mật khẩu cũ
+        // 3 Mật khẩu mới không được trùng với mật khẩu cũ
         if (passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
         }
 
-        // [4] Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng
+        // 4 Xác nhận mật khẩu mới phải khớp (double-check phía server, client cũng
         // validate)
         if (!form.getNewPassword().equals(form.getConfirmPassword())) {
             throw new IllegalArgumentException("Mật khẩu xác nhận không khớp với mật khẩu mới");
         }
 
-        // [5] Encode & lưu — dirty-checking tự commit trong @Transactional
+        // 5 Encode & lưu — dirty-checking tự commit trong @Transactional
         user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
 
         // [6]. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
@@ -197,8 +204,26 @@ public class UserService {
         user.setRole(role);
         user.setActive(true);
 
+        user.setForcePasswordChange(false);
+
         // 4. Lưu xuống Database
         userRepo.save(user);
+
+        // Ghi System Log tạo tài khoản mới
+        try {
+            String adminEmail = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
+            User performedBy = userRepo.findByEmail(adminEmail).orElse(null);
+            SystemLog log = SystemLog.builder()
+                    .performedBy(performedBy)
+                    .action(SystemAction.builder().name("USER_CREATE").build())
+                    .targetUser(user.getEmail())
+                    .detail("Admin đã tạo mới tài khoản cho: " + user.getEmail())
+                    .isSuccess(true)
+                    .build();
+            systemLogService.saveLog(log);
+        } catch (Exception e) {
+            // Bỏ qua lỗi ghi log để không làm sập chức năng chính
+        }
     }
 
     public List<User> getAllActiveStaffs() {
