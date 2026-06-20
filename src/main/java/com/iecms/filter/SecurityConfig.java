@@ -1,10 +1,9 @@
 package com.iecms.filter;
 
-import com.iecms.utils.security.CustomAccessDeniedHandler;
-import com.iecms.utils.security.CustomAuthenticationFailureHandler;
-import com.iecms.utils.security.CustomAuthenticationSuccessHandler;
+import com.iecms.utils.security.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -18,6 +17,14 @@ public class SecurityConfig {
         @Bean
         public PasswordEncoder passwordEncoder() {
                 return new BCryptPasswordEncoder();
+        }
+
+        @Bean
+        public AuthenticationProvider authenticationProvider(
+                CustomUserDetailsService userDetailsService,
+                PasswordEncoder passwordEncoder) {
+
+                return new CustomAuthenticationProvider(userDetailsService, passwordEncoder);
         }
 
         @Bean

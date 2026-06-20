@@ -39,10 +39,8 @@ public class SkuVelocityScheduler {
     private final int minQtyThreshold = 5;
 
     private final int gracePeriodDays = 30;
-    // cron = "0 0 0 * * *"
-    // fixedDelay = 10000
 
-    @Scheduled(fixedDelay = 10000)
+    @Scheduled(cron = "0 0 0 * * *")
     @Transactional
     public void updateVelocityLabels() {
         log.info("[SkuVelocityScheduler] Bắt đầu cập nhật velocity_label lúc {}", LocalDateTime.now());
