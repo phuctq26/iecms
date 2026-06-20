@@ -749,7 +749,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         productNameInput.classList.add("is-invalid");
                         variantsSetupContainer.classList.add("d-none");
                     } else {
-                        // Tên hợp lệ, hiển thị phần cấu hình biến filterOptions
+                        // Tên hợp lệ, hiển thị phần cấu hình biến filterOptions.
                         variantsSetupContainer.classList.remove("d-none");
                         // Scroll mượt xuống phần biến thể
                         variantsSetupContainer.scrollIntoView({ behavior: 'smooth' });
