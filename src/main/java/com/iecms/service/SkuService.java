@@ -95,7 +95,7 @@ public class SkuService {
 
         Map<Integer, Object[]> statsMap = new HashMap<>();
         if (!supplierIds.isEmpty()) {
-            statsMap = purchaseOrderItemRepository.getSupplierAcceptanceStats(supplierIds)
+            statsMap = purchaseOrderItemRepository.getSupplierAcceptanceStats(supplierIds, skuId)
                     .stream()
                     .collect(Collectors.toMap(
                             row -> (Integer) row[0],

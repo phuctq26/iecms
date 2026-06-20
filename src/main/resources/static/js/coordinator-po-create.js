@@ -23,6 +23,7 @@
     const skuOptionsUl = document.getElementById("skuSelectOptions");
     const skuHiddenInput = document.getElementById("skuSelectHidden");
     const skuSearchInput = document.getElementById("skuSearchInput");
+    const skuDuplicateFeedback = document.getElementById("skuDuplicateFeedback");
 
     const quantityInput = document.getElementById("quantityInput");
     const priceInput = document.getElementById("priceInput");
@@ -268,6 +269,7 @@
             quantityInput.focus();
             hasError = true;
         }
+
         const price = parseInt(priceInput.value);
         if (isNaN(price) || price <= 0) {
             if (priceFeedback) priceFeedback.classList.remove("d-none");
@@ -286,45 +288,44 @@
 
         const existingRow = document.querySelector(`#poItemsBody tr[data-sku-id="${currentSelectedSku.id}"]`);
         if (existingRow) {
-            const qtyCell = existingRow.querySelector(".item-qty");
-            const totalCell = existingRow.querySelector(".total-price");
-            const noteCell = existingRow.querySelector(".item-note");
-            qtyCell.textContent = parseInt(qtyCell.textContent) + qty;
-            totalCell.textContent = parseInt(totalCell.textContent) + (qty * price);
-
-            if (note !== "") {
-                const currentNoteText = noteCell.textContent.trim();
-                const updatedNote = (currentNoteText === "" || currentNoteText === "-") ? note : `${currentNoteText}; ${note}`;
-                noteCell.textContent = updatedNote;
-                noteCell.setAttribute("title", updatedNote);
+            const skuDuplicateFeedback = document.getElementById("skuDuplicateFeedback");
+            if (skuDuplicateFeedback) {
+                skuDuplicateFeedback.classList.remove("d-none");
             }
-        } else {
-            const tr = document.createElement("tr");
-            tr.setAttribute("data-sku-id", currentSelectedSku.id);
-            const displayNote = note || '-';
-
-            tr.innerHTML = `
-                <td class="fw-semibold text-dark">${currentSelectedSku.name}</td>
-                <td class="text-center"><span class="badge bg-light text-dark border">${currentSelectedSku.variant}</span></td>
-                <td class="text-center fw-bold item-qty">${qty}</td>
-                <td class="text-center fw-bold item-price">${price}</td>
-                <td class="text-center fw-bold total-price">${(qty * price)}</td>
-                <td class="text-muted small item-note item-note-cell" title="${displayNote}">${displayNote}</td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-delete-item" title="Xóa mặt hàng">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </td>
-            `;
-            tr.querySelector(".btn-delete-item").addEventListener("click", () => {
-                tr.remove();
-                if (poItemsBody.querySelectorAll("tr:not(#emptyTablePlaceholder)").length === 0) {
-                    emptyTablePlaceholder.style.setProperty("display", "table-row", "important");
-                }
-                updateGrandTotal();
-            });
-            poItemsBody.appendChild(tr);
+            if (skuTrigger) skuTrigger.focus();
+            return;
         }
+
+        const skuDuplicateFeedback = document.getElementById("skuDuplicateFeedback");
+        if (skuDuplicateFeedback) skuDuplicateFeedback.classList.add("d-none");
+
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-sku-id", currentSelectedSku.id);
+        const displayNote = note || '-';
+
+        tr.innerHTML = `
+        <td class="fw-semibold text-dark">${currentSelectedSku.name}</td>
+        <td class="text-center"><span class="badge bg-light text-dark border">${currentSelectedSku.variant}</span></td>
+        <td class="text-center fw-bold item-qty">${qty}</td>
+        <td class="text-center fw-bold item-price">${price}</td>
+        <td class="text-center fw-bold total-price">${(qty * price)}</td>
+        <td class="text-muted small item-note item-note-cell" title="${displayNote}">${displayNote}</td>
+        <td class="text-center">
+            <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-delete-item" title="Xóa mặt hàng">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </td>
+    `;
+
+        tr.querySelector(".btn-delete-item").addEventListener("click", () => {
+            tr.remove();
+            if (poItemsBody.querySelectorAll("tr:not(#emptyTablePlaceholder)").length === 0) {
+                emptyTablePlaceholder.style.setProperty("display", "table-row", "important");
+            }
+            updateGrandTotal();
+        });
+
+        poItemsBody.appendChild(tr);
 
         updateGrandTotal();
 
@@ -383,6 +384,7 @@
 
         if (skuSelectFeedback) skuSelectFeedback.classList.add("d-none");
         if (quantityFeedback) quantityFeedback.classList.add("d-none");
+        if (skuDuplicateFeedback) skuDuplicateFeedback.classList.add("d-none");
         lockInputFieldsSection();
     }
 

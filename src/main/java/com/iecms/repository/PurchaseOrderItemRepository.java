@@ -18,9 +18,10 @@ public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrder
             "SUM(poi.defectiveQty) " +
             "FROM PurchaseOrderItem poi " +
             "WHERE poi.purchaseOrder.supplier.id IN :supplierIds " +
+            "AND poi.sku.id = :skuId "+
             "AND poi.purchaseOrder.status = 'COMPLETED' " +
             "GROUP BY poi.purchaseOrder.supplier.id")
-    List<Object[]> getSupplierAcceptanceStats(@Param("supplierIds") List<Integer> supplierIds);
+    List<Object[]> getSupplierAcceptanceStats(@Param("supplierIds") List<Integer> supplierIds, @Param("skuId") Integer skuId);
 
     @Query("SELECT poi.sku.id, poi.price FROM PurchaseOrderItem poi " +
            "WHERE poi.sku.id IN :skuIds AND poi.purchaseOrder.status = 'COMPLETED' " +

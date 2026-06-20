@@ -39,7 +39,6 @@ public class SkuVelocityScheduler {
     private final int minQtyThreshold = 5;
 
     private final int gracePeriodDays = 30;
-    // cron = "0 0 0 * * *"
 
     @Scheduled(cron = "0 0 0 * * *")
     @Transactional
