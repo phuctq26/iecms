@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Inventory Log – IECMS WMS</title>
+    <meta name="description" content="Nhật ký Biến động Tồn kho – Hệ thống Quản lý Kho IECMS">
+    <meta name="theme-color" content="#0066B3">
+
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/manager_log_inventory.css}" rel="stylesheet">
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+
+    <!-- Sidebar fragment -->
+    <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+    
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- MAIN PANEL -->
+    <div class="main-panel">
+
+        <!-- Header fragment -->
+        <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
+        <!-- CONTENT -->
+        <main class="content-area fade-in">
+
+            <!-- Breadcrumb -->
+            <div class="page-breadcrumb">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}">Trang chủ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Inventory Log</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title">Nhật ký Biến động Tồn kho (Inventory Log)</h1>
+            </div>
+
+            <div class="content-body">
+
+                <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 1 — KPI SUMMARY CARDS             ║
+                     ╚══════════════════════════════════════════╝ -->
+                <div class="kpi-grid slide-up">
+
+                    <!-- RECEIPT -->
+                    <div class="kpi-card kpi-receipt kpi-clickable" id="kpiReceipt" title="Xem các giao dịch nhập kho">
+                        <div class="kpi-icon-wrap">
+                            <i class="fa-solid fa-arrow-down-to-bracket"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <div class="kpi-value" id="kpiReceiptVal">+1,700</div>
+                            <div class="kpi-label">Nhập kho (RECEIPT)</div>
+                            <div class="kpi-sub" id="kpiReceiptSub">2 giao dịch trong kỳ</div>
+                            <div class="kpi-action-hint"><i class="bi bi-funnel-fill"></i> Click để lọc</div>
+                        </div>
+                    </div>
+
+                    <!-- ISSUE -->
+                    <div class="kpi-card kpi-issue kpi-clickable" id="kpiIssue" title="Xem các giao dịch xuất kho">
+                        <div class="kpi-icon-wrap">
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <div class="kpi-value" id="kpiIssueVal">-30</div>
+                            <div class="kpi-label">Xuất kho (ISSUE)</div>
+                            <div class="kpi-sub" id="kpiIssueSub">1 giao dịch trong kỳ</div>
+                            <div class="kpi-action-hint"><i class="bi bi-funnel-fill"></i> Click để lọc</div>
+                        </div>
+                    </div>
+
+                    <!-- ADJUST -->
+                    <div class="kpi-card kpi-adjust kpi-clickable" id="kpiAdjust" title="Xem các giao dịch điều chỉnh">
+                        <div class="kpi-icon-wrap">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <div class="kpi-value" id="kpiAdjustVal">-7</div>
+                            <div class="kpi-label">Điều chỉnh (ADJUST)</div>
+                            <div class="kpi-sub" id="kpiAdjustSub">2 giao dịch trong kỳ</div>
+                            <div class="kpi-action-hint"><i class="bi bi-funnel-fill"></i> Click để lọc</div>
+                        </div>
+                    </div>
+
+                    <!-- ANOMALY – clickable to filter -->
+                    <div class="kpi-card kpi-anomaly kpi-clickable" id="kpiAnomalyCard"
+                         onclick="toggleAnomalyFromKPI()"
+                         title="Lọc chỉ xem giao dịch bất thường">
+                        <div class="kpi-icon-wrap">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <div class="kpi-value" id="kpiAnomalyVal">1</div>
+                            <div class="kpi-label">Giao dịch bất thường</div>
+                            <div class="kpi-sub" id="kpiAnomalySub">Cần xem xét & xác nhận</div>
+                            <div class="kpi-action-hint"><i class="bi bi-funnel-fill"></i> Click để lọc</div>
+                        </div>
+                    </div>
+
+                </div><!-- /kpi-grid -->
+
+
+                <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 2 — SMART FILTER PANEL            ║
+                     ╚══════════════════════════════════════════╝ -->
+                <div class="card slide-up" style="animation-delay:.04s; border-radius:12px; overflow:hidden; margin-bottom:12px;">
+
+                    <!-- Quick Date Presets -->
+                    <div class="quick-presets-bar">
+                        <span class="presets-label"><i class="bi bi-calendar3 me-1"></i>Khoảng thời gian:</span>
+                        <button class="preset-btn" data-preset="today"     type="button">Hôm nay</button>
+                        <button class="preset-btn" data-preset="yesterday" type="button">Hôm qua</button>
+                        <button class="preset-btn" data-preset="thisweek"  type="button">Tuần này</button>
+                        <button class="preset-btn active" data-preset="thismonth" type="button">Tháng này</button>
+                        <button class="preset-btn" data-preset="lastmonth" type="button">Tháng trước</button>
+                        <button class="preset-btn" data-preset="custom"    type="button">Tùy chỉnh</button>
+                    </div>
+
+                    <!-- Filter Fields -->
+                    <div class="card-body py-3">
+                        <form id="inventoryLogFilterForm" class="row g-3 align-items-end" onsubmit="event.preventDefault();">
+
+                            <!-- Từ ngày -->
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="startDate" class="form-label">Từ ngày</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-calendar-event"></i></span>
+                                    <input type="date" class="form-control border-start-0" id="startDate" name="startDate"
+                                           value="2026-05-01">
+                                </div>
+                            </div>
+
+                            <!-- Đến ngày -->
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="endDate" class="form-label">Đến ngày</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-calendar-event"></i></span>
+                                    <input type="date" class="form-control border-start-0" id="endDate" name="endDate"
+                                           value="2026-05-31">
+                                </div>
+                            </div>
+
+                            <!-- Sản phẩm / SKU (tìm theo tên SP hoặc mã) -->
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="skuCode" class="form-label">Sản phẩm / SKU</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control border-start-0" id="skuCode" name="skuCode"
+                                           placeholder="Tên SP hoặc mã SKU..." oninput="applyFilters()">
+                                </div>
+                            </div>
+
+                            <!-- Loại giao dịch -->
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="logType" class="form-label">Loại giao dịch</label>
+                                <select class="form-select" id="logType" name="type" onchange="applyFilters()">
+                                    <option value="">Tất cả loại</option>
+                                    <option value="RECEIPT">📦 Nhập kho (RECEIPT)</option>
+                                    <option value="ISSUE">📤 Xuất kho (ISSUE)</option>
+                                    <option value="ADJUST">⚙️ Điều chỉnh (ADJUST)</option>
+                                </select>
+                            </div>
+
+                            <!-- Người thao tác -->
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="actorFilter" class="form-label">Người thao tác</label>
+                                <select class="form-select" id="actorFilter" name="actor" onchange="applyFilters()">
+                                    <option value="">Tất cả người dùng</option>
+                                    <option value="manager">manager</option>
+                                    <option value="staff">staff</option>
+                                </select>
+                            </div>
+
+                            <!-- Mã chứng từ -->
+                            <div class="col-12 col-sm-6 col-md-1">
+                                <label for="refCode" class="form-label">Chứng từ</label>
+                                <input type="text" class="form-control" id="refCode" name="refCode"
+                                       placeholder="PO/SO/ADJ..." oninput="applyFilters()">
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="col-12 col-md-1 d-flex gap-2">
+                                <button type="button" class="btn btn-primary flex-fill" onclick="applyFilters()"
+                                        title="Áp dụng bộ lọc" id="applyFilterBtn">
+                                    <i class="bi bi-funnel-fill"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary flex-fill" onclick="clearFilters()"
+                                        title="Xóa tất cả bộ lọc" id="clearFilterBtn">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+
+                            <!-- Chỉ xem bất thường toggle -->
+                            <div class="col-12">
+                                <hr class="filter-divider">
+                                <div class="d-flex align-items-center gap-3 flex-wrap">
+                                    <div class="form-check form-switch anomaly-only-toggle mb-0">
+                                        <input class="form-check-input" type="checkbox"
+                                               id="anomalyOnly" onchange="applyFilters()">
+                                        <label class="form-check-label" for="anomalyOnly">
+                                            <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                                            <strong>Chỉ xem giao dịch bất thường</strong>
+                                            <span class="text-muted fw-400"> — ADJUST không khớp chứng từ, thay đổi lớn bất thường, v.v.</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div><!-- /filter card -->
+
+
+                <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 3 — RESULTS SUMMARY BAR           ║
+                     ╚══════════════════════════════════════════╝ -->
+                <div class="results-bar slide-up" style="animation-delay:.08s;">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <span class="results-count">
+                            Hiển thị <strong id="shownCount">5</strong> / <strong id="totalCount">5</strong> kết quả
+                        </span>
+                        <button class="anomaly-notice-btn" id="anomalyFilterToggleBtn"
+                                onclick="toggleAnomalyFilter()"
+                                title="Click để lọc chỉ xem giao dịch bất thường">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span id="anomalyNoticeText">1 giao dịch bất thường</span>
+                            <i class="bi bi-check-circle-fill chk-icon"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-light btn-sm fw-600 text-success" onclick="alert('Xuất Excel thành công!')" id="exportExcelBtn">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel
+                        </button>
+                        <button class="btn btn-light btn-sm fw-600 text-secondary" onclick="window.print()" id="printBtn">
+                            <i class="bi bi-printer me-1"></i>In
+                        </button>
+                    </div>
+                </div>
+
+
+                <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 4 — ENHANCED TABLE                ║
+                     ╚══════════════════════════════════════════╝ -->
+                <div class="card table-card slide-up" style="animation-delay:.1s;">
+                    <div class="card-header d-flex align-items-center justify-content-between py-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-journal-text" style="color:var(--primary);"></i>
+                            <span class="fw-600">Lịch sử biến động số lượng tồn vật lý (SQ)</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-muted" style="font-size:.75rem;">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Click vào hàng để xem chi tiết · Click vào mã chứng từ để tra cứu
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="inventoryLogTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width:140px;">Thời gian</th>
+                                        <th style="width:190px;">Sản phẩm / Biến thể SKU</th>
+                                        <th style="width:140px;">Loại biến động</th>
+                                        <th style="width:110px;" class="text-end">Thay đổi (Qty)</th>
+                                        <th style="width:160px;" class="text-center">Tồn kho (trước → sau)</th>
+                                        <th style="width:150px;">Chứng từ gốc</th>
+                                        <th style="width:120px;">Người thao tác</th>
+                                        <th>Lý do & Mô tả</th>
+                                        <th style="width:40px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logTableBody">
+
+                                    <!-- ROW 1 | RECEIPT | Bình thường -->
+                                    <tr class="log-row"
+                                        data-id="1" data-type="RECEIPT"
+                                        data-sku="SKU-TSH-WHT-M"
+                                        data-product="Áo Thun Basic Nam"
+                                        data-ref="PO-2026-0038"
+                                        data-actor="manager"
+                                        data-anomaly="false"
+                                        data-qty="+1500"
+                                        data-before="0" data-after="1500"
+                                        data-reason="Nhập hàng từ nhà cung cấp Phong Phú"
+                                        data-time="22/05/2026 16:45:30"
+                                        style="cursor:pointer;"
+                                        onclick="toggleDetail(1)">
+                                        <td>
+                                            <div class="fw-600 text-dark" style="font-size:.84rem;">22/05/2026</div>
+                                            <div class="text-muted" style="font-size:.72rem;">16:45:30</div>
+                                        </td>
+                                        <td class="product-cell">
+                                            <div class="pname">Áo Thun Basic Nam</div>
+                                            <code class="psku">SKU-TSH-WHT-M</code>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success bg-opacity-10 text-success fw-600">
+                                                <i class="bi bi-arrow-down-circle me-1"></i>RECEIPT
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="qty-chip qty-pos">+1,500</span>
+                                        </td>
+                                        <td>
+                                            <div class="stock-flow">
+                                                <span class="sf-before">0</span>
+                                                <i class="bi bi-arrow-right sf-arrow"></i>
+                                                <span class="sf-after">1,500</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <a class="ref-chip ref-po" onclick="event.stopPropagation(); showRefModal('PO-2026-0038','PO')">
+                                                <i class="bi bi-file-earmark-text"></i>PO-2026-0038
+                                            </a>
+                                        </td>
+                                        <td class="actor-cell">
+                                            <div class="aname">manager</div>
+                                            <div class="atime">22/05 16:45</div>
+                                        </td>
+                                        <td class="desc-cell">
+                                            <p class="desc-text mb-0" title="Nhập hàng từ nhà cung cấp Phong Phú">
+                                                Nhập hàng từ nhà cung cấp Phong Phú
+                                            </p>
+                                        </td>
+                                        <td>
+                                            <button class="btn-expand-row" id="btn-1" onclick="event.stopPropagation(); toggleDetail(1)" title="Xem chi tiết">
+                                                <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- Detail row 1 -->
+                                    <tr class="tr-detail" id="detail-1">
+                                        <td colspan="9">
+                                            <div class="detail-inner">
+                                                <div>
+                                                    <div class="detail-lbl">ID giao dịch</div>
+                                                    <div class="detail-val"><code>#INV-20260522-001</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Mã sản phẩm</div>
+                                                    <div class="detail-val"><code>SKU-TSH-WHT-M</code> — Áo Thun Basic Nam, Trắng, Size M</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Nhà cung cấp</div>
+                                                    <div class="detail-val">Công ty Cổ phần Dệt may Phong Phú</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Kệ lưu kho</div>
+                                                    <div class="detail-val"><code>Kệ A1-02</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Loại giao dịch</div>
+                                                    <div class="detail-val">Nhập kho theo đơn đặt hàng (PO)</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- ROW 2 | RECEIPT | Bình thường -->
+                                    <tr class="log-row"
+                                        data-id="2" data-type="RECEIPT"
+                                        data-sku="SKU-TSH-BLK-L"
+                                        data-product="Áo Thun Basic Nam"
+                                        data-ref="PO-2026-0039"
+                                        data-actor="staff"
+                                        data-anomaly="false"
+                                        data-qty="+200"
+                                        data-before="15" data-after="215"
+                                        data-reason="Nhập kho bổ sung hàng mẫu"
+                                        data-time="23/05/2026 09:15:00"
+                                        style="cursor:pointer;"
+                                        onclick="toggleDetail(2)">
+                                        <td>
+                                            <div class="fw-600 text-dark" style="font-size:.84rem;">23/05/2026</div>
+                                            <div class="text-muted" style="font-size:.72rem;">09:15:00</div>
+                                        </td>
+                                        <td class="product-cell">
+                                            <div class="pname">Áo Thun Basic Nam</div>
+                                            <code class="psku">SKU-TSH-BLK-L</code>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success bg-opacity-10 text-success fw-600">
+                                                <i class="bi bi-arrow-down-circle me-1"></i>RECEIPT
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="qty-chip qty-pos">+200</span>
+                                        </td>
+                                        <td>
+                                            <div class="stock-flow">
+                                                <span class="sf-before">15</span>
+                                                <i class="bi bi-arrow-right sf-arrow"></i>
+                                                <span class="sf-after">215</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <a class="ref-chip ref-po" onclick="event.stopPropagation(); showRefModal('PO-2026-0039','PO')">
+                                                <i class="bi bi-file-earmark-text"></i>PO-2026-0039
+                                            </a>
+                                        </td>
+                                        <td class="actor-cell">
+                                            <div class="aname">staff</div>
+                                            <div class="atime">23/05 09:15</div>
+                                        </td>
+                                        <td class="desc-cell">
+                                            <p class="desc-text mb-0" title="Nhập kho bổ sung hàng mẫu">
+                                                Nhập kho bổ sung hàng mẫu
+                                            </p>
+                                        </td>
+                                        <td>
+                                            <button class="btn-expand-row" id="btn-2" onclick="event.stopPropagation(); toggleDetail(2)" title="Xem chi tiết">
+                                                <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- Detail row 2 -->
+                                    <tr class="tr-detail" id="detail-2">
+                                        <td colspan="9">
+                                            <div class="detail-inner">
+                                                <div>
+                                                    <div class="detail-lbl">ID giao dịch</div>
+                                                    <div class="detail-val"><code>#INV-20260523-002</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Mã sản phẩm</div>
+                                                    <div class="detail-val"><code>SKU-TSH-BLK-L</code> — Áo Thun Basic Nam, Đen, Size L</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Nhà cung cấp</div>
+                                                    <div class="detail-val">Công ty Cổ phần Dệt may Phong Phú</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Kệ lưu kho</div>
+                                                    <div class="detail-val"><code>Kệ A2-01</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Loại giao dịch</div>
+                                                    <div class="detail-val">Nhập kho theo đơn đặt hàng (PO)</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- ROW 3 | ISSUE | Bình thường -->
+                                    <tr class="log-row"
+                                        data-id="3" data-type="ISSUE"
+                                        data-sku="SKU-TSH-WHT-M"
+                                        data-product="Áo Thun Basic Nam"
+                                        data-ref="SO-2026-0092"
+                                        data-actor="staff"
+                                        data-anomaly="false"
+                                        data-qty="-30"
+                                        data-before="1500" data-after="1470"
+                                        data-reason="Xuất kho cho đơn hàng khách hàng bán lẻ"
+                                        data-time="24/05/2026 14:20:10"
+                                        style="cursor:pointer;"
+                                        onclick="toggleDetail(3)">
+                                        <td>
+                                            <div class="fw-600 text-dark" style="font-size:.84rem;">24/05/2026</div>
+                                            <div class="text-muted" style="font-size:.72rem;">14:20:10</div>
+                                        </td>
+                                        <td class="product-cell">
+                                            <div class="pname">Áo Thun Basic Nam</div>
+                                            <code class="psku">SKU-TSH-WHT-M</code>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-warning bg-opacity-10 text-warning fw-600">
+                                                <i class="bi bi-arrow-up-circle me-1"></i>ISSUE
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="qty-chip qty-neg">-30</span>
+                                        </td>
+                                        <td>
+                                            <div class="stock-flow">
+                                                <span class="sf-before">1,500</span>
+                                                <i class="bi bi-arrow-right sf-arrow"></i>
+                                                <span class="sf-after">1,470</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <a class="ref-chip ref-so" onclick="event.stopPropagation(); showRefModal('SO-2026-0092','SO')">
+                                                <i class="bi bi-file-earmark-text"></i>SO-2026-0092
+                                            </a>
+                                        </td>
+                                        <td class="actor-cell">
+                                            <div class="aname">staff</div>
+                                            <div class="atime">24/05 14:20</div>
+                                        </td>
+                                        <td class="desc-cell">
+                                            <p class="desc-text mb-0" title="Xuất kho cho đơn hàng khách hàng bán lẻ">
+                                                Xuất kho cho đơn hàng khách hàng bán lẻ
+                                            </p>
+                                        </td>
+                                        <td>
+                                            <button class="btn-expand-row" id="btn-3" onclick="event.stopPropagation(); toggleDetail(3)" title="Xem chi tiết">
+                                                <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- Detail row 3 -->
+                                    <tr class="tr-detail" id="detail-3">
+                                        <td colspan="9">
+                                            <div class="detail-inner">
+                                                <div>
+                                                    <div class="detail-lbl">ID giao dịch</div>
+                                                    <div class="detail-val"><code>#INV-20260524-003</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Mã sản phẩm</div>
+                                                    <div class="detail-val"><code>SKU-TSH-WHT-M</code> — Áo Thun Basic Nam, Trắng, Size M</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Đối tác nhận hàng</div>
+                                                    <div class="detail-val">Đại lý Thời trang Nam Hà Nội (Nguyễn Văn A)</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Kệ xuất kho</div>
+                                                    <div class="detail-val"><code>Kệ A1-02</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Loại giao dịch</div>
+                                                    <div class="detail-val">Xuất kho bán hàng (SO)</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- ROW 4 | ADJUST | Bất thường -->
+                                    <tr class="log-row tr-anomaly"
+                                        data-id="4" data-type="ADJUST"
+                                        data-sku="SKU-TSH-BLK-M"
+                                        data-product="Áo Thun Basic Nam"
+                                        data-ref="ADJ-2026-0012"
+                                        data-actor="manager"
+                                        data-anomaly="true"
+                                        data-qty="-10"
+                                        data-before="100" data-after="90"
+                                        data-reason="Hao hụt kiểm kho thực tế lệch lớn so với chứng từ ADJ"
+                                        data-time="25/05/2026 11:30:00"
+                                        style="cursor:pointer;"
+                                        onclick="toggleDetail(4)">
+                                        <td>
+                                            <div class="fw-600 text-dark" style="font-size:.84rem;">25/05/2026</div>
+                                            <div class="text-muted" style="font-size:.72rem;">11:30:00</div>
+                                        </td>
+                                        <td class="product-cell">
+                                            <div class="pname">Áo Thun Basic Nam</div>
+                                            <code class="psku">SKU-TSH-BLK-M</code>
+                                            <span class="badge-anomaly"><i class="bi bi-exclamation-triangle"></i> Bất thường</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary bg-opacity-10 text-primary fw-600">
+                                                <i class="bi bi-sliders me-1"></i>ADJUST
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="qty-chip qty-neg">-10</span>
+                                        </td>
+                                        <td>
+                                            <div class="stock-flow">
+                                                <span class="sf-before">100</span>
+                                                <i class="bi bi-arrow-right sf-arrow"></i>
+                                                <span class="sf-after sf-low">90</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <a class="ref-chip ref-adj" onclick="event.stopPropagation(); showRefModal('ADJ-2026-0012','ADJ')">
+                                                <i class="bi bi-sliders"></i>ADJ-2026-0012
+                                            </a>
+                                        </td>
+                                        <td class="actor-cell">
+                                            <div class="aname">manager</div>
+                                            <div class="atime">25/05 11:30</div>
+                                        </td>
+                                        <td class="desc-cell">
+                                            <p class="desc-text mb-0" title="Hao hụt kiểm kho thực tế lệch lớn so với chứng từ ADJ">
+                                                Hao hụt kiểm kho thực tế lệch lớn so với chứng từ ADJ
+                                            </p>
+                                        </td>
+                                        <td>
+                                            <button class="btn-expand-row" id="btn-4" onclick="event.stopPropagation(); toggleDetail(4)" title="Xem chi tiết">
+                                                <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- Detail row 4 -->
+                                    <tr class="tr-detail" id="detail-4">
+                                        <td colspan="9">
+                                            <div class="detail-inner">
+                                                <div>
+                                                    <div class="detail-lbl">ID giao dịch</div>
+                                                    <div class="detail-val"><code>#INV-20260525-004</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Mã sản phẩm</div>
+                                                    <div class="detail-val"><code>SKU-TSH-BLK-M</code> — Áo Thun Basic Nam, Đen, Size M</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Mã đợt kiểm kê gốc</div>
+                                                    <div class="detail-val"><code>IC-2026-05</code> (Đợt kiểm kê định kỳ tháng 5)</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Kệ kiểm kê</div>
+                                                    <div class="detail-val"><code>Kệ A1-05</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Lý do đối chiếu</div>
+                                                    <div class="detail-val text-danger fw-600">Thiếu 10 cái so với số lượng hệ thống (Nghi ngờ hao hụt/thất thoát)</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- ROW 5 | ADJUST | Bình thường -->
+                                    <tr class="log-row"
+                                        data-id="5" data-type="ADJUST"
+                                        data-sku="SKU-TSH-WHT-L"
+                                        data-product="Áo Thun Basic Nam"
+                                        data-ref="ADJ-2026-0013"
+                                        data-actor="staff"
+                                        data-anomaly="false"
+                                        data-qty="+3"
+                                        data-before="47" data-after="50"
+                                        data-reason="Điều chỉnh tăng sau khi tìm thấy hàng lạc kệ"
+                                        data-time="26/05/2026 08:45:15"
+                                        style="cursor:pointer;"
+                                        onclick="toggleDetail(5)">
+                                        <td>
+                                            <div class="fw-600 text-dark" style="font-size:.84rem;">26/05/2026</div>
+                                            <div class="text-muted" style="font-size:.72rem;">08:45:15</div>
+                                        </td>
+                                        <td class="product-cell">
+                                            <div class="pname">Áo Thun Basic Nam</div>
+                                            <code class="psku">SKU-TSH-WHT-L</code>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary bg-opacity-10 text-primary fw-600">
+                                                <i class="bi bi-sliders me-1"></i>ADJUST
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="qty-chip qty-pos">+3</span>
+                                        </td>
+                                        <td>
+                                            <div class="stock-flow">
+                                                <span class="sf-before">47</span>
+                                                <i class="bi bi-arrow-right sf-arrow"></i>
+                                                <span class="sf-after">50</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <a class="ref-chip ref-adj" onclick="event.stopPropagation(); showRefModal('ADJ-2026-0013','ADJ')">
+                                                <i class="bi bi-sliders"></i>ADJ-2026-0013
+                                            </a>
+                                        </td>
+                                        <td class="actor-cell">
+                                            <div class="aname">staff</div>
+                                            <div class="atime">26/05 08:45</div>
+                                        </td>
+                                        <td class="desc-cell">
+                                            <p class="desc-text mb-0" title="Điều chỉnh tăng sau khi tìm thấy hàng lạc kệ">
+                                                Điều chỉnh tăng sau khi tìm thấy hàng lạc kệ
+                                            </p>
+                                        </td>
+                                        <td>
+                                            <button class="btn-expand-row" id="btn-5" onclick="event.stopPropagation(); toggleDetail(5)" title="Xem chi tiết">
+                                                <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- Detail row 5 -->
+                                    <tr class="tr-detail" id="detail-5">
+                                        <td colspan="9">
+                                            <div class="detail-inner">
+                                                <div>
+                                                    <div class="detail-lbl">ID giao dịch</div>
+                                                    <div class="detail-val"><code>#INV-20260526-005</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Mã sản phẩm</div>
+                                                    <div class="detail-val"><code>SKU-TSH-WHT-L</code> — Áo Thun Basic Nam, Trắng, Size L</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Mã đợt kiểm kê gốc</div>
+                                                    <div class="detail-val"><code>IC-2026-05</code> (Đợt kiểm kê định kỳ tháng 5)</div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Kệ kiểm kê</div>
+                                                    <div class="detail-val"><code>Kệ A2-03</code></div>
+                                                </div>
+                                                <div>
+                                                    <div class="detail-lbl">Lý do đối chiếu</div>
+                                                    <div class="detail-val">Tìm thấy 3 cái xếp nhầm kệ kho, điều chỉnh tăng lại thực tế</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 5 — PAGINATION                    ║
+                     ╚══════════════════════════════════════════╝ -->
+                <div class="pagination-wrapper slide-up" style="animation-delay:.12s;">
+                    <div class="pagination-summary">
+                        Hiển thị từ <strong>1</strong> đến <strong id="shownSummaryCount">5</strong> trong tổng số <strong id="totalSummaryCount">5</strong> kết quả
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="pageSize" class="form-label mb-0" style="font-size:0.75rem;">Số dòng:</label>
+                        <select class="page-size-select" id="pageSize">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination mb-0">
+                                <li class="page-item disabled"><a class="page-link" href="#"><i class="bi bi-chevron-left"></i></a></li>
+                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                <li class="page-item disabled"><a class="page-link" href="#"><i class="bi bi-chevron-right"></i></a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     REFERENCE MODAL
+══════════════════════════════════════════ -->
+<div class="modal fade" id="refDocModal" tabindex="-1" aria-labelledby="refDocModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+            <div class="modal-header modal-ref-header py-3 px-4">
+                <h5 class="modal-title fw-600 fs-5" id="refDocModalLabel">Chi tiết Chứng từ gốc</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-3">
+                    <span id="modalRefBadge" class="ref-modal-badge bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-file-earmark-text"></i> PO
+                    </span>
+                    <h4 class="fw-700 text-dark mt-2" id="modalRefCode">PO-2026-0038</h4>
+                </div>
+                <div class="ref-modal-grid">
+                    <div class="ref-mfield">
+                        <div class="ref-mfield-lbl" id="modalFieldLabel1">Nhà cung cấp</div>
+                        <div class="ref-mfield-val" id="modalFieldValue1">Công ty Dệt may Phong Phú</div>
+                    </div>
+                    <div class="ref-mfield">
+                        <div class="ref-mfield-lbl" id="modalFieldLabel2">Ngày lập</div>
+                        <div class="ref-mfield-val" id="modalFieldValue2">22/05/2026</div>
+                    </div>
+                    <div class="ref-mfield">
+                        <div class="ref-mfield-lbl" id="modalFieldLabel3">Người phê duyệt</div>
+                        <div class="ref-mfield-val" id="modalFieldValue3">manager</div>
+                    </div>
+                    <div class="ref-mfield">
+                        <div class="ref-mfield-lbl" id="modalFieldLabel4">Trạng thái chứng từ</div>
+                        <div class="ref-mfield-val" id="modalFieldValue4">Đã hoàn thành</div>
+                    </div>
+                </div>
+                <div class="mt-3 p-3 bg-light rounded" style="font-size: 0.82rem;">
+                    <div class="fw-600 text-secondary mb-1">Ghi chú bổ sung:</div>
+                    <div class="text-dark" id="modalRefNotes">Đơn hàng nhập kho theo kế hoạch cung ứng tháng 5. Đã kiểm duyệt đủ số lượng và chất lượng sản phẩm mẫu trước khi đưa vào kệ kho chính thức.</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 p-3 bg-light d-flex justify-content-end">
+                <button type="button" class="btn btn-secondary px-4 py-2" data-bs-dismiss="modal" style="border-radius: 8px;">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/manager_log_inventory.js}"></script>
+
+</body>
+</html>
