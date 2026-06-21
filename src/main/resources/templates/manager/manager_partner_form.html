@@ -25,6 +25,7 @@
 
             <!-- Header -->
             <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
             <main class="content-area fade-in">
         <div class="page-breadcrumb animate__animated animate__fadeIn">
             <nav aria-label="breadcrumb">
@@ -62,6 +63,8 @@
                                             <input type="text" class="form-control" id="name" th:field="*{name}"
                                                    pattern="^[\p{L}\s]+$"
                                                    placeholder="Nhập tên đối tác hoặc tên kênh bán..."
+                                                   th:readonly="${partner.id != 0}"
+                                                   th:classappend="${partner.id != 0 ? 'bg-light' : ''}"
                                                    required>
                                             <!-- Thông báo lỗi văng ra nếu gõ bậy -->
                                             <div class="invalid-feedback">Tên đối tác chỉ được chứa chữ cái, không được chứa số (1, 2, 3...) hoặc ký tự đặc biệt (@, #, $...).</div>
@@ -69,8 +72,13 @@
 
                                         <div class="mb-3">
                                             <label for="code" class="form-label">Mã đối tác</label>
-                                            <input type="text" class="form-control text-uppercase" id="code" th:field="*{code}" placeholder="Hệ thống tự sinh nếu bỏ trống">
-                                            <small class="form-text text-muted">Mã duy nhất (ví dụ: PAR-001). Nếu bỏ trống, hệ thống tự động sinh.</small>
+                                            <input type="text" class="form-control text-uppercase" id="code" th:field="*{code}"
+                                                   placeholder="Hệ thống tự sinh nếu bỏ trống"
+                                                   th:readonly="${partner.id != 0}"
+                                                   th:classappend="${partner.id != 0 ? 'bg-light' : ''}">
+                                            <small class="form-text text-muted" th:if="${partner.id == 0}">
+                                                Mã duy nhất (ví dụ: PAR-001). Nếu bỏ trống, hệ thống tự động sinh.
+                                            </small>
                                         </div>
 
                                         <div class="mb-3">
