@@ -28,40 +28,26 @@
                     data-bs-toggle="dropdown" data-bs-auto-close="outside"
                     aria-expanded="false" aria-label="Thông báo">
                 <i class="fa-solid fa-bell"></i>
-                <span class="notification-badge" th:text="${unreadCount}" th:if="${unreadCount != null and unreadCount > 0}">0</span>
+                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
             </button>
 
             <div class="dropdown-menu dropdown-menu-end notification-dropdown"
                  aria-labelledby="notificationDropdown">
                 <div class="dropdown-header-custom">
                     <h6>Thông báo</h6>
-                    <button class="mark-all-read" type="button" id="markAllReadBtn">
-                        Đánh dấu tất cả đã đọc
-                    </button>
                 </div>
 
                 <ul class="notification-list" id="notificationList">
-                    <li th:each="notif : ${recentNotifications}"
-                        th:classappend="${!notif.read} ? 'unread'">
-                        <a class="notification-item" th:href="${notif.link} ?: '#'">
-                            <div class="notif-icon" th:classappend="${notif.iconBg} ?: 'bg-primary'">
-                                <i th:class="${notif.icon} ?: 'bi bi-bell'"></i>
-                            </div>
-                            <div class="notif-body">
-                                <div class="notif-text" th:text="${notif.message}">Thông báo mới</div>
-                                <div class="notif-time" th:text="${notif.timeAgo}">Vừa xong</div>
-                            </div>
-                        </a>
-                    </li>
-                    <li th:if="${recentNotifications == null or #lists.isEmpty(recentNotifications)}"
-                        class="text-center py-4 text-muted" style="font-size: 0.85rem; list-style: none;">
-                        <i class="bi bi-bell-slash d-block mb-2" style="font-size: 1.5rem;"></i>
-                        Không có thông báo mới
+                    <!-- Notifications will be loaded here via AJAX -->
+                    <li class="text-center py-4 text-muted" style="font-size: 0.85rem; list-style: none;">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status">
+                          <span class="visually-hidden">Loading...</span>
+                        </div>
                     </li>
                 </ul>
 
                 <div class="dropdown-footer-custom">
-                    <a th:href="@{/notifications}">Xem tất cả thông báo →</a>
+                    <a th:href="@{/staff/notifications}">Xem tất cả thông báo →</a>
                 </div>
             </div>
         </div>
@@ -114,6 +100,8 @@
         </div>
 
     </div>
+    
+    <script src="/js/notifications.js" defer></script>
 </header>
 
 </body>
