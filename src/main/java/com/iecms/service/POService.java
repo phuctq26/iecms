@@ -54,6 +54,17 @@ public class POService {
         return poRepo.findByFilters(query, status, pageable);
     }
 
+    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, int userId, int page, int size){
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        PurchaseOrder.PoStatus status = null;
+        if (statusStr != null && !statusStr.trim().isEmpty()) {
+            status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
+        }
+        
+        return poRepo.findByFiltersAndCreatedById(query, status, userId, pageable);
+    }
+
     public void approvePO(String code, int staffId) {
         PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
         User staff = userRepo.findById(staffId).orElseThrow();
