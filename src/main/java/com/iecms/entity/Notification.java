@@ -45,15 +45,25 @@ public class Notification {
     private LocalDateTime createdAt;
 
     public enum NotificationEventType {
-        PO_PENDING_APPROVAL,
-        PO_REJECTED,
-        PO_READY_TO_RECEIVE,
-        SO_PENDING_APPROVAL,
-        SO_REJECTED,
-        SO_READY_TO_PICK,
-        SO_CANCELLED,
-        SO_SHORT_PICK_EXCEPTION,
-        SKU_LOW_STOCK,
-        REPLENISHMENT_REQUEST
+        PO_PENDING_APPROVAL("Chờ duyệt nhập kho"),
+        PO_REJECTED("Từ chối nhập kho"),
+        PO_READY_TO_RECEIVE("Sẵn sàng nhập kho"),
+        SO_PENDING_APPROVAL("Chờ duyệt xuất kho"),
+        SO_REJECTED("Từ chối xuất kho"),
+        SO_READY_TO_PICK("Sẵn sàng nhặt hàng"),
+        SO_CANCELLED("Hủy xuất kho"),
+        SO_SHORT_PICK_EXCEPTION("Lỗi nhặt thiếu hàng"),
+        SKU_LOW_STOCK("Sắp hết hàng"),
+        REPLENISHMENT_REQUEST("Yêu cầu nhập bù");
+
+        private final String description;
+
+        NotificationEventType(String description) {
+            this.description = description;
+        }
+
+        public String getDescription() {
+            return description;
+        }
     }
 }
