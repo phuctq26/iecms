@@ -52,9 +52,9 @@ public class POListController {
 
     @GetMapping("/search")
     public String filterPO(Model model,
-                           @RequestParam(defaultValue = "0") int page,
-                           @RequestParam(required = false) String searchQuery,
-                           @RequestParam(required = false) String statusFilter) {
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String searchQuery,
+            @RequestParam(required = false) String statusFilter) {
 
         Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(searchQuery, statusFilter, page, PAGE_SIZE);
 
@@ -81,7 +81,7 @@ public class POListController {
 
     @PostMapping("/approve")
     public String approvePO(@RequestParam("poCode") String poCode,
-                            @RequestParam("assignedStaffId") int staffId) {
+            @RequestParam("assignedStaffId") int staffId) {
         poService.approvePO(poCode, staffId);
         return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
     }
@@ -99,7 +99,6 @@ public class POListController {
         return userService.getAllActiveStaffs().stream()
                 .collect(Collectors.toMap(
                         User::getId,
-                        staff -> staff.getFullName() + " (" + staff.getEmail() + ")"
-                ));
+                        staff -> staff.getFullName() + " (" + staff.getEmail() + ")"));
     }
 }

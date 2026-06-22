@@ -35,6 +35,12 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
 
         Optional<PurchaseOrder> findByCode(String code);
 
+        @Query("SELECT po FROM PurchaseOrder po " +
+                        "JOIN FETCH po.supplier " +
+                        "LEFT JOIN FETCH po.approvedBy " +
+                        "WHERE po.code = :code")
+        Optional<PurchaseOrder> findByCodeWithSupplierAndApprovedBy(@Param("code") String code);
+
         // Đếm số đơn theo trạng thái (chờ duyệt)
         long countByStatus(PurchaseOrder.PoStatus status);
 

@@ -33,7 +33,8 @@ public class PartnerController {
             partnerRepository.save(partner);
         }
 
-        // 4. Xử lý xong thì lập tức ra lệnh cho trình duyệt tải lại trang danh sách (Redirect)
+        // 4. Xử lý xong thì lập tức ra lệnh cho trình duyệt tải lại trang danh sách
+        // (Redirect)
         return "redirect:/manager/partners";
     }
 
@@ -46,16 +47,19 @@ public class PartnerController {
             Model model) {
         Partner.PartnerType partnerType = (type != null && !type.isEmpty()) ? Partner.PartnerType.valueOf(type) : null;
         Boolean isActive = null;
-        if ("ACTIVE".equals(status)) isActive = true;
-        if ("INACTIVE".equals(status)) isActive = false;
-        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 8 người, sắp xếp ID giảm dần (mới nhất lên đầu)
+        if ("ACTIVE".equals(status))
+            isActive = true;
+        if ("INACTIVE".equals(status))
+            isActive = false;
+        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 8 người, sắp xếp ID giảm dần
+        // (mới nhất lên đầu)
         Pageable pageable = PageRequest.of(page - 1, 8, Sort.by("id").descending());
 
         // Gọi hàm hút dữ liệu đã được cắt lát
         Page<Partner> partnerPage = partnerRepository.searchPartners(query, partnerType, isActive, pageable);
         // Đẩy dữ liệu ra view
         model.addAttribute("partners", partnerPage.getContent()); // Chỉ lấy 8 người
-        model.addAttribute("currentPage", page);                  // Đang ở trang mấy
+        model.addAttribute("currentPage", page); // Đang ở trang mấy
         model.addAttribute("totalPages", partnerPage.getTotalPages()); // Tổng cộng bao nhiêu trang
         // Giữ lại trạng thái lọc
         model.addAttribute("currentQuery", query);
@@ -115,7 +119,8 @@ public class PartnerController {
                 ? partnerRepository.existsByAddress(partner.getAddress())
                 : partnerRepository.existsByAddressAndIdNot(partner.getAddress(), partner.getId());
 
-        // 3. Nếu bị trùng bất cứ cái nào, lập tức chặn lại và bêu tên lỗi trả về giao diện
+        // 3. Nếu bị trùng bất cứ cái nào, lập tức chặn lại và bêu tên lỗi trả về giao
+        // diện
         if (isPhoneDuplicate || isAddressDuplicate) {
             if (isPhoneDuplicate) {
                 model.addAttribute("errorPhone", "Số điện thoại này đã được sử dụng cho một đối tác khác!");
@@ -130,7 +135,8 @@ public class PartnerController {
             return "manager/manager_partner_form";
         }
 
-        // 4. Nếu vượt qua bài kiểm tra trùng lặp thì tiến hành sinh mã và Lưu bình thường
+        // 4. Nếu vượt qua bài kiểm tra trùng lặp thì tiến hành sinh mã và Lưu bình
+        // thường
         if (partner.getId() == 0 && (partner.getCode() == null || partner.getCode().isEmpty())) {
             partner.setCode("PAR-" + (System.currentTimeMillis() % 500));
         }
