@@ -57,7 +57,7 @@ public class ManagerProductController {
         else if ("INACTIVE".equalsIgnoreCase(status))
             isActive = false;
 
-        // Lấy danh sách sản phẩm (Mặc định 10 sản phẩm 1 trang)
+        // Lấy danh sách sản phẩm (Mặc định 8 sản phẩm 1 trang)
         Page<Product> productPage = productService.getProducts(query, isActive, page, 8);
 
         // --- ĐẾM SKU ---
@@ -161,8 +161,6 @@ public class ManagerProductController {
             return "manager/manager_product_form"; // Trả thẳng về view, không redirect
         }
 
-        // 1. Tải ảnh sản phẩm lên Cloudinary nếu có
-
         // ============================================================
         // 1. TẢI ẢNH LÊN CLOUDINARY SONG SONG (PARALLEL UPLOADS)
         // ============================================================
@@ -190,7 +188,8 @@ public class ManagerProductController {
                             String url = cloudinaryService.uploadFile(subForm.getImageFile(), "skus");
                             skuImagesMap.put(idx, url);
                         } catch (Exception e) {
-                            throw new RuntimeException("Lỗi upload ảnh SKU tại dòng " + (idx + 1) + ": " + e.getMessage());
+                            throw new RuntimeException(
+                                    "Lỗi upload ảnh SKU tại dòng " + (idx + 1) + ": " + e.getMessage());
                         }
                     }));
                 }
@@ -201,25 +200,29 @@ public class ManagerProductController {
             try {
                 CompletableFuture.allOf(uploadFutures.toArray(new CompletableFuture[0])).join();
             } catch (Exception e) {
-                redirectAttrs.addFlashAttribute("errorMessage", e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
+                redirectAttrs.addFlashAttribute("errorMessage",
+                        e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
                 return "redirect:/manager/products/create";
             }
         }
         String productImageUrl = productImageUrlHolder[0];
 
-
         // ============================================================
         // 2. TRUY VẤN DỮ LIỆU HÀNG LOẠT (BULK SELECT) TRÁNH N+1
         // ============================================================
         Category category = categoryRepository.findById(form.getCategoryId())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục với ID: " + form.getCategoryId()));
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Không tìm thấy danh mục với ID: " + form.getCategoryId()));
         Map<Integer, Color> colorMap = new HashMap<>();
         Map<Integer, Size> sizeMap = new HashMap<>();
         Map<String, StorageZone> zoneMap = new HashMap<>();
         if (form.getSkus() != null && !form.getSkus().isEmpty()) {
-            Set<Integer> colorIds = form.getSkus().stream().map(SkuSubForm::getColorId).filter(Objects::nonNull).collect(Collectors.toSet());
-            Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull).collect(Collectors.toSet());
-            Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode).filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
+            Set<Integer> colorIds = form.getSkus().stream().map(SkuSubForm::getColorId).filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+            Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+            Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode)
+                    .filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
             if (!colorIds.isEmpty()) {
                 colorMap = colorRepository.findAllById(colorIds).stream()
                         .collect(Collectors.toMap(Color::getId, java.util.function.Function.identity()));
@@ -254,7 +257,8 @@ public class ManagerProductController {
                 Color color = colorMap.get(subForm.getColorId());
                 Size size = sizeMap.get(subForm.getSizeId());
                 if (color == null || size == null) {
-                    redirectAttrs.addFlashAttribute("errorMessage", "Màu sắc hoặc Kích cỡ được chọn cho SKU không hợp lệ!");
+                    redirectAttrs.addFlashAttribute("errorMessage",
+                            "Màu sắc hoặc Kích cỡ được chọn cho SKU không hợp lệ!");
                     return "redirect:/manager/products/create";
                 }
                 StorageZone zone = zoneMap.get(subForm.getZoneCode());
