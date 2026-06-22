@@ -38,6 +38,11 @@ public class POService {
         return poRepo.findAllPaged(pageable);
     }
 
+    public Page<PurchaseOrder> getPOByCreatedByIdPaged(int userId, int page, int size){
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return poRepo.findAllByCreatedByIdPaged(userId, pageable);
+    }
+
     public Page<PurchaseOrder> getPurchaseOrdersFiltered(String query, String statusStr, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
