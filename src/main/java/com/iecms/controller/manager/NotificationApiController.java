@@ -8,12 +8,13 @@ import com.iecms.repository.SkuRepository;
 import com.iecms.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
-@RestController
+@Controller
 @RequestMapping("/api/manager/notifications")
 @RequiredArgsConstructor
 public class NotificationApiController {
@@ -21,8 +22,10 @@ public class NotificationApiController {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final SkuRepository skuRepository;
+    private final com.iecms.service.NotificationService notificationService;
 
     @PostMapping("/request-replenishment")
+    @ResponseBody
     public ResponseEntity<?> requestReplenishment(@RequestBody Map<String, Integer> payload) {
         Integer skuId = payload.get("skuId");
         if (skuId == null) {
@@ -34,27 +37,14 @@ public class NotificationApiController {
             return ResponseEntity.badRequest().body(Map.of("message", "Không tìm thấy SKU"));
         }
 
-        List<User> bcUsers = userRepository.findActiveUsersByRoleNameContaining("BC");
-        if (bcUsers.isEmpty()) {
-            bcUsers = userRepository.findActiveUsersByRoleNameContaining("Coordinator");
-        }
-
-        if (bcUsers.isEmpty()) {
-            return ResponseEntity.badRequest().body(Map.of("message", "Không tìm thấy người quản lý/điều phối viên (BC) nào trên hệ thống."));
-        }
-
-        // Gửi thông báo cho
-        for (User bc : bcUsers) {
-            Notification notif = Notification.builder()
-                    .recipient(bc)
-                    .title("Yêu cầu bổ sung hàng gấp")
-                    .content("Sản phẩm " + sku.getProduct().getName() + " (SKU: " + sku.getCode() + ") đang ở mức tồn kho chạm đáy (" + sku.getStockQuantity() + "/" + sku.getMinimumThreshold() + "). Cần nhập bổ sung gấp!")
-                    .eventType(Notification.NotificationEventType.REPLENISHMENT_REQUEST)
-                    .isRead(false)
-                    .linkUrl("/coordinator/purchase-orders/create?skuCode=" + sku.getCode())
-                    .build();
-            notificationRepository.save(notif);
-        }
+        // Gửi thông báo cho toàn bộ Điều phối viên (Coordinator)
+        notificationService.sendNotificationToRole(
+                "Coordinator", 
+                Notification.NotificationEventType.REPLENISHMENT_REQUEST, 
+                "Yêu cầu bổ sung hàng gấp", 
+                "Sản phẩm " + sku.getProduct().getName() + " (SKU: " + sku.getCode() + ") đang ở mức tồn kho chạm đáy (" + sku.getStockQuantity() + "/" + sku.getMinimumThreshold() + "). Cần nhập bổ sung gấp!", 
+                "/coordinator/purchase-orders/create?skuCode=" + sku.getCode()
+        );
 
         return ResponseEntity.ok(Map.of("message", "Đã gửi yêu cầu nhập hàng tới Điều phối viên (BC) thành công!"));
     }
