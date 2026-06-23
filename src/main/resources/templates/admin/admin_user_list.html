@@ -237,8 +237,7 @@
 
                                                 <!-- Khoá / Mở khoá -->
                                                 <button type="button" class="btn-icon-action btn-lock-toggle"
-                                                    th:classappend="${user.isActive} ? 'btn-icon-action--lock' : 'btn-icon-action--unlock'"
-                                                    th:classappend2="${user.email == #authentication.name} ? 'disabled opacity-50'"
+                                                    th:classappend="(${user.isActive} ? 'btn-icon-action--lock' : 'btn-icon-action--unlock') + (${user.email == #authentication.name} ? ' disabled opacity-50' : '')"
                                                     th:title="${user.email == #authentication.name} ? 'Bạn không thể tự khóa chính mình' : (${user.isActive} ? 'Khóa tài khoản' : 'Mở khóa tài khoản')"
                                                     th:disabled="${user.email == #authentication.name}"
                                                     th:data-id="${user.id}" th:data-name="${user.fullName}"
