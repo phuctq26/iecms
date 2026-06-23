@@ -57,4 +57,18 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    /* ============================================================
+       CLEAR FILTERS
+       ============================================================ */
+    window.clearFilters = function () {
+        const keyword = document.getElementById('searchQuery');
+        const role = document.getElementById('roleFilterForm');
+        const status = document.getElementById('statusFilterForm');
+        if (keyword) keyword.value = '';
+        if (role) role.value = '';
+        if (status) status.value = '';
+        const form = keyword ? keyword.form : document.querySelector('form');
+        if (form) form.submit();
+    };
+
 });
