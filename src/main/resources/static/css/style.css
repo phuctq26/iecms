@@ -604,8 +604,22 @@ a:hover {
     background-color: var(--primary-light);
 }
 
-.notification-item.unread {
-    background-color: rgba(var(--primary-light-rgb), 0.5);
+li.unread .notification-item {
+    background-color: #f0f7ff;
+    position: relative;
+}
+
+li.unread .notification-item::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    background-color: var(--primary);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(0, 102, 179, 0.2);
 }
 
 .notification-item .notif-icon {

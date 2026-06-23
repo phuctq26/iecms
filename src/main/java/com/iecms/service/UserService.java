@@ -27,20 +27,50 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final SystemLogService systemLogService;
+    private final OtpService otpService;
 
     @Transactional
     public void processForgotPassword(String email) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
-        String newPassword = generateRandomPassword();
-        user.setPasswordHash(passwordEncoder.encode(user.getEmail()+newPassword));
-        userRepo.save(user);
-        emailService.sendNewPasswordToEmail(email, newPassword);
-        String detail = String.format("Người dùng %s(%s) đã yêu cầu cấp lại mật khẩu mới",
+                
+        String otp = otpService.generateOtp(email);
+        emailService.sendOtpToEmail(email, otp);
+        
+        String detail = String.format("Người dùng %s(%s) đã yêu cầu lấy mã OTP khôi phục mật khẩu",
                 user.getFullName(),user.getEmail());
         SystemLog log = SystemLog.builder()
                 .performedBy(user)
-                .action(SystemAction.builder().name("RESET_PASSWORD").build())
+                .action(SystemAction.builder().name("RESET_PASSWORD_REQUEST").build())
+                .targetUser(email)
+                .detail(detail)
+                .isSuccess(true)
+                .build();
+
+        systemLogService.saveLog(log);
+    }
+
+    @Transactional
+    public void resetPasswordWithToken(String email, String token, String newPassword) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
+                
+        if (!otpService.validateResetToken(email, token)) {
+            throw new IllegalArgumentException("Mã bảo mật không hợp lệ hoặc đã hết hạn");
+        }
+        
+        // Cập nhật mật khẩu
+        user.setPasswordHash(passwordEncoder.encode(user.getEmail() + newPassword));
+        userRepo.save(user);
+        
+        // Xóa Token
+        otpService.clearResetToken(email);
+        
+        String detail = String.format("Người dùng %s(%s) đã đặt lại mật khẩu thành công",
+                user.getFullName(),user.getEmail());
+        SystemLog log = SystemLog.builder()
+                .performedBy(user)
+                .action(SystemAction.builder().name("RESET_PASSWORD_SUCCESS").build())
                 .targetUser(email)
                 .detail(detail)
                 .isSuccess(true)
