@@ -83,4 +83,7 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         "WHERE po.code = :code")
         Optional<PurchaseOrder> findByCodeWithSupplierAndReceiver(@Param("code") String code);
 
+        // Đếm PO đã hoàn thành (nhập thành công) trong ngày hôm nay
+        @Query(value = "SELECT COUNT(id) FROM purchase_orders WHERE status = 'COMPLETED' AND DATE(created_at) = CURRENT_DATE()", nativeQuery = true)
+        long countPoCompletedToday();
 }

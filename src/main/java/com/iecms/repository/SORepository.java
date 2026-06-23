@@ -29,4 +29,8 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
             +
             "AND (:status IS NULL OR so.status = :status)")
     Page<SalesOrder> findByFilters(@Param("query") String searchQuery, @Param("status") SalesOrder.SoStatus status, Pageable pageable);
+
+    // (Đếm SO đã giao thành công hôm nay)
+    @Query(value = "SELECT COUNT(id) FROM sales_orders WHERE status = 'COMPLETED' AND DATE(created_at) = CURRENT_DATE()", nativeQuery = true)
+    long countSoCompletedToday();
 }
