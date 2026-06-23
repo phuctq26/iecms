@@ -93,7 +93,7 @@ public class CreatePOController {
 
         poService.savePO(po, items);
 
-        return "redirect:/coordinator/purchase-orders";
+        return "redirect:/coordinator/purchase-orders/detail?poCode=" + code;
     }
 
     @GetMapping("/api/skus")

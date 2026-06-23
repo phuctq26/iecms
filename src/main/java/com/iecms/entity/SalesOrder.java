@@ -3,7 +3,6 @@ package com.iecms.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
-import com.iecms.entity.User;
 
 import java.time.LocalDateTime;
 
@@ -55,6 +54,6 @@ public class SalesOrder {
     private LocalDateTime createdAt;
 
     public enum SoStatus {
-        PENDING, APPROVED, PICKING, PICKED, COMPLETED, EXCEPTION, CANCELLED
+        PENDING, APPROVED, PICKING, PICKED, COMPLETED, EXCEPTION, REJECTED
     }
 }
