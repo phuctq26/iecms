@@ -1,8 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
     <title>Coordinator Dashboard</title>
+    <link th:href="@{/css/coordinator_dashboard.css}" rel="stylesheet">
 </head>
 <body>
     <div class="app-wrapper" id="appWrapper">
@@ -31,7 +32,7 @@
                     <div class="row g-4 mb-4">
                         <div class="col-12 col-sm-6 col-xl-3">
                             <div class="card kpi-card slide-up">
-                                <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">
+                                <div class="kpi-icon kpi-icon-po">
                                     <i class="bi bi-file-earmark-plus-fill"></i>
                                 </div>
                                 <div class="kpi-value">14</div>
@@ -42,8 +43,8 @@
                             </div>
                         </div>
                         <div class="col-12 col-sm-6 col-xl-3">
-                            <div class="card kpi-card slide-up" style="animation-delay: 0.05s;">
-                                <div class="kpi-icon" style="background: var(--info-light); color: #0284C7;">
+                            <div class="card kpi-card slide-up delay-1">
+                                <div class="kpi-icon kpi-icon-so">
                                     <i class="bi bi-file-earmark-minus-fill"></i>
                                 </div>
                                 <div class="kpi-value">28</div>
@@ -54,8 +55,8 @@
                             </div>
                         </div>
                         <div class="col-12 col-sm-6 col-xl-3">
-                            <div class="card kpi-card slide-up" style="animation-delay: 0.1s;">
-                                <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">
+                            <div class="card kpi-card slide-up delay-2">
+                                <div class="kpi-icon kpi-icon-err">
                                     <i class="bi bi-exclamation-triangle-fill"></i>
                                 </div>
                                 <div class="kpi-value text-danger">2</div>
@@ -66,8 +67,8 @@
                             </div>
                         </div>
                         <div class="col-12 col-sm-6 col-xl-3">
-                            <div class="card kpi-card slide-up" style="animation-delay: 0.15s;">
-                                <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">
+                            <div class="card kpi-card slide-up delay-3">
+                                <div class="kpi-icon kpi-icon-rev">
                                     <i class="bi bi-currency-dollar"></i>
                                 </div>
                                 <div class="kpi-value text-success">1.85 tỷ</div>
@@ -82,13 +83,13 @@
 
                     <div class="row g-4">
                         <div class="col-12 col-lg-8">
-                            <div class="card table-card slide-up" style="animation-delay: 0.2s;">
+                            <div class="card table-card slide-up delay-4">
                                 <div class="card-header d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2">
-                                        <i class="bi bi-list-stars" style="color: var(--primary);"></i>
+                                        <i class="bi bi-list-stars text-primary-custom"></i>
                                         <span>Trạng thái đơn hàng gần đây của tôi</span>
                                     </div>
-                                    <div class="btn-group" role="group" style="font-size: 0.75rem;">
+                                    <div class="btn-group text-xs" role="group">
                                         <button type="button" class="btn btn-light btn-sm py-1 px-2 active">Tất cả</button>
                                         <button type="button" class="btn btn-light btn-sm py-1 px-2">Chờ duyệt</button>
                                         <button type="button" class="btn btn-light btn-sm py-1 px-2">Đang xử lý</button>
@@ -111,65 +112,65 @@
                                             <tbody>
                                             <tr>
                                                 <td class="fw-600 text-primary">PO-2026-0048</td>
-                                                <td><span class="badge bg-primary bg-opacity-10 text-primary" style="font-size: 0.75rem;">PO (Nhập)</span></td>
+                                                <td><span class="badge bg-primary bg-opacity-10 text-primary text-xs">PO (Nhập)</span></td>
                                                 <td>22/05/2026 14:10</td>
                                                 <td class="fw-500">Tổng công ty may Phong Phú</td>
                                                 <td class="text-end fw-600">8</td>
                                                 <td><span class="badge-status badge-pending">Chờ duyệt</span></td>
                                                 <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="fw-600 text-primary">SO-2026-0052</td>
-                                                <td><span class="badge bg-info bg-opacity-10 text-info" style="font-size: 0.75rem;">SO (Xuất)</span></td>
+                                                <td><span class="badge bg-info bg-opacity-10 text-info text-xs">SO (Xuất)</span></td>
                                                 <td>22/05/2026 13:45</td>
                                                 <td class="fw-500">Đại lý Phân phối Hoàng Mai</td>
                                                 <td class="text-end fw-600">15</td>
                                                 <td><span class="badge-status badge-approved">Đã duyệt</span></td>
                                                 <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="fw-600 text-primary">SO-2026-0051</td>
-                                                <td><span class="badge bg-info bg-opacity-10 text-info" style="font-size: 0.75rem;">SO (Xuất)</span></td>
+                                                <td><span class="badge bg-info bg-opacity-10 text-info text-xs">SO (Xuất)</span></td>
                                                 <td>22/05/2026 11:20</td>
                                                 <td class="fw-500">Cửa hàng Bán lẻ Cầu Giấy</td>
                                                 <td class="text-end fw-600">3</td>
                                                 <td><span class="badge-status badge-in-progress">Đang soạn hàng</span></td>
                                                 <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="fw-600 text-primary">PO-2026-0042</td>
-                                                <td><span class="badge bg-primary bg-opacity-10 text-primary" style="font-size: 0.75rem;">PO (Nhập)</span></td>
+                                                <td><span class="badge bg-primary bg-opacity-10 text-primary text-xs">PO (Nhập)</span></td>
                                                 <td>21/05/2026 16:50</td>
                                                 <td class="fw-500">Tổng kho Thời trang Miền Bắc</td>
                                                 <td class="text-end fw-600">22</td>
                                                 <td><span class="badge-status badge-completed">Hoàn thành</span></td>
                                                 <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="fw-600 text-primary">SO-2026-0048</td>
-                                                <td><span class="badge bg-info bg-opacity-10 text-info" style="font-size: 0.75rem;">SO (Xuất)</span></td>
+                                                <td><span class="badge bg-info bg-opacity-10 text-info text-xs">SO (Xuất)</span></td>
                                                 <td>21/05/2026 15:30</td>
                                                 <td class="fw-500">Siêu thị Minh Hoa (Từ chối nhận hàng)</td>
                                                 <td class="text-end fw-600">12</td>
                                                 <td><span class="badge-status badge-exception">Lỗi / Trả hàng</span></td>
                                                 <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                 </td>
@@ -184,36 +185,36 @@
                             <div class="row g-4">
 
                                 <div class="col-12">
-                                    <div class="card slide-up" style="animation-delay: 0.25s;">
+                                    <div class="card slide-up delay-5">
                                         <div class="card-header d-flex align-items-center gap-2">
-                                            <i class="bi bi-lightning-charge" style="color: var(--primary);"></i>
+                                            <i class="bi bi-lightning-charge text-primary-custom"></i>
                                             <span>Thao tác nhanh</span>
                                         </div>
                                         <div class="card-body">
                                             <div class="d-grid gap-3">
 
-                                                <a href="#" class="btn btn-primary btn-lg d-flex align-items-center justify-content-between p-3" style="text-align: left; border-radius: var(--radius-lg);">
+                                                <a href="#" class="btn btn-primary btn-lg d-flex align-items-center justify-content-between p-3 btn-action-po">
                                                     <div class="d-flex align-items-center gap-3">
-                                                        <div class="d-flex align-items-center justify-content-center bg-white bg-opacity-20 text-white rounded-circle" style="width: 42px; height: 42px;">
-                                                            <i class="bi bi-box-arrow-in-down" style="font-size: 1.3rem;"></i>
+                                                        <div class="d-flex align-items-center justify-content-center bg-white bg-opacity-20 text-white rounded-circle icon-circle-bg">
+                                                            <i class="bi bi-box-arrow-in-down" ></i>
                                                         </div>
                                                         <div>
-                                                            <div class="fw-700 text-white" style="font-size: 0.95rem;">Tạo Đơn Nhập (PO)</div>
-                                                            <div class="text-white text-opacity-75" style="font-size: 0.75rem;">Nhập thêm hàng hóa vào kho</div>
+                                                            <div class="fw-700 text-white text-md">Tạo Đơn Nhập (PO)</div>
+                                                            <div class="text-white text-opacity-75 text-xs">Nhập thêm hàng hóa vào kho</div>
                                                         </div>
                                                     </div>
                                                     <i class="bi bi-chevron-right text-white text-opacity-50"></i>
                                                 </a>
 
 
-                                                <a href="#" class="btn btn-info btn-lg d-flex align-items-center justify-content-between p-3" style="text-align: left; color: white; background-color: #0284C7; border-color: #0284C7; border-radius: var(--radius-lg);">
+                                                <a href="#" class="btn btn-info btn-lg d-flex align-items-center justify-content-between p-3 btn-action-so">
                                                     <div class="d-flex align-items-center gap-3">
-                                                        <div class="d-flex align-items-center justify-content-center bg-white bg-opacity-20 text-white rounded-circle" style="width: 42px; height: 42px;">
-                                                            <i class="bi bi-box-arrow-up" style="font-size: 1.3rem;"></i>
+                                                        <div class="d-flex align-items-center justify-content-center bg-white bg-opacity-20 text-white rounded-circle icon-circle-bg">
+                                                            <i class="bi bi-box-arrow-up" ></i>
                                                         </div>
                                                         <div>
-                                                            <div class="fw-700 text-white" style="font-size: 0.95rem;">Tạo Đơn Xuất (SO)</div>
-                                                            <div class="text-white text-opacity-75" style="font-size: 0.75rem;">Lên đơn hàng xuất đi khách hàng</div>
+                                                            <div class="fw-700 text-white text-md">Tạo Đơn Xuất (SO)</div>
+                                                            <div class="text-white text-opacity-75 text-xs">Lên đơn hàng xuất đi khách hàng</div>
                                                         </div>
                                                     </div>
                                                     <i class="bi bi-chevron-right text-white text-opacity-50"></i>
@@ -225,45 +226,45 @@
 
 
                                 <div class="col-12">
-                                    <div class="card slide-up" style="animation-delay: 0.3s;">
+                                    <div class="card slide-up delay-6">
                                         <div class="card-header d-flex align-items-center justify-content-between">
                                             <div class="d-flex align-items-center gap-2">
-                                                <i class="bi bi-shield-check" style="color: var(--success);"></i>
+                                                <i class="bi bi-shield-check text-success-custom"></i>
                                                 <span>Tồn kho khả dụng</span>
                                             </div>
-                                            <span class="text-success fw-600" style="font-size: 0.75rem;">Ổn định</span>
+                                            <span class="text-success fw-600 text-xs">Ổn định</span>
                                         </div>
                                         <div class="card-body">
-                                            <p class="text-secondary mb-3" style="font-size: 0.8rem;">
+                                            <p class="text-secondary mb-3 text-sm">
                                                 Tỷ lệ lấp đầy kho đang ở mức an toàn. Dưới đây là năng lực chứa hiện tại của các phân khu:
                                             </p>
 
                                             <div class="mb-3">
-                                                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.8rem;">
+                                                <div class="d-flex justify-content-between align-items-center mb-1 text-sm">
                                                     <span class="fw-500">Phân khu A (Thời trang Nam)</span>
                                                     <span class="fw-600">82%</span>
                                                 </div>
-                                                <div class="progress" style="height: 6px;">
+                                                <div class="progress progress-sm">
                                                     <div class="progress-bar bg-success" role="progressbar" style="width: 82%;"></div>
                                                 </div>
                                             </div>
 
                                             <div class="mb-3">
-                                                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.8rem;">
+                                                <div class="d-flex justify-content-between align-items-center mb-1 text-sm">
                                                     <span class="fw-500">Phân khu B (Thời trang Nữ)</span>
                                                     <span class="fw-600">65%</span>
                                                 </div>
-                                                <div class="progress" style="height: 6px;">
+                                                <div class="progress progress-sm">
                                                     <div class="progress-bar bg-primary" role="progressbar" style="width: 65%;"></div>
                                                 </div>
                                             </div>
 
                                             <div class="mb-0">
-                                                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.8rem;">
+                                                <div class="d-flex justify-content-between align-items-center mb-1 text-sm">
                                                     <span class="fw-500">Phân khu C (Phụ kiện & Giày dép)</span>
                                                     <span class="fw-600">91% (Gần đầy)</span>
                                                 </div>
-                                                <div class="progress" style="height: 6px;">
+                                                <div class="progress progress-sm">
                                                     <div class="progress-bar bg-warning" role="progressbar" style="width: 91%;"></div>
                                                 </div>
                                             </div>
@@ -275,15 +276,12 @@
                     </div>
                     <div class="row g-4 mt-1">
                         <div class="col-12">
-                            <div class="card table-card slide-up" style="animation-delay: 0.35s;">
+                            <div class="card table-card slide-up delay-7">
                                 <div class="card-header d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2">
-                                        <i class="bi bi-graph-down-arrow" style="color: var(--danger);"></i>
+                                        <i class="bi bi-graph-down-arrow text-danger-custom"></i>
                                         <span>Top 5 sản phẩm tồn kho thấp nhất (Cần nhập gấp)</span>
                                     </div>
-                                    <a href="coordinator-po-create.html" class="btn btn-light btn-sm text-primary">
-                                        Xem báo cáo tồn kho <i class="bi bi-arrow-right ms-1"></i>
-                                    </a>
                                 </div>
                                 <div class="card-body p-0">
                                     <div class="table-responsive">
@@ -300,10 +298,6 @@
                                             </tr>
                                             </thead>
                                             <tbody>
-
-
-
-
                                             <tr>
                                                 <td class="fw-600 text-primary">SKU-TSH-WHT-L</td>
                                                 <td class="fw-500">Áo Thun Cotton Premium Trắng L</td>
@@ -314,7 +308,7 @@
                                                     <span class="badge-status badge-rejected">Sắp hết hàng</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-plus-circle"></i> Tạo PO
                                                     </a>
                                                 </td>
@@ -329,7 +323,7 @@
                                                     <span class="badge-status badge-rejected">Sắp hết hàng</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-plus-circle"></i> Tạo PO
                                                     </a>
                                                 </td>
@@ -344,7 +338,7 @@
                                                     <span class="badge-status badge-rejected">Chạm đáy (Rất thấp)</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-plus-circle"></i> Tạo PO
                                                     </a>
                                                 </td>
@@ -359,7 +353,7 @@
                                                     <span class="badge-status badge-rejected">Sắp hết hàng</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-plus-circle"></i> Tạo PO
                                                     </a>
                                                 </td>
@@ -374,7 +368,7 @@
                                                     <span class="badge-status badge-rejected">Sắp hết hàng</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-plus-circle"></i> Tạo PO
                                                     </a>
                                                 </td>
@@ -386,8 +380,13 @@
                             </div>
                         </div>
                     </div>
+                </div>
             </main>
         </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <script th:src="@{/js/sidebar.js}"></script>
+    <script th:src="@{/js/coordinator_dashboard.js}"></script>
 </body>
 </html>
