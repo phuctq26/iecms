@@ -8,7 +8,6 @@
     <div class="app-wrapper" id="appWrapper">
         <!-- Sidebar -->
         <div th:replace="~{fragments/sidebar-coordinator :: sidebar-coordinator}"></div>
-        
         <!-- Sidebar Backdrop for Mobile -->
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -18,7 +17,71 @@
 
             <!-- Content Area -->
             <main class="content-area">
-                Đây là trang dashboard của coordinator
+                <div class="page-breadcrumb animate__animated animate__fadeIn">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item active" aria-current="page">
+                                <i class="bi bi-house-door me-1"></i> Tổng quan
+                            </li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title">Điều phối Mua/Bán & Tồn khả dụng</h1>
+                </div>
+                <div class="content-body">
+                    <div class="row g-4 mb-4">
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="card kpi-card slide-up">
+                                <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">
+                                    <i class="bi bi-file-earmark-plus-fill"></i>
+                                </div>
+                                <div class="kpi-value">14</div>
+                                <div class="kpi-label">Đơn nhập kho (PO) đã tạo</div>
+                                <div class="kpi-trend text-muted">
+                                    3 đơn hàng đang vận chuyển
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="card kpi-card slide-up" style="animation-delay: 0.05s;">
+                                <div class="kpi-icon" style="background: var(--info-light); color: #0284C7;">
+                                    <i class="bi bi-file-earmark-minus-fill"></i>
+                                </div>
+                                <div class="kpi-value">28</div>
+                                <div class="kpi-label">Đơn xuất kho (SO) đã tạo</div>
+                                <div class="kpi-trend text-muted">
+                                    8 đơn đã giao thành công hôm nay
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="card kpi-card slide-up" style="animation-delay: 0.1s;">
+                                <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">
+                                    <i class="bi bi-exclamation-triangle-fill"></i>
+                                </div>
+                                <div class="kpi-value text-danger">2</div>
+                                <div class="kpi-label">Đơn hàng lỗi / Bị từ chối</div>
+                                <div class="kpi-trend down">
+                                    <i class="bi bi-arrow-right-short"></i> Cần xử lý ngay lập tức
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="card kpi-card slide-up" style="animation-delay: 0.15s;">
+                                <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">
+                                    <i class="bi bi-currency-dollar"></i>
+                                </div>
+                                <div class="kpi-value text-success">1.85 tỷ</div>
+                                <div class="kpi-label">Giá trị giao dịch tháng này (VND)</div>
+                                <div class="kpi-trend up">
+                                    <i class="bi bi-arrow-up-short"></i> +15% so với chu kỳ trước
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
             </main>
         </div>
     </div>
