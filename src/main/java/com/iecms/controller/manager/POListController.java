@@ -58,7 +58,7 @@ public class POListController {
 
         Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(searchQuery, statusFilter, page, PAGE_SIZE);
 
-        model.addAttribute("pageTitle", "Kết quả lọc Purchase Orders");
+        model.addAttribute("pageTitle", "Tất cả Purchase Orders");
         model.addAttribute("purchaseOrders", poPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", poPage.getTotalPages());

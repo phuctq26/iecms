@@ -17,7 +17,7 @@
 
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -27,173 +27,178 @@
 </head>
 
 <body>
-<div class="login-wrapper">
+    <div class="login-wrapper">
 
-    <!-- ===================== LEFT: Brand Panel ===================== -->
-    <div class="login-brand-panel">
-        <div class="brand-logo-box">IE</div>
-        <h1 class="brand-title">IECMS WMS</h1>
-        <p class="brand-subtitle">Hệ thống Quản lý Kho Nội bộ</p>
+        <!-- ===================== LEFT: Brand Panel ===================== -->
+        <div class="login-brand-panel">
+            <div class="brand-logo-box">IE</div>
+            <h1 class="brand-title">IECMS WMS</h1>
+            <p class="brand-subtitle">Hệ thống Quản lý Kho Nội bộ</p>
 
-        <div class="brand-features">
-            <div class="brand-feature-item">
-                <i class="bi bi-box-seam"></i>
-                <span>Quản lý sản phẩm & SKU toàn diện</span>
-            </div>
-            <div class="brand-feature-item">
-                <i class="bi bi-arrow-left-right"></i>
-                <span>Theo dõi nhập/xuất kho theo thời gian thực</span>
-            </div>
-            <div class="brand-feature-item">
-                <i class="bi bi-clipboard-check"></i>
-                <span>Kiểm kê & điều chỉnh tồn kho chính xác</span>
-            </div>
-            <div class="brand-feature-item">
-                <i class="bi bi-graph-up"></i>
-                <span>Báo cáo phân tích & hiệu suất vận hành</span>
+            <div class="brand-features">
+                <div class="brand-feature-item">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Quản lý sản phẩm & SKU toàn diện</span>
+                </div>
+                <div class="brand-feature-item">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Theo dõi nhập/xuất kho theo thời gian thực</span>
+                </div>
+                <div class="brand-feature-item">
+                    <i class="bi bi-clipboard-check"></i>
+                    <span>Kiểm kê & điều chỉnh tồn kho chính xác</span>
+                </div>
+                <div class="brand-feature-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span>Báo cáo phân tích & hiệu suất vận hành</span>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- ===================== RIGHT: Login Form ===================== -->
-    <div class="login-form-panel">
-        <div class="login-card">
-            <!-- Mobile-only brand header -->
-            <div class="text-center d-lg-none mb-4">
-                <div class="brand-logo-box mx-auto"
-                     style="width:56px;height:56px;font-size:1.25rem;border-radius:12px;">IE</div>
-                <h2 class="login-card-title mt-2" style="font-size:1.25rem;">IECMS WMS</h2>
-            </div>
+        <!-- ===================== RIGHT: Login Form ===================== -->
+        <div class="login-form-panel">
+            <div class="login-card">
+                <!-- Mobile-only brand header -->
+                <div class="text-center d-lg-none mb-4">
+                    <div class="brand-logo-box mx-auto"
+                        style="width:56px;height:56px;font-size:1.25rem;border-radius:12px;">IE</div>
+                    <h2 class="login-card-title mt-2" style="font-size:1.25rem;">IECMS WMS</h2>
+                </div>
 
-            <h2 class="login-card-title d-none d-lg-block">Đăng nhập</h2>
-            <p class="login-card-subtitle">Vui lòng nhập thông tin tài khoản để tiếp tục</p>
+                <h2 class="login-card-title d-none d-lg-block">Đăng nhập</h2>
+                <p class="login-card-subtitle">Vui lòng nhập thông tin tài khoản để tiếp tục</p>
 
-            <!-- Cảnh báo lỗi đăng nhập thực tế từ Spring Security -->
-            <div th:if="${param.error}" class="login-alert login-alert-error mb-3" style="display: flex;">
-                <i class="bi bi-exclamation-circle-fill"></i>
-                <span>Email hoặc mật khẩu không chính xác. Vui lòng thử lại!</span>
-            </div>
+                <!-- Cảnh báo lỗi đăng nhập thực tế từ Spring Security -->
+                <div th:if="${param.error}" class="login-alert login-alert-error mb-3" style="display: flex;">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>Email hoặc mật khẩu không chính xác. Vui lòng thử lại!</span>
+                </div>
 
-            <!-- Cảnh báo đăng xuất thành công -->
-            <div th:if="${param.logout}" class="login-alert login-alert-success mb-3" style="display: flex;">
-                <i class="bi bi-check-circle-fill"></i>
-                <span>Bạn đã đăng xuất thành công!</span>
-            </div>
+                <!-- Cảnh báo đăng xuất thành công -->
+                <div th:if="${param.logout}" class="login-alert login-alert-success mb-3" style="display: flex;">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Bạn đã đăng xuất thành công!</span>
+                </div>
 
-            <!-- Cảnh báo tài khoản bị khóa -->
-            <div th:if="${param.disabled}" class="login-alert login-alert-error mb-3" style="display: flex;">
-                <i class="bi bi-shield-slash-fill"></i>
-                <span>Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản trị viên!</span>
-            </div>
+                <!-- Cảnh báo tài khoản bị khóa -->
+                <div th:if="${param.disabled}" class="login-alert login-alert-error mb-3" style="display: flex;">
+                    <i class="bi bi-shield-slash-fill"></i>
+                    <span>Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản trị viên!</span>
+                </div>
 
-            <!-- Cảnh báo khôi phục mật khẩu thành công -->
-            <div th:if="${param.forgotSuccess}" class="login-alert login-alert-success mb-3" style="display: flex;">
-                <i class="bi bi-check-circle-fill"></i>
-                <span>Mật khẩu mới đã được gửi tới email của bạn (Vui lòng kiểm tra email).</span>
-            </div>
+                <!-- Cảnh báo khôi phục mật khẩu thành công -->
+                <div th:if="${param.forgotSuccess}" class="login-alert login-alert-success mb-3" style="display: flex;">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Mật khẩu mới đã được gửi tới email của bạn (Vui lòng kiểm tra email).</span>
+                </div>
 
-            <!-- Cảnh báo khôi phục mật khẩu thất bại -->
-            <div th:if="${param.forgotError}" class="login-alert login-alert-error mb-3" style="display: flex;">
-                <i class="bi bi-exclamation-circle-fill"></i>
-                <span>Email không tồn tại trong hệ thống. Vui lòng kiểm tra lại!</span>
-            </div>
+                <!-- Cảnh báo khôi phục mật khẩu thất bại -->
+                <div th:if="${param.forgotError}" class="login-alert login-alert-error mb-3" style="display: flex;">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>Email không tồn tại trong hệ thống. Vui lòng kiểm tra lại!</span>
+                </div>
+                <!-- Cảnh báo cập nhật mật khẩu thành công -->
+                <div th:if="${resetSuccess}" class="login-alert login-alert-success mb-3" style="display: flex;">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span th:text="${resetSuccess}"></span>
+                </div>
 
 
 
-            <!-- ===== Login Form ===== -->
-            <form class="login-form" id="staticLoginForm" th:action="@{/login}" method="POST">
+                <!-- ===== Login Form ===== -->
+                <form class="login-form" id="staticLoginForm" th:action="@{/login}" method="POST">
 
-                <!-- Username -->
-                <div class="mb-3">
-                    <label for="username" class="form-label">Tên đăng nhập</label>
-                    <div class="input-group">
+                    <!-- Username -->
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Tên đăng nhập</label>
+                        <div class="input-group">
                             <span class="input-group-text">
                                 <i class="bi bi-person"></i>
                             </span>
-                        <input type="email" id="username" name="username" class="form-control"
-                               placeholder="Nhập tên đăng nhập" autocomplete="username" required>
+                            <input type="email" id="username" name="username" class="form-control"
+                                placeholder="Nhập tên đăng nhập" autocomplete="username" required>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Password -->
-                <div class="mb-4">
-                    <label for="password" class="form-label">Mật khẩu</label>
-                    <div class="input-group position-relative">
+                    <!-- Password -->
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Mật khẩu</label>
+                        <div class="input-group position-relative">
                             <span class="input-group-text">
                                 <i class="bi bi-lock"></i>
                             </span>
-                        <input type="password" id="password" name="password" class="form-control"
-                               placeholder="Nhập mật khẩu" autocomplete="current-password" required
-                               style="padding-right: 2.5rem;">
-                        <button type="button" class="password-toggle" onclick="togglePassword()"
+                            <input type="password" id="password" name="password" class="form-control"
+                                placeholder="Nhập mật khẩu" autocomplete="current-password" required
+                                style="padding-right: 2.5rem;">
+                            <button type="button" class="password-toggle" onclick="togglePassword()"
                                 aria-label="Hiện/ẩn mật khẩu">
-                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
-                        </button>
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                        <div class="text-end mt-2">
+                            <a href="#" class="text-primary fw-600" style="font-size: 0.8rem; text-decoration: none;"
+                                data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Quên mật khẩu?</a>
+                        </div>
                     </div>
-                    <div class="text-end mt-2">
-                        <a href="#" class="text-primary fw-600" style="font-size: 0.8rem; text-decoration: none;"
-                           data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Quên mật khẩu?</a>
-                    </div>
-                </div>
 
-                <!-- Submit -->
-                <button type="submit" class="btn btn-login">
-                    <i class="bi bi-box-arrow-in-right"></i>
-                    Đăng nhập
-                </button>
-            </form>
+                    <!-- Submit -->
+                    <button type="submit" class="btn btn-login">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        Đăng nhập
+                    </button>
+                </form>
 
-            <!-- ==================== MODAL: FORGOT PASSWORD ==================== -->
-            <div class="modal fade" id="forgotPasswordModal" tabindex="-1"
-                 aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
-                        <div class="modal-header border-0 pb-0" style="padding: 1.5rem 1.5rem 0.5rem 1.5rem;">
-                            <h5 class="modal-title fw-700 text-dark" id="forgotPasswordModalLabel">Khôi phục mật
-                                khẩu</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                <!-- ==================== MODAL: FORGOT PASSWORD ==================== -->
+                <div class="modal fade" id="forgotPasswordModal" tabindex="-1"
+                    aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                            <div class="modal-header border-0 pb-0" style="padding: 1.5rem 1.5rem 0.5rem 1.5rem;">
+                                <h5 class="modal-title fw-700 text-dark" id="forgotPasswordModalLabel">Khôi phục mật
+                                    khẩu</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
                                     aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body" style="padding: 1rem 1.5rem 1.5rem 1.5rem;">
+                            </div>
+                            <div class="modal-body" style="padding: 1rem 1.5rem 1.5rem 1.5rem;">
 
-                            <form id="forgotPasswordForm" method="POST" th:action="@{/forgot-password}">
-                                <div class="mb-3">
-                                    <label for="forgotEmail" class="form-label fw-600 text-dark"
-                                           style="font-size: 0.8rem; display: block; text-align: left;">Địa chỉ Email
-                                        đăng ký <span class="text-danger">*</span></label>
-                                    <input type="email" class="form-control" id="forgotEmail" name="email" required
-                                           placeholder="Ví dụ: nguyenvana@wms.com"
-                                           style="font-size: 0.875rem; border-radius: 10px; padding: 0.65rem 0.9rem;">
-                                </div>
-                                <div class="d-flex justify-content-end gap-2 mt-4">
-                                    <button type="button" class="btn btn-light px-4 fw-600" data-bs-dismiss="modal"
+                                <form id="forgotPasswordForm" method="POST" th:action="@{/forgot-password}">
+                                    <div class="mb-3">
+                                        <label for="forgotEmail" class="form-label fw-600 text-dark"
+                                            style="font-size: 0.8rem; display: block; text-align: left;">Địa chỉ Email
+                                            đăng ký <span class="text-danger">*</span></label>
+                                        <input type="email" class="form-control" id="forgotEmail" name="email" required
+                                            placeholder="Ví dụ: nguyenvana@wms.com"
+                                            style="font-size: 0.875rem; border-radius: 10px; padding: 0.65rem 0.9rem;">
+                                    </div>
+                                    <div class="d-flex justify-content-end gap-2 mt-4">
+                                        <button type="button" class="btn btn-light px-4 fw-600" data-bs-dismiss="modal"
                                             style="font-size: 0.85rem; border-radius: 10px;">Hủy bỏ</button>
-                                    <button type="submit" class="btn btn-primary px-4 fw-600" id="btnSubmitForgot"
+                                        <button type="submit" class="btn btn-primary px-4 fw-600" id="btnSubmitForgot"
                                             style="font-size: 0.85rem; border-radius: 10px; background-color: var(--login-primary); border: none;">Khôi
-                                        phục</button>
-                                </div>
-                            </form>
+                                            phục</button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Footer -->
-            <div class="login-footer">
-                <span>© 2026 IECMS WMS — Warehouse Management System</span>
+                <!-- Footer -->
+                <div class="login-footer">
+                    <span>© 2026 IECMS WMS — Warehouse Management System</span>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- ===================== JavaScript ===================== -->
-<!-- Bootstrap 5.3 JS Bundle -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    <!-- ===================== JavaScript ===================== -->
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
 
-<!-- Custom JavaScript logic -->
-<script th:src="@{/js/login.js}"></script>
+    <!-- Custom JavaScript logic -->
+    <script th:src="@{/js/login.js}"></script>
 
 </body>
 

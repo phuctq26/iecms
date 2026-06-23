@@ -20,6 +20,13 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
         Page<PurchaseOrder> findAllPaged(Pageable pageable);
 
         @Query(value = "SELECT po FROM PurchaseOrder po " +
+                "JOIN FETCH po.supplier " +
+                "JOIN FETCH po.createdBy u " +
+                "WHERE u.id = :userId",
+                countQuery = "SELECT COUNT(po) FROM PurchaseOrder po WHERE po.createdBy.id = :userId")
+        Page<PurchaseOrder> findAllByCreatedByIdPaged(@Param("userId") int userId, Pageable pageable);
+
+        @Query(value = "SELECT po FROM PurchaseOrder po " +
                         "JOIN FETCH po.supplier " +
                         "JOIN FETCH po.createdBy " +
                         "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
@@ -32,6 +39,21 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
         Page<PurchaseOrder> findByFilters(@Param("query") String query,
                         @Param("status") PurchaseOrder.PoStatus status,
                         Pageable pageable);
+
+        @Query(value = "SELECT po FROM PurchaseOrder po " +
+                "JOIN FETCH po.supplier s " +
+                "JOIN FETCH po.createdBy u " +
+                "WHERE u.id = :userId " +
+                "AND (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(s.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                "AND (:status IS NULL OR po.status = :status)",
+                countQuery = "SELECT COUNT(po) FROM PurchaseOrder po " +
+                        "WHERE po.createdBy.id = :userId " +
+                        "AND (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                        "AND (:status IS NULL OR po.status = :status)")
+        Page<PurchaseOrder> findByFiltersAndCreatedById(@Param("query") String query,
+                                                        @Param("status") PurchaseOrder.PoStatus status,
+                                                        @Param("userId") int userId,
+                                                        Pageable pageable);
 
         Optional<PurchaseOrder> findByCode(String code);
 
