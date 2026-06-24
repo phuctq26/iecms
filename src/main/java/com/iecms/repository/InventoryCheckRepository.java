@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, Integer> {
+    java.util.List<InventoryCheck> findByReferenceSoCode(String soCode);
 }
