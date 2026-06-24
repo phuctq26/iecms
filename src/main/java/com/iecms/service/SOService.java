@@ -1,23 +1,38 @@
 package com.iecms.service;
 
-import com.iecms.entity.PurchaseOrder;
-import com.iecms.entity.SalesOrder;
-import com.iecms.repository.SORepository;
+import com.iecms.dto.SOPickingDetailDTO;
+import com.iecms.dto.SOPickingForm;
+import com.iecms.dto.ShortPickForm;
+import com.iecms.entity.*;
+import com.iecms.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class SOService {
     private final SORepository soRepo;
+    private final SalesOrderItemRepository soItemRepository;
+    private final UserRepository userRepository;
+    private final InventoryLogRepository inventoryLogRepository;
+    private final SkuRepository skuRepository;
+    private final InventoryCheckRepository inventoryCheckRepository;
+    private final SystemLogRepository systemLogRepository; // Use SystemLogRepository if SoLog isn't available
+    private final NotificationService notificationService;
 
     public Page<SalesOrder> getAllSOPaged(int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         return soRepo.findAllPaged(pageable);
+
     }
 
     public Page<SalesOrder> getAllSOFiltered(String searchQuery, String statusFilter, int page, int pageSize) {
@@ -30,4 +45,224 @@ public class SOService {
 
         return soRepo.findByFilters(searchQuery, status, pageable);
     }
+
+    @Transactional(readOnly = true)
+    public List<SOPickingDetailDTO> getApprovedSOsForStaff(String username) {
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+
+        List<SalesOrder> sos = soRepo.findByPickedByIdAndStatusIn(
+                user.getId(),
+                List.of(SalesOrder.SoStatus.APPROVED, SalesOrder.SoStatus.PICKING, SalesOrder.SoStatus.PICKED,
+                        SalesOrder.SoStatus.EXCEPTION));
+
+        return sos.stream().map(so -> {
+            List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(so.getCode());
+            int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
+
+            return SOPickingDetailDTO.builder()
+                    .code(so.getCode())
+                    .partnerName(so.getPartner().getName())
+                    .totalOrderedQty(totalOrderedQty)
+                    .createdDate(so.getCreatedAt())
+                    .status(so.getStatus().name())
+                    .build();
+        }).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public SOPickingDetailDTO getSODetail(String soCode) {
+        SalesOrder so = soRepo.findByCodeWithDetails(soCode)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + soCode));
+
+        List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(soCode);
+
+        List<SOPickingDetailDTO.ItemDTO> itemDTOs = items.stream().map(i -> SOPickingDetailDTO.ItemDTO.builder()
+                .soItemId(i.getId())
+                .skuCode(i.getSku().getCode())
+                .productName(i.getSku().getProduct() != null ? i.getSku().getProduct().getName() : "N/A")
+                .sizeName(i.getSku().getSize() != null ? i.getSku().getSize().getName() : "N/A")
+                .colorName(i.getSku().getColor() != null ? i.getSku().getColor().getName() : "N/A")
+                .orderedQty(i.getOrderedQty())
+                .pickedQty(i.getPickedQty())
+                .storageZoneName(
+                        i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
+                .skuActive(i.getSku().isActive())
+                .build()).toList();
+
+        int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
+
+        return SOPickingDetailDTO.builder()
+                .code(so.getCode())
+                .partnerName(so.getPartner().getName())
+                .totalOrderedQty(totalOrderedQty)
+                .createdDate(so.getCreatedAt())
+                .status(so.getStatus().name())
+                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : "N/A")
+                .items(itemDTOs)
+                .build();
+    }
+
+    @Transactional
+    public SOPickingDetailDTO openPickingForm(String soCode, String username) {
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+
+        SalesOrder so = soRepo.findByCodeWithDetails(soCode)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + soCode));
+
+        if (so.getPickedBy() == null || so.getPickedBy().getId() != user.getId()) {
+            throw new IllegalStateException("Đơn hàng này không được gán cho bạn!");
+        }
+
+        if (so.getStatus() != SalesOrder.SoStatus.APPROVED && so.getStatus() != SalesOrder.SoStatus.PICKING
+                && so.getStatus() != SalesOrder.SoStatus.PICKED && so.getStatus() != SalesOrder.SoStatus.EXCEPTION) {
+            throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng xuất kho!");
+        }
+
+        if (so.getStatus() == SalesOrder.SoStatus.APPROVED) {
+            so.setStatus(SalesOrder.SoStatus.PICKING);
+            soRepo.save(so);
+            // Log this somehow
+        }
+
+        List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(soCode);
+
+        List<SOPickingDetailDTO.ItemDTO> itemDTOs = items.stream().map(i -> SOPickingDetailDTO.ItemDTO.builder()
+                .soItemId(i.getId())
+                .skuCode(i.getSku().getCode())
+                .productName(i.getSku().getProduct() != null ? i.getSku().getProduct().getName() : "N/A")
+                .sizeName(i.getSku().getSize() != null ? i.getSku().getSize().getName() : "N/A")
+                .colorName(i.getSku().getColor() != null ? i.getSku().getColor().getName() : "N/A")
+                .orderedQty(i.getOrderedQty())
+                .pickedQty(i.getPickedQty())
+                .storageZoneName(
+                        i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
+                .skuActive(i.getSku().isActive())
+                .build()).sorted((a, b) -> {
+                    if (!a.isSkuActive() && b.isSkuActive())
+                        return 1;
+                    if (a.isSkuActive() && !b.isSkuActive())
+                        return -1;
+                    String zoneA = a.getStorageZoneName();
+                    String zoneB = b.getStorageZoneName();
+                    boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
+                    boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
+                    if (isAUnassigned && !isBUnassigned)
+                        return 1;
+                    if (!isAUnassigned && isBUnassigned)
+                        return -1;
+                    if (isAUnassigned && isBUnassigned)
+                        return 0;
+                    return zoneA.compareToIgnoreCase(zoneB);
+                }).toList();
+
+        int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
+
+        return SOPickingDetailDTO.builder()
+                .code(so.getCode())
+                .partnerName(so.getPartner().getName())
+                .totalOrderedQty(totalOrderedQty)
+                .createdDate(so.getCreatedAt())
+                .status(so.getStatus().name())
+                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : "N/A")
+                .items(itemDTOs)
+                .build();
+    }
+
+    @Transactional
+    public void completeSOPicking(SOPickingForm form, String username) {
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        SalesOrder so = soRepo.findByCodeWithDetails(form.getSoCode())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn: " + form.getSoCode()));
+
+        if (so.getPickedBy() == null || so.getPickedBy().getId() != user.getId()) {
+            throw new IllegalStateException("Đơn không được gán cho bạn");
+        }
+
+        if (so.getStatus() != SalesOrder.SoStatus.PICKING) {
+            throw new IllegalStateException("Đơn không ở trạng thái PICKING");
+        }
+
+        List<SalesOrderItem> dbItems = soItemRepository.findBySOCodeWithFullSku(so.getCode());
+        Map<String, SalesOrderItem> dbItemMap = dbItems.stream()
+                .collect(Collectors.toMap(i -> i.getSku().getCode(), i -> i));
+
+        for (SOPickingForm.PickingItem formItem : form.getItems()) {
+            SalesOrderItem dbItem = dbItemMap.get(formItem.getSkuCode());
+            if (dbItem == null)
+                throw new IllegalArgumentException("SKU không tồn tại trong đơn: " + formItem.getSkuCode());
+
+            int pickedQty = formItem.getPickedQty();
+            if (pickedQty < 0)
+                throw new IllegalArgumentException("Số lượng không được âm");
+            if (pickedQty > dbItem.getOrderedQty())
+                throw new IllegalArgumentException("Không được bốc nhiều hơn số lượng đặt");
+
+            if (pickedQty < dbItem.getOrderedQty()) {
+                if (formItem.getNote() == null || formItem.getNote().trim().isEmpty()) {
+                    throw new IllegalArgumentException("Vui lòng nhập lý do (Ghi chú) cho sản phẩm bốc thiếu (SKU: " + dbItem.getSku().getCode() + ")");
+                }
+            }
+
+            dbItem.setPickedQty(pickedQty);
+            if (formItem.getNote() != null && !formItem.getNote().trim().isEmpty()) {
+                dbItem.setNote(formItem.getNote().trim());
+            }
+
+            soItemRepository.save(dbItem);
+        }
+
+        so.setStatus(SalesOrder.SoStatus.PICKED);
+        soRepo.save(so);
+    }
+
+    @Transactional
+    public void confirmSOCompleted(String soCode, String username) {
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        SalesOrder so = soRepo.findByCodeWithDetails(soCode)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn: " + soCode));
+
+        if (so.getPickedBy() == null || so.getPickedBy().getId() != user.getId()) {
+            throw new IllegalStateException("Đơn không được gán cho bạn");
+        }
+
+        if (so.getStatus() != SalesOrder.SoStatus.PICKED) {
+            throw new IllegalStateException("Đơn không ở trạng thái PICKED");
+        }
+
+        List<SalesOrderItem> dbItems = soItemRepository.findBySOCodeWithFullSku(so.getCode());
+
+        for (SalesOrderItem dbItem : dbItems) {
+            Sku sku = dbItem.getSku();
+            int stockBefore = sku.getStockQuantity();
+            int stockAfter = stockBefore - dbItem.getPickedQty();
+
+            if (stockAfter < 0) {
+                throw new IllegalStateException("Tồn kho của SKU " + sku.getCode() + " không đủ để xuất!");
+            }
+
+            sku.setStockQuantity(stockAfter);
+            skuRepository.save(sku);
+
+            inventoryLogRepository.save(InventoryLog.builder()
+                    .sku(sku)
+                    .adjustSrc(InventoryLog.AdjustSrc.SO)
+                    .changeType(InventoryLog.ChangeType.DECREASE)
+                    .stockBefore(stockBefore)
+                    .stockAfter(stockAfter)
+                    .referenceCode(soCode)
+                    .performedBy(user)
+                    .build());
+        }
+
+        so.setStatus(SalesOrder.SoStatus.COMPLETED);
+        soRepo.save(so);
+    }
+
+    
 }
