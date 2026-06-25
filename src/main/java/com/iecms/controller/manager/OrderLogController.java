@@ -28,11 +28,11 @@ import java.util.stream.Collectors;
  * data is sourced directly from existing PO/SO tables.
  *
  * Filters supported:
- *   - startDate / endDate (createdAt range)
- *   - ticketCode (PO or SO code partial match)
- *   - action     (created-in, created-out, approved, completed-in,
- *                 completed-out, cancelled, pending)
- *   - actor      (email of createdBy / approvedBy / pickedBy / receivedBy)
+ * - startDate / endDate (createdAt range)
+ * - ticketCode (PO or SO code partial match)
+ * - action (created-in, created-out, approved, completed-in,
+ * completed-out, cancelled, pending)
+ * - actor (email of createdBy / approvedBy / pickedBy / receivedBy)
  */
 @Controller
 @RequestMapping("/manager/logs/orders")
@@ -43,8 +43,7 @@ public class OrderLogController {
     private final SORepository soRepository;
     private final UserRepository userRepository;
 
-    private static final DateTimeFormatter DISPLAY_FMT =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter DISPLAY_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     // ─────────────────────────────────────────────────────────────────────────
     // GET /manager/logs/orders
@@ -65,37 +64,39 @@ public class OrderLogController {
         // ── 1. Date range defaults (current month) ────────────────────────────
         LocalDate today = LocalDate.now();
         String defaultStart = today.withDayOfMonth(1).toString();
-        String defaultEnd   = today.withDayOfMonth(today.lengthOfMonth()).toString();
+        String defaultEnd = today.withDayOfMonth(today.lengthOfMonth()).toString();
 
-        if (startDate == null || startDate.isBlank()) startDate = defaultStart;
-        if (endDate   == null || endDate.isBlank())   endDate   = defaultEnd;
+        if (startDate == null || startDate.isBlank())
+            startDate = defaultStart;
+        if (endDate == null || endDate.isBlank())
+            endDate = defaultEnd;
 
         LocalDateTime startDt, endDt;
         try {
             startDt = LocalDate.parse(startDate).atStartOfDay();
-            endDt   = LocalDate.parse(endDate).atTime(23, 59, 59, 999_999_999);
+            endDt = LocalDate.parse(endDate).atTime(23, 59, 59, 999_999_999);
         } catch (Exception e) {
             startDt = LocalDate.parse(defaultStart).atStartOfDay();
-            endDt   = LocalDate.parse(defaultEnd).atTime(23, 59, 59, 999_999_999);
+            endDt = LocalDate.parse(defaultEnd).atTime(23, 59, 59, 999_999_999);
             startDate = defaultStart;
-            endDate   = defaultEnd;
+            endDate = defaultEnd;
         }
 
         // ── 2. Determine which order type(s) to query based on action filter ──
         boolean includePO = true;
         boolean includeSO = true;
-        String poAction   = action;
-        String soAction   = action;
+        String poAction = action;
+        String soAction = action;
 
         if (action != null && !action.isBlank()) {
             switch (action) {
                 case "created-in":
                 case "completed-in":
-                    includeSO = false;   // PO-only actions
+                    includeSO = false; // PO-only actions
                     break;
                 case "created-out":
                 case "completed-out":
-                    includePO = false;   // SO-only actions
+                    includePO = false; // SO-only actions
                     break;
                 // "approved", "cancelled", "pending", "updated" → query both
                 default:
@@ -118,8 +119,7 @@ public class OrderLogController {
                     blankToNull(ticketCode),
                     blankToNull(poAction),
                     blankToNull(actor),
-                    allPO
-            ).forEach(po -> allEntries.add(toPoEntry(po)));
+                    allPO).forEach(po -> allEntries.add(toPoEntry(po)));
         }
 
         if (includeSO) {
@@ -130,8 +130,7 @@ public class OrderLogController {
                     blankToNull(ticketCode),
                     blankToNull(soAction),
                     blankToNull(actor),
-                    allSO
-            ).forEach(so -> allEntries.add(toSoEntry(so)));
+                    allSO).forEach(so -> allEntries.add(toSoEntry(so)));
         }
 
         // Sort merged list by timestamp DESC
@@ -139,19 +138,18 @@ public class OrderLogController {
 
         // Manual pagination
         long totalElements = allEntries.size();
-        int totalPages     = (int) Math.ceil((double) totalElements / size);
-        int validPage      = Math.max(1, Math.min(page, Math.max(1, totalPages)));
-        int fromIdx        = (validPage - 1) * size;
-        int toIdx          = (int) Math.min(fromIdx + size, totalElements);
-        List<OrderLogEntry> pageContent =
-                (totalElements == 0) ? Collections.emptyList()
-                                     : allEntries.subList(fromIdx, toIdx);
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        int validPage = Math.max(1, Math.min(page, Math.max(1, totalPages)));
+        int fromIdx = (validPage - 1) * size;
+        int toIdx = (int) Math.min(fromIdx + size, totalElements);
+        List<OrderLogEntry> pageContent = (totalElements == 0) ? Collections.emptyList()
+                : allEntries.subList(fromIdx, toIdx);
 
         // ── 4. KPI counters (full period, no action/actor filter) ─────────────
-        long totalActions   = 0;
-        long pendingCount   = 0;
+        long totalActions = 0;
+        long pendingCount = 0;
         long completedCount = 0;
-        long anomalyCount   = 0;
+        long anomalyCount = 0;
 
         for (List<Object[]> rows : Arrays.asList(
                 poRepository.countByStatusInPeriod(startDt, endDt),
@@ -162,10 +160,12 @@ public class OrderLogController {
                 totalActions += cnt;
 
                 // PENDING (both PO+SO)
-                if ("PENDING".equals(statusName)) pendingCount += cnt;
+                if ("PENDING".equals(statusName))
+                    pendingCount += cnt;
 
                 // COMPLETED (both PO+SO)
-                if ("COMPLETED".equals(statusName)) completedCount += cnt;
+                if ("COMPLETED".equals(statusName))
+                    completedCount += cnt;
 
                 // Anomalies: PO→REJECTED, SO→CANCELLED or EXCEPTION
                 if ("REJECTED".equals(statusName)
@@ -177,17 +177,17 @@ public class OrderLogController {
         }
 
         // ── 5. Preset highlight strings ───────────────────────────────────────
-        String todayStr     = today.toString();
+        String todayStr = today.toString();
         String yesterdayStr = today.minusDays(1).toString();
-        LocalDate monday    = today.with(java.time.DayOfWeek.MONDAY);
-        LocalDate sunday    = monday.plusDays(6);
+        LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
+        LocalDate sunday = monday.plusDays(6);
 
-        model.addAttribute("presetToday",          todayStr + "|" + todayStr);
-        model.addAttribute("presetYesterday",       yesterdayStr + "|" + yesterdayStr);
-        model.addAttribute("presetThisWeekStart",  monday.toString());
-        model.addAttribute("presetThisWeekEnd",    sunday.toString());
+        model.addAttribute("presetToday", todayStr + "|" + todayStr);
+        model.addAttribute("presetYesterday", yesterdayStr + "|" + yesterdayStr);
+        model.addAttribute("presetThisWeekStart", monday.toString());
+        model.addAttribute("presetThisWeekEnd", sunday.toString());
         model.addAttribute("presetThisMonthStart", defaultStart);
-        model.addAttribute("presetThisMonthEnd",   defaultEnd);
+        model.addAttribute("presetThisMonthEnd", defaultEnd);
         LocalDate firstOfLastMonth = today.withDayOfMonth(1).minusMonths(1);
         model.addAttribute("presetLastMonthStart", firstOfLastMonth.toString());
         model.addAttribute("presetLastMonthEnd",
@@ -198,22 +198,22 @@ public class OrderLogController {
         model.addAttribute("actors", actors);
 
         // ── 7. Bind to view model ─────────────────────────────────────────────
-        model.addAttribute("logs",          pageContent);
-        model.addAttribute("currentPage",   validPage);
-        model.addAttribute("totalPages",    totalPages);
+        model.addAttribute("logs", pageContent);
+        model.addAttribute("currentPage", validPage);
+        model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalElements", totalElements);
-        model.addAttribute("pageSize",      size);
+        model.addAttribute("pageSize", size);
 
-        model.addAttribute("startDate",  startDate);
-        model.addAttribute("endDate",    endDate);
+        model.addAttribute("startDate", startDate);
+        model.addAttribute("endDate", endDate);
         model.addAttribute("ticketCode", ticketCode);
-        model.addAttribute("action",     action);
-        model.addAttribute("actor",      actor);
+        model.addAttribute("action", action);
+        model.addAttribute("actor", actor);
 
-        model.addAttribute("kpiTotal",     totalActions);
-        model.addAttribute("kpiPending",   pendingCount);
-        model.addAttribute("kpiDone",      completedCount);
-        model.addAttribute("kpiAnomaly",   anomalyCount);
+        model.addAttribute("kpiTotal", totalActions);
+        model.addAttribute("kpiPending", pendingCount);
+        model.addAttribute("kpiDone", completedCount);
+        model.addAttribute("kpiAnomaly", anomalyCount);
 
         model.addAttribute("activePage", "manager-log-orders");
 
@@ -224,7 +224,7 @@ public class OrderLogController {
     // Mapping helpers: PurchaseOrder → OrderLogEntry
     // ─────────────────────────────────────────────────────────────────────────
     private OrderLogEntry toPoEntry(PurchaseOrder po) {
-        String action  = mapPoAction(po.getStatus());
+        String action = mapPoAction(po.getStatus());
         String rawStatus = po.getStatus().name();
 
         // Actor = most relevant person for current status
@@ -241,7 +241,7 @@ public class OrderLogController {
                 .action(action)
                 .rawStatus(rawStatus)
                 .itemSummary("NCC: " + (po.getSupplier() != null ? po.getSupplier().getName() : "N/A"))
-                .skuCount(0)       // SKU count loaded lazily — not needed for list view
+                .skuCount(0) // SKU count loaded lazily — not needed for list view
                 .actorName(resolveDisplayName(actor))
                 .actorRole(resolveRole(actor))
                 .reason(po.getRejectReason())
@@ -253,7 +253,7 @@ public class OrderLogController {
     // Mapping helpers: SalesOrder → OrderLogEntry
     // ─────────────────────────────────────────────────────────────────────────
     private OrderLogEntry toSoEntry(SalesOrder so) {
-        String action    = mapSoAction(so.getStatus());
+        String action = mapSoAction(so.getStatus());
         String rawStatus = so.getStatus().name();
 
         User actor = switch (so.getStatus()) {
@@ -282,23 +282,25 @@ public class OrderLogController {
     // ─────────────────────────────────────────────────────────────────────────
     private String mapPoAction(PurchaseOrder.PoStatus status) {
         return switch (status) {
-            case PENDING   -> "created-in";
-            case APPROVED  -> "approved";
+            case PENDING -> "created-in";
+            case APPROVED -> "approved";
             case RECEIVING -> "approved";
             case COMPLETED -> "completed-in";
-            case REJECTED  -> "cancelled";
+            case REJECTED -> "cancelled";
         };
     }
 
     private String mapSoAction(SalesOrder.SoStatus status) {
         return switch (status) {
-            case PENDING   -> "created-out";
+            case PENDING -> "created-out";
             case APPROVED,
-                 PICKING,
-                 PICKED    -> "approved";
+                    PICKING,
+                    PICKED ->
+                "approved";
             case COMPLETED -> "completed-out";
             case CANCELLED,
-                 EXCEPTION -> "cancelled";
+                    EXCEPTION ->
+                "cancelled";
         };
     }
 
@@ -306,19 +308,23 @@ public class OrderLogController {
     // Utility helpers
     // ─────────────────────────────────────────────────────────────────────────
     private String resolveDisplayName(User u) {
-        if (u == null) return "Hệ thống";
+        if (u == null)
+            return "Hệ thống";
         return (u.getFullName() != null && !u.getFullName().isBlank())
-                ? u.getFullName() : u.getEmail();
+                ? u.getFullName()
+                : u.getEmail();
     }
 
     private String resolveRole(User u) {
-        if (u == null) return "System";
-        if (u.getRole() == null) return "Staff";
+        if (u == null)
+            return "System";
+        if (u.getRole() == null)
+            return "Staff";
         return switch (u.getRole().getName().toUpperCase()) {
-            case "MANAGER"     -> "Manager";
+            case "MANAGER" -> "Manager";
             case "COORDINATOR" -> "Coordinator";
-            case "STAFF"       -> "Staff";
-            default            -> u.getRole().getName();
+            case "STAFF" -> "Staff";
+            default -> u.getRole().getName();
         };
     }
 

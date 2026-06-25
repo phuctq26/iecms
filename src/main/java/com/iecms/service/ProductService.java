@@ -79,23 +79,6 @@ public class ProductService {
         return "PROD" + String.format("%03d", maxNum + 1);
     }
 
-    public boolean existsByName(String name) {
-        if (name == null)
-            return false;
-        String cleaned = java.text.Normalizer.normalize(name.trim(), java.text.Normalizer.Form.NFC);
-        cleaned = cleaned.replace("\u00A0", " ").trim();
-        cleaned = cleaned.replaceAll("\\s+", " ");
-        return productRepository.existsByNameIgnoreCaseAndTrimmed(cleaned);
-    }
-
-    public boolean existsByNameAndIdNot(String name, Integer id) {
-        if (name == null || id == null)
-            return false;
-        String cleaned = java.text.Normalizer.normalize(name.trim(), java.text.Normalizer.Form.NFC);
-        cleaned = cleaned.replace("\u00A0", " ").trim();
-        cleaned = cleaned.replaceAll("\\s+", " ");
-        return productRepository.existsByNameIgnoreCaseAndTrimmedAndIdNot(cleaned, id);
-    }
 
     public List<Product> getAllActiveProduct() {
         return productRepository.findAllActiveProducts();

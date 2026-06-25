@@ -42,6 +42,9 @@ public class ManagerProductController {
     private final CloudinaryService cloudinaryService;
     private final SkuService skuService;
     private final ProductRepository productRepository;
+    private final BrandRepository brandRepository;
+    private final SeasonRepository seasonRepository;
+    private final CollectionRepository collectionRepository;
 
     @GetMapping("/products")
     public String productsPage(
@@ -108,17 +111,13 @@ public class ManagerProductController {
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
         model.addAttribute("warehouseZones", storageZoneRepository.findAll());
+        model.addAttribute("brands", brandRepository.findAllByOrderByNameAsc());
+        model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
+        model.addAttribute("collections", collectionRepository.findAllByOrderByNameAsc());
         model.addAttribute("nextProductCode", productService.getNextProductCode());
         model.addAttribute("editMode", false);
         model.addAttribute("pageTitle", "Thêm mới Sản phẩm & Biến thể SKU");
         model.addAttribute("activePage", "manager-products-list");
-    }
-
-    @GetMapping("/products/check-name")
-    @org.springframework.web.bind.annotation.ResponseBody
-    public org.springframework.http.ResponseEntity<Boolean> checkProductName(@RequestParam("name") String name) {
-        boolean exists = productService.existsByName(name);
-        return org.springframework.http.ResponseEntity.ok(exists);
     }
 
     @GetMapping("/products/create")
@@ -139,22 +138,6 @@ public class ManagerProductController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttrs,
             Model model) {
-        // Kiểm tra trùng tên sản phẩm (Gắn lỗi trực tiếp vào trường productName)
-        if (productService.existsByName(form.getProductName())) {
-            bindingResult.rejectValue("productName", "error.productName",
-                    "Tên sản phẩm này đã tồn tại. Vui lòng chọn tên khác!");
-        }
-
-        // Kiểm tra ảnh của SKU
-        if (form.getSkus() != null) {
-            for (int i = 0; i < form.getSkus().size(); i++) {
-                SkuSubForm subForm = form.getSkus().get(i);
-                if (subForm.getImageFile() == null || subForm.getImageFile().isEmpty()) {
-                    bindingResult.rejectValue("skus[" + i + "].imageFile", "error.imageFile",
-                            "Vui lòng đăng tải ảnh cho từng biến thể");
-                }
-            }
-        }
 
         if (bindingResult.hasErrors()) {
             loadFormData(model); // BẮT BUỘC: Nạp lại dữ liệu dropdown
@@ -331,7 +314,7 @@ public class ManagerProductController {
             @RequestParam("productName") String productName,
             @RequestParam("categoryId") Integer categoryId,
             @RequestParam("description") String description,
-            @RequestParam("imageFile") MultipartFile imageFile,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             RedirectAttributes redirectAttrs) {
 
         // 1. Lấy sản phẩm gốc từ database ra
@@ -339,14 +322,6 @@ public class ManagerProductController {
         if (product == null) {
             redirectAttrs.addFlashAttribute("errorMessage", "Không tìm thấy sản phẩm cần cập nhật!");
             return "redirect:/manager/products";
-        }
-
-        if (productService.existsByNameAndIdNot(productName, id)) {
-            redirectAttrs.addFlashAttribute("errorMessage", "Tên sản phẩm này đã tồn tại. Vui lòng chọn tên khác!");
-            redirectAttrs.addFlashAttribute("tempName", productName);
-            redirectAttrs.addFlashAttribute("tempDescription", description);
-            redirectAttrs.addFlashAttribute("tempCategoryId", categoryId);
-            return "redirect:/manager/products/" + id + "/update";
         }
 
         // 2. Cập nhật các thông tin cơ bản
