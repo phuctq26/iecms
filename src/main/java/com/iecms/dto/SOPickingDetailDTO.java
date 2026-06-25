@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,10 +16,13 @@ import java.util.List;
 public class SOPickingDetailDTO {
     private String code;
     private String partnerName;
-    private int totalOrderedQty;
+    private String partnerCode;
     private LocalDateTime createdDate;
-    private String status;
+    private String createdBy;
     private String pickedByEmail;
+    private String status;
+    private String rejectReason;
+    private int totalOrderedQty;
     private List<ItemDTO> items;
 
     @Data
@@ -34,6 +38,8 @@ public class SOPickingDetailDTO {
         private String storageZoneName;
         private int orderedQty;
         private int pickedQty;
+        private BigDecimal price;
+        private String note;
         private boolean skuActive;
     }
 }

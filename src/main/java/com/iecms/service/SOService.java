@@ -311,7 +311,7 @@ public class SOService {
             inventoryCheckRepository.save(check);
         }
 
-        so.setShortPickSku(sku);
+        //so.setShortPickSku(sku);
         so.setStatus(SalesOrder.SoStatus.EXCEPTION);
         soRepo.save(so);
 
