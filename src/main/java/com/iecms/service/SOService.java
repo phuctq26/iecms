@@ -263,6 +263,65 @@ public class SOService {
         so.setStatus(SalesOrder.SoStatus.COMPLETED);
         soRepo.save(so);
     }
+    @Transactional
+    public void reportShortPick(ShortPickForm form, String username) {
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-    
+        SalesOrder so = soRepo.findByCodeWithDetails(form.getSoCode())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn: " + form.getSoCode()));
+
+        if (so.getPickedBy() == null || so.getPickedBy().getId() != user.getId()) {
+            throw new IllegalStateException("Đơn không được gán cho bạn");
+        }
+
+        if (so.getStatus() != SalesOrder.SoStatus.PICKING) {
+            throw new IllegalStateException("Chỉ được báo lỗi khi đang ở trạng thái PICKING");
+        }
+
+        Sku sku = skuRepository.findByCode(form.getSkuCode())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy SKU"));
+
+        SalesOrderItem dbItem = soItemRepository.findBySOCodeWithFullSku(so.getCode()).stream()
+                .filter(i -> i.getSku().getCode().equals(form.getSkuCode()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Sản phẩm không thuộc đơn hàng"));
+
+        sku.setActive(false);
+        skuRepository.save(sku);
+
+        // Check if a PENDING check already exists
+        List<InventoryCheck> existingChecks = inventoryCheckRepository.findByReferenceSoCode(so.getCode());
+        boolean hasPending = existingChecks.stream().anyMatch(c -> c.getStatus() == InventoryCheck.CheckStatus.PENDING);
+
+        if (!hasPending) {
+            InventoryCheck check = InventoryCheck.builder()
+                    .code("IC-SO-" + System.currentTimeMillis())
+                    .sku(sku)
+                    .createdBy(user)
+                    .assignedStaff(user) // Or Manager? Let's say user since they reported it, but it might need manager
+                    // review. Actually, Manager will review it.
+                    .systemQty(sku.getStockQuantity())
+                    .actualQty(form.getActualQty())
+                    .defectiveQty(form.getDefectiveQty())
+                    .status(InventoryCheck.CheckStatus.COUNTED)
+                    .notes("Reported Short Pick from SO: " + so.getCode() + ". Note: " + form.getNote())
+                    .referenceSoCode(so.getCode())
+                    .build();
+            inventoryCheckRepository.save(check);
+        }
+
+        so.setShortPickSku(sku);
+        so.setStatus(SalesOrder.SoStatus.EXCEPTION);
+        soRepo.save(so);
+
+        notificationService.sendNotificationToRole(
+                "Manager",
+                Notification.NotificationEventType.SO_SHORT_PICK_EXCEPTION,
+                "Báo cáo thiếu hàng - Cần xử lý",
+                "Đơn xuất " + so.getCode() + " có SKU " + sku.getCode() + " bị thiếu hàng. Cần kiểm tra và quyết định.",
+                "/manager/sale-orders/detail?soCode=" + so.getCode());
+    }
+
+
 }
