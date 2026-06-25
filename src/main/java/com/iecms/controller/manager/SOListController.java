@@ -55,4 +55,17 @@ public class SOListController {
 
         return "manager/manager_so_all";
     }
+
+    @GetMapping("/pending")
+    public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page) {
+        Page<SalesOrder> soPage = soService.getAllSOFiltered(null, "PENDING", page, Integer.MAX_VALUE);
+
+        model.addAttribute("pageTitle", "Sales Orders chờ duyệt");
+        model.addAttribute("salesOrders", soPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", soPage.getTotalPages());
+        model.addAttribute("totalItems", soPage.getTotalElements());
+
+        return "manager/manager_so_pending";
+    }
 }
