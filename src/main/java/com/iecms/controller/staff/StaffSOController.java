@@ -1,10 +1,8 @@
 package com.iecms.controller.staff;
 
-import com.iecms.dto.SOPickingDetailDTO;
+import com.iecms.dto.SODetail;
 import com.iecms.dto.SOPickingForm;
 import com.iecms.dto.ShortPickForm;
-import com.iecms.entity.User;
-import com.iecms.repository.UserRepository;
 import com.iecms.service.SOService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -35,7 +33,7 @@ public class StaffSOController {
 
         if (soCode != null && !soCode.trim().isEmpty()) {
             try {
-                SOPickingDetailDTO selectedSO = soService.openPickingForm(soCode.trim(), username);
+                SODetail selectedSO = soService.openPickingForm(soCode.trim(), username);
                 model.addAttribute("selectedSO", selectedSO);
 
                 SOPickingForm form = new SOPickingForm();
@@ -51,7 +49,7 @@ public class StaffSOController {
             }
         }
 
-        List<SOPickingDetailDTO> saleOrders = soService.getApprovedSOsForStaff(username);
+        List<SODetail> saleOrders = soService.getApprovedSOsForStaff(username);
         model.addAttribute("saleOrders", saleOrders);
 
         return "staff/so/picking";

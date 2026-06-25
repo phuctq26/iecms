@@ -65,12 +65,15 @@ public class POService {
         return poRepo.findByFiltersAndCreatedById(query, status, userId, pageable);
     }
 
-    public void approvePO(String code, int staffId) {
+    public void approvePO(String code, Integer staffId) {
         PurchaseOrder po = poRepo.findByCode(code).orElseThrow();
-        User staff = userRepo.findById(staffId).orElseThrow();
-
         po.setStatus(PurchaseOrder.PoStatus.APPROVED);
-        po.setReceivedBy(staff);
+
+        if (staffId != null) {
+            User staff = userRepo.findById(staffId).orElseThrow();
+            po.setReceivedBy(staff);
+        }
+
         poRepo.save(po);
     }
 
