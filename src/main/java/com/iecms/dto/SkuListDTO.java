@@ -22,6 +22,9 @@ public class SkuListDTO {
     private String zoneName;
     private int committedQty;
     private BigDecimal latestImportPrice;
+    private String brandName;
+    private String seasonName;
+    private String categoryName;
 
     /** "SAFE" hoặc "LOW" — tính từ stockQuantity vs minimumThreshold */
     private String stockStatus;

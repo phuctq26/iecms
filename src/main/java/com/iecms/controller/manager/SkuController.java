@@ -5,11 +5,14 @@ import com.iecms.dto.SkuDetailDTO;
 import com.iecms.dto.SkuListDTO;
 import com.iecms.dto.SkuSubForm;
 import com.iecms.entity.*;
+import com.iecms.repository.CategoryRepository;
 import com.iecms.repository.ColorRepository;
 import com.iecms.repository.ProductRepository;
 import com.iecms.repository.SkuRepository;
 import com.iecms.repository.SizeRepository;
 import com.iecms.repository.StorageZoneRepository;
+import com.iecms.repository.BrandRepository;
+import com.iecms.repository.SeasonRepository;
 import com.iecms.service.CloudinaryService;
 import com.iecms.service.SkuService;
 import jakarta.persistence.EntityNotFoundException;
@@ -40,6 +43,9 @@ public class SkuController {
     private final SkuRepository skuRepository;
     private final SizeRepository sizeRepository;
     private final CloudinaryService cloudinaryService;
+    private final BrandRepository brandRepository;
+    private final SeasonRepository seasonRepository;
+    private final CategoryRepository categoryRepository;
 
     @GetMapping
     public String listSkus(
@@ -48,6 +54,9 @@ public class SkuController {
             @RequestParam(required = false, defaultValue = "") String stockStatus,
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false, defaultValue = "") String velocity,
+            @RequestParam(required = false) Integer brand,
+            @RequestParam(required = false) Integer season,
+            @RequestParam(required = false) Integer category,
             @RequestParam(defaultValue = "0") String page,
             Model model) {
 
@@ -62,17 +71,28 @@ public class SkuController {
         }
         PageRequest pageable = PageRequest.of(validatedPage, PAGE_SIZE, Sort.by("code").ascending());
         // Lấy danh sách DTO đã được lọc
-        Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query, zone, stockStatus, active, velocity, pageable);
+        Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query, zone, stockStatus, active, velocity, brand, season, category, pageable);
         // Lấy danh sách Zone cung cấp cho bộ lọc chọn vùng
         List<StorageZone> zones = storageZoneRepository.findAll();
+        // Lấy danh sách Brand và Season động từ Database
+        List<Brand> brands = brandRepository.findAllByOrderByNameAsc();
+        List<Season> seasons = seasonRepository.findAllByOrderByIdDesc();
+        List<Category> categories = categoryRepository.findAllByOrderByNameAsc();
+
         // Nạp tất cả vào Model để truyền xuống giao diện
         model.addAttribute("skuPage", skuPage);
         model.addAttribute("zones", zones);
+        model.addAttribute("brands", brands);
+        model.addAttribute("seasons", seasons);
+        model.addAttribute("categories", categories);
         model.addAttribute("query", query);
         model.addAttribute("selectedZone", zone);
         model.addAttribute("selectedStockStatus", stockStatus);
         model.addAttribute("selectedActive", active);
         model.addAttribute("selectedVelocity", velocity);
+        model.addAttribute("selectedBrand", brand);
+        model.addAttribute("selectedSeason", season);
+        model.addAttribute("selectedCategory", category);
         model.addAttribute("activePage", "manager-skus-list");
         model.addAttribute("pageTitle", "Quản lý Biến thể SKU");
         return "manager/sku-list";

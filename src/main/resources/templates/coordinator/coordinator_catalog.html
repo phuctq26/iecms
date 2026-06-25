@@ -9,6 +9,8 @@
     <meta name="description" content="Danh sách quản lý biến thể SKU và tồn kho khả dụng cho Điều phối viên">
     <meta name="robots" content="noindex, nofollow">
     <link th:href="@{/css/sku.css}" rel="stylesheet">
+    <!-- Tom Select Bootstrap 5 Theme CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -49,9 +51,8 @@
                     <div class="card mb-4 slide-up">
                         <div class="card-body">
                             <form method="GET" th:action="@{/coordinator/catalog}" class="row g-3 align-items-end">
-
-                                <!-- Tìm kiếm theo mã SKU / tên sản phẩm -->
-                                <div class="col-12 col-md-5">
+                                <!-- Hàng 1: Bộ lọc cấp Sản phẩm -->
+                                <div class="col-12 col-md-3">
                                     <label for="searchQuery" class="form-label">Tìm kiếm SKU / Sản phẩm</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-transparent border-end-0 text-muted">
@@ -63,53 +64,71 @@
                                     </div>
                                 </div>
 
-                                <!-- Lọc theo trạng thái tồn kho khả dụng -->
-                                <div class="col-12 col-sm-6 col-md-2">
+                                <div class="col-12 col-sm-6 col-md-3">
+                                    <label for="brandFilter" class="form-label">Thương hiệu</label>
+                                    <select class="form-select tom-select-filter" id="brandFilter" name="brand">
+                                        <option value="">Tất cả thương hiệu</option>
+                                        <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}"
+                                            th:selected="${selectedBrand != null and selectedBrand == b.id}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 col-sm-6 col-md-3">
+                                    <label for="seasonFilter" class="form-label">Mùa / Bộ sưu tập</label>
+                                    <select class="form-select tom-select-filter" id="seasonFilter" name="season">
+                                        <option value="">Tất cả các mùa</option>
+                                        <option th:each="s : ${seasons}" th:value="${s.id}" th:text="${s.name}"
+                                            th:selected="${selectedSeason != null and selectedSeason == s.id}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 col-sm-6 col-md-3">
+                                    <label for="categoryFilter" class="form-label">Danh mục</label>
+                                    <select class="form-select tom-select-filter" id="categoryFilter" name="category">
+                                        <option value="">Tất cả danh mục</option>
+                                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                                            th:selected="${selectedCategory != null and selectedCategory == c.id}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Hàng 2: Bộ lọc cấp SKU -->
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="stockStatus" class="form-label">Khả năng bán (Tồn khả dụng)</label>
                                     <select class="form-select" id="stockStatus" name="stockStatus">
-                                        <option value="" th:selected="${selectedStockStatus == ''}">Tất cả trạng thái
-                                        </option>
-                                        <option value="SAFE" th:selected="${selectedStockStatus == 'SAFE'}">An toàn
-                                        </option>
-                                        <option value="LOW" th:selected="${selectedStockStatus == 'LOW'}">Cảnh báo thiếu
-                                            hụt</option>
+                                        <option value="" th:selected="${selectedStockStatus == '' or selectedStockStatus == null}">Tất cả trạng thái</option>
+                                        <option value="SAFE" th:selected="${selectedStockStatus == 'SAFE'}">An toàn</option>
+                                        <option value="LOW" th:selected="${selectedStockStatus == 'LOW'}">Cảnh báo thiếu hụt</option>
                                     </select>
                                 </div>
 
-                                <!-- Lọc theo trạng thái hoạt động -->
-                                <div class="col-12 col-sm-6 col-md-2">
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="activeFilter" class="form-label">Trạng thái hoạt động</label>
                                     <select class="form-select" id="activeFilter" name="active">
-                                        <option value="" th:selected="${selectedActive == null}">Tất cả trạng thái
-                                        </option>
-                                        <option value="true"
-                                            th:selected="${selectedActive != null and selectedActive == true}">Đang hoạt
-                                            động</option>
-                                        <option value="false"
-                                            th:selected="${selectedActive != null and selectedActive == false}">Ngừng
-                                            hoạt động</option>
+                                        <option value="" th:selected="${selectedActive == null}">Tất cả trạng thái</option>
+                                        <option value="true" th:selected="${selectedActive != null and selectedActive == true}">Đang hoạt động</option>
+                                        <option value="false" th:selected="${selectedActive != null and selectedActive == false}">Ngừng hoạt động</option>
                                     </select>
                                 </div>
 
-                                <!-- Lọc theo tốc độ bán -->
-                                <div class="col-12 col-sm-6 col-md-2">
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="velocityFilter" class="form-label">Tốc độ bán</label>
                                     <select class="form-select" id="velocityFilter" name="velocity">
-                                        <option value="" th:selected="${selectedVelocity == ''}">Tất cả tốc độ</option>
-                                        <option value="FAST_MOVING" th:selected="${selectedVelocity == 'FAST_MOVING'}">
-                                            Bán nhanh</option>
-                                        <option value="SLOW_MOVING" th:selected="${selectedVelocity == 'SLOW_MOVING'}">
-                                            Bán chậm</option>
-                                        <option value="DEAD_STOCK" th:selected="${selectedVelocity == 'DEAD_STOCK'}">
-                                            Hàng tồn đọng</option>
-                                        <option value="NOT_SOLD" th:selected="${selectedVelocity == 'NOT_SOLD'}">
-                                            Chưa bán</option>
+                                        <option value="" th:selected="${selectedVelocity == null or selectedVelocity == ''}">Tất cả tốc độ</option>
+                                        <option value="FAST_MOVING" th:selected="${selectedVelocity == 'FAST_MOVING'}">Bán nhanh</option>
+                                        <option value="SLOW_MOVING" th:selected="${selectedVelocity == 'SLOW_MOVING'}">Bán chậm</option>
+                                        <option value="DEAD_STOCK" th:selected="${selectedVelocity == 'DEAD_STOCK'}">Hàng tồn đọng</option>
+                                        <option value="NOT_SOLD" th:selected="${selectedVelocity == 'NOT_SOLD'}">Chưa bán</option>
                                     </select>
                                 </div>
 
-                                <!-- Nút Lọc -->
-                                <div class="col-12 col-md-1 d-grid">
-                                    <button type="submit" class="btn btn-light text-primary border-primary">
+                                <div class="col-12 col-sm-6 col-md-3 d-flex gap-2">
+                                    <a th:href="@{/coordinator/catalog}" class="btn btn-outline-secondary flex-fill">
+                                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                                    </a>
+                                    <button type="submit" class="btn btn-primary flex-fill" style="color: white;">
                                         <i class="bi bi-funnel-fill"></i> Lọc
                                     </button>
                                 </div>
@@ -130,7 +149,6 @@
                                             <th class="text-nowrap sku-col-variant">Biến thể</th>
                                             <th class="text-end text-nowrap sku-col-stock">Tồn kho/ Khả dụng</th>
                                             <th class="text-end text-nowrap sku-col-threshold">Giá nhập gần nhất</th>
-                                            <th class="text-nowrap sku-col-status">Trạng thái</th>
                                             <th class="text-nowrap sku-col-velocity">Tốc độ bán</th>
                                             <th class="text-nowrap sku-col-status">Hoạt động</th>
                                         </tr>
@@ -139,7 +157,7 @@
 
                                         <!-- Trường hợp không có dữ liệu -->
                                         <tr th:if="${skuPage.totalElements == 0}">
-                                            <td colspan="9" class="text-center text-muted py-5">
+                                            <td colspan="8" class="text-center text-muted py-5">
                                                 <i class="bi bi-inbox sku-empty-icon d-block mb-2"></i>
                                                 Không tìm thấy biến thể SKU nào phù hợp với bộ lọc.
                                             </td>
@@ -168,9 +186,13 @@
 
                                             <!-- Sản phẩm cha -->
                                             <td class="sku-name-col">
-                                                <div class="fw-600 text-dark" th:text="${sku.productName}">Tên sản phẩm
+                                                <div class="fw-600 text-dark" th:text="${sku.productName}">Tên sản phẩm</div>
+                                                <div class="d-flex flex-wrap gap-1 mt-1">
+<!--                                                    <span class="badge bg-light text-muted border sku-parent-badge" th:text="${sku.productCode}">PROD-001</span>-->
+                                                    <span th:if="${sku.categoryName != null}" class="badge bg-success-subtle text-success border border-success-subtle sku-parent-badge" th:text="${sku.categoryName}">Category</span>
+                                                    <span th:if="${sku.brandName != null}" class="badge bg-primary-subtle text-primary border border-primary-subtle sku-parent-badge" th:text="${sku.brandName}">Brand</span>
+                                                    <span th:if="${sku.seasonName != null}" class="badge bg-info-subtle text-info border border-info-subtle sku-parent-badge" th:text="${sku.seasonName}">Season</span>
                                                 </div>
-                                                <small class="text-muted" th:text="${sku.productCode}">PROD-001</small>
                                             </td>
 
                                             <!-- Biến thể (Màu trên, Size dưới) -->
@@ -202,14 +224,6 @@
                                                 <span th:unless="${sku.latestImportPrice != null}" class="text-muted">
                                                     Chưa nhập
                                                 </span>
-                                            </td>
-
-                                            <!-- Trạng thái -->
-                                            <td class="text-nowrap">
-                                                <span th:if="${sku.stockStatus == 'SAFE'}"
-                                                    class="badge-status badge-completed">An toàn</span>
-                                                <span th:if="${sku.stockStatus == 'LOW'}"
-                                                    class="badge-status badge-rejected">Dưới định mức</span>
                                             </td>
 
                                             <!-- Tốc độ bán -->
@@ -253,7 +267,7 @@
                             <!-- Trang đầu -->
                             <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=0)}"
+                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=0)}"
                                     aria-label="Trang đầu">
                                     <i class="bi bi-chevron-double-left"></i>
                                 </a>
@@ -262,7 +276,7 @@
                             <!-- Trang trước -->
                             <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number - 1})}"
+                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number - 1})}"
                                     aria-label="Trang trước">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
@@ -272,14 +286,14 @@
                             <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
                                 th:classappend="${i == skuPage.number} ? 'active'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${i})}"
+                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${i})}"
                                     th:text="${i + 1}">1</a>
                             </li>
 
                             <!-- Trang sau -->
                             <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number + 1})}"
+                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number + 1})}"
                                     aria-label="Trang sau">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
@@ -288,7 +302,7 @@
                             <!-- Trang cuối -->
                             <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
                                 <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.totalPages - 1})}"
+                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.totalPages - 1})}"
                                     aria-label="Trang cuối">
                                     <i class="bi bi-chevron-double-right"></i>
                                 </a>
@@ -301,6 +315,9 @@
         </div>
     </div>
 
+    <!-- Tom Select JS -->
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+    <script th:src="@{/js/sku.js}"></script>
 </body>
 
 </html>

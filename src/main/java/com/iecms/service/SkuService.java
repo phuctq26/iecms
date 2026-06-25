@@ -30,7 +30,7 @@ public class SkuService {
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
 
     public Page<SkuListDTO> findSkusFiltered(String keyword, Integer zoneId, String stockStatus, Boolean active,
-                                             String velocity, Pageable pageable) {
+                                             String velocity, Integer brandId, Integer seasonId, Integer categoryId, Pageable pageable) {
 
         String normalizedKeyword = (keyword != null && keyword.isBlank()) ? null : keyword;
         String normalizedStock = (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus;
@@ -42,7 +42,7 @@ public class SkuService {
                 log.warn("Giá trị velocity filter gửi lên không hợp lệ: '{}'", velocity);
             }
         }
-        Page<Sku> skuPage = skuRepository.findSkusFiltered(normalizedKeyword, zoneId, normalizedStock, active, velocityEnum, pageable);
+        Page<Sku> skuPage = skuRepository.findSkusFiltered(normalizedKeyword, zoneId, normalizedStock, active, velocityEnum, brandId, seasonId, categoryId, pageable);
         List<Integer> skuIds = skuPage.getContent().stream()
                 .map(Sku::getId)
                 .collect(Collectors.toList());
@@ -163,6 +163,10 @@ public class SkuService {
                 .zoneName(zone != null ? zone.getName() : "Chưa phân khu")
                 .minimumThreshold(sku.getMinimumThreshold())
                 .active(sku.isActive())
+                .brandName(sku.getProduct().getBrand() != null ? sku.getProduct().getBrand().getName() : null)
+                .seasonName(sku.getProduct().getSeason() != null ? sku.getProduct().getSeason().getName() : null)
+                .categoryName(sku.getProduct().getCategory() != null ? sku.getProduct().getCategory().getName() : null)
+                .velocityLabel(sku.getVelocityLabel())
                 .createdAt(sku.getCreatedAt())
                 .stockQuantity(sku.getStockQuantity())
                 .committedQty(committedQty)
@@ -185,6 +189,9 @@ public class SkuService {
                 .imageUrl(sku.getImageUrl())
                 .productName(sku.getProduct().getName())
                 .productCode(sku.getProduct().getCode())
+                .brandName(sku.getProduct().getBrand() != null ? sku.getProduct().getBrand().getName() : null)
+                .seasonName(sku.getProduct().getSeason() != null ? sku.getProduct().getSeason().getName() : null)
+                .categoryName(sku.getProduct().getCategory() != null ? sku.getProduct().getCategory().getName() : null)
                 .sizeName(sku.getSize().getName())
                 .colorName(sku.getColor().getName())
                 .stockQuantity(sku.getStockQuantity())
