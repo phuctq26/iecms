@@ -16,6 +16,9 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
 
         @Query(value = "SELECT s FROM Sku s " +
                         "JOIN FETCH s.product p " +
+                        "LEFT JOIN FETCH p.category " +
+                        "LEFT JOIN FETCH p.brand " +
+                        "LEFT JOIN FETCH p.season " +
                         "JOIN FETCH s.size sz " +
                         "JOIN FETCH s.color c " +
                         "LEFT JOIN FETCH s.storageZone z " +
@@ -50,6 +53,8 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
 
         @Query("SELECT s FROM Sku s " +
                         "JOIN FETCH s.product p " +
+                        "LEFT JOIN FETCH p.brand " +
+                        "LEFT JOIN FETCH p.season " +
                         "JOIN FETCH s.size sz " +
                         "JOIN FETCH s.color c " +
                         "LEFT JOIN FETCH s.storageZone z " +
@@ -57,15 +62,19 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
         Optional<Sku> findByIdWithRelations(@Param("id") int id);
 
         @Query("SELECT s FROM Sku s " +
-               "JOIN FETCH s.product p " +
-               "JOIN FETCH s.size sz " +
-               "JOIN FETCH s.color c")
+                       "JOIN FETCH s.product p " +
+                       "LEFT JOIN FETCH p.brand " +
+                       "LEFT JOIN FETCH p.season " +
+                       "JOIN FETCH s.size sz " +
+                       "JOIN FETCH s.color c")
         List<Sku> findAllWithRelations();
 
         boolean existsByCode(String code);
 
         @Query("SELECT s FROM Sku s " +
                         "JOIN FETCH s.product p " +
+                        "LEFT JOIN FETCH p.brand " +
+                        "LEFT JOIN FETCH p.season " +
                         "JOIN FETCH s.color c " +
                         "JOIN FETCH s.size sz " +
                         "LEFT JOIN FETCH s.storageZone z " +
@@ -74,6 +83,8 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
 
         @Query("SELECT s FROM Sku s " +
                 "JOIN FETCH s.product p " +
+                "LEFT JOIN FETCH p.brand " +
+                "LEFT JOIN FETCH p.season " +
                 "JOIN FETCH s.color c " +
                 "JOIN FETCH s.size sz " +
                 "LEFT JOIN FETCH s.storageZone z " +
@@ -111,4 +122,5 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
         List<Sku> findAllActiveSkuBySupplierId(@Param("supplierId") int supplierId);
         java.util.List<Sku> findByCodeIn(java.util.Collection<String> codes);
 
+        Optional<Sku> findByCode(String code);
 }

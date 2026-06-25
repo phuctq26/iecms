@@ -20,14 +20,6 @@ public class SecurityConfig {
         }
 
         @Bean
-        public AuthenticationProvider authenticationProvider(
-                CustomUserDetailsService userDetailsService,
-                PasswordEncoder passwordEncoder) {
-
-                return new CustomAuthenticationProvider(userDetailsService, passwordEncoder);
-        }
-
-        @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http,
                         CustomAuthenticationSuccessHandler successHandler,
                         CustomAccessDeniedHandler accessDeniedHandler,

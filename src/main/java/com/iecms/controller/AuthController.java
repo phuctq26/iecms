@@ -1,14 +1,17 @@
 package com.iecms.controller;
 
 import com.iecms.service.UserService;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Set;
 
@@ -53,7 +56,7 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
-    public String forgotPassword(@RequestParam("email") String email, jakarta.servlet.http.HttpSession session) {
+    public String forgotPassword(@RequestParam("email") String email, HttpSession session) {
         try {
             userService.processForgotPassword(email);
             session.setAttribute("resetEmail", email);
@@ -64,7 +67,7 @@ public class AuthController {
     }
 
     @GetMapping("/verify-otp")
-    public String verifyOtpPage(jakarta.servlet.http.HttpSession session, org.springframework.ui.Model model) {
+    public String verifyOtpPage(HttpSession session, Model model) {
         String email = (String) session.getAttribute("resetEmail");
         if (email == null || email.trim().isEmpty()) {
             return "redirect:/login";
@@ -75,8 +78,8 @@ public class AuthController {
 
     @PostMapping("/verify-otp")
     public String processVerifyOtp(@RequestParam("otp") String otp,
-            jakarta.servlet.http.HttpSession session,
-            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
         String email = (String) session.getAttribute("resetEmail");
         if (email == null)
             return "redirect:/login";
@@ -84,8 +87,7 @@ public class AuthController {
         if (otpService.validateOtp(email, otp)) {
             String token = otpService.generateResetToken(email);
             otpService.clearOtp(email);
-            session.setAttribute("resetToken", token);
-            return "redirect:/reset-password";
+            return "redirect:/reset-password?token=" + token;
         } else {
             redirectAttributes.addFlashAttribute("errorMsg", "Mã OTP không hợp lệ hoặc đã hết hạn.");
             return "redirect:/verify-otp";
@@ -93,42 +95,40 @@ public class AuthController {
     }
 
     @GetMapping("/reset-password")
-    public String resetPasswordPage(jakarta.servlet.http.HttpSession session, org.springframework.ui.Model model) {
+    public String resetPasswordPage(@RequestParam("token") String token, Model model, HttpSession session) {
         String email = (String) session.getAttribute("resetEmail");
-        String token = (String) session.getAttribute("resetToken");
-
         if (email == null || token == null) {
             return "redirect:/login";
         }
         model.addAttribute("email", email);
+        model.addAttribute("token", token);
         return "reset-password";
     }
 
     @PostMapping("/reset-password")
-    public String processResetPassword(@RequestParam("newPassword") String newPassword,
+    public String processResetPassword(@RequestParam("token") String token,
+            @RequestParam("newPassword") String newPassword,
             @RequestParam("confirmPassword") String confirmPassword,
-            jakarta.servlet.http.HttpSession session,
-            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
         String email = (String) session.getAttribute("resetEmail");
-        String token = (String) session.getAttribute("resetToken");
 
         if (email == null || token == null)
             return "redirect:/login";
 
         if (!newPassword.equals(confirmPassword)) {
             redirectAttributes.addFlashAttribute("errorMsg", "Mật khẩu xác nhận không khớp.");
-            return "redirect:/reset-password";
+            return "redirect:/reset-password?token=" + token;
         }
 
         try {
             userService.resetPasswordWithToken(email, token, newPassword);
             session.removeAttribute("resetEmail");
-            session.removeAttribute("resetToken");
             redirectAttributes.addFlashAttribute("resetSuccess", "Đặt lại mật khẩu thành công. Vui lòng đăng nhập.");
             return "redirect:/login";
         } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("resetError", e.getMessage());
-            return "redirect:/reset-password";
+            redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
+            return "redirect:/reset-password?token=" + token;
         }
     }
 }

@@ -147,15 +147,6 @@ public class SkuController {
             return "redirect:/manager/skus/add?productId=" + form.getProductId();
         }
 
-        // Kiểm tra ảnh của SKU
-        for (int i = 0; i < form.getSkus().size(); i++) {
-            SkuSubForm subForm = form.getSkus().get(i);
-            if (subForm.getImageFile() == null || subForm.getImageFile().isEmpty()) {
-                redirectAttrs.addFlashAttribute("errorMessage", "Vui lòng đăng tải ảnh cho từng biến thể!");
-                return "redirect:/manager/skus/add?productId=" + form.getProductId();
-            }
-        }
-
         // ============================================================
         // 1. KIỂM TRA TRÙNG MÃ SKU HÀNG LOẠT (BULK EXISTENCE CHECK)
         // ============================================================
@@ -196,7 +187,8 @@ public class SkuController {
             try {
                 CompletableFuture.allOf(uploadFutures.toArray(new CompletableFuture[0])).join();
             } catch (Exception e) {
-                redirectAttrs.addFlashAttribute("errorMessage", e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
+                redirectAttrs.addFlashAttribute("errorMessage",
+                        e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
                 return "redirect:/manager/skus/add?productId=" + form.getProductId();
             }
         }
@@ -204,9 +196,12 @@ public class SkuController {
         // ============================================================
         // 3. TRUY VẤN DỮ LIỆU LIÊN QUAN HÀNG LOẠT (BULK SELECT)
         // ============================================================
-        Set<Integer> colorIds = form.getSkus().stream().map(SkuSubForm::getColorId).filter(Objects::nonNull).collect(Collectors.toSet());
-        Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull).collect(Collectors.toSet());
-        Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode).filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
+        Set<Integer> colorIds = form.getSkus().stream().map(SkuSubForm::getColorId).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode)
+                .filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
 
         Map<Integer, Color> colorMap = colorRepository.findAllById(colorIds).stream()
                 .collect(Collectors.toMap(Color::getId, java.util.function.Function.identity()));
@@ -227,7 +222,8 @@ public class SkuController {
             Size size = sizeMap.get(subForm.getSizeId());
 
             if (color == null || size == null) {
-                redirectAttrs.addFlashAttribute("errorMessage", "Thông tin màu sắc hoặc kích cỡ của biến thể không hợp lệ!");
+                redirectAttrs.addFlashAttribute("errorMessage",
+                        "Thông tin màu sắc hoặc kích cỡ của biến thể không hợp lệ!");
                 return "redirect:/manager/skus/add?productId=" + form.getProductId();
             }
 
@@ -255,7 +251,6 @@ public class SkuController {
         redirectAttrs.addFlashAttribute("successMessage", "Thêm mới biến thể SKU thành công!");
         return "redirect:/manager/skus";
     }
-
 
     @PostMapping("/{id}/toggle-status")
     public String toggleSkuStatus(@PathVariable("id") int id, RedirectAttributes redirectAttrs) {

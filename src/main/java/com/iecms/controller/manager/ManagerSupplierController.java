@@ -29,7 +29,8 @@ public class ManagerSupplierController {
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "1") int page, // Bắt trang số
             Model model) {
-        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 5 người, xếp mới nhất lên đầu
+        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 5 người, xếp mới nhất lên
+        // đầu
         Pageable pageable = PageRequest.of(page - 1, 5, Sort.by("id").descending());
 
         Page<Supplier> supplierPage = supplierRepository.searchSuppliers(query, status, pageable);
@@ -65,7 +66,8 @@ public class ManagerSupplierController {
     }
 
     @org.springframework.web.bind.annotation.GetMapping("/suppliers/{id}")
-    public String getSupplierDetail(@org.springframework.web.bind.annotation.PathVariable("id") Integer id, Model model) {
+    public String getSupplierDetail(@org.springframework.web.bind.annotation.PathVariable("id") Integer id,
+            Model model) {
         // Tìm nhà cung cấp theo ID, nếu không thấy thì đẩy về danh sách
         Supplier supplier = supplierRepository.findById(id).orElse(null);
         if (supplier == null) {
@@ -92,7 +94,8 @@ public class ManagerSupplierController {
     }
 
     @org.springframework.web.bind.annotation.GetMapping("/suppliers/edit/{id}")
-    public String editSupplierForm(@org.springframework.web.bind.annotation.PathVariable("id") Integer id, Model model) {
+    public String editSupplierForm(@org.springframework.web.bind.annotation.PathVariable("id") Integer id,
+            Model model) {
         Supplier supplier = supplierRepository.findById(id).orElse(null);
         if (supplier == null) {
             return "redirect:/manager/suppliers";

@@ -46,8 +46,8 @@ public class SalesOrder {
     private String cancelReason;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "short_pick_sku_id")
-    private Sku shortPickSku;
+    @JoinColumn(name = "inventory_check_id")
+    private InventoryCheck inventoryCheck;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp

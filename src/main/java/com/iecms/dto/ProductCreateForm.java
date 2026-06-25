@@ -49,6 +49,12 @@ public class ProductCreateForm {
     /** Trạng thái hoạt động */
     private boolean active;
 
+    @NotNull(message = "Vui lòng chọn thương hiệu")
+    private Integer brand;
+
+    @NotNull(message = "Vui lòng chọn mùa ra mắt")
+    private Integer season;
+
     // ── Danh sách biến thể SKU ────────────────────────
     /** Danh sách các biến thể SKU từ bảng biến thể */
     @Valid

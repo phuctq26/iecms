@@ -60,11 +60,11 @@ public class UserService {
         }
         
         // Cập nhật mật khẩu
-        user.setPasswordHash(passwordEncoder.encode(user.getEmail() + newPassword));
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepo.save(user);
         
         // Xóa Token
-        otpService.clearResetToken(email);
+        otpService.clearResetToken(token);
         
         String detail = String.format("Người dùng %s(%s) đã đặt lại mật khẩu thành công",
                 user.getFullName(),user.getEmail());
@@ -108,15 +108,6 @@ public class UserService {
         return userRepo.countGroupByRole();
     }
 
-    private String generateRandomPassword() {
-        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
-        SecureRandom random = new SecureRandom();
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 8; i++) {
-            sb.append(characters.charAt(random.nextInt(characters.length())));
-        }
-        return sb.toString();
-    }
 
     @Transactional
     public void updateProfile(String email, ProfileUpdateForm form) {
@@ -173,12 +164,12 @@ public class UserService {
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
 
         // 2 Xác minh mật khẩu hiện tại — luôn phải check trước các rule khác
-        if (!passwordEncoder.matches(user.getEmail()+form.getCurrentPassword(), user.getPasswordHash())) {
+        if (!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác");
         }
 
         // 3 Mật khẩu mới không được trùng với mật khẩu cũ
-        if (passwordEncoder.matches(user.getEmail()+form.getNewPassword(), user.getPasswordHash())) {
+        if (passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
         }
 
@@ -189,7 +180,7 @@ public class UserService {
         }
 
         // 5 Encode & lưu — dirty-checking tự commit trong @Transactional
-        user.setPasswordHash(passwordEncoder.encode(user.getEmail()+form.getNewPassword()));
+        user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
 
         // 6. Lưu log (Nếu lưu log thất bại, toàn bộ quá trình update profile nên
         // rollback để đảm bảo tính toàn vẹn dữ liệu)
@@ -223,8 +214,8 @@ public class UserService {
         User user = new User();
         user.setEmail(userDTO.getEmail());
 
-        // 2. Mã hóa mật khẩu (Business Rule bắt buộc)
-        String hash = userDTO.getEmail()+userDTO.getPassword();
+        // 2. Mã hóa mật khẩu
+        String hash = userDTO.getPassword();
         user.setPasswordHash(passwordEncoder.encode(hash));
         user.setFullName(userDTO.getFullName());
         user.setPhone(userDTO.getPhone());
