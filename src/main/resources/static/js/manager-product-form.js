@@ -64,6 +64,12 @@ document.addEventListener("DOMContentLoaded", function () {
         return null;
     }
 
+    function cleanProductName(name) {
+        if (!name) return "";
+        let cleaned = name.replace(/[-_\/]/g, " ");
+        return cleaned.replace(/\s+/g, " ").trim();
+    }
+
     /** State */
     let selectedColors = [];
     let selectedSizes = [];   // tất cả size đã chọn (chữ + số + custom)
@@ -507,7 +513,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 `;
 
                 const fileInput = tr.querySelector(".sku-image-input");
-                
+
                 // Phục hồi file từ cache nếu có
                 const cachedFile = skuImagesCache[`${color}_${size}`];
                 if (cachedFile) {
@@ -700,20 +706,23 @@ document.addEventListener("DOMContentLoaded", function () {
         btnConfirmProductInfo.addEventListener("click", function () {
             const productNameInput = document.getElementById("productName");
             const categoryIdInput = document.getElementById("categoryId");
-
+            const brandIdInput = document.getElementById("brandId");
+            const seasonIdSelect = document.getElementById("seasonId");
             // Reset validation states
             productNameInput.classList.remove("is-invalid");
-
-            const categoryWrapper = categoryIdInput.closest(".searchable-select-wrapper");
-            if (categoryWrapper) {
-                const categorySelectInput = categoryWrapper.querySelector(".searchable-select-input");
-                if (categorySelectInput) categorySelectInput.classList.remove("is-invalid");
-            }
-
+            seasonIdSelect.classList.remove("is-invalid");
+            [categoryIdInput, brandIdInput].forEach(hidden => {
+                const wrapper = hidden.closest(".searchable-select-wrapper");
+                if (wrapper) {
+                    const selectEl = wrapper.querySelector(".searchable-select-input");
+                    if (selectEl) selectEl.classList.remove("is-invalid");
+                }
+            });
             let isValid = true;
-
-            // 1. Validate Product Name
-            const productName = productNameInput.value.trim();
+            // 1. Validate Product Name (normalized)
+            const rawName = productNameInput.value;
+            const productName = cleanProductName(rawName);
+            productNameInput.value = productName; // visually update
             if (!productName) {
                 const feedback = productNameInput.parentElement.querySelector(".invalid-feedback");
                 if (feedback) {
@@ -722,24 +731,54 @@ document.addEventListener("DOMContentLoaded", function () {
                 productNameInput.classList.add("is-invalid");
                 isValid = false;
             }
-
             // 2. Validate Category
             if (!categoryIdInput.value) {
+                const categoryWrapper = categoryIdInput.closest(".searchable-select-wrapper");
                 if (categoryWrapper) {
                     const categorySelectInput = categoryWrapper.querySelector(".searchable-select-input");
                     if (categorySelectInput) categorySelectInput.classList.add("is-invalid");
                 }
                 isValid = false;
             }
-
+            // 3. Validate Brand
+            if (!brandIdInput.value) {
+                const brandWrapper = brandIdInput.closest(".searchable-select-wrapper");
+                if (brandWrapper) {
+                    const brandSelectInput = brandWrapper.querySelector(".searchable-select-input");
+                    if (brandSelectInput) brandSelectInput.classList.add("is-invalid");
+                }
+                isValid = false;
+            }
+            // 4. Validate Season
+            if (!seasonIdSelect.value) {
+                seasonIdSelect.classList.add("is-invalid");
+                isValid = false;
+            }
             if (!isValid) {
                 return;
             }
 
-            // 3. Hiển thị phần cấu hình biến thể
-            variantsSetupContainer.classList.remove("d-none");
-            // Scroll mượt xuống phần biến thể
-            variantsSetupContainer.scrollIntoView({ behavior: 'smooth' });
+            // AJAX check duplicate combination (Name + Brand + Season)
+            const checkUrl = `/manager/products/check-duplicate?name=${encodeURIComponent(productName)}&brandId=${brandIdInput.value}&seasonId=${seasonIdSelect.value}`;
+            fetch(checkUrl)
+                .then(response => response.json())
+                .then(isDuplicate => {
+                    if (isDuplicate) {
+                        const feedback = productNameInput.parentElement.querySelector(".invalid-feedback");
+                        if (feedback) {
+                            feedback.textContent = "Tên sản phẩm đã tồn tại trong tổ hợp Thương hiệu và Mùa này!";
+                        }
+                        productNameInput.classList.add("is-invalid");
+                    } else {
+                        // Hiển thị phần cấu hình biến thể
+                        variantsSetupContainer.classList.remove("d-none");
+                        variantsSetupContainer.scrollIntoView({ behavior: 'smooth' });
+                    }
+                })
+                .catch(err => {
+                    console.error("Lỗi kiểm tra trùng lặp sản phẩm:", err);
+                    alert("Không thể kiểm tra trùng lặp sản phẩm lúc này. Vui lòng thử lại!");
+                });
         });
 
         // Ẩn bảng biến thể nếu người dùng sửa lại thông tin sản phẩm
@@ -748,275 +787,285 @@ document.addEventListener("DOMContentLoaded", function () {
             productNameInput.addEventListener("input", function () {
                 variantsSetupContainer.classList.add("d-none");
                 productNameInput.classList.remove("is-invalid");
-                const feedback = productNameInput.parentElement.querySelector(".invalid-feedback");
-                if (feedback) {
-                    feedback.textContent = "Vui lòng nhập tên sản phẩm.";
-                }
             });
         }
-
         const categoryIdInput = document.getElementById("categoryId");
         if (categoryIdInput) {
             categoryIdInput.addEventListener("change", function () {
                 variantsSetupContainer.classList.add("d-none");
             });
         }
-    }
-
-    /* ============================================================
-       9. FORM VALIDATION
-       ============================================================ */
-    const skuForm = document.getElementById("sku-form");
-    if (skuForm) {
-        skuForm.addEventListener("submit", function (e) {
-            // Chặn submit nếu chưa xác nhận tên sản phẩm
-            if (variantsSetupContainer && variantsSetupContainer.classList.contains("d-none")) {
-                e.preventDefault();
-                alert("Vui lòng xác nhận thông tin sản phẩm và thiết lập biến thể trước!");
-                return;
-            }
-
-            // Kiểm tra tính hợp lệ của các searchable selects
-            let isSearchableValid = true;
-            const requiredHiddens = this.querySelectorAll(".searchable-select-wrapper input[type='hidden'][required]");
-            requiredHiddens.forEach(hidden => {
-                if (!hidden.value) {
-                    const wrapper = hidden.closest(".searchable-select-wrapper");
-                    if (wrapper) {
-                        const input = wrapper.querySelector(".searchable-select-input");
-                        if (input) input.classList.add("is-invalid");
-                    }
-                    isSearchableValid = false;
-                }
+        const brandIdInput = document.getElementById("brandId");
+        if (brandIdInput) {
+            brandIdInput.addEventListener("change", function () {
+                variantsSetupContainer.classList.add("d-none");
             });
-
-            if (!this.checkValidity() || !isSearchableValid) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            // Kiểm tra có ít nhất 1 variant
-            if (variantsTbody && variantsTbody.children.length === 0) {
-                e.preventDefault();
-                alert("Vui lòng chọn ít nhất một màu sắc và kích cỡ để tạo biến thể SKU.");
-                return;
-            }
-            this.classList.add("was-validated");
-        });
-    }
-
-    /* ============================================================
-       10. SEARCHABLE SELECT COMPONENT
-       ============================================================ */
-    function initSearchableSelects() {
-        const wrappers = document.querySelectorAll(".searchable-select-wrapper:not([data-initialized])");
-        wrappers.forEach(wrapper => {
-            wrapper.setAttribute("data-initialized", "true");
-            const input = wrapper.querySelector(".searchable-select-input");
-            const hidden = wrapper.querySelector("input[type='hidden']");
-            const dropdown = wrapper.querySelector(".searchable-select-dropdown");
-
-            let selectedText = "";
-
-            // Thiết lập giá trị ban đầu nếu có sẵn (ví dụ khi sửa hoặc điền lại)
-            if (hidden && hidden.value) {
-                const options = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
-                const opt = options.find(o => o.dataset.value === hidden.value);
-                if (opt) {
-                    input.value = opt.textContent.trim();
-                    selectedText = input.value;
-                    opt.classList.add("is-selected");
-                } else {
-                    input.value = hidden.value;
-                    selectedText = hidden.value;
-                }
-            }
-
-            // Hiển thị dropdown khi click/focus
-            input.addEventListener("focus", function () {
-                dropdown.classList.remove("d-none");
-                filterOptions("");
+        }
+        const seasonIdSelect = document.getElementById("seasonId");
+        if (seasonIdSelect) {
+            seasonIdSelect.addEventListener("change", function () {
+                variantsSetupContainer.classList.add("d-none");
+                seasonIdSelect.classList.remove("is-invalid");
             });
+        }
 
-            // Ẩn dropdown khi click ra ngoài
-            document.addEventListener("click", function (e) {
-                if (!wrapper.contains(e.target)) {
-                    dropdown.classList.add("d-none");
-                    // Khôi phục lại text nếu người dùng gõ linh tinh mà không chọn
+        /* ============================================================
+           9. FORM VALIDATION
+           ============================================================ */
+        const skuForm = document.getElementById("sku-form");
+        if (skuForm) {
+            skuForm.addEventListener("submit", function (e) {
+                // Chặn submit nếu chưa xác nhận tên sản phẩm
+                if (variantsSetupContainer && variantsSetupContainer.classList.contains("d-none")) {
+                    e.preventDefault();
+                    alert("Vui lòng xác nhận thông tin sản phẩm và thiết lập biến thể trước!");
+                    return;
+                }
+
+                // Kiểm tra tính hợp lệ của các searchable selects
+                let isSearchableValid = true;
+                const requiredHiddens = this.querySelectorAll(".searchable-select-wrapper input[type='hidden'][required]");
+                requiredHiddens.forEach(hidden => {
                     if (!hidden.value) {
-                        input.value = "";
-                    } else {
-                        input.value = selectedText;
-                    }
-                }
-            });
-
-            // Lọc các tuỳ chọn khi gõ
-            input.addEventListener("input", function () {
-                const query = this.value.trim();
-                filterOptions(query);
-
-                // Nếu người dùng xoá hết chữ, xoá luôn giá trị chọn
-                if (query === "") {
-                    hidden.value = "";
-                    selectedText = "";
-                    const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
-                    currentOptions.forEach(o => o.classList.remove("is-selected"));
-
-                    // Kích hoạt đồng bộ nếu đây là defaultZone
-                    if (hidden.id === "defaultZone" && typeof syncDefaultsToTable === "function") {
-                        syncDefaultsToTable();
-                    }
-                }
-            });
-
-            // Lắng nghe sự kiện click chọn tuỳ chọn bằng Event Delegation (Bắt sự kiện từ container cha)
-            dropdown.addEventListener("click", function (e) {
-                const opt = e.target.closest(".searchable-select-option");
-                if (!opt || opt.classList.contains("no-results-msg")) return;
-
-                const val = opt.dataset.value;
-                const text = opt.textContent.trim();
-
-                hidden.value = val;
-                input.value = text;
-                selectedText = text;
-
-                const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
-                currentOptions.forEach(o => o.classList.remove("is-selected"));
-                opt.classList.add("is-selected");
-
-                dropdown.classList.add("d-none");
-                input.classList.remove("is-invalid");
-
-                // Bắn sự kiện change cho trường ẩn để kích hoạt đồng bộ (defaultZone)
-                const changeEvent = new Event("change", { bubbles: true });
-                hidden.dispatchEvent(changeEvent);
-            });
-
-            function filterOptions(query) {
-                const cleanQuery = query.toLowerCase()
-                    .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // Không dấu
-                let matchCount = 0;
-
-                const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option:not(.no-results-msg)"));
-                currentOptions.forEach(opt => {
-                    const optText = opt.textContent.toLowerCase()
-                        .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-                    if (optText.includes(cleanQuery)) {
-                        opt.classList.remove("d-none");
-                        matchCount++;
-                    } else {
-                        opt.classList.add("d-none");
+                        const wrapper = hidden.closest(".searchable-select-wrapper");
+                        if (wrapper) {
+                            const input = wrapper.querySelector(".searchable-select-input");
+                            if (input) input.classList.add("is-invalid");
+                        }
+                        isSearchableValid = false;
                     }
                 });
 
-                // Xử lý thông báo không tìm thấy kết quả
-                let noResultsMsg = wrapper.querySelector(".no-results-msg");
-                if (matchCount === 0) {
-                    if (!noResultsMsg) {
-                        noResultsMsg = document.createElement("div");
-                        noResultsMsg.className = "searchable-select-option no-results-msg no-results";
-                        noResultsMsg.textContent = "Không tìm thấy kết quả phù hợp.";
-                        dropdown.appendChild(noResultsMsg);
+                this.classList.add("was-validated");
+
+                if (!this.checkValidity() || !isSearchableValid) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+                // Kiểm tra có ít nhất 1 variant
+                if (variantsTbody && variantsTbody.children.length === 0) {
+                    e.preventDefault();
+                    alert("Vui lòng chọn ít nhất một màu sắc và kích cỡ để tạo biến thể SKU.");
+                    return;
+                }
+            });
+        }
+
+        /* ============================================================
+           10. SEARCHABLE SELECT COMPONENT
+           ============================================================ */
+        function initSearchableSelects() {
+            const wrappers = document.querySelectorAll(".searchable-select-wrapper:not([data-initialized])");
+            wrappers.forEach(wrapper => {
+                wrapper.setAttribute("data-initialized", "true");
+                const input = wrapper.querySelector(".searchable-select-input");
+                const hidden = wrapper.querySelector("input[type='hidden']");
+                const dropdown = wrapper.querySelector(".searchable-select-dropdown");
+
+                let selectedText = "";
+
+                // Thiết lập giá trị ban đầu nếu có sẵn (ví dụ khi sửa hoặc điền lại)
+                if (hidden && hidden.value) {
+                    const options = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
+                    const opt = options.find(o => o.dataset.value === hidden.value);
+                    if (opt) {
+                        input.value = opt.textContent.trim();
+                        selectedText = input.value;
+                        opt.classList.add("is-selected");
+                    } else {
+                        input.value = hidden.value;
+                        selectedText = hidden.value;
                     }
-                } else {
-                    if (noResultsMsg) noResultsMsg.remove();
+                }
+
+                // Hiển thị dropdown khi click/focus
+                input.addEventListener("focus", function () {
+                    dropdown.classList.remove("d-none");
+                    filterOptions("");
+                });
+
+                // Ẩn dropdown khi click ra ngoài
+                document.addEventListener("click", function (e) {
+                    if (!wrapper.contains(e.target)) {
+                        dropdown.classList.add("d-none");
+                        // Khôi phục lại text nếu người dùng gõ linh tinh mà không chọn
+                        if (!hidden.value) {
+                            input.value = "";
+                        } else {
+                            input.value = selectedText;
+                        }
+                    }
+                });
+
+                // Lọc các tuỳ chọn khi gõ
+                input.addEventListener("input", function () {
+                    const query = this.value.trim();
+                    filterOptions(query);
+
+                    // Nếu người dùng xoá hết chữ, xoá luôn giá trị chọn
+                    if (query === "") {
+                        hidden.value = "";
+                        selectedText = "";
+                        const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
+                        currentOptions.forEach(o => o.classList.remove("is-selected"));
+
+                        // Kích hoạt đồng bộ nếu đây là defaultZone
+                        if (hidden.id === "defaultZone" && typeof syncDefaultsToTable === "function") {
+                            syncDefaultsToTable();
+                        }
+                    }
+                });
+
+                // Lắng nghe sự kiện click chọn tuỳ chọn bằng Event Delegation (Bắt sự kiện từ container cha)
+                dropdown.addEventListener("click", function (e) {
+                    const opt = e.target.closest(".searchable-select-option");
+                    if (!opt || opt.classList.contains("no-results-msg")) return;
+
+                    const val = opt.dataset.value;
+                    const text = opt.textContent.trim();
+
+                    hidden.value = val;
+                    input.value = text;
+                    selectedText = text;
+
+                    const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option"));
+                    currentOptions.forEach(o => o.classList.remove("is-selected"));
+                    opt.classList.add("is-selected");
+
+                    dropdown.classList.add("d-none");
+                    input.classList.remove("is-invalid");
+
+                    // Bắn sự kiện change cho trường ẩn để kích hoạt đồng bộ (defaultZone)
+                    const changeEvent = new Event("change", { bubbles: true });
+                    hidden.dispatchEvent(changeEvent);
+                });
+
+                function filterOptions(query) {
+                    const cleanQuery = query.toLowerCase()
+                        .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // Không dấu
+                    let matchCount = 0;
+
+                    const currentOptions = Array.from(wrapper.querySelectorAll(".searchable-select-option:not(.no-results-msg)"));
+                    currentOptions.forEach(opt => {
+                        const optText = opt.textContent.toLowerCase()
+                            .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+                        if (optText.includes(cleanQuery)) {
+                            opt.classList.remove("d-none");
+                            matchCount++;
+                        } else {
+                            opt.classList.add("d-none");
+                        }
+                    });
+
+                    // Xử lý thông báo không tìm thấy kết quả
+                    let noResultsMsg = wrapper.querySelector(".no-results-msg");
+                    if (matchCount === 0) {
+                        if (!noResultsMsg) {
+                            noResultsMsg = document.createElement("div");
+                            noResultsMsg.className = "searchable-select-option no-results-msg no-results";
+                            noResultsMsg.textContent = "Không tìm thấy kết quả phù hợp.";
+                            dropdown.appendChild(noResultsMsg);
+                        }
+                    } else {
+                        if (noResultsMsg) noResultsMsg.remove();
+                    }
+                }
+            });
+        }
+
+        initSearchableSelects();
+
+        // Đăng ký callback toàn cục cho quick-add-size.js gọi khi lưu size mới thành công
+        window.quickAddSizeCallback = function (newSize) {
+            // Cập nhật danh sách rawSizes để tìm đúng ID khi sinh SKU
+            if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
+                if (!rawSizes.some(s => s.id === newSize.id)) {
+                    rawSizes.push(newSize);
                 }
             }
-        });
-    }
 
-    initSearchableSelects();
-
-    // Đăng ký callback toàn cục cho quick-add-size.js gọi khi lưu size mới thành công
-    window.quickAddSizeCallback = function (newSize) {
-        // Cập nhật danh sách rawSizes để tìm đúng ID khi sinh SKU
-        if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
-            if (!rawSizes.some(s => s.id === newSize.id)) {
-                rawSizes.push(newSize);
+            const letterContainer = document.getElementById("letter-sizes-container");
+            const numberContainer = document.getElementById("number-sizes-container");
+            if (letterContainer && numberContainer) {
+                const container = (newSize.type === "LETTER") ? letterContainer : numberContainer;
+                const uniqueId = `sz-custom-${newSize.id}`;
+                createSizeBadge(newSize.name, uniqueId, container, true);
             }
-        }
 
-        const letterContainer = document.getElementById("letter-sizes-container");
-        const numberContainer = document.getElementById("number-sizes-container");
-        if (letterContainer && numberContainer) {
-            const container = (newSize.type === "LETTER") ? letterContainer : numberContainer;
-            const uniqueId = `sz-custom-${newSize.id}`;
-            createSizeBadge(newSize.name, uniqueId, container, true);
-        }
-
-        if (!selectedSizes.includes(newSize.name)) {
-            selectedSizes.push(newSize.name);
-        }
-        triggerGeneration();
-    };
-
-    // Đăng ký callback toàn cục cho quick-add-color.js
-    window.quickAddColorCallback = function (newColor) {
-        if (typeof rawColors !== 'undefined' && Array.isArray(rawColors)) {
-            if (!rawColors.some(c => c.id === newColor.id)) {
-                rawColors.push(newColor);
-                dbColors.push(newColor.name); // Cập nhật danh sách autocomplete
+            if (!selectedSizes.includes(newSize.name)) {
+                selectedSizes.push(newSize.name);
             }
-        }
-        selectColor(newColor.name); // Tự động chọn màu mới
-    };
+            triggerGeneration();
+        };
 
-    // Đăng ký callback toàn cục cho quick-add-category
-    window.quickAddCategoryCallback = function (newCategory) {
-        const categoryIdInput = document.getElementById("categoryId");
-        if (!categoryIdInput) return;
-        const wrapper = categoryIdInput.closest(".searchable-select-wrapper");
-        if (!wrapper) return;
-
-        const dropdown = wrapper.querySelector(".searchable-select-dropdown");
-
-        // Tạo option mới trong dropdown (không tự động chọn mặc định theo yêu cầu)
-        const opt = document.createElement("div");
-        opt.className = "searchable-select-option";
-        opt.setAttribute("data-value", newCategory.id);
-        opt.textContent = newCategory.name;
-
-        // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
-        const noResultsMsg = dropdown.querySelector(".no-results-msg");
-        if (noResultsMsg) {
-            dropdown.insertBefore(opt, noResultsMsg);
-            noResultsMsg.remove();
-        } else {
-            dropdown.appendChild(opt);
-        }
-    };
-
-    // Đăng ký callback toàn cục cho quick-add-zone
-    window.quickAddZoneCallback = function (newZone) {
-        // Cập nhật danh sách rawZones để khi sinh SKU mới hoặc click chọn kệ kho, kệ kho mới vẫn hiển thị gợi ý
-        if (typeof rawZones !== 'undefined' && Array.isArray(rawZones)) {
-            if (!rawZones.some(z => z.name === newZone.name)) {
-                rawZones.push(newZone);
+        // Đăng ký callback toàn cục cho quick-add-color.js
+        window.quickAddColorCallback = function (newColor) {
+            if (typeof rawColors !== 'undefined' && Array.isArray(rawColors)) {
+                if (!rawColors.some(c => c.id === newColor.id)) {
+                    rawColors.push(newColor);
+                    dbColors.push(newColor.name); // Cập nhật danh sách autocomplete
+                }
             }
-        }
+            selectColor(newColor.name); // Tự động chọn màu mới
+        };
 
-        const defaultZoneInput = document.getElementById("defaultZone");
-        if (!defaultZoneInput) return;
-        const wrapper = defaultZoneInput.closest(".searchable-select-wrapper");
-        if (!wrapper) return;
+        // Đăng ký callback toàn cục cho quick-add-category
+        window.quickAddCategoryCallback = function (newCategory) {
+            const categoryIdInput = document.getElementById("categoryId");
+            if (!categoryIdInput) return;
+            const wrapper = categoryIdInput.closest(".searchable-select-wrapper");
+            if (!wrapper) return;
 
-        const dropdown = wrapper.querySelector(".searchable-select-dropdown");
+            const dropdown = wrapper.querySelector(".searchable-select-dropdown");
 
-        // Tạo option mới trong dropdown (không tự động chọn mặc định theo yêu cầu)
-        const opt = document.createElement("div");
-        opt.className = "searchable-select-option";
-        opt.setAttribute("data-value", newZone.name);
-        opt.textContent = newZone.name;
+            // Tạo option mới trong dropdown (không tự động chọn mặc định theo yêu cầu)
+            const opt = document.createElement("div");
+            opt.className = "searchable-select-option";
+            opt.setAttribute("data-value", newCategory.id);
+            opt.textContent = newCategory.name;
 
-        // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
-        const noResultsMsg = dropdown.querySelector(".no-results-msg");
-        if (noResultsMsg) {
-            dropdown.insertBefore(opt, noResultsMsg);
-            noResultsMsg.remove();
-        } else {
-            dropdown.appendChild(opt);
-        }
+            // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
+            const noResultsMsg = dropdown.querySelector(".no-results-msg");
+            if (noResultsMsg) {
+                dropdown.insertBefore(opt, noResultsMsg);
+                noResultsMsg.remove();
+            } else {
+                dropdown.appendChild(opt);
+            }
+        };
+
+        // Đăng ký callback toàn cục cho quick-add-zone
+        window.quickAddZoneCallback = function (newZone) {
+            // Cập nhật danh sách rawZones để khi sinh SKU mới hoặc click chọn kệ kho, kệ kho mới vẫn hiển thị gợi ý
+            if (typeof rawZones !== 'undefined' && Array.isArray(rawZones)) {
+                if (!rawZones.some(z => z.name === newZone.name)) {
+                    rawZones.push(newZone);
+                }
+            }
+
+            const defaultZoneInput = document.getElementById("defaultZone");
+            if (!defaultZoneInput) return;
+            const wrapper = defaultZoneInput.closest(".searchable-select-wrapper");
+            if (!wrapper) return;
+
+            const dropdown = wrapper.querySelector(".searchable-select-dropdown");
+
+            // Tạo option mới trong dropdown (không tự động chọn mặc định theo yêu cầu)
+            const opt = document.createElement("div");
+            opt.className = "searchable-select-option";
+            opt.setAttribute("data-value", newZone.name);
+            opt.textContent = newZone.name;
+
+            // Append vào dropdown (xóa no-results-msg nếu đang hiển thị)
+            const noResultsMsg = dropdown.querySelector(".no-results-msg");
+            if (noResultsMsg) {
+                dropdown.insertBefore(opt, noResultsMsg);
+                noResultsMsg.remove();
+            } else {
+                dropdown.appendChild(opt);
+            }
+        };
     };
 });

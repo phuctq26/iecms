@@ -34,14 +34,44 @@ public class ProductService {
         }
     }
 
-    public Page<Product> getProducts(String keyword, Boolean isActive, int page, int size) {
+    public Page<Product> getProducts(
+            String keyword,
+            Boolean isActive,
+            List<Integer> seasonIds,
+            Integer brandId,
+            Integer categoryId,
+            java.time.LocalDate startDate,
+            java.time.LocalDate endDate,
+            Integer minSkuCount,
+            Integer maxSkuCount,
+            Boolean hasImage,
+            int page,
+            int size) {
+
         // Spring Data JPA tính page từ 0
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
 
         // Cắt khoảng trắng và xử lý logic cho keyword
         String searchKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
 
-        return productRepository.searchAndFilterProducts(searchKeyword, isActive, pageable);
+        java.time.LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        java.time.LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(java.time.LocalTime.MAX) : null;
+
+        boolean isSeasonEmpty = (seasonIds == null || seasonIds.isEmpty());
+
+        return productRepository.searchAndFilterProducts(
+                searchKeyword,
+                isActive,
+                seasonIds,
+                isSeasonEmpty,
+                brandId,
+                categoryId,
+                startDateTime,
+                endDateTime,
+                minSkuCount,
+                maxSkuCount,
+                hasImage,
+                pageable);
     }
 
     public Product findById(Integer id) {

@@ -103,6 +103,7 @@
                                 class="text-danger">*</span></label>
                         <input type="text" id="productName" name="productName" th:value="${product.name}"
                             class="form-control" required>
+                        <div class="invalid-feedback">Vui lòng nhập tên sản phẩm.</div>
                     </div>
 
                     <!-- Mô tả -->
@@ -130,6 +131,39 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Thương hiệu -->
+                    <div class="mb-3">
+                        <label for="brandSearchInput" class="form-label fw-bold">Thương hiệu <span
+                                class="text-danger">*</span></label>
+                        <div class="searchable-select-wrapper">
+                            <input type="text" class="form-control searchable-select-input" id="brandSearchInput"
+                                placeholder="Tìm kiếm thương hiệu..." autocomplete="off"
+                                th:value="${product.brand != null ? product.brand.name : ''}">
+                            <input type="hidden" id="brandId" name="brandId" required
+                                th:value="${product.brand != null ? product.brand.id : ''}">
+                            <div class="invalid-feedback">Vui lòng chọn thương hiệu.</div>
+                            <div class="searchable-select-dropdown d-none">
+                                <div th:each="brand : ${brands}" th:data-value="${brand.id}" th:text="${brand.name}"
+                                    class="searchable-select-option"
+                                    th:classappend="${product.brand != null and product.brand.id == brand.id} ? 'is-selected' : ''">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mùa -->
+                    <div class="mb-3">
+                        <label for="seasonId" class="form-label fw-bold">Mùa <span
+                                class="text-danger">*</span></label>
+                        <select class="form-select" id="seasonId" name="seasonId" required>
+                            <option value=""> Chọn mùa </option>
+                            <option th:each="sea : ${seasons}" th:value="${sea.id}" th:text="${sea.name}"
+                                th:selected="${product.season != null and product.season.id == sea.id}">
+                            </option>
+                        </select>
+                        <div class="invalid-feedback">Vui lòng chọn mùa.</div>
                     </div>
 
                     <div class="mt-4 pt-2 border-top d-flex gap-2">

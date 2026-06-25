@@ -49,4 +49,38 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     }
+
+
+    // Season multi-select dropdown text update
+    const seasonCheckboxes = document.querySelectorAll(".season-checkbox");
+    const seasonDropdownText = document.getElementById("seasonDropdownText");
+
+    if (seasonDropdownText && seasonCheckboxes.length > 0) {
+        function updateSeasonDropdownText() {
+            const checkedLabels = [];
+            seasonCheckboxes.forEach(cb => {
+                if (cb.checked) {
+                    const label = cb.closest(".form-check").querySelector(".form-check-label");
+                    if (label) {
+                        checkedLabels.push(label.textContent.trim());
+                    }
+                }
+            });
+
+            if (checkedLabels.length > 0) {
+                seasonDropdownText.textContent = checkedLabels.join(", ");
+                seasonDropdownText.style.fontWeight = "600";
+            } else {
+                seasonDropdownText.textContent = "Chọn mùa vụ...";
+                seasonDropdownText.style.fontWeight = "normal";
+            }
+        }
+
+        seasonCheckboxes.forEach(cb => {
+            cb.addEventListener("change", updateSeasonDropdownText);
+        });
+
+        // Run once on load to show initial selections
+        updateSeasonDropdownText();
+    }
 });

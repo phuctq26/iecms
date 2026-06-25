@@ -20,6 +20,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+
+
+
+
 /**
  * OrderLogController — /manager/logs/orders
  *
@@ -259,7 +263,7 @@ public class OrderLogController {
         User actor = switch (so.getStatus()) {
             case APPROVED, PICKING, PICKED, COMPLETED -> so.getPickedBy() != null ? so.getPickedBy()
                     : (so.getApprovedBy() != null ? so.getApprovedBy() : so.getCreatedBy());
-            case CANCELLED, EXCEPTION -> so.getApprovedBy() != null ? so.getApprovedBy() : so.getCreatedBy();
+            case REJECTED, EXCEPTION -> so.getApprovedBy() != null ? so.getApprovedBy() : so.getCreatedBy();
             default -> so.getCreatedBy();
         };
 
@@ -298,7 +302,7 @@ public class OrderLogController {
                     PICKED ->
                 "approved";
             case COMPLETED -> "completed-out";
-            case CANCELLED,
+            case REJECTED,
                     EXCEPTION ->
                 "cancelled";
         };

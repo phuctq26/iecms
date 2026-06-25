@@ -19,7 +19,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "LEFT JOIN FETCH p.category " +
                         "LEFT JOIN FETCH p.brand " +
                         "LEFT JOIN FETCH p.season " +
-                        "LEFT JOIN FETCH p.collection " +
                         "JOIN FETCH s.size sz " +
                         "JOIN FETCH s.color c " +
                         "LEFT JOIN FETCH s.storageZone z " +
@@ -56,7 +55,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "JOIN FETCH s.product p " +
                         "LEFT JOIN FETCH p.brand " +
                         "LEFT JOIN FETCH p.season " +
-                        "LEFT JOIN FETCH p.collection " +
                         "JOIN FETCH s.size sz " +
                         "JOIN FETCH s.color c " +
                         "LEFT JOIN FETCH s.storageZone z " +
@@ -67,7 +65,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                        "JOIN FETCH s.product p " +
                        "LEFT JOIN FETCH p.brand " +
                        "LEFT JOIN FETCH p.season " +
-                       "LEFT JOIN FETCH p.collection " +
                        "JOIN FETCH s.size sz " +
                        "JOIN FETCH s.color c")
         List<Sku> findAllWithRelations();
@@ -78,7 +75,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "JOIN FETCH s.product p " +
                         "LEFT JOIN FETCH p.brand " +
                         "LEFT JOIN FETCH p.season " +
-                        "LEFT JOIN FETCH p.collection " +
                         "JOIN FETCH s.color c " +
                         "JOIN FETCH s.size sz " +
                         "LEFT JOIN FETCH s.storageZone z " +
@@ -89,7 +85,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "JOIN FETCH s.product p " +
                 "LEFT JOIN FETCH p.brand " +
                 "LEFT JOIN FETCH p.season " +
-                "LEFT JOIN FETCH p.collection " +
                 "JOIN FETCH s.color c " +
                 "JOIN FETCH s.size sz " +
                 "LEFT JOIN FETCH s.storageZone z " +

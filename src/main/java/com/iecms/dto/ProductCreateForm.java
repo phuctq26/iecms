@@ -52,9 +52,6 @@ public class ProductCreateForm {
     @NotNull(message = "Vui lòng chọn thương hiệu")
     private Integer brand;
 
-    @NotNull(message = "Vui lòng chọn bộ sưu tập")
-    private Integer collection;
-
     @NotNull(message = "Vui lòng chọn mùa ra mắt")
     private Integer season;
 

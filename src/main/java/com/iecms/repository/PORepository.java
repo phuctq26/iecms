@@ -98,9 +98,9 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
          */
         @Query(value = "SELECT po FROM PurchaseOrder po " +
                         "JOIN FETCH po.supplier " +
-                        "JOIN FETCH po.createdBy " +
-                        "LEFT JOIN FETCH po.approvedBy " +
-                        "LEFT JOIN FETCH po.receivedBy " +
+                        "JOIN FETCH po.createdBy creator " +
+                        "LEFT JOIN FETCH po.approvedBy approver " +
+                        "LEFT JOIN FETCH po.receivedBy receiver " +
                         "WHERE (:startDate IS NULL OR po.createdAt >= :startDate) " +
                         "AND (:endDate IS NULL OR po.createdAt <= :endDate) " +
                         "AND (:ticketCode IS NULL OR :ticketCode = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :ticketCode, '%'))) " +
@@ -111,12 +111,13 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         "  (:action = 'cancelled' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.REJECTED) OR " +
                         "  (:action = 'pending' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING)) " +
                         "AND (:actor IS NULL OR :actor = '' OR " +
-                        "  LOWER(po.createdBy.email) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(po.approvedBy.email, '')) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(po.receivedBy.email, '')) = LOWER(:actor))",
+                        "  LOWER(creator.email) = LOWER(:actor) OR " +
+                        "  LOWER(COALESCE(approver.email, '')) = LOWER(:actor) OR " +
+                        "  LOWER(COALESCE(receiver.email, '')) = LOWER(:actor))",
                         countQuery = "SELECT COUNT(po) FROM PurchaseOrder po " +
-                        "LEFT JOIN po.approvedBy " +
-                        "LEFT JOIN po.receivedBy " +
+                        "LEFT JOIN po.createdBy creator " +
+                        "LEFT JOIN po.approvedBy approver " +
+                        "LEFT JOIN po.receivedBy receiver " +
                         "WHERE (:startDate IS NULL OR po.createdAt >= :startDate) " +
                         "AND (:endDate IS NULL OR po.createdAt <= :endDate) " +
                         "AND (:ticketCode IS NULL OR :ticketCode = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :ticketCode, '%'))) " +
@@ -127,9 +128,9 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         "  (:action = 'cancelled' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.REJECTED) OR " +
                         "  (:action = 'pending' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING)) " +
                         "AND (:actor IS NULL OR :actor = '' OR " +
-                        "  LOWER(po.createdBy.email) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(po.approvedBy.email, '')) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(po.receivedBy.email, '')) = LOWER(:actor))")
+                        "  LOWER(creator.email) = LOWER(:actor) OR " +
+                        "  LOWER(COALESCE(approver.email, '')) = LOWER(:actor) OR " +
+                        "  LOWER(COALESCE(receiver.email, '')) = LOWER(:actor))")
         Page<PurchaseOrder> searchForOrderLog(
                         @Param("startDate") java.time.LocalDateTime startDate,
                         @Param("endDate") java.time.LocalDateTime endDate,
