@@ -124,8 +124,7 @@
                                     <!-- Profile Update Form -->
                                     <form th:action="@{/profile/update}" th:object="${profileForm}" method="post"
                                         id="profileUpdateForm" novalidate>
-                                        <input type="hidden" th:name="${_csrf.parameterName}"
-                                            th:value="${_csrf.token}" />
+
 
                                         <div class="row g-3">
 

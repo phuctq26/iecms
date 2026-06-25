@@ -58,7 +58,10 @@ public class UserService {
         if (!otpService.validateResetToken(email, token)) {
             throw new IllegalArgumentException("Mã bảo mật không hợp lệ hoặc đã hết hạn");
         }
-        
+        if (newPassword.trim().length() < 8) {
+            throw new IllegalArgumentException("Mật khẩu phải có ít nhất 8 ký tự");
+        }
+
         // Cập nhật mật khẩu
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepo.save(user);
@@ -107,7 +110,6 @@ public class UserService {
     public java.util.List<Object[]> countGroupByRole() {
         return userRepo.countGroupByRole();
     }
-
 
     @Transactional
     public void updateProfile(String email, ProfileUpdateForm form) {

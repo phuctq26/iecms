@@ -8,5 +8,6 @@ import java.util.List;
 
 @Repository
 public interface SeasonRepository extends JpaRepository<Season, Integer> {
+    List<Season> findAllByOrderByIdDesc();
     List<Season> findAllByOrderByNameAsc();
 }
