@@ -29,4 +29,9 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
             +
             "AND (:status IS NULL OR so.status = :status)")
     Page<SalesOrder> findByFilters(@Param("query") String searchQuery, @Param("status") SalesOrder.SoStatus status, Pageable pageable);
+
+    java.util.List<SalesOrder> findByPickedByIdAndStatusIn(int pickedById, java.util.List<SalesOrder.SoStatus> statuses);
+
+    @Query("SELECT so FROM SalesOrder so JOIN FETCH so.partner LEFT JOIN FETCH so.pickedBy WHERE so.code = :code")
+    java.util.Optional<SalesOrder> findByCodeWithDetails(@Param("code") String code);
 }
