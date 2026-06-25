@@ -5,6 +5,7 @@ import com.iecms.entity.SalesOrder;
 import com.iecms.repository.PORepository;
 import com.iecms.repository.SORepository;
 import com.iecms.repository.SalesOrderItemRepository;
+import com.iecms.repository.StorageZoneRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,7 +17,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import java.math.BigDecimal;
 
 @Controller("coordinator_dashboard")
@@ -27,6 +27,7 @@ public class DashboardController {
     private final PORepository poRepository;
     private final SORepository soRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
+    private final StorageZoneRepository storageZoneRepository;
 
     @GetMapping("/dashboard")
     public String coordinatorPage(Model model, Principal principal) {
@@ -59,7 +60,7 @@ public class DashboardController {
         model.addAttribute("errorCount", errorOrders);
         model.addAttribute("totalTransaction", formatCurrency(totalAmount));
 
-        // --- CODE MỚI: XỬ LÝ DANH SÁCH ĐƠN GẦN ĐÂY ---
+        // 4. XỬ LÝ DANH SÁCH ĐƠN GẦN ĐÂY
         List<Map<String, Object>> recentOrders = new ArrayList<>();
         if (principal != null) {
             String email = principal.getName();
@@ -72,19 +73,54 @@ public class DashboardController {
                 recentOrders.add(mapOrderData(row, "SO"));
             }
 
-            // Sắp xếp gộp chung 2 loại theo thời gian mới nhất
             recentOrders.sort((o1, o2) -> {
                 java.time.LocalDateTime t1 = (java.time.LocalDateTime) o1.get("createdAt");
                 java.time.LocalDateTime t2 = (java.time.LocalDateTime) o2.get("createdAt");
                 return t2.compareTo(t1);
             });
 
-            // Giới hạn hiển thị 10 đơn hàng trên bảng
             if (recentOrders.size() > 10) {
                 recentOrders = recentOrders.subList(0, 10);
             }
         }
         model.addAttribute("recentOrders", recentOrders);
+
+        // 5. TỒN KHO THEO KHU VỰC A, B, C
+        List<Object[]> zoneStocks = storageZoneRepository.getZoneStockQuantities();
+        long stockA = 0, stockB = 0, stockC = 0;
+
+        for (Object[] row : zoneStocks) {
+            String zoneName = (String) row[0];
+            long currentStock = ((Number) row[1]).longValue();
+            if (zoneName != null) {
+                if (zoneName.toUpperCase().contains("A")) {
+                    stockA += currentStock;
+                } else if (zoneName.toUpperCase().contains("B")) {
+                    stockB += currentStock;
+                } else if (zoneName.toUpperCase().contains("C")) {
+                    stockC += currentStock;
+                }
+            }
+        }
+
+        List<Map<String, Object>> zoneCapacities = new ArrayList<>();
+
+        Map<String, Object> zoneA = new HashMap<>();
+        zoneA.put("name", "Khu A (Thời trang Nam)");
+        zoneA.put("stock", stockA);
+        zoneCapacities.add(zoneA);
+
+        Map<String, Object> zoneB = new HashMap<>();
+        zoneB.put("name", "Khu B (Thời trang Nữ)");
+        zoneB.put("stock", stockB);
+        zoneCapacities.add(zoneB);
+
+        Map<String, Object> zoneC = new HashMap<>();
+        zoneC.put("name", "Khu C (Phụ kiện & Giày dép)");
+        zoneC.put("stock", stockC);
+        zoneCapacities.add(zoneC);
+
+        model.addAttribute("zoneCapacities", zoneCapacities);
 
         return "coordinator/coordinator_dashboard";
     }
