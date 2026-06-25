@@ -55,24 +55,28 @@ public class OtpService {
 
     public String generateResetToken(String email) {
         String token = java.util.UUID.randomUUID().toString();
-        tokenCache.put(email, new TokenInfo(token, LocalDateTime.now().plusMinutes(TOKEN_EXPIRATION_MINUTES)));
+        tokenCache.put(token, new TokenInfo(email, LocalDateTime.now().plusMinutes(TOKEN_EXPIRATION_MINUTES)));
         return token;
     }
 
     public boolean validateResetToken(String email, String token) {
-        TokenInfo tokenInfo = tokenCache.get(email);
-        if (tokenInfo == null || !tokenInfo.getToken().equals(token)) {
+        if (email == null || token == null) {
+            return false;
+        }
+
+        TokenInfo tokenInfo = tokenCache.get(token);
+        if (tokenInfo == null || !tokenInfo.getEmail().equals(email)) {
             return false;
         }
         if (LocalDateTime.now().isAfter(tokenInfo.getExpirationTime())) {
-            tokenCache.remove(email);
+            tokenCache.remove(token);
             return false;
         }
         return true;
     }
 
-    public void clearResetToken(String email) {
-        tokenCache.remove(email);
+    public void clearResetToken(String token) {
+        tokenCache.remove(token);
     }
 
     // Inner classes
@@ -95,16 +99,16 @@ public class OtpService {
     }
 
     private static class TokenInfo {
-        private final String token;
+        private final String email;
         private final LocalDateTime expirationTime;
 
-        public TokenInfo(String token, LocalDateTime expirationTime) {
-            this.token = token;
+        public TokenInfo(String email, LocalDateTime expirationTime) {
+            this.email = email;
             this.expirationTime = expirationTime;
         }
 
-        public String getToken() {
-            return token;
+        public String getEmail() {
+            return email;
         }
 
         public LocalDateTime getExpirationTime() {

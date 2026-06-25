@@ -127,4 +127,5 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
         List<Sku> findAllActiveSkuBySupplierId(@Param("supplierId") int supplierId);
         java.util.List<Sku> findByCodeIn(java.util.Collection<String> codes);
 
+        Optional<Sku> findByCode(String code);
 }
