@@ -95,5 +95,23 @@ public class StaffSOController {
             return "redirect:/staff/sale-orders/picking?soCode=" + soCode;
         }
     }
+    @PostMapping("/picking/short-pick")
+    public String reportShortPick(
+            @ModelAttribute("shortPickForm") ShortPickForm form,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        String username = authentication.getName();
+
+        try {
+            soService.reportShortPick(form, username);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã gửi báo cáo thiếu hàng cho quản lý.");
+            return "redirect:/staff/sale-orders/picking";
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/staff/sale-orders/picking?soCode=" + form.getSoCode();
+        }
+    }
+
 
 }
