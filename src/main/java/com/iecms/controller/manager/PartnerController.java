@@ -48,7 +48,7 @@ public class PartnerController {
         Boolean isActive = null;
         if ("ACTIVE".equals(status)) isActive = true;
         if ("INACTIVE".equals(status)) isActive = false;
-        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 8 người, sắp xếp ID giảm dần (mới nhất lên đầu)
+        // Bắt đầu từ trang (page - 1), mỗi trang 8 người, sắp xếp ID giảm dần (mới nhất lên đầu)
         Pageable pageable = PageRequest.of(page - 1, 8, Sort.by("id").descending());
 
         // Gọi hàm hút dữ liệu đã được cắt lát
