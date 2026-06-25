@@ -108,67 +108,18 @@
                                             </tr>
                                             </thead>
                                             <tbody>
-                                            <tr>
-                                                <td class="fw-600 text-primary">PO-2026-0048</td>
-                                                <td><span class="badge bg-primary bg-opacity-10 text-primary text-xs">PO (Nhập)</span></td>
-                                                <td>22/05/2026 14:10</td>
-                                                <td class="fw-500">Tổng công ty may Phong Phú</td>
-                                                <td class="text-end fw-600">8</td>
-                                                <td><span class="badge-status badge-pending">Chờ duyệt</span></td>
-                                                <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
-                                                        <i class="bi bi-eye"></i>
-                                                    </a>
+                                            <tr th:each="order : ${recentOrders}" th:classappend="'order-row cat-' + ${order.category}">
+                                                <td class="fw-600 text-primary" th:text="${order.code}">Mã đơn</td>
+                                                <td>
+                                                    <span th:if="${order.type == 'PO'}" class="badge bg-primary bg-opacity-10 text-primary text-xs">PO (Nhập)</span>
+                                                    <span th:if="${order.type == 'SO'}" class="badge bg-info bg-opacity-10 text-info text-xs">SO (Xuất)</span>
                                                 </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="fw-600 text-primary">SO-2026-0052</td>
-                                                <td><span class="badge bg-info bg-opacity-10 text-info text-xs">SO (Xuất)</span></td>
-                                                <td>22/05/2026 13:45</td>
-                                                <td class="fw-500">Đại lý Phân phối Hoàng Mai</td>
-                                                <td class="text-end fw-600">15</td>
-                                                <td><span class="badge-status badge-approved">Đã duyệt</span></td>
+                                                <td th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">Ngày tạo</td>
+                                                <td class="fw-500" th:text="${order.partner}">Đối tác</td>
+                                                <td class="text-end fw-600" th:text="${order.skuCount}">SL</td>
+                                                <td><span class="badge-status" th:classappend="${order.badgeClass}" th:text="${order.statusText}">Trạng thái</span></td>
                                                 <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
-                                                        <i class="bi bi-eye"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="fw-600 text-primary">SO-2026-0051</td>
-                                                <td><span class="badge bg-info bg-opacity-10 text-info text-xs">SO (Xuất)</span></td>
-                                                <td>22/05/2026 11:20</td>
-                                                <td class="fw-500">Cửa hàng Bán lẻ Cầu Giấy</td>
-                                                <td class="text-end fw-600">3</td>
-                                                <td><span class="badge-status badge-in-progress">Đang soạn hàng</span></td>
-                                                <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
-                                                        <i class="bi bi-eye"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="fw-600 text-primary">PO-2026-0042</td>
-                                                <td><span class="badge bg-primary bg-opacity-10 text-primary text-xs">PO (Nhập)</span></td>
-                                                <td>21/05/2026 16:50</td>
-                                                <td class="fw-500">Tổng kho Thời trang Miền Bắc</td>
-                                                <td class="text-end fw-600">22</td>
-                                                <td><span class="badge-status badge-completed">Hoàn thành</span></td>
-                                                <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
-                                                        <i class="bi bi-eye"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="fw-600 text-primary">SO-2026-0048</td>
-                                                <td><span class="badge bg-info bg-opacity-10 text-info text-xs">SO (Xuất)</span></td>
-                                                <td>21/05/2026 15:30</td>
-                                                <td class="fw-500">Siêu thị Minh Hoa (Từ chối nhận hàng)</td>
-                                                <td class="text-end fw-600">12</td>
-                                                <td><span class="badge-status badge-exception">Lỗi / Trả hàng</span></td>
-                                                <td class="text-center">
-                                                    <a href="#" class="btn btn-light btn-sm py-1 px-2 text-xs">
+                                                    <a th:href="${order.detailUrl}" class="btn btn-light btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                 </td>
@@ -382,5 +333,6 @@
             </main>
         </div>
     </div>
+    <script th:src="@{/js/coordinator_dashboard.js}"></script>
 </body>
 </html>

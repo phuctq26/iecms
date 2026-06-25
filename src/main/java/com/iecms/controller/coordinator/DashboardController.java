@@ -10,6 +10,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import java.security.Principal;
+import org.springframework.data.domain.PageRequest;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import java.math.BigDecimal;
 
@@ -23,7 +29,7 @@ public class DashboardController {
     private final SalesOrderItemRepository salesOrderItemRepository;
 
     @GetMapping("/dashboard")
-    public String coordinatorPage(Model model) {
+    public String coordinatorPage(Model model, Principal principal) {
         model.addAttribute("activePage", "coordinator-dashboard");
         model.addAttribute("pageTitle", "Tổng quan Điều phối");
 
@@ -34,8 +40,8 @@ public class DashboardController {
         long soCompletedToday = soRepository.countSoCompletedToday();
 
         // Đẩy dữ liệu ra HTML
-        model.addAttribute("poCompletedToday", poCompletedToday); //số đơn nhập thành công trong ngày
-        model.addAttribute("soCompletedToday", soCompletedToday); //số đơn xuất thành công trong ngày
+        model.addAttribute("poCompletedToday", poCompletedToday);
+        model.addAttribute("soCompletedToday", soCompletedToday);
 
         // 2. Đếm đơn lỗi
         long errorOrders = poRepository.countByStatus(PurchaseOrder.PoStatus.REJECTED)
@@ -51,7 +57,34 @@ public class DashboardController {
         model.addAttribute("poCount", totalPo);
         model.addAttribute("soCount", totalSo);
         model.addAttribute("errorCount", errorOrders);
-        model.addAttribute("totalTransaction", formatCurrency(totalAmount)); // Định dạng tiền
+        model.addAttribute("totalTransaction", formatCurrency(totalAmount));
+
+        // --- CODE MỚI: XỬ LÝ DANH SÁCH ĐƠN GẦN ĐÂY ---
+        List<Map<String, Object>> recentOrders = new ArrayList<>();
+        if (principal != null) {
+            String email = principal.getName();
+            org.springframework.data.domain.Pageable limit = PageRequest.of(0, 10);
+
+            for (Object[] row : poRepository.findRecentPOsByCreator(email, limit)) {
+                recentOrders.add(mapOrderData(row, "PO"));
+            }
+            for (Object[] row : soRepository.findRecentSOsByCreator(email, limit)) {
+                recentOrders.add(mapOrderData(row, "SO"));
+            }
+
+            // Sắp xếp gộp chung 2 loại theo thời gian mới nhất
+            recentOrders.sort((o1, o2) -> {
+                java.time.LocalDateTime t1 = (java.time.LocalDateTime) o1.get("createdAt");
+                java.time.LocalDateTime t2 = (java.time.LocalDateTime) o2.get("createdAt");
+                return t2.compareTo(t1);
+            });
+
+            // Giới hạn hiển thị 10 đơn hàng trên bảng
+            if (recentOrders.size() > 10) {
+                recentOrders = recentOrders.subList(0, 10);
+            }
+        }
+        model.addAttribute("recentOrders", recentOrders);
 
         return "coordinator/coordinator_dashboard";
     }
@@ -65,5 +98,36 @@ public class DashboardController {
         } else {
             return String.format("%,.0f đ", amount);
         }
+    }
+
+    // Hàm phụ trợ map dữ liệu
+    private Map<String, Object> mapOrderData(Object[] row, String type) {
+        Map<String, Object> order = new HashMap<>();
+        order.put("code", row[0]);
+        order.put("partner", row[1]);
+        order.put("createdAt", row[2]);
+        order.put("skuCount", row[4]);
+        order.put("type", type);
+        order.put("detailUrl", (type.equals("PO") ? "/coordinator/purchase-orders/detail?poCode=" : "/coordinator/sales-orders/detail?soCode=") + row[0]);
+
+        String status = row[3].toString();
+        String category = "all"; String badgeClass = ""; String statusText = "";
+
+        if ("PENDING".equals(status)) {
+            category = "pending"; badgeClass = "badge-pending"; statusText = "Chờ duyệt";
+        } else if ("APPROVED".equals(status)) {
+            category = "processing"; badgeClass = "badge-approved"; statusText = "Đã duyệt";
+        } else if ("RECEIVING".equals(status) || "PICKING".equals(status) || "PICKED".equals(status) || "IN_PROGRESS".equals(status)) {
+            category = "processing"; badgeClass = "badge-in-progress"; statusText = "Đang xử lý";
+        } else if ("COMPLETED".equals(status)) {
+            category = "completed"; badgeClass = "badge-completed"; statusText = "Hoàn thành";
+        } else {
+            category = "exception"; badgeClass = "badge-exception"; statusText = "Lỗi / Hủy";
+        }
+
+        order.put("category", category);
+        order.put("badgeClass", badgeClass);
+        order.put("statusText", statusText);
+        return order;
     }
 }

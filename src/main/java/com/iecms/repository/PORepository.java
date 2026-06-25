@@ -147,4 +147,15 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         @Param("startDate") java.time.LocalDateTime startDate,
                         @Param("endDate") java.time.LocalDateTime endDate);
 
+        // Đếm số lượng đơn nhập (PO) thành công trong ngày hôm nay
+        @Query(value = "SELECT COUNT(*) FROM purchase_orders WHERE status = 'COMPLETED' AND DATE(created_at) = CURDATE()", nativeQuery = true)
+        long countPoCompletedToday();
+
+        //lấy danh sách đơn mới nhất của user đang đăng nhập, kèm theo số lượng SKU bên trong:
+        @Query("SELECT po.code, po.supplier.name, po.createdAt, po.status, COUNT(poi.id) " +
+                "FROM PurchaseOrder po LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder.id = po.id " +
+                "WHERE po.createdBy.email = :email " +
+                "GROUP BY po.id " +
+                "ORDER BY po.createdAt DESC")
+        List<Object[]> findRecentPOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
 }
