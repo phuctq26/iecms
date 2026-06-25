@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>IECMS WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/js/manager-po-detail.js"></script>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+  <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="main-panel">
+    <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
+    <main class="content-area p-4">
+
+      <div class="page-breadcrumb animate__animated animate__fadeIn mb-4">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}" style="text-decoration:none;"><i class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
+            <li class="breadcrumb-item">Đơn Xuất Kho</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/manager/sales-orders}" style="text-decoration:none;">Tất cả SO</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chi tiết đơn hàng</li>
+          </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center">
+          <h1 class="page-title fs-3 fw-bold m-0">
+            <i class="fa-solid fa-file-invoice text-primary me-2"></i> Chi tiết Đơn đặt hàng <span class="text-primary" th:text="${soDetail.code}">PO-2026-0089</span>
+          </h1>
+          <a th:href="@{/manager/sales-orders}" class="btn btn-light border fw-semibold" style="border-radius: 8px;">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
+          </a>
+        </div>
+      </div>
+
+      <div class="content-body">
+        <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
+
+          <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+                        <span class="fw-bold text-dark m-0" style="font-size: 1.1rem;">
+                            <i class="fa-solid fa-circle-info text-primary me-2"></i> Thông tin chung của đơn hàng
+                        </span>
+            <div>
+              <span th:if="${soDetail.getStatus() == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
+
+              <span th:if="${soDetail.getStatus() == 'APPROVED'}" class="badge bg-primary">APPROVED</span>
+
+              <span th:if="${soDetail.getStatus() == 'PICKING'}" class="badge bg-info text-dark">PICKING</span>
+
+              <span th:if="${soDetail.getStatus() == 'PICKED'}" class="badge text-white" style="background-color: #6f42c1;">PICKED</span>
+
+              <span th:if="${soDetail.getStatus() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
+
+              <span th:if="${soDetail.getStatus() == 'EXCEPTION'}" class="badge text-white" style="background-color: #fd7e14;">EXCEPTION</span>
+
+              <span th:if="${soDetail.getStatus() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+            </div>
+          </div>
+
+          <div class="card-body p-4">
+            <div class="row g-4 mb-4">
+              <div class="col-12 col-md-6">
+                <div class="text-muted small">Bên nhận hàng</div>
+                <div class="fw-bold text-dark fs-5 mt-1" th:text="${soDetail.partnerName}"></div>
+                <span class="badge bg-light text-secondary border font-monospace mt-2" th:text="${soDetail.partnerCode}"></span>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="text-muted small">Ngày tạo đơn hệ thống</div>
+                <div class="fw-semibold text-dark fs-6 mt-1" th:text="${#temporals.format(soDetail.createdDate, 'dd/MM/yyyy HH:mm')}">08/06/2026 14:32</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="text-muted small">Người tạo đơn</div>
+                <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${soDetail.createdBy}">Nguyen</div>
+              </div>
+              <div class="col-6 col-md-3" th:if="${soDetail.status == 'APPROVED' || soDetail.status == 'PICKING'  || soDetail.status == 'PICKED' || soDetail.status == 'EXCEPTION' || soDetail.status == 'COMPLETED'}">
+                <div class="text-muted small">Người chịu trách nhiệm đơn</div>
+                <div class="fw-semibold text-success fs-6 mt-1">
+                  <i class="fa-solid fa-user-check me-1"></i> <span th:text="${soDetail.pickedByEmail}">Hoang</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-danger border-0 mb-4 animate__animated animate__fadeIn"
+                 th:if="${soDetail.status == 'REJECTED' && soDetail.rejectReason != null}"
+                 style="background: rgba(254, 226, 226, 0.8); border-radius: 8px;">
+              <strong class="text-danger">
+                <i class="fa-solid fa-circle-xmark me-1"></i> Lý do từ chối nhập kho:
+              </strong>
+              <div class="text-danger mt-2 text-wrap ps-4"
+                   style="line-height: 1.5; font-size: 0.95rem;"
+                   th:text="${soDetail.rejectReason}">
+              </div>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-3 mt-2">
+              <i class="fa-solid fa-boxes-stacked me-2 text-primary"></i> Danh sách mặt hàng chi tiết
+            </h5>
+
+            <div class="table-responsive border rounded mb-4" style="border-radius: 8px; overflow: hidden;">
+              <table class="table align-middle mb-0 table-hover">
+                <thead class="table-light text-secondary small text-uppercase">
+                <tr>
+                  <th style="padding-left: 15px; width: 25%;">Sản phẩm / Biến thể</th>
+                  <th style="width: 15%;">Mã SKU sản phẩm</th>
+                  <th class="text-center" style="width: 120px;">Số lượng đặt</th>
+                  <th class="text-end" style="width: 130px;">Đơn giá</th>
+                  <th class="text-end" style="width: 145px;">Tổng giá</th>
+                  <th th:if="${soDetail.status == 'COMPLETED'}" class="text-center text-success" style="width: 120px;">Thực giao</th>
+                  <th style="padding-right: 15px;">Ghi chú</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${soDetail.items}">
+                  <td style="padding-left: 15px;">
+                    <div class="fw-semibold text-dark" th:text="${item.productName}">Tên sản phẩm mặc định</div>
+                  </td>
+                  <td><code class="text-secondary font-monospace bg-light px-2 py-1 rounded small" th:text="${item.skuCode}">SKU-000</code></td>
+                  <td class="text-center fw-bold text-dark fs-6" th:text="${item.orderedQty}">0</td>
+
+                  <td class="text-end fw-semibold text-muted text-nowrap"
+                      th:text="${#numbers.formatInteger(item.price == null ? 0 : item.price, 3, 'POINT')} + ' đ'">0 đ</td>
+                  <td class="text-end fw-bold text-dark text-nowrap"
+                      th:text="${#numbers.formatInteger(item.orderedQty * (item.price == null ? 0 : item.price), 3, 'POINT')} + ' đ'">0 đ</td>
+
+                  <td th:if="${soDetail.status == 'COMPLETED'}" class="text-center fw-bold text-success fs-6" th:text="${item.pickedQty}">0</td>
+                  <td style="padding-right: 15px;">
+                    <div th:text="${item.note != null && !item.note.isEmpty()} ? ${item.note} : '-'"
+                         class="text-muted small text-wrap" style="max-width: 200px;">-</div>
+                  </td>
+                </tr>
+                </tbody>
+                <tfoot class="table-light border-top-2">
+                <tr>
+                  <td colspan="4" class="text-end fw-bold py-3 text-nowrap">
+                    Tổng tiền đơn hàng:
+                  </td>
+
+                  <td class="text-end fw-bold text-primary py-3 text-nowrap fs-5"
+                      th:with="grandTotal=${#aggregates.sum(soDetail.items.![orderedQty * (price == null ? 0 : price)])}"
+                      th:text="${#numbers.formatInteger(grandTotal, 3, 'POINT')} + ' đ'">
+                    0 đ
+                  </td>
+
+                  <td class="bg-light"></td>
+                  <td th:if="${soDetail.status == 'COMPLETED'}" colspan="2" class="bg-light"></td>
+                </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div th:if="${soDetail.status == 'COMPLETED'}" class="card bg-light border-0 p-4 mt-3 animate__animated animate__fadeIn" style="border-radius: 12px;">
+              <h6 class="fw-bold text-success mb-3" style="font-size: 1.05rem;">
+                <i class="fa-solid fa-truck-ramp-box me-2"></i>Tổng giao hàng thực tế
+              </h6>
+              <div class="row text-center g-3">
+                <div class="col-6 col-sm-5 text-start border-end">
+                  <div class="text-muted small">Tổng số lượng đặt theo đơn</div>
+                  <div th:text="${soDetail.totalOrderedQty}" class="fw-bold text-dark fs-4 mt-1">430</div>
+                </div>
+                <div class="col-6 col-sm-5 text-start border-end ps-sm-4">
+                  <div class="text-muted small">Tổng số lượng thực tế giao</div>
+                  <div th:text="${soDetail.totalPickedQty}" class="fw-bold text-success fs-4 mt-1">423</div>
+                </div>
+              </div>
+            </div>
+
+            <div th:if="${soDetail.status == 'EXCEPTION'}" class="card border-0 p-4 mt-3 animate__animated animate__fadeIn"
+                 style="border-radius: 12px; background-color: #fff3cd; border-left: 5px solid #fd7e14 !important;">
+
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                  <h6 class="fw-bold text-warning-dark mb-2" style="font-size: 1.05rem; color: #b25300;">
+                    <i class="fa-solid fa-triangle-exclamation me-2 text-warning"></i> Đơn hàng gặp sự cố trong quá trình lấy hàng (Short Pick)
+                  </h6>
+                  <p class="text-muted small mb-0" style="max-width: 700px; line-height: 1.5;">
+                    Có sự chênh lệch giữa số lượng tồn kho trên hệ thống và thực tế khi nhân viên tiến hành nhặt hàng.
+                    Một phiếu kiểm kê kho đột xuất đã được tự động khởi tạo để rà soát lại biến thể sản phẩm này.
+                  </p>
+                </div>
+
+<!--                <div th:if="${soDetail.inventoryCheckId != null}">-->
+                <div>
+                  <a th:href="@{/manager/inventory-checks}"
+                     class="btn btn-warning text-dark fw-bold border-warning shadow-sm"
+                     style="border-radius: 8px; font-size: 0.9rem; background-color: #ffca28;">
+                    <i class="fa-solid fa-clipboard-check me-1"></i> Xem phiếu kiểm kê liên kết
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div th:if="${soDetail.status == 'PENDING'}" class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top animate__animated animate__fadeIn">
+
+              <form id="soActionForm" th:action="@{/manager/sales-orders/approve}" method="POST" style="display: none;">
+                <input type="hidden" name="soCode" th:value="${soDetail.code}">
+                <input type="hidden" name="rejectReason" id="formRejectReason">
+                <input type="hidden" name="assignedStaffId" id="formAssignedStaffId">
+              </form>
+
+              <button type="button" onclick="handleReject()" class="btn btn-danger text-white fw-semibold px-4 py-2" style="border-radius: 8px;">
+                <i class="fa-solid fa-ban me-1"></i> Từ chối (Reject)
+              </button>
+
+              <button type="button" onclick="handleApprove()" class="btn btn-success text-white fw-semibold px-4 py-2" style="border-radius: 8px;">
+                <i class="fa-solid fa-check-double me-1"></i> Phê duyệt (Accept)
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+</body>
+
+</html>
