@@ -506,7 +506,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </td>
                     <td>
                         <input type="file" class="form-control sku-image-input"
-                               accept="image/*" style="font-size: 0.72rem; padding: 4px 6px;" required>
+                               accept="image/*" style="font-size: 0.72rem; padding: 4px 6px;">
                     </td>
                     <td>
                         <input type="number" class="form-control sku-min-input"

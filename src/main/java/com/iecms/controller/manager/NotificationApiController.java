@@ -39,12 +39,12 @@ public class NotificationApiController {
 
         // Gửi thông báo cho toàn bộ Điều phối viên (Coordinator)
         notificationService.sendNotificationToRole(
-                "Coordinator", 
-                Notification.NotificationEventType.REPLENISHMENT_REQUEST, 
-                "Yêu cầu bổ sung hàng gấp", 
-                "Sản phẩm " + sku.getProduct().getName() + " (SKU: " + sku.getCode() + ") đang ở mức tồn kho chạm đáy (" + sku.getStockQuantity() + "/" + sku.getMinimumThreshold() + "). Cần nhập bổ sung gấp!", 
-                "/coordinator/purchase-orders/create?skuCode=" + sku.getCode()
-        );
+                "Coordinator",
+                Notification.NotificationEventType.REPLENISHMENT_REQUEST,
+                "Yêu cầu bổ sung hàng gấp",
+                "Sản phẩm " + sku.getProduct().getName() + " (SKU: " + sku.getCode() + ") đang ở mức tồn kho chạm đáy ("
+                        + sku.getStockQuantity() + "/" + sku.getMinimumThreshold() + "). Cần nhập bổ sung gấp!",
+                "/coordinator/purchase-orders/create?skuCode=" + sku.getCode());
 
         return ResponseEntity.ok(Map.of("message", "Đã gửi yêu cầu nhập hàng tới Điều phối viên (BC) thành công!"));
     }

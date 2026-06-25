@@ -28,6 +28,5 @@ public class SkuSubForm {
     @Min(value = 0, message = "Tồn tối thiểu phải lớn hơn hoặc bằng 0")
     private Integer minThreshold;
 
-    @NotNull(message = "Vui lòng đăng tải ảnh cho từng biến thể")
     private MultipartFile imageFile;
 }

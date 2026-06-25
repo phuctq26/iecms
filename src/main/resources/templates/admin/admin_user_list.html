@@ -63,35 +63,37 @@
                 </div>
 
                 <!-- Flash Messages (Toasts) ── -->
-                 <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
-                     <div class="toast-body">
-                         <div class="toast-content-wrapper">
-                             <i class="fa-solid fa-circle-check toast-icon"></i>
-                             <div class="toast-text">
-                                 <h6 class="toast-title">Thành công</h6>
-                                 <p class="toast-message" th:text="${successMessage}"></p>
-                             </div>
-                         </div>
-                         <div class="toast-action-bar">
-                             <button type="button" class="btn-success-toast-close" onclick="closeToast('successToast')">Đóng</button>
-                         </div>
-                     </div>
-                 </div>
+                <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                    <div class="toast-body">
+                        <div class="toast-content-wrapper">
+                            <i class="fa-solid fa-circle-check toast-icon"></i>
+                            <div class="toast-text">
+                                <h6 class="toast-title">Thành công</h6>
+                                <p class="toast-message" th:text="${successMessage}"></p>
+                            </div>
+                        </div>
+                        <div class="toast-action-bar">
+                            <button type="button" class="btn-success-toast-close"
+                                onclick="closeToast('successToast')">Đóng</button>
+                        </div>
+                    </div>
+                </div>
 
-                 <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
-                     <div class="toast-body">
-                         <div class="toast-content-wrapper">
-                             <i class="fa-solid fa-circle-exclamation toast-icon"></i>
-                             <div class="toast-text">
-                                 <h6 class="toast-title">Thất bại</h6>
-                                 <p class="toast-message" th:text="${errorMessage}"></p>
-                             </div>
-                         </div>
-                         <div class="toast-action-bar">
-                             <button type="button" class="btn-error-toast-close" onclick="closeToast('errorToast')">Đóng</button>
-                         </div>
-                     </div>
-                 </div>
+                <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
+                    <div class="toast-body">
+                        <div class="toast-content-wrapper">
+                            <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                            <div class="toast-text">
+                                <h6 class="toast-title">Thất bại</h6>
+                                <p class="toast-message" th:text="${errorMessage}"></p>
+                            </div>
+                        </div>
+                        <div class="toast-action-bar">
+                            <button type="button" class="btn-error-toast-close"
+                                onclick="closeToast('errorToast')">Đóng</button>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Filter Card -->
                 <div class="filter-card card mb-4">
@@ -134,9 +136,13 @@
                             </div>
 
                             <!-- Nút lọc -->
-                            <div class="col-12 col-md-2 d-grid">
-                                <button type="submit" class="btn-filter">
-                                    <i class="bi bi-funnel-fill"></i> Lọc dữ liệu
+                            <div class="col-12 col-md-2 d-flex gap-2 filter-actions-wrapper">
+                                <button type="submit" class="btn-filter flex-fill" title="Lọc dữ liệu">
+                                    <i class="bi bi-funnel-fill"></i>Lọc
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary flex-fill"
+                                        onclick="clearFilters()" title="Xóa tất cả bộ lọc" id="clearFilterBtn">
+                                    <i class="fa-solid fa-rotate-left"></i>
                                 </button>
                             </div>
                         </form>
@@ -231,8 +237,7 @@
 
                                                 <!-- Khoá / Mở khoá -->
                                                 <button type="button" class="btn-icon-action btn-lock-toggle"
-                                                    th:classappend="${user.isActive} ? 'btn-icon-action--lock' : 'btn-icon-action--unlock'"
-                                                    th:classappend2="${user.email == #authentication.name} ? 'disabled opacity-50'"
+                                                    th:classappend="(${user.isActive} ? 'btn-icon-action--lock' : 'btn-icon-action--unlock') + (${user.email == #authentication.name} ? ' disabled opacity-50' : '')"
                                                     th:title="${user.email == #authentication.name} ? 'Bạn không thể tự khóa chính mình' : (${user.isActive} ? 'Khóa tài khoản' : 'Mở khóa tài khoản')"
                                                     th:disabled="${user.email == #authentication.name}"
                                                     th:data-id="${user.id}" th:data-name="${user.fullName}"

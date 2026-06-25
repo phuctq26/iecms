@@ -42,11 +42,21 @@ public class ManagerProductController {
     private final CloudinaryService cloudinaryService;
     private final SkuService skuService;
     private final ProductRepository productRepository;
+    private final BrandRepository brandRepository;
+    private final SeasonRepository seasonRepository;
 
     @GetMapping("/products")
     public String productsPage(
             @RequestParam(value = "query", required = false) String query,
             @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "seasonIds", required = false) List<Integer> seasonIds,
+            @RequestParam(value = "brandId", required = false) Integer brandId,
+            @RequestParam(value = "categoryId", required = false) Integer categoryId,
+            @RequestParam(value = "startDate", required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate startDate,
+            @RequestParam(value = "endDate", required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate endDate,
+            @RequestParam(value = "minSkuCount", required = false) Integer minSkuCount,
+            @RequestParam(value = "maxSkuCount", required = false) Integer maxSkuCount,
+            @RequestParam(value = "hasImage", required = false) Boolean hasImage,
             @RequestParam(value = "page", defaultValue = "1") int page,
             Model model) {
 
@@ -57,8 +67,20 @@ public class ManagerProductController {
         else if ("INACTIVE".equalsIgnoreCase(status))
             isActive = false;
 
-        // Lấy danh sách sản phẩm (Mặc định 10 sản phẩm 1 trang)
-        Page<Product> productPage = productService.getProducts(query, isActive, page, 8);
+        // Lấy danh sách sản phẩm (Mặc định 8 sản phẩm 1 trang)
+        Page<Product> productPage = productService.getProducts(
+                query,
+                isActive,
+                seasonIds,
+                brandId,
+                categoryId,
+                startDate,
+                endDate,
+                minSkuCount,
+                maxSkuCount,
+                hasImage,
+                page,
+                8);
 
         // --- ĐẾM SKU ---
         Map<Integer, Integer> skuCounts = new HashMap<>();
@@ -71,6 +93,20 @@ public class ManagerProductController {
         model.addAttribute("productPage", productPage);
         model.addAttribute("query", query);
         model.addAttribute("status", status);
+        model.addAttribute("seasonIds", seasonIds);
+        model.addAttribute("brandId", brandId);
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("startDate", startDate);
+        model.addAttribute("endDate", endDate);
+        model.addAttribute("minSkuCount", minSkuCount);
+        model.addAttribute("maxSkuCount", maxSkuCount);
+        model.addAttribute("hasImage", hasImage);
+
+        // Load reference lists for dropdown filters
+        model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
+        model.addAttribute("brands", brandRepository.findAllByOrderByNameAsc());
+        model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
+
         model.addAttribute("activePage", "manager-products-list");
         model.addAttribute("pageTitle", "Danh sách Sản phẩm");
 
@@ -108,17 +144,12 @@ public class ManagerProductController {
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
         model.addAttribute("warehouseZones", storageZoneRepository.findAll());
+        model.addAttribute("brands", brandRepository.findAllByOrderByNameAsc());
+        model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
         model.addAttribute("nextProductCode", productService.getNextProductCode());
         model.addAttribute("editMode", false);
         model.addAttribute("pageTitle", "Thêm mới Sản phẩm & Biến thể SKU");
         model.addAttribute("activePage", "manager-products-list");
-    }
-
-    @GetMapping("/products/check-name")
-    @org.springframework.web.bind.annotation.ResponseBody
-    public org.springframework.http.ResponseEntity<Boolean> checkProductName(@RequestParam("name") String name) {
-        boolean exists = productService.existsByName(name);
-        return org.springframework.http.ResponseEntity.ok(exists);
     }
 
     @GetMapping("/products/create")
@@ -139,29 +170,18 @@ public class ManagerProductController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttrs,
             Model model) {
-        // Kiểm tra trùng tên sản phẩm (Gắn lỗi trực tiếp vào trường productName)
-        if (productService.existsByName(form.getProductName())) {
-            bindingResult.rejectValue("productName", "error.productName",
-                    "Tên sản phẩm này đã tồn tại. Vui lòng chọn tên khác!");
-        }
-
-        // Kiểm tra ảnh của SKU
-        if (form.getSkus() != null) {
-            for (int i = 0; i < form.getSkus().size(); i++) {
-                SkuSubForm subForm = form.getSkus().get(i);
-                if (subForm.getImageFile() == null || subForm.getImageFile().isEmpty()) {
-                    bindingResult.rejectValue("skus[" + i + "].imageFile", "error.imageFile",
-                            "Vui lòng đăng tải ảnh cho từng biến thể");
-                }
-            }
+        boolean isDuplicate = productRepository.existsByNameIgnoreCaseAndBrandIdAndSeasonId(
+                cleanProductName(form.getProductName()),
+                form.getBrand(),
+                form.getSeason());
+        if (isDuplicate) {
+            bindingResult.rejectValue("productName", "error.product", "Tên sản phẩm đã tồn tại trong tổ hợp Thương hiệu và Mùa này!");
         }
 
         if (bindingResult.hasErrors()) {
             loadFormData(model); // BẮT BUỘC: Nạp lại dữ liệu dropdown
             return "manager/manager_product_form"; // Trả thẳng về view, không redirect
         }
-
-        // 1. Tải ảnh sản phẩm lên Cloudinary nếu có
 
         // ============================================================
         // 1. TẢI ẢNH LÊN CLOUDINARY SONG SONG (PARALLEL UPLOADS)
@@ -190,7 +210,8 @@ public class ManagerProductController {
                             String url = cloudinaryService.uploadFile(subForm.getImageFile(), "skus");
                             skuImagesMap.put(idx, url);
                         } catch (Exception e) {
-                            throw new RuntimeException("Lỗi upload ảnh SKU tại dòng " + (idx + 1) + ": " + e.getMessage());
+                            throw new RuntimeException(
+                                    "Lỗi upload ảnh SKU tại dòng " + (idx + 1) + ": " + e.getMessage());
                         }
                     }));
                 }
@@ -201,25 +222,37 @@ public class ManagerProductController {
             try {
                 CompletableFuture.allOf(uploadFutures.toArray(new CompletableFuture[0])).join();
             } catch (Exception e) {
-                redirectAttrs.addFlashAttribute("errorMessage", e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
+                redirectAttrs.addFlashAttribute("errorMessage",
+                        e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
                 return "redirect:/manager/products/create";
             }
         }
         String productImageUrl = productImageUrlHolder[0];
 
-
         // ============================================================
         // 2. TRUY VẤN DỮ LIỆU HÀNG LOẠT (BULK SELECT) TRÁNH N+1
         // ============================================================
         Category category = categoryRepository.findById(form.getCategoryId())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục với ID: " + form.getCategoryId()));
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Không tìm thấy danh mục với ID: " + form.getCategoryId()));
         Map<Integer, Color> colorMap = new HashMap<>();
         Map<Integer, Size> sizeMap = new HashMap<>();
         Map<String, StorageZone> zoneMap = new HashMap<>();
+        // Lấy các liên kết Brand, Season từ database
+        Brand brand = brandRepository.findById(form.getBrand())
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Không tìm thấy thương hiệu với ID: " + form.getBrand()));
+        Season season = seasonRepository.findById(form.getSeason())
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Không tìm thấy mùa ra mắt với ID: " + form.getSeason()));
+
         if (form.getSkus() != null && !form.getSkus().isEmpty()) {
-            Set<Integer> colorIds = form.getSkus().stream().map(SkuSubForm::getColorId).filter(Objects::nonNull).collect(Collectors.toSet());
-            Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull).collect(Collectors.toSet());
-            Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode).filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
+            Set<Integer> colorIds = form.getSkus().stream().map(SkuSubForm::getColorId).filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+            Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+            Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode)
+                    .filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
             if (!colorIds.isEmpty()) {
                 colorMap = colorRepository.findAllById(colorIds).stream()
                         .collect(Collectors.toMap(Color::getId, java.util.function.Function.identity()));
@@ -240,8 +273,10 @@ public class ManagerProductController {
         String nextProductCode = productService.getNextProductCode();
         Product product = Product.builder()
                 .code(nextProductCode)
-                .name(form.getProductName())
+                .name(cleanProductName(form.getProductName()))
                 .category(category)
+                .brand(brand)
+                .season(season)
                 .description(form.getDescription())
                 .imageUrl(productImageUrl)
                 .isActive(form.isActive())
@@ -254,7 +289,8 @@ public class ManagerProductController {
                 Color color = colorMap.get(subForm.getColorId());
                 Size size = sizeMap.get(subForm.getSizeId());
                 if (color == null || size == null) {
-                    redirectAttrs.addFlashAttribute("errorMessage", "Màu sắc hoặc Kích cỡ được chọn cho SKU không hợp lệ!");
+                    redirectAttrs.addFlashAttribute("errorMessage",
+                            "Màu sắc hoặc Kích cỡ được chọn cho SKU không hợp lệ!");
                     return "redirect:/manager/products/create";
                 }
                 StorageZone zone = zoneMap.get(subForm.getZoneCode());
@@ -315,9 +351,23 @@ public class ManagerProductController {
                 categoryRepository.findById(catId).ifPresent(product::setCategory);
             }
         }
+        if (model.asMap().containsKey("tempBrandId")) {
+            Integer brandId = (Integer) model.asMap().get("tempBrandId");
+            if (brandId != null) {
+                brandRepository.findById(brandId).ifPresent(product::setBrand);
+            }
+        }
+        if (model.asMap().containsKey("tempSeasonId")) {
+            Integer seasonId = (Integer) model.asMap().get("tempSeasonId");
+            if (seasonId != null) {
+                seasonRepository.findById(seasonId).ifPresent(product::setSeason);
+            }
+        }
 
         model.addAttribute("product", product);
         model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
+        model.addAttribute("brands", brandRepository.findAllByOrderByNameAsc());
+        model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
         return "manager/manager_product_update";
     }
 
@@ -326,8 +376,10 @@ public class ManagerProductController {
             @PathVariable("id") Integer id,
             @RequestParam("productName") String productName,
             @RequestParam("categoryId") Integer categoryId,
+            @RequestParam("brandId") Integer brandId,
+            @RequestParam("seasonId") Integer seasonId,
             @RequestParam("description") String description,
-            @RequestParam("imageFile") MultipartFile imageFile,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             RedirectAttributes redirectAttrs) {
 
         // 1. Lấy sản phẩm gốc từ database ra
@@ -336,21 +388,35 @@ public class ManagerProductController {
             redirectAttrs.addFlashAttribute("errorMessage", "Không tìm thấy sản phẩm cần cập nhật!");
             return "redirect:/manager/products";
         }
-
-        if (productService.existsByNameAndIdNot(productName, id)) {
-            redirectAttrs.addFlashAttribute("errorMessage", "Tên sản phẩm này đã tồn tại. Vui lòng chọn tên khác!");
+        // Kiểm tra trùng lặp tổ hợp (Tên, Thương hiệu, Mùa)
+        boolean isDuplicate = productRepository.existsByNameIgnoreCaseAndBrandIdAndSeasonIdAndIdNot(
+                cleanProductName(productName),
+                brandId,
+                seasonId,
+                id);
+        if (isDuplicate) {
+            redirectAttrs.addFlashAttribute("errorMessage",
+                    "Tên sản phẩm đã tồn tại trong tổ hợp Thương hiệu và Mùa này!");
             redirectAttrs.addFlashAttribute("tempName", productName);
             redirectAttrs.addFlashAttribute("tempDescription", description);
             redirectAttrs.addFlashAttribute("tempCategoryId", categoryId);
+            redirectAttrs.addFlashAttribute("tempBrandId", brandId);
+            redirectAttrs.addFlashAttribute("tempSeasonId", seasonId);
             return "redirect:/manager/products/" + id + "/update";
         }
 
         // 2. Cập nhật các thông tin cơ bản
-        product.setName(productName);
+        product.setName(cleanProductName(productName));
         product.setDescription(description);
 
         Category category = categoryRepository.findById(categoryId).orElse(null);
         product.setCategory(category);
+
+        Brand brand = brandRepository.findById(brandId).orElse(null);
+        product.setBrand(brand);
+
+        Season season = seasonRepository.findById(seasonId).orElse(null);
+        product.setSeason(season);
 
         // 3. Xử lý logic tải ảnh lên Cloudinary
         if (imageFile != null && !imageFile.isEmpty()) {
@@ -363,6 +429,8 @@ public class ManagerProductController {
                 redirectAttrs.addFlashAttribute("tempName", productName);
                 redirectAttrs.addFlashAttribute("tempDescription", description);
                 redirectAttrs.addFlashAttribute("tempCategoryId", categoryId);
+                redirectAttrs.addFlashAttribute("tempBrandId", brandId);
+                redirectAttrs.addFlashAttribute("tempSeasonId", seasonId);
                 return "redirect:/manager/products/" + id + "/update";
             }
         }
@@ -442,5 +510,31 @@ public class ManagerProductController {
                 .build();
         StorageZone saveZone = storageZoneRepository.save(newZone);
         return org.springframework.http.ResponseEntity.ok(saveZone);
+    }
+
+    public static String cleanProductName(String name) {
+        if (name == null) return "";
+        String cleaned = name.replaceAll("[-_\\/]", " ");
+        return cleaned.replaceAll("\\s+", " ").trim();
+    }
+
+    @GetMapping("/products/check-duplicate")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<Boolean> checkDuplicate(
+            @RequestParam("name") String name,
+            @RequestParam("brandId") Integer brandId,
+            @RequestParam("seasonId") Integer seasonId,
+            @RequestParam(value = "excludeId", required = false) Integer excludeId) {
+        
+        String cleaned = cleanProductName(name);
+        boolean isDuplicate;
+        if (excludeId != null) {
+            isDuplicate = productRepository.existsByNameIgnoreCaseAndBrandIdAndSeasonIdAndIdNot(
+                    cleaned, brandId, seasonId, excludeId);
+        } else {
+            isDuplicate = productRepository.existsByNameIgnoreCaseAndBrandIdAndSeasonId(
+                    cleaned, brandId, seasonId);
+        }
+        return org.springframework.http.ResponseEntity.ok(isDuplicate);
     }
 }

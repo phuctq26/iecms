@@ -14,3 +14,16 @@
 .modal-icon-bg { width: 56px; height: 56px; }
 .modal-icon { font-size: 1.8rem; }
 .modal-desc { font-size: 0.85rem; }
+
+/* 3. Bộ lọc nâng cao (Advanced Filter) */
+.btn-white {
+    background-color: #fff;
+    color: #495057;
+}
+.btn-white:hover {
+    background-color: #f8f9fa;
+}
+.season-checkbox:checked + .form-check-label {
+    font-weight: 600;
+    color: var(--primary);
+}

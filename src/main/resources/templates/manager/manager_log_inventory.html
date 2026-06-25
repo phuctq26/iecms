@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Inventory Log – IECMS WMS</title>
+    <meta name="description" content="Nhật ký Biến động Tồn kho – Hệ thống Quản lý Kho IECMS">
+    <meta name="theme-color" content="#0066B3">
+
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/manager_log_inventory.css}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-wrapper" id="appWrapper">
+
+        <!-- Sidebar fragment -->
+        <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- MAIN PANEL -->
+        <div class="main-panel">
+
+            <!-- Header fragment -->
+            <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
+            <!-- CONTENT -->
+            <main class="content-area fade-in">
+
+                <!-- Breadcrumb -->
+                <div class="page-breadcrumb">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}">Trang chủ</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Inventory Log</li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title">Nhật ký Biến động Tồn kho (Inventory Log)</h1>
+                </div>
+
+                <div class="content-body">
+
+                    <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 1 — KPI SUMMARY CARDS             ║
+                     ╚══════════════════════════════════════════╝ -->
+                    <div class="kpi-grid slide-up">
+
+                        <!-- RECEIPT -->
+                        <div class="kpi-card kpi-receipt">
+                            <div class="kpi-icon-wrap">
+                                <i class="fa-solid fa-arrow-down-to-bracket"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <div class="kpi-value" id="kpiReceiptVal"
+                                    th:text="${'+' + #numbers.formatInteger(receiptSum, 0, 'COMMA')}">+0</div>
+                                <div class="kpi-label">Nhập kho (RECEIPT)</div>
+                                <div class="kpi-sub" id="kpiReceiptSub"
+                                    th:text="${receiptCount + ' giao dịch trong kỳ'}">0 giao dịch trong kỳ</div>
+                            </div>
+                        </div>
+
+                        <!-- ISSUE -->
+                        <div class="kpi-card kpi-issue">
+                            <div class="kpi-icon-wrap">
+                                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <div class="kpi-value" id="kpiIssueVal"
+                                    th:text="${'-' + #numbers.formatInteger(issueSum, 0, 'COMMA')}">-0</div>
+                                <div class="kpi-label">Xuất kho (ISSUE)</div>
+                                <div class="kpi-sub" id="kpiIssueSub" th:text="${issueCount + ' giao dịch trong kỳ'}">0
+                                    giao dịch trong kỳ</div>
+                            </div>
+                        </div>
+
+                        <!-- ADJUST -->
+                        <div class="kpi-card kpi-adjust">
+                            <div class="kpi-icon-wrap">
+                                <i class="fa-solid fa-sliders"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <div class="kpi-value" id="kpiAdjustVal"
+                                    th:text="${(adjustSum >= 0 ? '+' : '') + #numbers.formatInteger(adjustSum, 0, 'COMMA')}">
+                                    +0</div>
+                                <div class="kpi-label">Điều chỉnh (ADJUST)</div>
+                                <div class="kpi-sub" id="kpiAdjustSub" th:text="${adjustCount + ' giao dịch trong kỳ'}">
+                                    0 giao dịch trong kỳ</div>
+                            </div>
+                        </div>
+                    </div><!-- /kpi-grid -->
+
+
+                    <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 2 — SMART FILTER PANEL            ║
+                     ╚══════════════════════════════════════════╝ -->
+                    <div class="card slide-up"
+                        style="animation-delay:.04s; border-radius:12px; overflow:hidden; margin-bottom:12px;">
+
+                        <!-- Quick Date Presets -->
+                        <div class="quick-presets-bar">
+                            <span class="presets-label"><i class="bi bi-calendar3 me-1"></i>Khoảng thời gian:</span>
+                            <button class="preset-btn" data-preset="today" type="button"
+                                th:classappend="${startDate == #strings.substringBefore(presetToday,'|') and endDate == #strings.substringAfter(presetToday,'|')} ? 'active' : ''">Hôm
+                                nay</button>
+                            <button class="preset-btn" data-preset="yesterday" type="button"
+                                th:classappend="${startDate == #strings.substringBefore(presetYesterday,'|') and endDate == #strings.substringAfter(presetYesterday,'|')} ? 'active' : ''">Hôm
+                                qua</button>
+                            <button class="preset-btn" data-preset="thisweek" type="button"
+                                th:classappend="${startDate == presetThisWeekStart and endDate == presetThisWeekEnd} ? 'active' : ''">Tuần
+                                này</button>
+                            <button class="preset-btn" data-preset="thismonth" type="button"
+                                th:classappend="${startDate == presetThisMonthStart and endDate == presetThisMonthEnd} ? 'active' : ''">Tháng
+                                này</button>
+                            <button class="preset-btn" data-preset="lastmonth" type="button"
+                                th:classappend="${startDate == presetLastMonthStart and endDate == presetLastMonthEnd} ? 'active' : ''">Tháng
+                                trước</button>
+                            <button class="preset-btn" data-preset="custom" type="button">Tùy chỉnh</button>
+                        </div>
+
+                        <!-- Filter Fields -->
+                        <div class="card-body py-3">
+                            <form id="inventoryLogFilterForm" class="row g-3 align-items-end" method="GET"
+                                th:action="@{/manager/logs/inventory}">
+
+                                <!-- Current Page context -->
+                                <input type="hidden" name="page" id="pageNumber" value="1">
+                                <input type="hidden" name="size" id="pageSizeVal" th:value="${pageSize}">
+
+                                <!-- Từ ngày -->
+                                <div class="col-12 col-sm-6 col-md-2">
+                                    <label for="startDate" class="form-label">Từ ngày</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i
+                                                class="bi bi-calendar-event"></i></span>
+                                        <input type="date" class="form-control border-start-0" id="startDate"
+                                            name="startDate" th:value="${startDate}">
+                                    </div>
+                                </div>
+
+                                <!-- Đến ngày -->
+                                <div class="col-12 col-sm-6 col-md-2">
+                                    <label for="endDate" class="form-label">Đến ngày</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i
+                                                class="bi bi-calendar-event"></i></span>
+                                        <input type="date" class="form-control border-start-0" id="endDate"
+                                            name="endDate" th:value="${endDate}">
+                                    </div>
+                                </div>
+
+                                <!-- Sản phẩm / SKU (tìm theo tên SP hoặc mã) -->
+                                <div class="col-12 col-sm-6 col-md-2">
+                                    <label for="skuCode" class="form-label">Sản phẩm / SKU</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i
+                                                class="bi bi-search"></i></span>
+                                        <input type="text" class="form-control border-start-0" id="skuCode"
+                                            name="skuQuery" th:value="${skuQuery}" placeholder="Tên SP hoặc mã SKU...">
+                                    </div>
+                                </div>
+
+                                <!-- Loại giao dịch -->
+                                <div class="col-12 col-sm-6 col-md-2">
+                                    <label for="logType" class="form-label">Loại giao dịch</label>
+                                    <select class="form-select" id="logType" name="type">
+                                        <option value="">Tất cả loại</option>
+                                        <option value="RECEIPT" th:selected="${type == 'RECEIPT'}">Nhập kho (RECEIPT)
+                                        </option>
+                                        <option value="ISSUE" th:selected="${type == 'ISSUE'}">Xuất kho (ISSUE)</option>
+                                        <option value="ADJUST" th:selected="${type == 'ADJUST'}">Điều chỉnh (ADJUST)
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Người thao tác -->
+                                <div class="col-12 col-sm-6 col-md-2">
+                                    <label for="actorFilter" class="form-label">Người thao tác</label>
+                                    <select class="form-select" id="actorFilter" name="actor">
+                                        <option value="">Tất cả người dùng</option>
+                                        <option th:each="u : ${actors}" th:value="${u.email}"
+                                            th:text="${u.fullName != null and !u.fullName.isEmpty()} ? ${u.fullName} + ' (' + ${u.email} + ')' : ${u.email}"
+                                            th:selected="${actor == u.email}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Mã chứng từ -->
+                                <div class="col-12 col-sm-6 col-md-1">
+                                    <label for="refCode" class="form-label">Chứng từ</label>
+                                    <input type="text" class="form-control" id="refCode" name="refCode"
+                                        th:value="${refCode}" placeholder="PO/SO/ADJ...">
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="col-12 col-md-1 d-flex gap-2">
+                                    <button type="button" class="btn btn-primary flex-fill" onclick="applyFilters()"
+                                        title="Áp dụng bộ lọc" id="applyFilterBtn">
+                                        <i class="bi bi-funnel-fill"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary flex-fill"
+                                        onclick="clearFilters()" title="Xóa tất cả bộ lọc" id="clearFilterBtn">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div><!-- /filter card -->
+
+
+                    <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 3 — RESULTS SUMMARY BAR           ║
+                     ╚══════════════════════════════════════════╝ -->
+                    <div class="results-bar slide-up" style="animation-delay:.08s;">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <span class="results-count">
+                                Hiển thị <strong id="shownCount" th:text="${logs.size()}">0</strong> / <strong
+                                    id="totalCount" th:text="${totalElements}">0</strong> kết quả
+                            </span>
+                        </div>
+                    </div>
+
+
+                    <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 4 — ENHANCED TABLE                ║
+                     ╚══════════════════════════════════════════╝ -->
+                    <div class="card table-card slide-up" style="animation-delay:.1s;">
+                        <div class="card-header d-flex align-items-center justify-content-between py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-journal-text" style="color:var(--primary);"></i>
+                                <span class="fw-600">Lịch sử biến động số lượng tồn vật lý (SQ)</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-muted" style="font-size:.75rem;">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Click vào mã chứng từ để tra cứu chi tiết
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0" id="inventoryLogTable">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:140px;">Thời gian</th>
+                                            <th style="width:190px;">Sản phẩm / Biến thể SKU</th>
+                                            <th style="width:140px;">Loại biến động</th>
+                                            <th style="width:110px;" class="text-end">Thay đổi (Qty)</th>
+                                            <th style="width:160px;" class="text-center">Tồn kho (trước → sau)</th>
+                                            <th style="width:150px;">Chứng từ gốc</th>
+                                            <th style="width:120px;">Người thao tác</th>
+                                            <th>Lý do & Mô tả</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="logTableBody">
+
+                                        <!-- If logs empty, show empty state -->
+                                        <tr id="emptyStateRow" th:if="${logs.isEmpty()}">
+                                            <td colspan="8">
+                                                <div class="empty-state">
+                                                    <i class="bi bi-inbox text-muted"></i>
+                                                    <p class="mb-0 fw-500">Không tìm thấy nhật ký biến động tồn kho phù
+                                                        hợp.</p>
+                                                    <small class="text-muted">Thử thay đổi bộ lọc hoặc xóa điều kiện tìm
+                                                        kiếm.</small>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <!-- Loop dynamic logs -->
+                                        <th:block th:each="log : ${logs}">
+                                            <tr class="log-row">
+                                                <td>
+                                                    <div class="fw-600 text-dark" style="font-size:.84rem;"
+                                                        th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy')}">
+                                                        22/05/2026</div>
+                                                    <div class="text-muted" style="font-size:.72rem;"
+                                                        th:text="${#temporals.format(log.createdAt, 'HH:mm:ss')}">
+                                                        16:45:30</div>
+                                                </td>
+                                                <td class="product-cell">
+                                                    <div class="pname" th:text="${log.sku.product.name}">Áo Thun Basic
+                                                        Nam</div>
+                                                    <code class="psku" th:text="${log.sku.code}">SKU-TSH-WHT-M</code>
+                                                </td>
+                                                <td>
+                                                    <span th:if="${log.adjustSrc.name() == 'PO'}"
+                                                        class="badge bg-success bg-opacity-10 text-success fw-600">
+                                                        <i class="bi bi-arrow-down-circle me-1"></i>RECEIPT
+                                                    </span>
+                                                    <span th:if="${log.adjustSrc.name() == 'SO'}"
+                                                        class="badge bg-warning bg-opacity-10 text-warning fw-600">
+                                                        <i class="bi bi-arrow-up-circle me-1"></i>ISSUE
+                                                    </span>
+                                                    <span
+                                                        th:if="${log.adjustSrc.name() == 'INVENTORY_CHECK' || log.adjustSrc.name() == 'MANUAL'}"
+                                                        class="badge bg-primary bg-opacity-10 text-primary fw-600">
+                                                        <i class="bi bi-sliders me-1"></i>ADJUST
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span class="qty-chip"
+                                                        th:classappend="${log.changeType.name() == 'INCREASE'} ? 'qty-pos' : 'qty-neg'"
+                                                        th:text="${(log.changeType.name() == 'INCREASE' ? '+' : '-') + (log.changeType.name() == 'INCREASE' ? (log.stockAfter - log.stockBefore) : (log.stockBefore - log.stockAfter))}">
+                                                        +1,500
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <div class="stock-flow">
+                                                        <span class="sf-before" th:text="${log.stockBefore}">0</span>
+                                                        <i class="bi bi-arrow-right sf-arrow"></i>
+                                                        <span class="sf-after"
+                                                            th:classappend="${log.stockAfter <= log.sku.minimumThreshold} ? 'sf-low' : ''"
+                                                            th:text="${log.stockAfter}">1,500</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <a th:if="${log.adjustSrc.name() == 'PO'}" class="ref-chip ref-po"
+                                                        th:data-ref="${log.referenceCode}" data-type="PO"
+                                                        onclick="event.stopPropagation(); showRefModal(this.getAttribute('data-ref'), this.getAttribute('data-type'))">
+                                                        <i class="bi bi-file-earmark-text"></i><span
+                                                            th:text="${log.referenceCode}">PO-2026-0038</span>
+                                                    </a>
+                                                    <a th:if="${log.adjustSrc.name() == 'SO'}" class="ref-chip ref-so"
+                                                        th:data-ref="${log.referenceCode}" data-type="SO"
+                                                        onclick="event.stopPropagation(); showRefModal(this.getAttribute('data-ref'), this.getAttribute('data-type'))">
+                                                        <i class="bi bi-file-earmark-text"></i><span
+                                                            th:text="${log.referenceCode}">SO-2026-0092</span>
+                                                    </a>
+                                                    <a th:if="${log.adjustSrc.name() == 'INVENTORY_CHECK' || log.adjustSrc.name() == 'MANUAL'}"
+                                                        class="ref-chip ref-adj" th:data-ref="${log.referenceCode}"
+                                                        data-type="ADJ"
+                                                        onclick="event.stopPropagation(); showRefModal(this.getAttribute('data-ref'), this.getAttribute('data-type'))">
+                                                        <i class="bi bi-sliders"></i><span
+                                                            th:text="${log.referenceCode}">ADJ-2026-0012</span>
+                                                    </a>
+                                                </td>
+                                                <td class="actor-cell">
+                                                    <div class="aname"
+                                                        th:text="${log.performedBy.fullName != null ? log.performedBy.fullName : log.performedBy.email}">
+                                                        manager</div>
+                                                    <div class="atime"
+                                                        th:text="${#temporals.format(log.createdAt, 'dd/MM HH:mm')}">
+                                                        22/05 16:45</div>
+                                                </td>
+                                                <td class="desc-cell">
+                                                    <p class="desc-text mb-0" th:title="${log.reason}"
+                                                        th:text="${log.reason}">
+                                                        Nhập hàng từ nhà cung cấp Phong Phú
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                        </th:block>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ╔══════════════════════════════════════════╗
+                     ║  TẦNG 5 — PAGINATION                    ║
+                     ╚══════════════════════════════════════════╝ -->
+                    <div class="pagination-wrapper slide-up" style="animation-delay:.12s;" th:if="${totalPages > 0}">
+                        <div class="pagination-summary">
+                            Hiển thị từ <strong
+                                th:text="${totalElements == 0 ? 0 : (currentPage - 1) * pageSize + 1}">1</strong> đến
+                            <strong id="shownSummaryCount"
+                                th:text="${(currentPage - 1) * pageSize + logs.size()}">5</strong> trong tổng số <strong
+                                id="totalSummaryCount" th:text="${totalElements}">5</strong> kết quả
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="pageSize" class="form-label mb-0" style="font-size:0.75rem;">Số dòng:</label>
+                            <select class="page-size-select" id="pageSize" onchange="changePageSize(this.value)">
+                                <option value="10" th:selected="${pageSize == 10}">10</option>
+                                <option value="20" th:selected="${pageSize == 20}">20</option>
+                                <option value="50" th:selected="${pageSize == 50}">50</option>
+                            </select>
+
+                            <nav aria-label="Page navigation"
+                                th:with="maxVisiblePages=5,
+                             halfWindow=${maxVisiblePages / 2},
+                             calculatedStart=${currentPage - 1 - halfWindow},
+                             calculatedEnd=${currentPage - 1 + halfWindow},
+                             startPage=${calculatedStart < 0 ? 0 : (calculatedEnd >= totalPages ? (totalPages - maxVisiblePages < 0 ? 0 : totalPages - maxVisiblePages) : calculatedStart)},
+                             endPage=${calculatedEnd >= totalPages ? totalPages - 1 : (calculatedStart < 0 ? (maxVisiblePages - 1 >= totalPages ? totalPages - 1 : maxVisiblePages - 1) : calculatedEnd)}">
+
+                                <ul class="pagination mb-0">
+                                    <!-- Previous Button -->
+                                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                        <a class="page-link" th:onclick="|changePage(${currentPage - 1})|"
+                                            style="cursor:pointer;">
+                                            <i class="bi bi-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                    <!-- Page Numbers -->
+                                    <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                        th:classappend="${currentPage == i + 1} ? 'active'">
+                                        <a class="page-link" th:onclick="|changePage(${i + 1})|" style="cursor:pointer;"
+                                            th:text="${i + 1}">1</a>
+                                    </li>
+                                    <!-- Next Button -->
+                                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                                        <a class="page-link" th:onclick="|changePage(${currentPage + 1})|"
+                                            style="cursor:pointer;">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     REFERENCE MODAL
+══════════════════════════════════════════ -->
+    <div class="modal fade" id="refDocModal" tabindex="-1" aria-labelledby="refDocModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content"
+                style="border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+                <div class="modal-header modal-ref-header py-3 px-4">
+                    <h5 class="modal-title fw-600 fs-5" id="refDocModalLabel">Chi tiết Chứng từ gốc</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center mb-3">
+                        <span id="modalRefBadge" class="ref-modal-badge bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-file-earmark-text"></i> PO
+                        </span>
+                        <h4 class="fw-700 text-dark mt-2" id="modalRefCode">PO-2026-0038</h4>
+                    </div>
+                    <div class="ref-modal-grid">
+                        <div class="ref-mfield" id="fieldContainer1">
+                            <div class="ref-mfield-lbl" id="modalFieldLabel1">Trường 1</div>
+                            <div class="ref-mfield-val" id="modalFieldValue1">-</div>
+                        </div>
+                        <div class="ref-mfield" id="fieldContainer2">
+                            <div class="ref-mfield-lbl" id="modalFieldLabel2">Trường 2</div>
+                            <div class="ref-mfield-val" id="modalFieldValue2">-</div>
+                        </div>
+                        <div class="ref-mfield" id="fieldContainer3">
+                            <div class="ref-mfield-lbl" id="modalFieldLabel3">Trường 3</div>
+                            <div class="ref-mfield-val" id="modalFieldValue3">-</div>
+                        </div>
+                        <div class="ref-mfield" id="fieldContainer4">
+                            <div class="ref-mfield-lbl" id="modalFieldLabel4">Trường 4</div>
+                            <div class="ref-mfield-val" id="modalFieldValue4">-</div>
+                        </div>
+                        <div class="ref-mfield" id="fieldContainer5">
+                            <div class="ref-mfield-lbl" id="modalFieldLabel5">Trường 5</div>
+                            <div class="ref-mfield-val" id="modalFieldValue5">-</div>
+                        </div>
+                        <div class="ref-mfield" id="fieldContainer6">
+                            <div class="ref-mfield-lbl" id="modalFieldLabel6">Trường 6</div>
+                            <div class="ref-mfield-val" id="modalFieldValue6">-</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 p-3 bg-light rounded" style="font-size: 0.82rem;">
+                        <div class="fw-600 text-secondary mb-1">Ghi chú bổ sung:</div>
+                        <div class="text-dark" id="modalRefNotes">Đang tải...</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-3 bg-light d-flex justify-content-between align-items-center">
+                    <a href="#" id="modalRefDetailLink" class="btn btn-primary px-4 py-2" style="border-radius: 8px;">
+                        <i class="bi bi-eye me-1"></i> Xem chi tiết
+                    </a>
+                    <button type="button" class="btn btn-secondary px-4 py-2" data-bs-dismiss="modal"
+                        style="border-radius: 8px;">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/manager_log_inventory.js}"></script>
+
+</body>
+
+</html>
