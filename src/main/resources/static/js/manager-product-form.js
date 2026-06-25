@@ -493,7 +493,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </td>
                     <td>
                         <input type="file" class="form-control sku-image-input"
-                               accept="image/*" style="font-size: 0.72rem; padding: 4px 6px;" required>
+                               accept="image/*" style="font-size: 0.72rem; padding: 4px 6px;">
                     </td>
                     <td>
                         <input type="number" class="form-control sku-min-input"
@@ -691,7 +691,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (defaultInitialStock) defaultInitialStock.addEventListener("input", syncDefaultsToTable);
 
     /* ============================================================
-       XÁC NHẬN THÔNG TIN SẢN PHẨM & KIỂM TRA TRÙNG LẶP TÊN
+       XÁC NHẬN THÔNG TIN SẢN PHẨM
        ============================================================ */
     const btnConfirmProductInfo = document.getElementById("btn-confirm-product-info");
     const variantsSetupContainer = document.getElementById("variants-setup-container");
@@ -736,29 +736,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // 3. AJAX Check Product Name Duplicate
-            fetch(`/manager/products/check-name?name=${encodeURIComponent(productName)}&_=${new Date().getTime()}`)
-                .then(response => response.json())
-                .then(exists => {
-                    if (exists) {
-                        // Cập nhật thông báo lỗi trùng tên trực tiếp dưới ô input (thay thế Toast)
-                        const feedback = productNameInput.parentElement.querySelector(".invalid-feedback");
-                        if (feedback) {
-                            feedback.textContent = "Tên sản phẩm này đã tồn tại trong hệ thống. Vui lòng nhập tên khác!";
-                        }
-                        productNameInput.classList.add("is-invalid");
-                        variantsSetupContainer.classList.add("d-none");
-                    } else {
-                        // Tên hợp lệ, hiển thị phần cấu hình biến filterOptions.
-                        variantsSetupContainer.classList.remove("d-none");
-                        // Scroll mượt xuống phần biến thể
-                        variantsSetupContainer.scrollIntoView({ behavior: 'smooth' });
-                    }
-                })
-                .catch(err => {
-                    console.error("Lỗi khi kiểm tra tên sản phẩm:", err);
-                    alert("Không thể kiểm tra trùng lặp tên sản phẩm lúc này. Vui lòng thử lại!");
-                });
+            // 3. Hiển thị phần cấu hình biến thể
+            variantsSetupContainer.classList.remove("d-none");
+            // Scroll mượt xuống phần biến thể
+            variantsSetupContainer.scrollIntoView({ behavior: 'smooth' });
         });
 
         // Ẩn bảng biến thể nếu người dùng sửa lại thông tin sản phẩm
