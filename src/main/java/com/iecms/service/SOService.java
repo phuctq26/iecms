@@ -1,6 +1,6 @@
 package com.iecms.service;
 
-import com.iecms.dto.SOPickingDetailDTO;
+import com.iecms.dto.SODetail;
 import com.iecms.dto.SOPickingForm;
 import com.iecms.dto.ShortPickForm;
 import com.iecms.entity.*;
@@ -47,7 +47,7 @@ public class SOService {
     }
 
     @Transactional(readOnly = true)
-    public List<SOPickingDetailDTO> getApprovedSOsForStaff(String username) {
+    public List<SODetail> getApprovedSOsForStaff(String username) {
         User user = userRepository.findByEmail(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
 
@@ -60,7 +60,7 @@ public class SOService {
             List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(so.getCode());
             int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
 
-            return SOPickingDetailDTO.builder()
+            return SODetail.builder()
                     .code(so.getCode())
                     .partnerName(so.getPartner().getName())
                     .totalOrderedQty(totalOrderedQty)
@@ -71,13 +71,13 @@ public class SOService {
     }
 
     @Transactional(readOnly = true)
-    public SOPickingDetailDTO getSODetail(String soCode) {
+    public SODetail getSODetail(String soCode) {
         SalesOrder so = soRepo.findByCodeWithDetails(soCode)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + soCode));
 
         List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(soCode);
 
-        List<SOPickingDetailDTO.ItemDTO> itemDTOs = items.stream().map(i -> SOPickingDetailDTO.ItemDTO.builder()
+        List<SODetail.Item> itemDTOs = items.stream().map(i -> SODetail.Item.builder()
                 .soItemId(i.getId())
                 .skuCode(i.getSku().getCode())
                 .productName(i.getSku().getProduct() != null ? i.getSku().getProduct().getName() : "N/A")
@@ -85,26 +85,33 @@ public class SOService {
                 .colorName(i.getSku().getColor() != null ? i.getSku().getColor().getName() : "N/A")
                 .orderedQty(i.getOrderedQty())
                 .pickedQty(i.getPickedQty())
+                .price(i.getPrice())
+                .note(i.getNote())
                 .storageZoneName(
                         i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
                 .skuActive(i.getSku().isActive())
                 .build()).toList();
 
         int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
+        int totalPickedQty = items.stream().mapToInt(SalesOrderItem::getPickedQty).sum();
 
-        return SOPickingDetailDTO.builder()
+        return SODetail.builder()
                 .code(so.getCode())
                 .partnerName(so.getPartner().getName())
-                .totalOrderedQty(totalOrderedQty)
+                .partnerCode(so.getPartner().getCode())
                 .createdDate(so.getCreatedAt())
-                .status(so.getStatus().name())
+                .createdBy(so.getCreatedBy() != null ? so.getCreatedBy().getEmail() : "N/A")
                 .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : "N/A")
+                .status(so.getStatus().name())
+                .rejectReason(so.getCancelReason())
+                .totalOrderedQty(totalOrderedQty)
+                .totalPickedQty(totalPickedQty)
                 .items(itemDTOs)
                 .build();
     }
 
     @Transactional
-    public SOPickingDetailDTO openPickingForm(String soCode, String username) {
+    public SODetail openPickingForm(String soCode, String username) {
         User user = userRepository.findByEmail(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
 
@@ -128,7 +135,7 @@ public class SOService {
 
         List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(soCode);
 
-        List<SOPickingDetailDTO.ItemDTO> itemDTOs = items.stream().map(i -> SOPickingDetailDTO.ItemDTO.builder()
+        List<SODetail.Item> itemDTOs = items.stream().map(i -> SODetail.Item.builder()
                 .soItemId(i.getId())
                 .skuCode(i.getSku().getCode())
                 .productName(i.getSku().getProduct() != null ? i.getSku().getProduct().getName() : "N/A")
@@ -159,7 +166,7 @@ public class SOService {
 
         int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
 
-        return SOPickingDetailDTO.builder()
+        return SODetail.builder()
                 .code(so.getCode())
                 .partnerName(so.getPartner().getName())
                 .totalOrderedQty(totalOrderedQty)

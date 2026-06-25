@@ -1,6 +1,5 @@
 package com.iecms.controller.manager;
 
-import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.SalesOrder;
 import com.iecms.service.SOService;
 import lombok.RequiredArgsConstructor;
@@ -67,5 +66,13 @@ public class SOListController {
         model.addAttribute("totalItems", soPage.getTotalElements());
 
         return "manager/manager_so_pending";
+    }
+
+    @GetMapping("/detail")
+    public String getSODetail(@RequestParam("soCode") String soCode, Model model) {
+        model.addAttribute("pageTitle", "Chi tiết Sales Order: " + soCode);
+        model.addAttribute("soDetail", soService.getSODetail(soCode));
+
+        return "manager/manager_so_detail";
     }
 }

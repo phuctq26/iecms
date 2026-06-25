@@ -13,7 +13,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class SOPickingDetailDTO {
+public class SODetail {
     private String code;
     private String partnerName;
     private String partnerCode;
@@ -23,13 +23,14 @@ public class SOPickingDetailDTO {
     private String status;
     private String rejectReason;
     private int totalOrderedQty;
-    private List<ItemDTO> items;
+    private int totalPickedQty;
+    private List<Item> items;
 
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class ItemDTO {
+    public static class Item {
         private int soItemId;
         private String skuCode;
         private String productName;
