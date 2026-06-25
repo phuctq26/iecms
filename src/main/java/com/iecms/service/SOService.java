@@ -324,4 +324,19 @@ public class SOService {
     }
 
 
+    public Page<SalesOrder> getSOByCreatedByIdPaged(int id, int page, int pageSize) {
+        Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return soRepo.findAllByCreatedByIdPaged(id, pageable);
+    }
+
+    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, int id, int page, int pageSize) {
+        Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        SalesOrder.SoStatus status = null;
+        if (statusFilter != null && !statusFilter.trim().isEmpty()) {
+            status = SalesOrder.SoStatus.valueOf(statusFilter.trim());
+        }
+
+        return soRepo.findByFiltersAndCreatedById(searchQuery, status, id, pageable);
+    }
 }
