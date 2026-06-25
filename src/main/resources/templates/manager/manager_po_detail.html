@@ -71,7 +71,7 @@
                                 <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${poDetail.createdBy}">Nguyen</div>
                             </div>
                             <div class="col-6 col-md-3" th:if="${poDetail.status == 'APPROVED' || poDetail.status == 'RECEIVING' || poDetail.status == 'COMPLETED'}">
-                                <div class="text-muted small">Người tiếp nhận kho</div>
+                                <div class="text-muted small">Người chịu trách nhiệm đơn</div>
                                 <div class="fw-semibold text-success fs-6 mt-1">
                                     <i class="fa-solid fa-user-check me-1"></i> <span th:text="${poDetail.receivedBy}">Hoang</span>
                                 </div>
