@@ -274,15 +274,46 @@ document.addEventListener("DOMContentLoaded", function () {
     /* ============================================================
        4. SIZE CHECKBOXES — INIT & TOGGLE
        ============================================================ */
+    const letterOrder = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL", "XXXL", "4XL", "XXXXL", "5XL", "6XL"];
+    function sortLetterSizes(arr) {
+        return arr.sort((a, b) => {
+            const indexA = letterOrder.indexOf(a.toUpperCase().replace(/\s+/g, ''));
+            const indexB = letterOrder.indexOf(b.toUpperCase().replace(/\s+/g, ''));
+            if (indexA !== -1 && indexB !== -1) {
+                return indexA - indexB;
+            }
+            if (indexA !== -1) return -1;
+            if (indexB !== -1) return 1;
+            return a.localeCompare(b);
+        });
+    }
+
+    function sortNumberSizes(arr) {
+        return arr.sort((a, b) => {
+            const numA = parseFloat(a);
+            const numB = parseFloat(b);
+            if (!isNaN(numA) && !isNaN(numB)) {
+                return numA - numB;
+            }
+            return a.localeCompare(b);
+        });
+    }
+
     function initSizes() {
         const letterContainer = document.getElementById("letter-sizes-container");
         const numberContainer = document.getElementById("number-sizes-container");
 
-        letterContainer.innerHTML = "";
-        letterSizes.forEach((size, idx) => createSizeBadge(size, `sz-letter-${idx}`, letterContainer));
+        if (letterContainer) {
+            letterContainer.innerHTML = "";
+            sortLetterSizes(letterSizes);
+            letterSizes.forEach((size, idx) => createSizeBadge(size, `sz-letter-${idx}`, letterContainer));
+        }
 
-        numberContainer.innerHTML = "";
-        numberSizes.forEach((size, idx) => createSizeBadge(size, `sz-number-${idx}`, numberContainer));
+        if (numberContainer) {
+            numberContainer.innerHTML = "";
+            sortNumberSizes(numberSizes);
+            numberSizes.forEach((size, idx) => createSizeBadge(size, `sz-number-${idx}`, numberContainer));
+        }
     }
 
     function createSizeBadge(size, id, container, isChecked = false) {
@@ -292,7 +323,7 @@ document.addEventListener("DOMContentLoaded", function () {
         checkbox.className = "size-checkbox";
         checkbox.id = id;
         checkbox.value = size;
-        checkbox.checked = isChecked || isExisting;
+        checkbox.checked = isChecked || isExisting || (typeof selectedSizes !== 'undefined' && selectedSizes.includes(size));
         if (isExisting) {
             checkbox.disabled = true;
         }
@@ -520,7 +551,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 `;
 
                 const fileInput = tr.querySelector(".sku-image-input");
-                
+
                 // Phục hồi file từ cache nếu có
                 const cachedFile = skuImagesCache[`${color}_${size}`];
                 if (cachedFile) {
@@ -843,17 +874,21 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
-        const letterContainer = document.getElementById("letter-sizes-container");
-        const numberContainer = document.getElementById("number-sizes-container");
-        if (letterContainer && numberContainer) {
-            const container = (newSize.type === "LETTER") ? letterContainer : numberContainer;
-            const uniqueId = `sz-custom-${newSize.id}`;
-            createSizeBadge(newSize.name, uniqueId, container, true);
+        if (newSize.type === 'LETTER') {
+            if (!letterSizes.includes(newSize.name)) {
+                letterSizes.push(newSize.name);
+            }
+        } else if (newSize.type === 'NUMBER') {
+            if (!numberSizes.includes(newSize.name)) {
+                numberSizes.push(newSize.name);
+            }
         }
 
         if (!selectedSizes.includes(newSize.name)) {
             selectedSizes.push(newSize.name);
         }
+
+        initSizes();
         triggerGeneration();
     };
     // Đăng ký callback toàn cục cho quick-add-color.js

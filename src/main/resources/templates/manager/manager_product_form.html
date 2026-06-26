@@ -143,8 +143,10 @@
                                         <input type="text" class="form-control searchable-select-input"
                                             th:classappend="${#fields.hasErrors('categoryId')} ? 'is-invalid' : ''"
                                             placeholder="Tìm kiếm danh mục..." autocomplete="off">
-                                        <input type="hidden" id="categoryId" name="categoryId" th:value="*{categoryId}" required>
-                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">
+                                        <input type="hidden" id="categoryId" name="categoryId" th:value="*{categoryId}"
+                                            required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('categoryId')}"
+                                            th:errors="*{categoryId}">
                                             Vui lòng chọn danh mục.
                                         </div>
                                         <div class="invalid-feedback" th:unless="${#fields.hasErrors('categoryId')}">
@@ -172,7 +174,8 @@
                                             th:classappend="${#fields.hasErrors('brand')} ? 'is-invalid' : ''"
                                             placeholder="Tìm kiếm thương hiệu ..." autocomplete="off">
                                         <input type="hidden" id="brandId" name="brand" th:value="*{brand}" required>
-                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}">
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('brand')}"
+                                            th:errors="*{brand}">
                                             Vui lòng chọn thương hiệu.
                                         </div>
                                         <div class="invalid-feedback" th:unless="${#fields.hasErrors('brand')}">
@@ -194,24 +197,32 @@
                                     <label for="seasonId" class="form-label fw-semibold">
                                         Mùa <span class="text-danger">*</span>
                                     </label>
-                                    <select class="form-select" th:classappend="${#fields.hasErrors('season')} ? 'is-invalid' : ''" id="seasonId" name="season" required>
+                                    <select class="form-select"
+                                        th:classappend="${#fields.hasErrors('season')} ? 'is-invalid' : ''"
+                                        id="seasonId" name="season" required>
                                         <option value=""> Chọn mùa </option>
                                         <option th:each="sea : ${seasons}" th:value="${sea.id}" th:text="${sea.name}"
                                             th:selected="${productCreateForm.season != null && sea.id == productCreateForm.season}">
                                         </option>
                                     </select>
-                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('season')}" th:errors="*{season}">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('season')}"
+                                        th:errors="*{season}">
                                         Vui lòng chọn mùa ra mắt.
                                     </div>
                                     <div class="invalid-feedback" th:unless="${#fields.hasErrors('season')}">
                                         Vui lòng chọn mùa ra mắt.
                                     </div>
+                                    <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal"
+                                        data-bs-target="#addSeasonModal" type="button" id="btn-add-custom-season">
+                                        <i class="bi bi-plus-lg me-1"></i>Thêm mới
+                                    </button>
                                 </div>
 
                                 <div class="col-12 col-md-8">
                                     <label for="description" class="form-label fw-semibold">Mô tả sản phẩm</label>
                                     <textarea class="form-control" id="description" name="description" rows="3"
-                                        placeholder="Nhập mô tả chi tiết về sản phẩm..." th:text="*{description}"></textarea>
+                                        placeholder="Nhập mô tả chi tiết về sản phẩm..."
+                                        th:text="*{description}"></textarea>
                                 </div>
 
                                 <div class="col-12 col-md-4">
@@ -496,12 +507,16 @@
     <script th:src="@{/js/quick-add-color.js}"></script>
     <script th:src="@{/js/quick-add-category.js}"></script>
     <script th:src="@{/js/quick-add-zone.js}"></script>
+    <script th:src="@{/js/quick-add-brand.js}"></script>
+    <script th:src="@{/js/quick-add-season.js}"></script>
     <div th:replace="~{fragments/modal-add-zone :: modal-add-zone}"></div>
     <div th:replace="~{fragments/modal-add-size :: modal-add-size}"></div>
     <div th:replace="~{fragments/modal-add-category :: modal-add-category}"></div>
     <div th:replace="~{fragments/modal-add-color :: modal-add-color}"></div>
+    <div th:replace="~{fragments/modal-add-brand :: modal-add-brand}"></div>
+    <div th:replace="~{fragments/modal-add-season :: modal-add-season}"></div>
     <!-- Trang-specific logic -->
-    <script th:src="@{/js/manager-product-form.js?v=2}"></script>
+    <script th:src="@{/js/manager-product-form.js?v=5}"></script>
 
 </body>
 

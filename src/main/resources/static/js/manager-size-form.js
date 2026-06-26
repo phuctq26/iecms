@@ -1,142 +1,178 @@
-// src/main/resources/static/js/quick-add-size.js
+// ══════════════════════════════════════════════════════
+//  State
+// ══════════════════════════════════════════════════════
+let currentType = 'LETTER';           // 'LETTER' | 'NUMBER'
+const addedSizes = new Set();         // tránh trùng trong session
 
-function ajaxSubmitSize() {
-    const nameInput = document.getElementById("modalSizeName");
-    const typeInput = document.getElementById("modalSizeType");
-    const errorDiv = document.getElementById("modalSizeError");
+// ══════════════════════════════════════════════════════
+//  Chọn loại size
+// ══════════════════════════════════════════════════════
+function selectType(type) {
+    currentType = type;
+    document.getElementById('selectedType').value = type;
+    document.getElementById('formType').value = type;
 
-    const name = nameInput.value.trim().toUpperCase();
-    const type = typeInput.value;
+    document.getElementById('btnLetter').classList.toggle('active', type === 'LETTER');
+    document.getElementById('btnNumber').classList.toggle('active', type === 'NUMBER');
+    document.getElementById('letterPresetsBox').style.display = type === 'LETTER' ? '' : 'none';
 
-    // 1. Client Validation
-    if (!name) {
-        showModalError("Vui lòng nhập giá trị kích cỡ!");
-        return;
+    const input = document.getElementById('sizeInput');
+    input.type = type === 'NUMBER' ? 'number' : 'text';
+    input.placeholder = type === 'NUMBER'
+        ? 'Nhập số (vd: 36, 38, 40)...'
+        : 'Nhập chữ (vd: XS, M, XXL)...';
+    input.value = '';
+    hideError();
+
+    // Xóa các tag đã thêm vì khác loại
+    clearAll(false);
+}
+
+// ══════════════════════════════════════════════════════
+//  Validate input
+// ══════════════════════════════════════════════════════
+function validateSizeInput(input) {
+    if (currentType === 'NUMBER') {
+        // Chỉ cho nhập số
+        input.value = input.value.replace(/[^0-9]/g, '');
+    } else {
+        // Chỉ cho nhập chữ
+        input.value = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+    }
+    hideError();
+}
+
+function showError(msg) {
+    const el = document.getElementById('inputError');
+    el.textContent = msg;
+    el.style.display = 'block';
+}
+function hideError() {
+    document.getElementById('inputError').style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════
+//  Thêm size từ input
+// ══════════════════════════════════════════════════════
+function addSize() {
+    const input = document.getElementById('sizeInput');
+    const val = input.value.trim().toUpperCase();
+
+    if (!val) { showError('Vui lòng nhập giá trị size.'); return; }
+
+    if (currentType === 'NUMBER' && !/^\d+$/.test(val)) {
+        showError('Size số chỉ được chứa chữ số.'); return;
+    }
+    if (currentType === 'LETTER' && !/^[A-Za-z]+$/.test(val)) {
+        showError('Size chữ chỉ được chứa chữ cái.'); return;
     }
 
-    if (type === "NUMBER" && !/^\d+$/.test(name)) {
-        showModalError("Size số chỉ được phép nhập ký tự số!");
-        return;
+    if (addedSizes.has(val)) {
+        showError(`Size "${val}" đã được thêm rồi.`); return;
     }
-    errorDiv.style.display = "none";
 
-    // Lấy CSRF token của Spring Security
-    const csrfToken = document.querySelector('input[name="_csrf"]')?.value;
+    createTag(val);
+    addedSizes.add(val);
+    input.value = '';
+    input.focus();
+    hideError();
+    updateCount();
+}
 
-    // 2. Gửi request POST ngầm lên API
-    fetch(`/manager/products/quick-create-size?name=${encodeURIComponent(name)}&type=${type}`, {
-        method: "POST",
-        headers: {
-            "X-CSRF-TOKEN": csrfToken
-        }
-    })
-        .then(response => {
-            if (!response.ok) {
-                return response.text().then(text => { throw new Error(text) });
-            }
-            return response.json();
-        })
-        .then(newSize => {
-            // 3. Phân nhánh xử lý cập nhật giao diện tùy theo trang hiện tại
+// ══════════════════════════════════════════════════════
+//  Thêm từ preset chip
+// ══════════════════════════════════════════════════════
+function addPreset(val) {
+    if (addedSizes.has(val)) {
+        showError(`Size "${val}" đã được thêm rồi.`); return;
+    }
+    createTag(val);
+    addedSizes.add(val);
+    hideError();
+    updateCount();
+}
 
-            // TRƯỜNG HỢP A: Trang thêm Sản phẩm (Product Form - sử dụng danh sách Checkbox)
-            const letterContainer = document.getElementById("letter-sizes-container");
-            const numberContainer = document.getElementById("number-sizes-container");
+// ══════════════════════════════════════════════════════
+//  Tạo tag DOM
+// ══════════════════════════════════════════════════════
+function createTag(val) {
+    const container = document.getElementById('sizeTagContainer');
+    document.getElementById('emptyHint').style.display = 'none';
+    container.classList.add('has-items');
 
-            if (letterContainer && numberContainer) {
-                // Xác định container đích cần chèn
-                const container = (newSize.type === "LETTER") ? letterContainer : numberContainer;
-                const uniqueId = `sz-custom-${newSize.id}`;
+    const cssClass = currentType === 'LETTER' ? 'letter-tag' : 'number-tag';
+    const icon = currentType === 'LETTER'
+        ? '<i class="bi bi-fonts" style="font-size:0.75rem;"></i>'
+        : '<i class="bi bi-hash"  style="font-size:0.75rem;"></i>';
 
-                // Nếu hàm createSizeBadge có sẵn toàn cục từ manager-product-form.js
-                if (typeof createSizeBadge === "function") {
-                    createSizeBadge(newSize.name, uniqueId, container, true);
-                } else {
-                    // Đề phòng trường hợp hàm không nằm trong scope toàn cục, tự tạo phần tử HTML chèn vào
-                    insertBadgeHtml(newSize.name, uniqueId, container);
-                }
+    const tag = document.createElement('span');
+    tag.className = `size-tag ${cssClass}`;
+    tag.dataset.value = val;
+    tag.innerHTML = `${icon} ${val}
+        <button class="remove-btn" onclick="removeTag(this, '${val}')" title="Xóa">
+            <i class="bi bi-x"></i>
+        </button>`;
+    container.appendChild(tag);
+}
 
-                // Tự động đẩy tên kích cỡ mới này vào mảng lựa chọn và kích hoạt tính toán biến thể
-                if (typeof selectedSizes !== "undefined") {
-                    if (!selectedSizes.includes(newSize.name)) {
-                        selectedSizes.push(newSize.name);
-                    }
-                    if (typeof triggerGeneration === "function") {
-                        triggerGeneration();
-                    }
-                }
-            }
-
-            // TRƯỜNG HỢP B: Trang thêm biến thể lẻ (SKU Form - sử dụng thẻ <select> dropdown)
-            const sizeSelect = document.getElementById("sizeSelect");
-            if (sizeSelect) {
-                const newOption = new Option(newSize.name, newSize.id, true, true);
-                sizeSelect.add(newOption);
-                sizeSelect.dispatchEvent(new Event("change"));
-            }
-
-            // 4. Dọn dẹp ô nhập liệu & Đóng Modal
-            nameInput.value = "";
-            const modalElement = document.getElementById("addSizeModal");
-            const modalInstance = bootstrap.Modal.getInstance(modalElement);
-            if (modalInstance) {
-                modalInstance.hide();
-            }
-        })
-        .catch(error => {
-            showModalError(error.message || "Có lỗi xảy ra khi lưu kích cỡ!");
-        });
-
-    function showModalError(msg) {
-        errorDiv.textContent = msg;
-        errorDiv.style.display = "block";
+// ══════════════════════════════════════════════════════
+//  Xóa tag
+// ══════════════════════════════════════════════════════
+function removeTag(btn, val) {
+    btn.closest('.size-tag').remove();
+    addedSizes.delete(val);
+    updateCount();
+    if (addedSizes.size === 0) {
+        document.getElementById('emptyHint').style.display = '';
+        document.getElementById('sizeTagContainer').classList.remove('has-items');
     }
 }
 
-// Hàm phụ tự sinh Badge nếu hàm gốc của trang bị giới hạn phạm vi (Scope)
-function insertBadgeHtml(sizeName, id, container) {
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.className = "size-checkbox";
-    checkbox.id = id;
-    checkbox.value = sizeName;
-    checkbox.checked = true;
+// ══════════════════════════════════════════════════════
+//  Xóa tất cả
+// ══════════════════════════════════════════════════════
+function clearAll(resetInput = true) {
+    addedSizes.clear();
+    const container = document.getElementById('sizeTagContainer');
+    container.innerHTML = '<span class="empty-hint" id="emptyHint">Chưa có size nào được thêm</span>';
+    container.classList.remove('has-items');
+    if (resetInput) document.getElementById('sizeInput').value = '';
+    hideError();
+    updateCount();
+}
 
-    const label = document.createElement("label");
-    label.className = "size-badge-label";
-    label.htmlFor = id;
-    label.textContent = sizeName;
+// ══════════════════════════════════════════════════════
+//  Cập nhật counter
+// ══════════════════════════════════════════════════════
+function updateCount() {
+    const n = addedSizes.size;
+    document.getElementById('tagCount').textContent = `${n} size`;
+}
 
-    checkbox.addEventListener("change", function () {
-        if (this.checked) {
-            if (!selectedSizes.includes(sizeName)) selectedSizes.push(sizeName);
-        } else {
-            selectedSizes = selectedSizes.filter(s => s !== sizeName);
-        }
-        if (typeof triggerGeneration === "function") triggerGeneration();
+// ══════════════════════════════════════════════════════
+//  Submit — inject hidden inputs rồi submit form
+// ══════════════════════════════════════════════════════
+function submitForm() {
+    if (addedSizes.size === 0) {
+        showError('Bạn chưa thêm size nào. Hãy thêm ít nhất 1 size trước khi lưu.'); return;
+    }
+
+    const container = document.getElementById('hiddenInputsContainer');
+    container.innerHTML = '';
+    addedSizes.forEach(val => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = 'names';
+        inp.value = val;
+        container.appendChild(inp);
     });
 
-    container.appendChild(checkbox);
-    container.appendChild(label);
+    document.getElementById('sizeForm').submit();
 }
-window.quickAddSizeCallback = function (newSize) {
-    // Cập nhật danh sách rawSizes để tìm đúng ID khi sinh SKU
-    if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
-        if (!rawSizes.some(s => s.id === newSize.id)) {
-            rawSizes.push(newSize);
-        }
-    }
 
-    const letterContainer = document.getElementById("letter-sizes-container");
-    const numberContainer = document.getElementById("number-sizes-container");
-    if (letterContainer && numberContainer) {
-        const container = (newSize.type === "LETTER") ? letterContainer : numberContainer;
-        const uniqueId = `sz-custom-${newSize.id}`;
-        createSizeBadge(newSize.name, uniqueId, container, true);
-    }
-
-    if (!selectedSizes.includes(newSize.name)) {
-        selectedSizes.push(newSize.name);
-    }
-    triggerGeneration();
-}
+// ══════════════════════════════════════════════════════
+//  Init
+// ══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+    selectType('LETTER');
+});

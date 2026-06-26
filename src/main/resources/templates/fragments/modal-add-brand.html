@@ -1,0 +1,23 @@
+<!-- src/main/resources/templates/fragments/modal-add-brand.html -->
+<div th:fragment="modal-add-brand" class="modal fade" id="addBrandModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Thương hiệu mới nhanh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Nhập thương hiệu -->
+                <div class="mb-3">
+                    <label for="modalBrandName" class="form-label fw-semibold">Tên thương hiệu</label>
+                    <input type="text" id="modalBrandName" class="form-control" placeholder="Ví dụ: Nike, Adidas...">
+                    <div id="modalBrandError" class="text-danger small mt-1" style="display: none;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="ajaxSubmitBrand()">Lưu Thương hiệu</button>
+            </div>
+        </div>
+    </div>
+</div>

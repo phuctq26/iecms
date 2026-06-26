@@ -164,14 +164,14 @@
                                 <!-- Ảnh sản phẩm -->
                                 <div class="col-12 col-md-4 mb-3" th:if="${selectedProduct != null}">
                                     <img th:if="${selectedProduct != null and !selectedProduct.name.isEmpty()}"
-                                        th:src="${selectedProduct.imageUrl}"
-                                        class="img-fluid rounded shadow-sm"
+                                        th:src="${selectedProduct.imageUrl}" class="img-fluid rounded shadow-sm"
                                         style="max-height: 250px; object-fit: contain;">
 
                                     <!-- Nếu sản phẩm không có ảnh đại diện -->
-                                    <span th:unless="${selectedProduct.imageUrl != null and !selectedProduct.imageUrl.isEmpty()}"
-                                          class="text-muted d-block mb-2">
-                                          <i class="bi bi-image"></i> Chưa có ảnh
+                                    <span
+                                        th:unless="${selectedProduct.imageUrl != null and !selectedProduct.imageUrl.isEmpty()}"
+                                        class="text-muted d-block mb-2">
+                                        <i class="bi bi-image"></i> Chưa có ảnh
                                     </span>
                                 </div>
                             </div>
@@ -305,14 +305,12 @@
                                                 <input type="hidden" id="defaultZone" th:value="*{defaultZone}">
                                                 <div class="searchable-select-dropdown d-none">
                                                     <div th:each="zone : ${warehouseZones}" th:data-value="${zone.name}"
-                                                        th:text="${zone.name}"
-                                                        class="searchable-select-option">
+                                                        th:text="${zone.name}" class="searchable-select-option">
                                                     </div>
                                                 </div>
                                             </div>
                                             <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal"
-                                                    data-bs-target="#addZoneModal" type="button"
-                                                    id="btn-add-custom-zone">
+                                                data-bs-target="#addZoneModal" type="button" id="btn-add-custom-zone">
                                                 <i class="bi bi-plus-lg me-1"></i>Thêm mới
                                             </button>
                                         </div>
@@ -407,8 +405,8 @@
                                                 </td>
                                                 <td>
                                                     <input type="text" class="form-control"
-                                                        th:value="${sku.storageZone?.name}"
-                                                        readonly style="background-color: #f8f9fa;" />
+                                                        th:value="${sku.storageZone?.name}" readonly
+                                                        style="background-color: #f8f9fa;" />
                                                 </td>
                                                 <td>
                                                     <div class="d-flex align-items-center justify-content-center">
@@ -472,7 +470,7 @@
             </main>
         </div>
     </div>
-    
+
     <!-- Inline script to pass DB colors, sizes and warehouse zones lists to JS -->
     <script th:inline="javascript">
         /*<![CDATA[*/
