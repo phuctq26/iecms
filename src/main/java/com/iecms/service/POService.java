@@ -247,16 +247,25 @@ public class POService {
             int defectiveQty = formItem.getDefectiveQty();
             int totalReceived = acceptedQty + defectiveQty;
 
-            // 2. Validate không cho số lượng âm
-            if (acceptedQty < 0 || defectiveQty < 0) {
-                throw new IllegalArgumentException("Số lượng không được phép âm!");
+            // 1. Validate số lượng thực nhận không âm
+            if (acceptedQty < 0) {
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Số lượng thực nhận không được nhỏ hơn 0!");
             }
 
-            // 3. Validate tổng số lượng thực nhận không vượt quá số lượng đặt
+            // 2. Validate số lượng hàng lỗi không âm
+            if (defectiveQty < 0) {
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Số lượng hàng lỗi không được nhỏ hơn 0!");
+            }
+
+            // 3. Validate tổng số lượng thực nhận và lỗi không vượt quá số lượng đặt
             if (totalReceived > dbItem.getExpectedQty()) {
-                throw new IllegalArgumentException("Tổng số lượng thực nhận và hàng lỗi (" + totalReceived
-                        + ") không được vượt quá số lượng đặt hàng (" + dbItem.getExpectedQty() + ") đối với SKU: "
-                        + formItem.getSkuCode());
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Tổng số lượng thực nhận và hàng lỗi (" 
+                        + totalReceived + ") không được vượt quá số lượng đặt hàng (" + dbItem.getExpectedQty() + ")!");
+            }
+
+            // 4. Validate khi cả hai bằng 0 thì phải có ghi chú lý do
+            if (acceptedQty == 0 && defectiveQty == 0 && (formItem.getNote() == null || formItem.getNote().trim().isEmpty())) {
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Khi số lượng nhận và lỗi đều là 0, vui lòng nhập ghi chú lý do!");
             }
 
             // Cập nhật số lượng kiểm đếm vào POItem

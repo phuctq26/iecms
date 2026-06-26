@@ -208,11 +208,11 @@
                                             <!-- Tồn kho / Khả dụng (a/b) -->
                                             <td class="text-end text-nowrap font-monospace">
                                                 <span class="fw-700 text-dark"
-                                                    th:text="${#numbers.formatInteger(sku.stockQuantity, 1, 'COMMA')}">0</span>
+                                                    th:text="${#numbers.formatInteger(sku.stockQuantity ?: 0, 1, 'COMMA')}">0</span>
                                                 <span class="text-muted"> / </span>
                                                 <span class="fw-700"
-                                                    th:classappend="${sku.getAvailableStock() > 0} ? 'text-success' : 'text-danger'"
-                                                    th:text="${#numbers.formatInteger(sku.getAvailableStock(), 1, 'COMMA')}">0</span>
+                                                    th:classappend="${(sku.availableStock ?: 0) > 0} ? 'text-success' : 'text-danger'"
+                                                    th:text="${#numbers.formatInteger(sku.availableStock ?: 0, 1, 'COMMA')}">0</span>
                                             </td>
 
                                             <!-- Giá nhập gần nhất -->
@@ -256,59 +256,61 @@
                         </div>
                     </div>
 
-                    <!-- ── Phân trang ── -->
-                    <nav aria-label="Phân trang SKU" class="mt-4 slide-up" th:if="${skuPage.totalPages > 1}"
-                        th:with="currentPage=${skuPage.number},
-                                  totalPages=${skuPage.totalPages},
-                                  startPage=${T(java.lang.Math).max(0, currentPage - 2 + T(java.lang.Math).min(0, totalPages - 1 - (currentPage + 2)))},
-                                  endPage=${T(java.lang.Math).min(totalPages - 1, currentPage + 2 + T(java.lang.Math).max(0, 2 - currentPage))}">
-                        <ul class="pagination justify-content-end mb-0">
+                    <!-- Phân trang và số lượng kết quả -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 slide-up">
+                        <div class="text-secondary small">
+                            Hiển thị từ <span class="fw-600 text-dark" th:text="${skuPage.totalElements > 0 ? skuPage.number * skuPage.size + 1 : 0}">1</span>
+                            đến <span class="fw-600 text-dark" th:text="${skuPage.number * skuPage.size + skuPage.numberOfElements}">10</span>
+                            trong tổng số <span class="fw-600 text-dark" th:text="${skuPage.totalElements}">45</span> kết quả.
+                        </div>
+                        <nav aria-label="Phân trang SKU" th:if="${skuPage.totalPages > 1}">
+                            <ul class="pagination justify-content-end mb-0">
+                                <!-- Trang đầu -->
+                                <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=0)}"
+                                        aria-label="Trang đầu">
+                                        <i class="bi bi-chevron-double-left"></i>
+                                    </a>
+                                </li>
 
-                            <!-- Trang đầu -->
-                            <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
-                                <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=0)}"
-                                    aria-label="Trang đầu">
-                                    <i class="bi bi-chevron-double-left"></i>
-                                </a>
-                            </li>
+                                <!-- Trang trước -->
+                                <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number - 1})}"
+                                        aria-label="Trang trước">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
 
-                            <!-- Trang trước -->
-                            <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
-                                <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number - 1})}"
-                                    aria-label="Trang trước">
-                                    <i class="bi bi-chevron-left"></i>
-                                </a>
-                            </li>
+                                <!-- Số trang (Hiện hết từ đầu đến cuối) -->
+                                <li class="page-item" th:each="i : ${#numbers.sequence(0, skuPage.totalPages - 1)}"
+                                    th:classappend="${i == skuPage.number} ? 'active'">
+                                    <a class="page-link"
+                                        th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${i})}"
+                                        th:text="${i + 1}">1</a>
+                                </li>
 
-                            <!-- Số trang -->
-                            <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
-                                th:classappend="${i == skuPage.number} ? 'active'">
-                                <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${i})}"
-                                    th:text="${i + 1}">1</a>
-                            </li>
+                                <!-- Trang sau -->
+                                <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number + 1})}"
+                                        aria-label="Trang sau">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
 
-                            <!-- Trang sau -->
-                            <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
-                                <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.number + 1})}"
-                                    aria-label="Trang sau">
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
-                            </li>
-
-                            <!-- Trang cuối -->
-                            <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
-                                <a class="page-link"
-                                    th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.totalPages - 1})}"
-                                    aria-label="Trang cuối">
-                                    <i class="bi bi-chevron-double-right"></i>
-                                </a>
-                            </li>
-                        </ul>
-                    </nav>
+                                <!-- Trang cuối -->
+                                <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/coordinator/catalog(query=${query}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, page=${skuPage.totalPages - 1})}"
+                                        aria-label="Trang cuối">
+                                        <i class="bi bi-chevron-double-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
 
                 </div>
             </main>

@@ -26,6 +26,9 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
         })
         @Query("SELECT s FROM Sku s " +
                         "LEFT JOIN s.product p " +
+                        "LEFT JOIN p.brand b " +
+                        "LEFT JOIN p.season se " +
+                        "LEFT JOIN p.category c " +
                         "LEFT JOIN s.storageZone z " +
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                         "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
@@ -35,10 +38,10 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
                         "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold)) " +
-                        "AND (:velocityLabel IS NULL OR :velocityLabel = '' OR s.velocityLabel = :velocityLabel) " +
-                        "AND (:brandId IS NULL OR p.brand.id = :brandId) " +
-                        "AND (:seasonId IS NULL OR p.season.id = :seasonId) " +
-                        "AND (:categoryId IS NULL OR p.category.id = :categoryId)")
+                        "AND (:velocityLabel IS NULL OR s.velocityLabel = :velocityLabel) " +
+                        "AND (:brandId IS NULL OR b.id = :brandId) " +
+                        "AND (:seasonId IS NULL OR se.id = :seasonId) " +
+                        "AND (:categoryId IS NULL OR c.id = :categoryId)")
         Page<Sku> findSkusFiltered(@Param("keyword") String keyword,
                         @Param("zoneId") Integer zoneId,
                         @Param("stockStatus") String stockStatus,

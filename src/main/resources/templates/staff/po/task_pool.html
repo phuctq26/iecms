@@ -10,78 +10,7 @@
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/css/admin-content.css}" rel="stylesheet">
     <link th:href="@{/css/receiving.css}" rel="stylesheet">
-    <style>
-        /* Task Pool — badge & card overrides */
-        .badge-pool {
-            font-size: 0.68rem;
-            font-weight: 700;
-            padding: 0.28em 0.65em;
-            border-radius: 20px;
-            background-color: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffc107;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-        }
 
-        .po-card-item:hover .badge-pool {
-            background-color: #ffc107;
-            color: #212529;
-        }
-
-        /* Preview panel right column */
-        .preview-header {
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .preview-meta-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1.5rem;
-            font-size: var(--font-size-sm);
-            color: var(--text-secondary);
-            margin-bottom: 1.25rem;
-        }
-
-        .preview-meta-row strong {
-            color: var(--text-primary);
-        }
-
-        .claim-btn-wrapper {
-            position: sticky;
-            bottom: 0;
-            background: white;
-            padding: 1rem 0 0.25rem;
-            border-top: 1px solid var(--border-color);
-            margin-top: 1.5rem;
-        }
-
-        .table-preview th {
-            background: var(--bg-subtle, #f8f9fa);
-            font-size: var(--font-size-xs);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-secondary);
-        }
-
-        .pool-count-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: #ffc107;
-            color: #212529;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            margin-left: 6px;
-            vertical-align: middle;
-        }
-    </style>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -109,7 +38,7 @@
                 <h1 class="page-title">
                     Kho đơn chờ nhận
                     <span th:if="${pool != null and !#lists.isEmpty(pool)}"
-                          class="pool-count-badge" th:text="${#lists.size(pool)}">0</span>
+                          class="badge rounded-pill bg-warning text-dark ms-1" th:text="${#lists.size(pool)}">0</span>
                 </h1>
             </div>
 
@@ -131,19 +60,19 @@
                          Cột trái — Danh sách Task Pool
                          ═══════════════════════════════ -->
                     <div class="sidebar-po-list">
-                        <div class="card p-3 shadow-sm" style="border-radius: var(--radius-lg);">
-                            <h6 class="fw-700 mb-1" style="color: #856404;">
+                        <div class="card p-3 shadow-sm po-sidebar-card">
+                            <h6 class="fw-700 mb-1 text-warning-dark">
                                 <i class="bi bi-inbox me-2"></i>Đơn chờ nhận
                             </h6>
-                            <p class="text-muted mb-3" style="font-size: var(--font-size-xs);">
+                            <p class="text-muted mb-3 text-xs">
                                 Bấm vào đơn để xem chi tiết và nhận xử lý.
                             </p>
 
-                            <div class="d-flex flex-column gap-2" style="max-height: 60vh; overflow-y: auto; padding-right: 2px;">
+                            <div class="d-flex flex-column gap-2 po-list-scroll">
                                 <!-- Empty state -->
                                 <th:block th:if="${#lists.isEmpty(pool)}">
-                                    <div class="text-center py-4 text-muted" style="font-size: var(--font-size-sm);">
-                                        <i class="bi bi-check2-all d-block mb-2" style="font-size: 1.5rem; color: #198754;"></i>
+                                    <div class="text-center py-4 text-muted empty-list-text">
+                                        <i class="bi bi-check2-all d-block mb-2 empty-pool-icon"></i>
                                         Không có đơn nào đang chờ nhận.
                                     </div>
                                 </th:block>
@@ -156,7 +85,7 @@
                                        th:classappend="${selectedPO != null and selectedPO.code == po.code} ? 'active'">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span class="po-code" th:text="${po.code}">PO-001</span>
-                                            <span class="badge-pool">Chờ nhận</span>
+                                            <span class="badge-status badge-approved">Chờ nhận</span>
                                         </div>
                                         <div class="po-supplier" th:text="${po.supplierName}">Nhà cung cấp</div>
                                         <div class="po-meta">
@@ -183,32 +112,31 @@
                          ═══════════════════════════════ -->
                     <div class="main-form-area">
 
-                        <!-- Empty state: chưa chọn đơn -->
-                        <div th:if="${selectedPO == null}" class="empty-state-card shadow-sm animate__animated animate__fadeIn">
-                            <div class="empty-state-icon">
-                                <i class="bi bi-inbox text-warning" style="font-size: 3rem;"></i>
-                            </div>
-                            <h5 class="fw-700 mb-2" style="color: #856404;">Chưa chọn đơn hàng</h5>
-                            <p class="text-secondary mb-0 max-w-400">
-                                Vui lòng chọn một đơn hàng từ danh sách bên trái để xem thông tin chi tiết và nhận xử lý.
-                            </p>
-                        </div>
-
-                        <!-- Preview panel khi đã chọn đơn -->
-                        <div th:if="${selectedPO != null}" class="card shadow-sm animate__animated animate__fadeIn" style="border-radius: var(--radius-lg);">
-                            <div class="card-header bg-white py-3" style="border-bottom: 2px solid #ffc107;">
+                         <!-- Empty state: chưa chọn đơn -->
+                         <div th:if="${selectedPO == null}" class="empty-state-card shadow-sm animate__animated animate__fadeIn">
+                             <div class="empty-state-icon">
+                                 <i class="bi bi-inbox text-warning empty-state-large-icon"></i>
+                             </div>
+                             <h5 class="fw-700 mb-2 text-warning-dark">Chưa chọn đơn hàng</h5>
+                             <p class="text-secondary mb-0 max-w-400">
+                                 Vui lòng chọn một đơn hàng từ danh sách bên trái để xem thông tin chi tiết và nhận xử lý.
+                             </p>
+                         </div>
+                                          <!-- Preview panel khi đã chọn đơn -->
+                        <div th:if="${selectedPO != null}" class="card shadow-sm animate__animated animate__fadeIn po-detail-card">
+                            <div class="card-header bg-white py-3 po-detail-card-header">
                                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                                     <div>
                                         <div class="d-flex align-items-center gap-2 mb-1">
                                             <span class="h5 mb-0 fw-700 text-dark" th:text="${selectedPO.code}">PO-001</span>
-                                            <span class="badge-pool">Chờ nhận</span>
+                                            <span class="badge-status badge-approved">Chờ nhận</span>
                                         </div>
                                         <small class="text-secondary">
                                             Nhà cung cấp: <strong class="text-primary" th:text="${selectedPO.supplierName}">Supplier</strong>
                                         </small>
                                     </div>
                                     <div class="text-end">
-                                        <div class="text-muted" style="font-size: var(--font-size-xs);">Ngày tạo đơn:</div>
+                                        <div class="text-muted text-xs">Ngày tạo đơn:</div>
                                         <strong th:text="${selectedPO.createdAt}">01/01/2026</strong>
                                     </div>
                                 </div>
@@ -216,28 +144,28 @@
 
                             <div class="card-body">
                                 <!-- Meta summary -->
-                                <div class="preview-meta-row">
-                                    <span><i class="bi bi-person me-1 text-muted"></i>Tạo bởi: <strong th:text="${selectedPO.createdBy}">Coordinator</strong></span>
-                                    <span><i class="bi bi-box-seam me-1 text-muted"></i>Tổng SL đặt: <strong th:text="${selectedPO.totalExpectedQty}">0</strong> sản phẩm</span>
-                                    <span><i class="bi bi-layers me-1 text-muted"></i>Số dòng: <strong th:text="${#lists.size(selectedPO.items)}">0</strong> SKU</span>
+                                <div class="d-flex flex-wrap gap-4 mb-3 text-secondary text-sm">
+                                    <span><i class="bi bi-person me-1 text-muted"></i>Tạo bởi: <strong class="text-dark" th:text="${selectedPO.createdBy}">Coordinator</strong></span>
+                                    <span><i class="bi bi-box-seam me-1 text-muted"></i>Tổng SL đặt: <strong class="text-dark" th:text="${selectedPO.totalExpectedQty}">0</strong> sản phẩm</span>
+                                    <span><i class="bi bi-layers me-1 text-muted"></i>Số dòng: <strong class="text-dark" th:text="${#lists.size(selectedPO.items)}">0</strong> SKU</span>
                                 </div>
 
                                 <!-- Items table (read-only) -->
                                 <div class="table-responsive border rounded shadow-sm">
-                                    <table class="table table-hover mb-0" style="min-width: 680px;">
-                                        <thead class="table-preview">
+                                    <table class="table table-hover table-receiving mb-0 table-receiving-preview">
+                                        <thead>
                                         <tr>
-                                            <th style="min-width: 200px;">Sản phẩm</th>
-                                            <th>Màu / Size</th>
-                                            <th>Phân khu</th>
-                                            <th class="text-center" style="width: 90px;">SL Đặt</th>
+                                            <th class="text-start col-product-preview">Sản phẩm</th>
+                                            <th class="text-start">Màu / Size</th>
+                                            <th class="text-start">Phân khu</th>
+                                            <th class="text-center col-qty-preview">SL Đặt</th>
                                         </tr>
                                         </thead>
                                         <tbody>
                                         <tr th:each="item : ${selectedPO.items}">
                                             <td>
                                                 <div class="fw-600 text-primary mb-1" th:text="${item.productName}">Tên sản phẩm</div>
-                                                <div class="font-monospace text-secondary" style="font-size: var(--font-size-xs);" th:text="${item.skuCode}">SKU-123</div>
+                                                <div class="font-monospace text-secondary text-xs" th:text="${item.skuCode}">SKU-123</div>
                                             </td>
                                             <td>
                                                 <span class="product-meta-badge d-block mb-1" th:text="'Màu: ' + ${item.colorName}">Màu</span>
@@ -253,18 +181,17 @@
                                     </table>
                                 </div>
 
-                                <!-- Claim button -->
+                                 <!-- Claim button -->
                                 <div class="claim-btn-wrapper">
                                     <form th:action="@{/staff/purchase-orders/task-pool/claim}" method="POST">
                                         <input type="hidden" name="poCode" th:value="${selectedPO.code}">
-                                        <button type="submit" class="btn btn-warning w-100 fw-700 py-2"
-                                                style="font-size: 1rem; border-radius: var(--radius-md);"
+                                        <button type="submit" class="btn btn-warning w-100 fw-700 py-2 btn-claim"
                                                 onclick="return confirm('Bạn xác nhận nhận đơn ' + document.querySelector('[name=poCode]').value + ' để xử lý?')">
                                             <i class="bi bi-hand-index-thumb-fill me-2"></i>
                                             Nhận xử lý đơn hàng này
                                         </button>
                                     </form>
-                                    <p class="text-muted text-center mt-2 mb-0" style="font-size: var(--font-size-xs);">
+                                    <p class="text-muted text-center mt-2 mb-0 text-xs">
                                         Sau khi nhận, đơn hàng sẽ chuyển vào trang <strong>PO Sẵn sàng nhận</strong> của bạn.
                                     </p>
                                 </div>
