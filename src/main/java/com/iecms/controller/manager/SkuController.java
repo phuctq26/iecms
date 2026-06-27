@@ -148,22 +148,35 @@ public class SkuController {
         }
 
         // ============================================================
-        // 1. KIỂM TRA TRÙNG MÃ SKU HÀNG LOẠT (BULK EXISTENCE CHECK)
+        // 1. PHÂN CHIA SKU MỚI VÀ SKU CŨ CẦN CẬP NHẬT
         // ============================================================
-        List<String> skuCodes = form.getSkus().stream()
-                .map(SkuSubForm::getCode)
-                .filter(c -> c != null && !c.isBlank())
+        List<SkuSubForm> newSkusForm = form.getSkus().stream()
+                .filter(s -> s.getId() == null)
                 .collect(Collectors.toList());
 
-        List<Sku> existingSkus = skuRepository.findByCodeIn(skuCodes);
-        if (!existingSkus.isEmpty()) {
-            String duplicateCodes = existingSkus.stream().map(Sku::getCode).collect(Collectors.joining(", "));
-            redirectAttrs.addFlashAttribute("errorMessage", "Mã SKU sau đã tồn tại trong hệ thống: " + duplicateCodes);
-            return "redirect:/manager/skus/add?productId=" + form.getProductId();
+        List<SkuSubForm> existingSkusForm = form.getSkus().stream()
+                .filter(s -> s.getId() != null)
+                .collect(Collectors.toList());
+
+        // ============================================================
+        // 2. KIỂM TRA TRÙNG MÃ SKU HÀNG LOẠT (CHỈ CHO SKU THÊM MỚI)
+        // ============================================================
+        if (!newSkusForm.isEmpty()) {
+            List<String> newSkuCodes = newSkusForm.stream()
+                    .map(SkuSubForm::getCode)
+                    .filter(c -> c != null && !c.isBlank())
+                    .collect(Collectors.toList());
+
+            List<Sku> duplicateSkus = skuRepository.findByCodeIn(newSkuCodes);
+            if (!duplicateSkus.isEmpty()) {
+                String duplicateCodes = duplicateSkus.stream().map(Sku::getCode).collect(Collectors.joining(", "));
+                redirectAttrs.addFlashAttribute("errorMessage", "Mã SKU sau đã tồn tại trong hệ thống: " + duplicateCodes);
+                return "redirect:/manager/skus/add?productId=" + form.getProductId();
+            }
         }
 
         // ============================================================
-        // 2. TẢI ẢNH LÊN CLOUDINARY SONG SONG (PARALLEL UPLOADS)
+        // 3. TẢI ẢNH LÊN CLOUDINARY SONG SONG (CẢ SKU MỚI VÀ CŨ NẾU CÓ UPLOAD)
         // ============================================================
         List<CompletableFuture<Void>> uploadFutures = new ArrayList<>();
         Map<Integer, String> skuImagesMap = new java.util.concurrent.ConcurrentHashMap<>();
@@ -194,7 +207,7 @@ public class SkuController {
         }
 
         // ============================================================
-        // 3. TRUY VẤN DỮ LIỆU LIÊN QUAN HÀNG LOẠT (BULK SELECT)
+        // 4. TRUY VẤN DỮ LIỆU LIÊN QUAN HÀNG LOẠT (BULK SELECT) TRÁNH N+1
         // ============================================================
         Set<Integer> colorIds = form.getSkus().stream().map(SkuSubForm::getColorId).filter(Objects::nonNull)
                 .collect(Collectors.toSet());
@@ -212,10 +225,22 @@ public class SkuController {
         Map<String, StorageZone> zoneMap = storageZoneRepository.findAllByNameIn(zoneNames).stream()
                 .collect(Collectors.toMap(StorageZone::getName, java.util.function.Function.identity()));
 
+        // Tải trước các SKU cũ cần cập nhật từ DB
+        Set<Integer> existingSkuIds = existingSkusForm.stream()
+                .map(SkuSubForm::getId)
+                .collect(Collectors.toSet());
+        Map<Integer, Sku> dbSkuMap = new HashMap<>();
+        if (!existingSkuIds.isEmpty()) {
+            dbSkuMap = skuRepository.findAllById(existingSkuIds).stream()
+                    .collect(Collectors.toMap(Sku::getId, java.util.function.Function.identity()));
+        }
+
         // ============================================================
-        // 4. DỰNG DANH SÁCH THỰC THỂ SKU VÀ BATCH SAVE
+        // 5. CẬP NHẬT SKU CŨ VÀ DỰNG DANH SÁCH SKU MỚI ĐỂ LƯU
         // ============================================================
-        List<Sku> skusToSave = new ArrayList<>();
+        List<Sku> skusToInsert = new ArrayList<>();
+        List<Sku> skusToUpdate = new ArrayList<>();
+
         for (int i = 0; i < form.getSkus().size(); i++) {
             SkuSubForm subForm = form.getSkus().get(i);
             Color color = colorMap.get(subForm.getColorId());
@@ -230,25 +255,44 @@ public class SkuController {
             StorageZone zone = zoneMap.get(subForm.getZoneCode());
             String skuImageUrl = skuImagesMap.get(i);
 
-            Sku sku = Sku.builder()
-                    .code(subForm.getCode())
-                    .product(product)
-                    .color(color)
-                    .size(size)
-                    .storageZone(zone)
-                    .stockQuantity(0)
-                    .minimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10)
-                    .imageUrl(skuImageUrl)
-                    .isActive(true)
-                    .build();
-
-            skusToSave.add(sku);
+            if (subForm.getId() != null) {
+                // Xử lý CẬP NHẬT SKU cũ
+                Sku existingSku = dbSkuMap.get(subForm.getId());
+                if (existingSku != null) {
+                    existingSku.setStorageZone(zone);
+                    existingSku.setMinimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10);
+                    if (skuImageUrl != null) {
+                        existingSku.setImageUrl(skuImageUrl);
+                    }
+                    skusToUpdate.add(existingSku);
+                }
+            } else {
+                // Xử lý THÊM MỚI SKU
+                Sku newSku = Sku.builder()
+                        .code(subForm.getCode())
+                        .product(product)
+                        .color(color)
+                        .size(size)
+                        .storageZone(zone)
+                        .stockQuantity(0)
+                        .minimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10)
+                        .imageUrl(skuImageUrl)
+                        .isActive(true)
+                        .build();
+                skusToInsert.add(newSku);
+            }
         }
 
-        // Gọi SkuService thực hiện lưu transaction hàng loạt
-        skuService.saveAllSkus(skusToSave);
+        // Lưu cập nhật các SKU cũ
+        if (!skusToUpdate.isEmpty()) {
+            skuRepository.saveAll(skusToUpdate);
+        }
+        // Lưu các SKU mới
+        if (!skusToInsert.isEmpty()) {
+            skuService.saveAllSkus(skusToInsert);
+        }
 
-        redirectAttrs.addFlashAttribute("successMessage", "Thêm mới biến thể SKU thành công!");
+        redirectAttrs.addFlashAttribute("successMessage", "Lưu thông tin các biến thể SKU thành công!");
         return "redirect:/manager/skus";
     }
 

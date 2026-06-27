@@ -49,7 +49,7 @@
                                 </a>
                             </li>
                             <li class="breadcrumb-item">
-                                <a th:href="@{/manager/skus}" class="breadcrumb-link">Danh sách SKU</a>
+                                <a th:href="@{/manager/products}" class="breadcrumb-link">Danh sách sản phẩm</a>
                             </li>
                             <li class="breadcrumb-item active" aria-current="page"
                                 th:text="${editMode} ? 'Chỉnh sửa' : 'Tạo mới'">Tạo mới</li>
@@ -57,7 +57,7 @@
                     </nav>
                     <div class="page-breadcrumb-actions">
                         <h1 class="page-title" th:text="${pageTitle}">Thêm mới Biến thể SKU</h1>
-                        <a th:href="@{/manager/skus}" class="btn btn-light border fw-medium">
+                        <a th:href="@{/manager/products}" class="btn btn-light border fw-medium">
                             <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
                         </a>
                     </div>
@@ -475,7 +475,7 @@
 
                         <!-- ── Thanh nút hành động ── -->
                         <div class="form-action-bar">
-                            <a th:href="@{/manager/skus}" class="btn btn-light border px-4 fw-medium">
+                            <a th:href="@{/manager/products}" class="btn btn-light border px-4 fw-medium">
                                 <i class="bi bi-x-lg me-1"></i>Hủy bỏ
                             </a>
                             <button type="submit" class="btn btn-primary px-5 fw-semibold">

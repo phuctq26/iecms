@@ -54,6 +54,35 @@ document.addEventListener("DOMContentLoaded", function () {
         return null;
     }
 
+    /* ============================================================
+       SIZE SORTING HELPERS (MUST BE DECLARED BEFORE initSizes())
+       ============================================================ */
+    const letterOrder = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL", "XXXL", "4XL", "XXXXL", "5XL", "6XL"];
+
+    function sortLetterSizes(arr) {
+        return arr.sort((a, b) => {
+            const indexA = letterOrder.indexOf(a.toUpperCase().replace(/\s+/g, ''));
+            const indexB = letterOrder.indexOf(b.toUpperCase().replace(/\s+/g, ''));
+            if (indexA !== -1 && indexB !== -1) {
+                return indexA - indexB;
+            }
+            if (indexA !== -1) return -1;
+            if (indexB !== -1) return 1;
+            return a.localeCompare(b);
+        });
+    }
+
+    function sortNumberSizes(arr) {
+        return arr.sort((a, b) => {
+            const numA = parseFloat(a);
+            const numB = parseFloat(b);
+            if (!isNaN(numA) && !isNaN(numB)) {
+                return numA - numB;
+            }
+            return a.localeCompare(b);
+        });
+    }
+
     /** State */
     let selectedColors = [];
     let selectedSizes = [];   // tất cả size đã chọn (chữ + số + custom)
@@ -274,31 +303,6 @@ document.addEventListener("DOMContentLoaded", function () {
     /* ============================================================
        4. SIZE CHECKBOXES — INIT & TOGGLE
        ============================================================ */
-    const letterOrder = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL", "XXXL", "4XL", "XXXXL", "5XL", "6XL"];
-    function sortLetterSizes(arr) {
-        return arr.sort((a, b) => {
-            const indexA = letterOrder.indexOf(a.toUpperCase().replace(/\s+/g, ''));
-            const indexB = letterOrder.indexOf(b.toUpperCase().replace(/\s+/g, ''));
-            if (indexA !== -1 && indexB !== -1) {
-                return indexA - indexB;
-            }
-            if (indexA !== -1) return -1;
-            if (indexB !== -1) return 1;
-            return a.localeCompare(b);
-        });
-    }
-
-    function sortNumberSizes(arr) {
-        return arr.sort((a, b) => {
-            const numA = parseFloat(a);
-            const numB = parseFloat(b);
-            if (!isNaN(numA) && !isNaN(numB)) {
-                return numA - numB;
-            }
-            return a.localeCompare(b);
-        });
-    }
-
     function initSizes() {
         const letterContainer = document.getElementById("letter-sizes-container");
         const numberContainer = document.getElementById("number-sizes-container");
@@ -426,8 +430,9 @@ document.addEventListener("DOMContentLoaded", function () {
        6. VARIANTS TABLE GENERATION & REINDEXING
        ============================================================ */
     function reindexRows() {
-        const rows = variantsTbody.querySelectorAll("tr.new-sku-row");
+        const rows = variantsTbody.querySelectorAll("tr");
         rows.forEach((tr, index) => {
+            const idInput = tr.querySelector(".sku-id-input");
             const skuInput = tr.querySelector(".sku-code-input");
             const colorInput = tr.querySelector(".sku-color-id-input");
             const sizeInput = tr.querySelector(".sku-size-id-input");
@@ -436,6 +441,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const initialInput = tr.querySelector(".sku-initial-input");
             const minInput = tr.querySelector(".sku-min-input");
 
+            if (idInput) idInput.name = `skus[${index}].id`;
             if (skuInput) skuInput.name = `skus[${index}].code`;
             if (colorInput) colorInput.name = `skus[${index}].colorId`;
             if (sizeInput) sizeInput.name = `skus[${index}].sizeId`;
@@ -529,7 +535,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         <div class="searchable-select-wrapper" style="min-width: 140px;">
                             <input type="text" class="form-control searchable-select-input sku-zone-text-input"
                                    value="${zoneText}" placeholder="Kệ..." autocomplete="off">
-                            <input type="hidden" class="sku-zone-input" value="${zoneVal}" required>
+                            <input type="hidden" class="sku-zone-input" value="${zoneVal}">
                             <div class="searchable-select-dropdown d-none">
                                 ${zoneOptionsHtml}
                             </div>
@@ -855,6 +861,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     initSearchableSelects();
+    reindexRows();
 
     const toasts = document.querySelectorAll(".toast-custom");
     toasts.forEach(toast => {
