@@ -86,7 +86,7 @@ public class AuthController {
 
         if (otpService.validateOtp(email, otp)) {
             String token = otpService.generateResetToken(email);
-            otpService.clearOtp(email);
+           // otpService.clearOtp(email);
             return "redirect:/reset-password?token=" + token;
         } else {
             redirectAttributes.addFlashAttribute("errorMsg", "Mã OTP không hợp lệ hoặc đã hết hạn.");
