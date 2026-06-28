@@ -213,7 +213,7 @@
                                 <div class="card-header d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="bi bi-graph-down-arrow text-danger-custom"></i>
-                                        <span>Top 5 sản phẩm tồn kho thấp nhất (Cần nhập gấp)</span>
+                                        <span>Danh sách sản phẩm cần nhập gấp</span>
                                     </div>
                                 </div>
                                 <div class="card-body p-0">
@@ -230,83 +230,38 @@
                                                 <th class="text-center">Hành động</th>
                                             </tr>
                                             </thead>
-                                            <tbody>
-                                            <tr>
-                                                <td class="fw-600 text-primary">SKU-TSH-WHT-L</td>
-                                                <td class="fw-500">Áo Thun Cotton Premium Trắng L</td>
-                                                <td>Thời trang Nam</td>
-                                                <td class="text-end fw-600 text-danger">80</td>
-                                                <td class="text-end">100</td>
+                                            <tbody id="low-stock-tbody">
+                                            <tr th:each="sku : ${lowStockSkus}" class="low-stock-row">
+                                                <td class="fw-600 text-primary" th:text="${sku.code}">Mã SKU</td>
+                                                <td class="fw-500" th:text="${sku.product.name + ' ' + sku.color.name + ' ' + sku.size.name}">Tên SP</td>
+                                                <td th:text="${sku.product.category.name}">Danh mục</td>
+                                                <td class="text-end fw-600 text-danger" th:text="${sku.stockQuantity}">0</td>
+                                                <td class="text-end" th:text="${sku.minimumThreshold}">10</td>
                                                 <td class="text-center">
-                                                    <span class="badge-status badge-rejected">Sắp hết hàng</span>
+                                                    <span class="badge-status badge-rejected" th:if="${sku.stockQuantity == 0}">Hết hàng</span>
+                                                    <span class="badge-status badge-exception" th:if="${sku.stockQuantity > 0 && sku.stockQuantity <= sku.minimumThreshold / 2}">Chạm đáy</span>
+                                                    <span class="badge-status badge-pending" th:if="${sku.stockQuantity > sku.minimumThreshold / 2}">Sắp hết hàng</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
+                                                    <a th:href="@{/coordinator/purchase-orders/create}" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-plus-circle"></i> Tạo PO
                                                     </a>
                                                 </td>
                                             </tr>
-                                            <tr>
-                                                <td class="fw-600 text-primary">SKU-JNS-BLU-30</td>
-                                                <td class="fw-500">Quần Jeans Nam Slimfit Xanh 30</td>
-                                                <td>Thời trang Nam</td>
-                                                <td class="text-end fw-600 text-danger">45</td>
-                                                <td class="text-end">50</td>
-                                                <td class="text-center">
-                                                    <span class="badge-status badge-rejected">Sắp hết hàng</span>
-                                                </td>
-                                                <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
-                                                        <i class="bi bi-plus-circle"></i> Tạo PO
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="fw-600 text-primary">SKU-DRS-RED-S</td>
-                                                <td class="fw-500">Đầm Dáng Xòe Công Sở Đỏ S</td>
-                                                <td>Thời trang Nữ</td>
-                                                <td class="text-end fw-600 text-danger">15</td>
-                                                <td class="text-end">20</td>
-                                                <td class="text-center">
-                                                    <span class="badge-status badge-rejected">Chạm đáy (Rất thấp)</span>
-                                                </td>
-                                                <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
-                                                        <i class="bi bi-plus-circle"></i> Tạo PO
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="fw-600 text-primary">SKU-TSH-WHT-M</td>
-                                                <td class="fw-500">Áo Thun Cotton Premium Trắng M</td>
-                                                <td>Thời trang Nam</td>
-                                                <td class="text-end fw-600 text-danger">190</td>
-                                                <td class="text-end">200</td>
-                                                <td class="text-center">
-                                                    <span class="badge-status badge-rejected">Sắp hết hàng</span>
-                                                </td>
-                                                <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
-                                                        <i class="bi bi-plus-circle"></i> Tạo PO
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="fw-600 text-primary">SKU-SHR-WHT-L</td>
-                                                <td class="fw-500">Áo Sơ Mi Nam Tay Dài Trắng L</td>
-                                                <td>Thời trang Nam</td>
-                                                <td class="text-end fw-600 text-danger">95</td>
-                                                <td class="text-end">100</td>
-                                                <td class="text-center">
-                                                    <span class="badge-status badge-rejected">Sắp hết hàng</span>
-                                                </td>
-                                                <td class="text-center">
-                                                    <a href="coordinator-po-create.html" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
-                                                        <i class="bi bi-plus-circle"></i> Tạo PO
-                                                    </a>
-                                                </td>
+                                            <tr th:if="${#lists.isEmpty(lowStockSkus)}">
+                                                <td colspan="7" class="text-center py-4 text-muted">Kho đang an toàn, không có sản phẩm nào sắp hết hàng.</td>
                                             </tr>
                                             </tbody>
+                                        </table>
+                                    </div> <!-- Kết thúc thẻ div class="table-responsive" -->
+
+                                    <!-- Khung chứa các nút phân trang -->
+                                    <div class="d-flex justify-content-end p-3 border-top bg-white">
+                                        <nav aria-label="Page navigation">
+                                            <ul class="pagination pagination-sm mb-0 shadow-sm" id="low-stock-pagination-ul">
+                                            </ul>
+                                        </nav>
+                                    </div>
                                         </table>
                                     </div>
                                 </div>

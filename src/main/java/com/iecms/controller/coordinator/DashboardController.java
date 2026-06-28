@@ -28,6 +28,7 @@ public class DashboardController {
     private final SORepository soRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final StorageZoneRepository storageZoneRepository;
+    private final com.iecms.repository.SkuRepository skuRepository;
 
     @GetMapping("/dashboard")
     public String coordinatorPage(Model model, Principal principal) {
@@ -119,6 +120,10 @@ public class DashboardController {
         zoneCapacities.add(zoneC);
 
         model.addAttribute("zoneCapacities", zoneCapacities);
+
+        // Lấy TOÀN BỘ danh sách SKU hết hoặc sắp hết hàng
+        org.springframework.data.domain.Pageable lowStockLimit = PageRequest.of(0, 1000);
+        model.addAttribute("lowStockSkus", skuRepository.findLowStockSkus(lowStockLimit));
 
         return "coordinator/coordinator_dashboard";
     }

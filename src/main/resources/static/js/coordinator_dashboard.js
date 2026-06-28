@@ -122,3 +122,73 @@ document.addEventListener("DOMContentLoaded", function() {
     // Chạy lần đầu tiên
     renderTable();
 });
+
+// ==========================================
+// PHÂN TRANG CHO BẢNG "SẢN PHẨM TỒN KHO THẤP"
+// ==========================================
+const lowStockRows = Array.from(document.querySelectorAll('.low-stock-row'));
+const lowStockPaginationUl = document.getElementById('low-stock-pagination-ul');
+let currentLowStockPage = 1;
+const lowStockItemsPerPage = 5; // Cắt đúng 5 sản phẩm mỗi trang
+
+function renderLowStockTable() {
+    if (!lowStockPaginationUl) return;
+
+    const totalPages = Math.ceil(lowStockRows.length / lowStockItemsPerPage) || 1;
+    if (currentLowStockPage > totalPages) currentLowStockPage = totalPages;
+
+    const startIndex = (currentLowStockPage - 1) * lowStockItemsPerPage;
+    const endIndex = startIndex + lowStockItemsPerPage;
+
+    // Ẩn tất cả
+    lowStockRows.forEach(row => { row.style.display = 'none'; });
+
+    // Hiện 5 dòng thuộc trang hiện tại
+    for (let i = startIndex; i < endIndex && i < lowStockRows.length; i++) {
+        lowStockRows[i].style.display = '';
+    }
+
+    renderLowStockPagination(totalPages);
+}
+
+function renderLowStockPagination(totalPages) {
+    lowStockPaginationUl.innerHTML = '';
+    if (lowStockRows.length === 0) return;
+
+    // Nút First
+    const firstLi = document.createElement('li');
+    firstLi.className = `page-item ${currentLowStockPage === 1 ? 'disabled' : ''}`;
+    firstLi.innerHTML = `<button class="page-link shadow-none">&laquo;</button>`;
+    firstLi.addEventListener('click', (e) => { e.preventDefault(); if(currentLowStockPage > 1) { currentLowStockPage = 1; renderLowStockTable(); } });
+    lowStockPaginationUl.appendChild(firstLi);
+
+    // Nút Prev
+    const prevLi = document.createElement('li');
+    prevLi.className = `page-item ${currentLowStockPage === 1 ? 'disabled' : ''}`;
+    prevLi.innerHTML = `<button class="page-link shadow-none">&lsaquo;</button>`;
+    prevLi.addEventListener('click', (e) => { e.preventDefault(); if(currentLowStockPage > 1) { currentLowStockPage--; renderLowStockTable(); } });
+    lowStockPaginationUl.appendChild(prevLi);
+
+    // Thông tin Trang X / Y
+    const infoLi = document.createElement('li');
+    infoLi.className = 'page-item disabled';
+    infoLi.innerHTML = `<span class="page-link shadow-none text-dark fw-500">Trang ${currentLowStockPage} / ${totalPages}</span>`;
+    lowStockPaginationUl.appendChild(infoLi);
+
+    // Nút Next
+    const nextLi = document.createElement('li');
+    nextLi.className = `page-item ${currentLowStockPage === totalPages ? 'disabled' : ''}`;
+    nextLi.innerHTML = `<button class="page-link shadow-none">&rsaquo;</button>`;
+    nextLi.addEventListener('click', (e) => { e.preventDefault(); if(currentLowStockPage < totalPages) { currentLowStockPage++; renderLowStockTable(); } });
+    lowStockPaginationUl.appendChild(nextLi);
+
+    // Nút Last
+    const lastLi = document.createElement('li');
+    lastLi.className = `page-item ${currentLowStockPage === totalPages ? 'disabled' : ''}`;
+    lastLi.innerHTML = `<button class="page-link shadow-none">&raquo;</button>`;
+    lastLi.addEventListener('click', (e) => { e.preventDefault(); if(currentLowStockPage < totalPages) { currentLowStockPage = totalPages; renderLowStockTable(); } });
+    lowStockPaginationUl.appendChild(lastLi);
+}
+
+// Kích hoạt
+renderLowStockTable();
