@@ -66,11 +66,13 @@ public class CatalogController {
                 category,
                 pageable);
 
+        List<Long> numOfSizeAndColor = skuService.countNumColorAndSize(query, null, stockStatus, active, velocity, brand, season, category);
         List<Brand> brands = brandRepository.findAllByOrderByNameAsc();
         List<Season> seasons = seasonRepository.findAllByOrderByIdDesc();
         List<Category> categories = categoryRepository.findAllByOrderByNameAsc();
 
         model.addAttribute("skuPage", skuPage);
+        model.addAttribute("sizeAndColor", numOfSizeAndColor);
         model.addAttribute("brands", brands);
         model.addAttribute("seasons", seasons);
         model.addAttribute("categories", categories);
@@ -88,10 +90,13 @@ public class CatalogController {
     }
 
     @GetMapping("/catalog/{id}")
-    public String skuDetail(@PathVariable int id, Model model) {
+    public String skuDetail(@PathVariable int id,
+                            @RequestParam(value = "startDate", required = false) String startDate,
+                            @RequestParam(value = "endDate", required = false) String endDate,
+                            Model model) {
         try {
             // 1. Gọi Service lấy DTO
-            SkuDetailDTO sku = skuService.getSkuDetail(id);
+            SkuDetailDTO sku = skuService.getSkuDetail(id, startDate, endDate);
 
             // 2. Truyền DTO sang giao diện Thymeleaf
             model.addAttribute("sku", sku);

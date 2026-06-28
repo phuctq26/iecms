@@ -46,6 +46,51 @@
                 </div>
 
                 <div class="content-body">
+                    <!-- ── Thống kê tổng quan (Quick Stats) ── -->
+                    <div class="row g-3 mb-4">
+                        <!-- Card 1: Tổng số SKU -->
+                        <div class="col-12 col-sm-4">
+                            <div class="card h-100 border-0 border-start border-primary border-4 shadow-sm position-relative overflow-hidden bg-white rounded-3">
+                                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="small text-uppercase text-primary fw-bold mb-1">Tổng số biến thể sản phẩm</div>
+                                        <div class="h3 mb-0 fw-bold text-dark" th:text="${skuPage != null ? skuPage.totalElements : 0}">0</div>
+                                    </div>
+                                    <div class="text-primary opacity-25">
+                                        <i class="bi bi-box-seam-fill fs-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card 2: Số lượng màu sắc -->
+                        <div class="col-12 col-sm-4">
+                            <div class="card h-100 border-0 border-start border-success border-4 shadow-sm position-relative overflow-hidden bg-white rounded-3">
+                                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="small text-uppercase text-success fw-bold mb-1">Số lượng màu sắc</div>
+                                        <div class="h3 mb-0 fw-bold text-dark" th:text="${sizeAndColor != null and sizeAndColor.size() > 0 ? sizeAndColor[0] : 0}">0</div>
+                                    </div>
+                                    <div class="text-success opacity-25">
+                                        <i class="bi bi-palette-fill fs-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card 3: Số lượng size -->
+                        <div class="col-12 col-sm-4">
+                            <div class="card h-100 border-0 border-start border-info border-4 shadow-sm position-relative overflow-hidden bg-white rounded-3">
+                                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="small text-uppercase text-info fw-bold mb-1">Số lượng kích cỡ (Size)</div>
+                                        <div class="h3 mb-0 fw-bold text-dark" th:text="${sizeAndColor != null and sizeAndColor.size() > 1 ? sizeAndColor[1] : 0}">0</div>
+                                    </div>
+                                    <div class="text-info opacity-25">
+                                        <i class="bi bi-arrows-fullscreen fs-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- ── Bộ lọc tìm kiếm ── -->
                     <div class="card mb-4 slide-up">
@@ -143,12 +188,11 @@
                                 <table class="table table-hover mb-0 align-middle">
                                     <thead>
                                         <tr>
-                                            <th class="text-nowrap" style="width: 55px;">Ảnh</th>
                                             <th class="text-nowrap sku-col-code">Mã SKU</th>
+                                            <th class="text-nowrap" style="width: 55px;">Ảnh</th>
                                             <th class="sku-name-col">Sản phẩm cha</th>
                                             <th class="text-nowrap sku-col-variant">Biến thể</th>
                                             <th class="text-end text-nowrap sku-col-stock">Tồn kho/ Khả dụng</th>
-                                            <th class="text-end text-nowrap sku-col-threshold">Giá nhập gần nhất</th>
                                             <th class="text-nowrap sku-col-velocity">Tốc độ bán</th>
                                             <th class="text-nowrap sku-col-status">Hoạt động</th>
                                         </tr>
@@ -157,7 +201,7 @@
 
                                         <!-- Trường hợp không có dữ liệu -->
                                         <tr th:if="${skuPage.totalElements == 0}">
-                                            <td colspan="8" class="text-center text-muted py-5">
+                                            <td colspan="7" class="text-center text-muted py-5">
                                                 <i class="bi bi-inbox sku-empty-icon d-block mb-2"></i>
                                                 Không tìm thấy biến thể SKU nào phù hợp với bộ lọc.
                                             </td>
@@ -166,23 +210,24 @@
                                         <!-- Danh sách SKU -->
                                         <tr th:each="sku : ${skuPage.content}" class="position-relative">
 
-                                            <!-- Ảnh SKU -->
-                                            <td>
-                                                <div class="sku-img-placeholder overflow-hidden">
-                                                    <img th:if="${sku.imageUrl != null and !sku.imageUrl.isEmpty()}"
-                                                        th:src="${sku.imageUrl}" alt="SKU Image"
-                                                        class="sku-img-thumb" />
-                                                    <i th:unless="${sku.imageUrl != null and !sku.imageUrl.isEmpty()}"
-                                                        class="bi bi-box text-primary"></i>
-                                                </div>
-                                            </td>
-
                                             <!-- Mã SKU -->
                                             <td class="fw-700 text-nowrap">
                                                 <a th:href="@{/coordinator/catalog/{id}(id=${sku.id})}"
                                                     class="text-primary stretched-link"
                                                     th:text="${sku.code}">SKU-001</a>
                                             </td>
+
+                                            <!-- Ảnh SKU -->
+                                            <td>
+                                                <div class="sku-img-placeholder overflow-hidden">
+                                                     <img th:if="${sku.imageUrl != null and !sku.imageUrl.isEmpty()}"
+                                                         th:src="${sku.imageUrl}" alt="SKU Image"
+                                                         class="sku-img-thumb" />
+                                                     <i th:unless="${sku.imageUrl != null and !sku.imageUrl.isEmpty()}"
+                                                         class="bi bi-box text-primary"></i>
+                                                </div>
+                                            </td>
+
 
                                             <!-- Sản phẩm cha -->
                                             <td class="sku-name-col">
@@ -213,17 +258,6 @@
                                                 <span class="fw-700"
                                                     th:classappend="${(sku.availableStock ?: 0) > 0} ? 'text-success' : 'text-danger'"
                                                     th:text="${#numbers.formatInteger(sku.availableStock ?: 0, 1, 'COMMA')}">0</span>
-                                            </td>
-
-                                            <!-- Giá nhập gần nhất -->
-                                            <td class="text-end fw-700 text-dark text-nowrap">
-                                                <span th:if="${sku.latestImportPrice != null}"
-                                                    th:text="${#numbers.formatDecimal(sku.latestImportPrice, 1, 'COMMA', 0, 'POINT')} + ' đ'">
-                                                    0 đ
-                                                </span>
-                                                <span th:unless="${sku.latestImportPrice != null}" class="text-muted">
-                                                    Chưa nhập
-                                                </span>
                                             </td>
 
                                             <!-- Tốc độ bán -->

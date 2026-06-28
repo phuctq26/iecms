@@ -49,6 +49,65 @@
                 </div>
 
                 <div class="content-body">
+                    <!-- ── Thống kê tổng quan (Quick Stats) ── -->
+                    <div class="row g-3 mb-4">
+                        <!-- Card 1: Tổng số SKU -->
+                        <div class="col-12 col-sm-4">
+                            <div
+                                class="card h-100 border-0 border-start border-primary border-4 shadow-sm position-relative overflow-hidden bg-white rounded-3">
+                                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="small text-uppercase text-primary fw-bold mb-1">Tổng số biến thể sản
+                                            phẩm</div>
+                                        <div class="h3 mb-0 fw-bold text-dark"
+                                            th:text="${skuPage != null ? skuPage.totalElements : 0}">0</div>
+                                    </div>
+                                    <div class="text-primary opacity-25">
+                                        <i class="bi bi-box-seam-fill fs-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card 2: Số lượng màu sắc -->
+                        <div class="col-12 col-sm-4">
+                            <div
+                                class="card h-100 border-0 border-start border-success border-4 shadow-sm position-relative overflow-hidden bg-white rounded-3">
+                                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="small text-uppercase text-success fw-bold mb-1">Số lượng màu sắc
+                                        </div>
+                                        <div class="h3 mb-0 fw-bold text-dark"
+                                            th:text="${sizeAndColor != null and sizeAndColor.size() > 0 ? sizeAndColor[0] : 0}">
+                                            0</div>
+                                    </div>
+                                    <div class="text-success opacity-25">
+                                        <i class="bi bi-palette-fill fs-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card 3: Số lượng size -->
+                        <div class="col-12 col-sm-4">
+                            <div
+                                class="card h-100 border-0 border-start border-info border-4 shadow-sm position-relative overflow-hidden bg-white rounded-3">
+                                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="small text-uppercase text-info fw-bold mb-1">Số lượng kích cỡ (Size)
+                                        </div>
+                                        <div class="h3 mb-0 fw-bold text-dark"
+                                            th:text="${sizeAndColor != null and sizeAndColor.size() > 1 ? sizeAndColor[1] : 0}">
+                                            0</div>
+                                    </div>
+                                    <div class="text-info opacity-25">
+                                        <i class="bi bi-arrows-fullscreen fs-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
                     <!-- Success Message Alert -->
                     <div th:if="${successMessage}"
                         class="alert alert-success alert-dismissible fade show mb-4 shadow-sm sku-alert" role="alert">

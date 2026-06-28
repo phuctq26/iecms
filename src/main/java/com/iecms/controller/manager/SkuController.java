@@ -72,15 +72,22 @@ public class SkuController {
         PageRequest pageable = PageRequest.of(validatedPage, PAGE_SIZE, Sort.by("code").ascending());
         // Lấy danh sách DTO đã được lọc
         Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query, zone, stockStatus, active, velocity, brand, season, category, pageable);
+        List<Long> numOfSizeAndColor = skuService.countNumColorAndSize(query, zone, stockStatus, active, velocity, brand, season, category);
         // Lấy danh sách Zone cung cấp cho bộ lọc chọn vùng
         List<StorageZone> zones = storageZoneRepository.findAll();
         // Lấy danh sách Brand và Season động từ Database
         List<Brand> brands = brandRepository.findAllByOrderByNameAsc();
         List<Season> seasons = seasonRepository.findAllByOrderByIdDesc();
         List<Category> categories = categoryRepository.findAllByOrderByNameAsc();
+//        long numColor = skuService.countColor(skuPage);
+//        long numSize = skuService.countSize(skuPage);
+
+
 
         // Nạp tất cả vào Model để truyền xuống giao diện
         model.addAttribute("skuPage", skuPage);
+        model.addAttribute("sizeAndColor", numOfSizeAndColor);
+//        model.addAttribute("numSize", numSize);
         model.addAttribute("zones", zones);
         model.addAttribute("brands", brands);
         model.addAttribute("seasons", seasons);
@@ -99,10 +106,13 @@ public class SkuController {
     }
 
     @GetMapping("/{id}")
-    public String skuDetail(@PathVariable int id, Model model) {
+    public String skuDetail(@PathVariable int id,
+                            @RequestParam(value = "startDate", required = false) String startDate,
+                            @RequestParam(value = "endDate", required = false) String endDate,
+                            Model model) {
         try {
             // 1. Gọi Service lấy DTO
-            SkuDetailDTO sku = skuService.getSkuDetail(id);
+            SkuDetailDTO sku = skuService.getSkuDetail(id, startDate, endDate);
 
             // 2. Truyền DTO sang giao diện Thymeleaf
             model.addAttribute("sku", sku);

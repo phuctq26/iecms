@@ -21,7 +21,6 @@ public class SkuListDTO {
     private int minimumThreshold;
     private String zoneName;
     private int committedQty;
-    private BigDecimal latestImportPrice;
     private String brandName;
     private String seasonName;
     private String categoryName;

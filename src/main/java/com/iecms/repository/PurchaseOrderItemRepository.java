@@ -12,22 +12,46 @@ import java.util.List;
 public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrderItem, Integer> {
 
 
-    @Query("SELECT poi.purchaseOrder.supplier.id, " +
-            "SUM(poi.expectedQty), " +
-            "SUM(poi.acceptedQty), " +
-            "SUM(poi.defectiveQty) " +
-            "FROM PurchaseOrderItem poi " +
-            "WHERE poi.purchaseOrder.supplier.id IN :supplierIds " +
-            "AND poi.sku.id = :skuId "+
-            "AND poi.purchaseOrder.status = 'COMPLETED' " +
-            "GROUP BY poi.purchaseOrder.supplier.id")
-    List<Object[]> getSupplierAcceptanceStats(@Param("supplierIds") List<Integer> supplierIds, @Param("skuId") Integer skuId);
 
-    @Query("SELECT poi.sku.id, poi.price FROM PurchaseOrderItem poi " +
-           "WHERE poi.sku.id IN :skuIds AND poi.purchaseOrder.status = 'COMPLETED' " +
+
+
+
+    @Query("SELECT poi.purchaseOrder.supplier.id, " +
+            "SUM(poi.acceptedQty) " +
+            "FROM PurchaseOrderItem poi " +
+            "WHERE poi.sku.id = :skuId " +
+            "AND poi.purchaseOrder.supplier.id IN :supplierIds " +
+            "AND poi.purchaseOrder.status = 'COMPLETED' " +
+            "AND (:startDate IS NULL OR poi.purchaseOrder.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR poi.purchaseOrder.createdAt <= :endDate) " +
+            "GROUP BY poi.purchaseOrder.supplier.id")
+    List<Object[]> getSupplierAcceptedQtyWithTimeFilter(
+            @Param("supplierIds") List<Integer> supplierIds,
+            @Param("skuId") Integer skuId,
+            @Param("startDate") java.time.LocalDateTime startDate,
+            @Param("endDate") java.time.LocalDateTime endDate
+    );
+
+    @Query("SELECT poi.purchaseOrder.supplier.id, poi.price " +
+           "FROM PurchaseOrderItem poi " +
+           "WHERE poi.sku.id = :skuId " +
+           "AND poi.purchaseOrder.supplier.id IN :supplierIds " +
+           "AND poi.purchaseOrder.status = 'COMPLETED' " +
+           "AND (:startDate IS NULL OR poi.purchaseOrder.createdAt >= :startDate) " +
+           "AND (:endDate IS NULL OR poi.purchaseOrder.createdAt <= :endDate) " +
            "AND poi.purchaseOrder.id = (" +
            "  SELECT MAX(poi2.purchaseOrder.id) FROM PurchaseOrderItem poi2 " +
-           "  WHERE poi2.sku.id = poi.sku.id AND poi2.purchaseOrder.status = 'COMPLETED'" +
+           "  WHERE poi2.sku.id = :skuId " +
+           "  AND poi2.purchaseOrder.supplier.id = poi.purchaseOrder.supplier.id " +
+           "  AND poi2.purchaseOrder.status = 'COMPLETED' " +
+           "  AND (:startDate IS NULL OR poi2.purchaseOrder.createdAt >= :startDate) " +
+           "  AND (:endDate IS NULL OR poi2.purchaseOrder.createdAt <= :endDate)" +
            ")")
-    List<Object[]> findLatestImportPricesBySkuIds(@Param("skuIds") List<Integer> skuIds);
+    List<Object[]> findLatestImportPriceWithTimeFilter(
+            @Param("supplierIds") List<Integer> supplierIds,
+            @Param("skuId") Integer skuId,
+            @Param("startDate") java.time.LocalDateTime startDate,
+            @Param("endDate") java.time.LocalDateTime endDate
+    );
 }
+
