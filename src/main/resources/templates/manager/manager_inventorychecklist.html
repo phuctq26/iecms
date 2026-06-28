@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>IECMS — Danh sách Phiếu Kiểm kê</title>
+    <meta name="description" content="Danh sách quản lý phiếu kiểm kê kho hàng IECMS">
+    <meta name="robots" content="noindex, nofollow">
+    <link th:href="@{/css/inventorycheck-list.css}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-wrapper" id="appWrapper">
+
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+
+        <!-- Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-panel">
+
+            <!-- Header -->
+            <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+
+            <!-- Content -->
+            <main class="content-area fade-in">
+
+                <!-- Breadcrumb & Page Title -->
+                <div class="page-breadcrumb">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a th:href="@{/manager/dashboard}">Tổng quan</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Danh sách Phiếu Kiểm kê</li>
+                        </ol>
+                    </nav>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h1 class="page-title">Quản lý Kiểm kê Kho</h1>
+                        <a th:href="@{/manager/inventorycheck/create}" class="btn btn-primary shadow-sm"
+                            style="color: white;">
+                            <i class="bi bi-plus-lg me-1"></i> Tạo phiếu kiểm kê
+                        </a>
+                    </div>
+                </div>
+
+                <div class="content-body">
+
+                    <!-- Flash messages -->
+                    <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-check toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thành công</h6>
+                                    <p class="toast-message" th:text="${successMessage}"></p>
+                                </div>
+                            </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-success-toast-close"
+                                        onclick="closeToast('successToast')">Đóng</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thất bại</h6>
+                                    <p class="toast-message" th:text="${errorMessage}"></p>
+                                </div>
+                            </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-error-toast-close"
+                                        onclick="closeToast('errorToast')">Đóng</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ── Bộ lọc tìm kiếm ── -->
+                    <div class="card mb-4 slide-up">
+                        <div class="card-body">
+                            <form id="checkFilterForm" method="GET" th:action="@{/manager/inventorycheck/list}"
+                                class="row g-3 align-items-end">
+
+                                <!-- Tìm kiếm theo mã phiếu / mã SKU -->
+                                <div class="col-12 col-md-4 col-lg-4">
+                                    <label for="keywordInput" class="form-label">Tìm kiếm</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                            <i class="bi bi-search"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-start-0" id="keywordInput"
+                                            name="keyword" placeholder="Mã phiếu, mã SKU..." th:value="${keyword}">
+                                    </div>
+                                </div>
+
+                                <!-- Lọc theo trạng thái phiếu -->
+                                <div class="col-12 col-sm-6 col-md-3 col-lg-2">
+                                    <label for="statusFilter" class="form-label">Trạng thái</label>
+                                    <select class="form-select" id="statusFilter" name="status">
+                                        <option value=""
+                                            th:selected="${selectedStatus == null or selectedStatus == ''}">Tất cả
+                                        </option>
+                                        <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Chờ kiểm
+                                            đếm</option>
+                                        <option value="COUNTED" th:selected="${selectedStatus == 'COUNTED'}">Đã kiểm đếm
+                                        </option>
+                                        <option value="ADJUSTED" th:selected="${selectedStatus == 'ADJUSTED'}">Đã điều
+                                            chỉnh</option>
+                                        <option value="NO_VARIANCE" th:selected="${selectedStatus == 'NO_VARIANCE'}">
+                                            Không lệch</option>
+                                    </select>
+                                </div>
+
+                                <!-- Lọc theo kệ kho -->
+                                <div class="col-12 col-sm-6 col-md-3 col-lg-3">
+                                    <label for="zoneFilter" class="form-label">Kệ kho</label>
+                                    <select class="form-select" id="zoneFilter" name="zoneId">
+                                        <option value="" th:selected="${selectedZoneId == null}">Tất cả kệ kho</option>
+                                        <option th:each="z : ${warehouseZones}" th:value="${z.id}" th:text="${z.name}"
+                                            th:selected="${selectedZoneId != null and selectedZoneId == z.id}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Nút Lọc & Xoá lọc -->
+                                <div class="col-12 col-md-2 col-lg-3 d-flex gap-2">
+                                    <button type="submit" class="btn btn-light text-primary border-primary flex-fill">
+                                        <i class="bi bi-funnel-fill"></i> Lọc
+                                    </button>
+                                    <button type="button" id="clearFilterBtn" class="btn btn-outline-secondary"
+                                        title="Xoá bộ lọc">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- ── Bảng danh sách phiếu kiểm kê ── -->
+                    <div class="card table-card slide-up">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-nowrap ic-col-code">Mã phiếu</th>
+                                            <th class="text-nowrap ic-col-sku">Mã SKU</th>
+                                            <th class="ic-name-col">Tên biến thể</th>
+                                            <th class="text-nowrap ic-col-zone">Kệ kho</th>
+                                            <th class="text-end text-nowrap ic-col-qty">SL hệ thống</th>
+                                            <th class="text-end text-nowrap ic-col-qty">SL thực tế</th>
+                                            <th class="text-nowrap ic-col-status">Trạng thái</th>
+                                            <th class="text-nowrap ic-col-date">Ngày tạo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        <!-- Không có dữ liệu -->
+                                        <tr th:if="${checkPage.totalElements == 0}">
+                                            <td colspan="8" class="text-center text-muted py-5">
+                                                <i class="bi bi-clipboard2-x ic-empty-icon d-block mb-2"></i>
+                                                Không tìm thấy phiếu kiểm kê nào phù hợp với bộ lọc.
+                                            </td>
+                                        </tr>
+
+                                        <!-- Danh sách phiếu kiểm kê -->
+                                        <tr th:each="ic : ${checkPage.content}">
+
+                                            <!-- Mã phiếu -->
+                                            <td class="fw-700 text-nowrap text-primary" th:text="${ic.code}">ICK-001
+                                            </td>
+
+                                            <!-- Mã SKU -->
+                                            <td class="fw-600 text-nowrap font-monospace" th:text="${ic.sku.code}">
+                                                SKU-001</td>
+
+                                            <!-- Tên biến thể (Tên sản phẩm + Màu + Size) -->
+                                            <td class="ic-name-col">
+                                                <div class="fw-600 text-dark text-truncate"
+                                                    th:text="${ic.sku.product.name}">Tên sản phẩm</div>
+                                                <small class="text-muted"
+                                                    th:text="${ic.sku.color.name + ' / ' + ic.sku.size.name}">Màu /
+                                                    Size</small>
+                                            </td>
+
+                                            <!-- Kệ kho -->
+                                            <td class="text-nowrap">
+                                                <span th:if="${ic.sku.storageZone != null}"
+                                                    th:text="${ic.sku.storageZone.name}">Kệ A</span>
+                                                <span th:unless="${ic.sku.storageZone != null}"
+                                                    class="text-muted fst-italic">—</span>
+                                            </td>
+
+                                            <!-- Số lượng hệ thống -->
+                                            <td class="text-end font-monospace fw-600"
+                                                th:text="${#numbers.formatInteger(ic.systemQty, 1, 'COMMA')}">0</td>
+
+                                            <!-- Số lượng thực tế -->
+                                            <td class="text-end font-monospace">
+                                                <span th:if="${ic.actualQty != null}"
+                                                    th:classappend="${ic.actualQty == ic.systemQty} ? 'ic-qty-match' : 'ic-qty-diff'"
+                                                    th:text="${#numbers.formatInteger(ic.actualQty, 1, 'COMMA')}">0</span>
+                                                <span th:unless="${ic.actualQty != null}"
+                                                    class="ic-qty-pending">—</span>
+                                            </td>
+
+                                            <!-- Trạng thái -->
+                                            <td class="text-nowrap">
+                                                <span th:switch="${ic.status?.name()}">
+                                                    <span th:case="'PENDING'" class="ic-badge-pending">
+                                                        <i class="bi bi-hourglass-split"></i> Chờ kiểm
+                                                    </span>
+                                                    <span th:case="'COUNTED'" class="ic-badge-counted">
+                                                        <i class="bi bi-clipboard-check"></i> Đã kiểm
+                                                    </span>
+                                                    <span th:case="'ADJUSTED'" class="ic-badge-adjusted">
+                                                        <i class="bi bi-check2-circle"></i> Đã điều chỉnh
+                                                    </span>
+                                                    <span th:case="'NO_VARIANCE'" class="ic-badge-novariance">
+                                                        <i class="bi bi-check-circle"></i> Không lệch
+                                                    </span>
+                                                    <span th:case="*" class="text-muted">—</span>
+                                                </span>
+                                            </td>
+
+                                            <!-- Ngày tạo -->
+                                            <td class="text-nowrap text-secondary"
+                                                th:text="${#temporals.format(ic.createdAt, 'dd/MM/yyyy HH:mm')}">
+                                                01/01/2025 08:00
+                                            </td>
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Thông tin tổng & Phân trang ── -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 slide-up flex-wrap gap-2">
+
+                        <!-- Tổng số bản ghi -->
+                        <small class="text-muted">
+                            Hiển thị
+                            <strong th:text="${checkPage.numberOfElements}">0</strong>
+                            /
+                            <strong th:text="${checkPage.totalElements}">0</strong>
+                            phiếu kiểm kê
+                        </small>
+
+                        <!-- Phân trang -->
+                        <nav aria-label="Phân trang phiếu kiểm kê" th:if="${checkPage.totalPages > 1}"
+                            th:with="currentPage=${checkPage.number},
+                                     totalPages=${checkPage.totalPages},
+                                     startPage=${T(java.lang.Math).max(0, currentPage - 2 + T(java.lang.Math).min(0, totalPages - 1 - (currentPage + 2)))},
+                                     endPage=${T(java.lang.Math).min(totalPages - 1, currentPage + 2 + T(java.lang.Math).max(0, 2 - currentPage))}">
+                            <ul class="pagination mb-0">
+
+                                <!-- Trang đầu -->
+                                <li class="page-item" th:classappend="${checkPage.first} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=0)}"
+                                        aria-label="Trang đầu">
+                                        <i class="bi bi-chevron-double-left"></i>
+                                    </a>
+                                </li>
+
+                                <!-- Trang trước -->
+                                <li class="page-item" th:classappend="${checkPage.first} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=${checkPage.number - 1})}"
+                                        aria-label="Trang trước">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+
+                                <!-- Số trang -->
+                                <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                    th:classappend="${i == checkPage.number} ? 'active'">
+                                    <a class="page-link"
+                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=${i})}"
+                                        th:text="${i + 1}">1</a>
+                                </li>
+
+                                <!-- Trang sau -->
+                                <li class="page-item" th:classappend="${checkPage.last} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=${checkPage.number + 1})}"
+                                        aria-label="Trang sau">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+
+                                <!-- Trang cuối -->
+                                <li class="page-item" th:classappend="${checkPage.last} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=${checkPage.totalPages - 1})}"
+                                        aria-label="Trang cuối">
+                                        <i class="bi bi-chevron-double-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script th:src="@{/js/inventorycheck-list.js}"></script>
+</body>
+
+</html>

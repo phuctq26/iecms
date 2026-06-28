@@ -123,4 +123,12 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
         java.util.List<Sku> findByCodeIn(java.util.Collection<String> codes);
 
         Optional<Sku> findByCode(String code);
+
+        @Query("SELECT s FROM Sku s " +
+               "JOIN FETCH s.product p " +
+               "JOIN FETCH s.size sz " +
+               "JOIN FETCH s.color c " +
+               "JOIN FETCH s.storageZone z " +
+               "WHERE z.id = :zoneId AND s.isActive = true")
+        List<Sku> findActiveByStorageZoneId(@Param("zoneId") int zoneId);
 }

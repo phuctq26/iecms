@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
        SIZE SORTING HELPERS (MUST BE DECLARED BEFORE initSizes())
        ============================================================ */
     const letterOrder = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL", "XXXL", "4XL", "XXXXL", "5XL", "6XL"];
-    
+
     function sortLetterSizes(arr) {
         return arr.sort((a, b) => {
             const indexA = letterOrder.indexOf(a.toUpperCase().replace(/\s+/g, ''));
@@ -875,12 +875,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (!this.checkValidity() || !isSearchableValid) {
                     e.preventDefault();
                     e.stopPropagation();
-                    return;
-                }
-                // Kiểm tra có ít nhất 1 variant
-                if (variantsTbody && variantsTbody.children.length === 0) {
-                    e.preventDefault();
-                    alert("Vui lòng chọn ít nhất một màu sắc và kích cỡ để tạo biến thể SKU.");
                     return;
                 }
             });

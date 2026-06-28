@@ -22,7 +22,7 @@
 
     <!-- Core & Page Custom Stylesheets -->
     <link th:href="@{/css/style.css}" rel="stylesheet">
-    <link th:href="@{/css/manager-check-create.css}" rel="stylesheet">
+    <link th:href="@{/css/manager-check-create.css?v=2}" rel="stylesheet">
 </head>
 
 <body>
@@ -63,13 +63,6 @@
                         <div class="card-body">
 
                             <!-- Display flash messages -->
-                            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show"
-                                role="alert">
-                                <i class="bi bi-check-circle-fill me-2"></i>
-                                <span th:text="${successMessage}">Tạo thành công</span>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
                             <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show"
                                 role="alert">
                                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
@@ -78,106 +71,65 @@
                                     aria-label="Close"></button>
                             </div>
 
-                            <form th:action="@{/manager/cycle-counts/create}" method="POST" id="checkCreateForm"
+                            <form th:action="@{/manager/inventorycheck/create}" method="POST" id="checkCreateForm"
                                 class="needs-validation" novalidate>
 
                                 <div class="row g-3">
 
-                                    <!-- SKU Selection (Autocomplete Input) -->
+                                    <!-- Zone Selection (Searchable Select Component) -->
                                     <div class="col-12 col-md-6">
-                                        <label class="form-label fw-600">Biến thể SKU cần kiểm kê <span
+                                        <label class="form-label fw-600">Chọn Khu vực / Kệ kho kiểm kê <span
                                                 class="text-danger-indicator">*</span></label>
-                                        <div class="dropdown custom-select-container" id="skuDropdownContainer">
-                                            <input type="text" class="form-control fw-500 custom-select-trigger pe-5"
-                                                placeholder="Tìm kiếm và chọn biến thể SKU..." id="skuSearchInput"
-                                                data-bs-toggle="dropdown" data-bs-display="static"
-                                                data-bs-auto-close="outside" aria-expanded="false" autocomplete="off">
+                                        <!-- Searchable Select cho kệ kho -->
+                                        <div class="searchable-select-wrapper position-relative"
+                                            style="min-width: 140px;">
+                                            <input type="text"
+                                                class="form-control searchable-select-input sku-zone-text-input"
+                                                id="zoneSearchInput" placeholder="Chọn khu vực kệ kho..."
+                                                autocomplete="off" required>
                                             <i class="bi bi-chevron-down position-absolute top-50 end-0 translate-middle-y me-3 text-muted"
                                                 style="pointer-events: none;"></i>
-                                            <div class="dropdown-menu w-100 p-2 shadow custom-select-dropdown"
-                                                aria-labelledby="skuSearchInput">
-                                                <ul class="list-unstyled mb-0 custom-select-options"
-                                                    id="skuOptionsList">
-                                                    <li class="dropdown-item custom-select-option"
-                                                        th:each="sku : ${skus}" th:data-value="${sku.id}"
-                                                        th:data-search="${sku.code + ' ' + sku.product.name}"
-                                                        th:text="${sku.code + ' - ' + sku.product.name}">
-                                                    </li>
-                                                    <li class="custom-select-option no-results d-none">Không tìm thấy
-                                                        kết quả</li>
-                                                </ul>
+                                            <input type="hidden" class="sku-zone-input" name="zoneId"
+                                                id="zoneHiddenInput" required>
+                                            <div class="searchable-select-dropdown d-none w-100 shadow"
+                                                style="max-height: 200px; overflow-y: auto; z-index: 1050; background-color: #ffffff; border: 1px solid #ced4da; border-radius: 6px; position: absolute; top: 100%; left: 0;">
+                                                <div th:each="zone : ${warehouseZones}" th:data-value="${zone.id}"
+                                                    th:text="${zone.name}" class="searchable-select-option">
+                                                </div>
                                             </div>
-                                            <input type="hidden" name="skuId" id="skuHiddenInput" required>
                                             <div class="invalid-feedback">
-                                                Vui lòng chọn biến thể SKU cần kiểm kê.
+                                                Vui lòng chọn khu vực kệ kho cần kiểm kê.
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <!-- Assigned Staff Selection (Autocomplete Input) -->
-                                    <div class="col-12 col-md-6">
-                                        <label class="form-label fw-600">Nhân viên kho kiểm đếm <span
-                                                class="text-danger-indicator">*</span></label>
-                                        <div class="dropdown custom-select-container" id="staffDropdownContainer">
-                                            <input type="text" class="form-control fw-500 custom-select-trigger pe-5"
-                                                placeholder="Tìm kiếm và chọn nhân viên thực hiện..."
-                                                id="staffSearchInput" data-bs-toggle="dropdown" data-bs-display="static"
-                                                data-bs-auto-close="outside" aria-expanded="false" autocomplete="off">
-                                            <i class="bi bi-chevron-down position-absolute top-50 end-0 translate-middle-y me-3 text-muted"
-                                                style="pointer-events: none;"></i>
-                                            <div class="dropdown-menu w-100 p-2 shadow custom-select-dropdown"
-                                                aria-labelledby="staffSearchInput">
-                                                <ul class="list-unstyled mb-0 custom-select-options"
-                                                    id="staffOptionsList">
-                                                    <li class="dropdown-item custom-select-option"
-                                                        th:each="staff : ${staffs}" th:data-value="${staff.id}"
-                                                        th:data-search="${staff.fullName + ' ' + staff.email}"
-                                                        th:text="${staff.fullName + ' (' + staff.email + ')'}">
-                                                    </li>
-                                                    <li class="custom-select-option no-results d-none">Không tìm thấy
-                                                        kết quả</li>
-                                                </ul>
-                                            </div>
-                                            <input type="hidden" name="assignedStaffId" id="staffHiddenInput" required>
-                                            <div class="invalid-feedback">
-                                                Vui lòng chọn nhân viên kho để thực hiện đếm.
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- System Qty (Readonly, bound via JS) -->
-                                    <div class="col-12 col-md-6">
-                                        <label for="systemQty" class="form-label fw-600 text-muted">Số lượng tồn hệ
-                                            thống (SQ)</label>
-                                        <input type="text" class="form-control fw-500 bg-light" id="systemQty" readonly
-                                            placeholder="Tồn kho hệ thống hiện tại...">
-                                        <div class="select-desc-text">Số lượng tồn vật lý đang được ghi nhận trên hệ
-                                            thống.</div>
-                                    </div>
-
-                                    <!-- Storage Zone (Readonly, bound via JS) -->
-                                    <div class="col-12 col-md-6">
-                                        <label for="storageZone" class="form-label fw-600 text-muted">Kệ kho</label>
-                                        <input type="text" class="form-control fw-500 bg-light" id="storageZone" readonly
-                                            placeholder="Vị trí kệ kho...">
-                                        <div class="select-desc-text">Vị trí kệ kho hiện tại lưu trữ biến thể SKU này.</div>
-                                    </div>
-
-                                    <!-- Reference SO Code (Optional) -->
-                                    <div class="col-12 col-md-6">
-                                        <label for="referenceSoCode" class="form-label fw-600">Mã đơn xuất liên quan
-                                            (SO) <small class="text-muted">(Không bắt buộc)</small></label>
-                                        <input type="text" class="form-control fw-500" id="referenceSoCode"
-                                            name="referenceSoCode" placeholder="Ví dụ: SO-2026-0045">
-                                        <div class="select-desc-text">Điền mã đơn xuất nếu đợt kiểm kê này phát sinh do
-                                            xử lý đơn hàng lỗi/thiếu.</div>
                                     </div>
 
                                     <!-- Notes -->
-                                    <div class="col-12">
+                                    <div class="col-12 col-md-6">
                                         <label for="notes" class="form-label fw-600">Ghi chú & Lý do kiểm kê</label>
-                                        <textarea class="form-control fw-500" id="notes" name="notes" rows="4"
-                                            placeholder="Ví dụ: Kiểm kê định kỳ, kiểm tra chênh lệch số lượng sau soạn hàng..."></textarea>
+                                        <textarea class="form-control fw-500" id="notes" name="notes" rows="1"
+                                            placeholder="..."></textarea>
+                                    </div>
+
+                                    <!-- SKU Preview Table Container -->
+                                    <div class="col-12 mt-4 d-none" id="skuPreviewContainer">
+                                        <h5 class="fw-semibold text-secondary mb-3">
+                                            <i class="bi bi-box-seam me-1 text-primary"></i> Danh sách các SKU thuộc kệ
+                                            kho này:
+                                        </h5>
+                                        <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                            <table class="table table-bordered table-striped align-middle">
+                                                <thead class="table-light sticky-top">
+                                                    <tr>
+                                                        <th style="width: 25%">Mã SKU</th>
+                                                        <th style="width: 55%">Tên biến thể</th>
+                                                        <th style="width: 20%" class="text-end">Tồn hệ thống</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="skuPreviewTbody">
+                                                    <!-- Load bằng AJAX -->
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
 
                                 </div>
@@ -202,7 +154,7 @@
     </div>
 
     <!-- Scripts -->
-    <script th:src="@{/js/manager-check-create.js}"></script>
+    <script th:src="@{/js/manager-check-create.js?v=2}"></script>
 
 </body>
 

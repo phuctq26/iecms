@@ -32,7 +32,7 @@ public class InventoryCheck {
     private User createdBy;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "assigned_staff", nullable = false)
+    @JoinColumn(name = "assigned_staff") // Cho phép null để nhân viên tự nhận sau
     private User assignedStaff;
 
     @Column(name = "system_qty", nullable = false)

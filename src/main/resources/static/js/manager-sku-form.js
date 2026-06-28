@@ -735,13 +735,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 e.stopPropagation();
             }
 
-            // Kiểm tra có ít nhất 1 variant mới để lưu
-            const newRowsCount = variantsTbody ? variantsTbody.querySelectorAll("tr.new-sku-row").length : 0;
-            if (newRowsCount === 0) {
-                e.preventDefault();
-                alert("Vui lòng chọn ít nhất một màu sắc và kích cỡ mới để tạo biến thể SKU.");
-                return;
-            }
             this.classList.add("was-validated");
         });
     }

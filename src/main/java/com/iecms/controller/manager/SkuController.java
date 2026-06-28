@@ -141,12 +141,6 @@ public class SkuController {
     public String createSkus(@ModelAttribute SkuCreateForm form, RedirectAttributes redirectAttrs) {
         Product product = productRepository.findById(form.getProductId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm"));
-
-        if (form.getSkus() == null || form.getSkus().isEmpty()) {
-            redirectAttrs.addFlashAttribute("errorMessage", "Danh sách biến thể SKU trống!");
-            return "redirect:/manager/skus/add?productId=" + form.getProductId();
-        }
-
         // ============================================================
         // 1. PHÂN CHIA SKU MỚI VÀ SKU CŨ CẦN CẬP NHẬT
         // ============================================================
@@ -170,7 +164,8 @@ public class SkuController {
             List<Sku> duplicateSkus = skuRepository.findByCodeIn(newSkuCodes);
             if (!duplicateSkus.isEmpty()) {
                 String duplicateCodes = duplicateSkus.stream().map(Sku::getCode).collect(Collectors.joining(", "));
-                redirectAttrs.addFlashAttribute("errorMessage", "Mã SKU sau đã tồn tại trong hệ thống: " + duplicateCodes);
+                redirectAttrs.addFlashAttribute("errorMessage",
+                        "Mã SKU sau đã tồn tại trong hệ thống: " + duplicateCodes);
                 return "redirect:/manager/skus/add?productId=" + form.getProductId();
             }
         }
