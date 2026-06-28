@@ -122,10 +122,10 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     long countSoCompletedToday();
 
     //để lấy danh sách đơn mới nhất của user đang đăng nhập, kèm theo số lượng SKU bên trong:
-    @Query("SELECT so.code, so.partner.name, so.createdAt, so.status, COUNT(soi.id) " +
-            "FROM SalesOrder so LEFT JOIN SalesOrderItem soi ON soi.salesOrder.id = so.id " +
+    @Query("SELECT so.code, so.partner.name, so.createdAt, so.status, COALESCE(SUM(soi.orderedQty), 0) " +
+            "FROM SalesOrder so LEFT JOIN SalesOrderItem soi ON soi.salesOrder = so " +
             "WHERE so.createdBy.email = :email " +
-            "GROUP BY so.id " +
+            "GROUP BY so.id, so.code, so.partner.name, so.createdAt, so.status " +
             "ORDER BY so.createdAt DESC")
     List<Object[]> findRecentSOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
 }

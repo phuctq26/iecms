@@ -152,10 +152,10 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
         long countPoCompletedToday();
 
         //lấy danh sách đơn mới nhất của user đang đăng nhập, kèm theo số lượng SKU bên trong:
-        @Query("SELECT po.code, po.supplier.name, po.createdAt, po.status, COUNT(poi.id) " +
-                "FROM PurchaseOrder po LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder.id = po.id " +
+        @Query("SELECT po.code, po.supplier.name, po.createdAt, po.status, COALESCE(SUM(poi.expectedQty), 0) " +
+                "FROM PurchaseOrder po LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder = po " +
                 "WHERE po.createdBy.email = :email " +
-                "GROUP BY po.id " +
+                "GROUP BY po.id, po.code, po.supplier.name, po.createdAt, po.status " +
                 "ORDER BY po.createdAt DESC")
         List<Object[]> findRecentPOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
 }

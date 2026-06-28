@@ -60,11 +60,12 @@ public class DashboardController {
         model.addAttribute("errorCount", errorOrders);
         model.addAttribute("totalTransaction", formatCurrency(totalAmount));
 
-        // 4. XỬ LÝ DANH SÁCH ĐƠN GẦN ĐÂY
+        // 4. XỬ LÝ DANH SÁCH ĐƠN (Lấy tất cả)
         List<Map<String, Object>> recentOrders = new ArrayList<>();
         if (principal != null) {
             String email = principal.getName();
-            org.springframework.data.domain.Pageable limit = PageRequest.of(0, 10);
+            // Đặt số lượng lớn (1000) để lấy toàn bộ đơn của user này thay vì chỉ 10 đơn
+            org.springframework.data.domain.Pageable limit = PageRequest.of(0, 1000);
 
             for (Object[] row : poRepository.findRecentPOsByCreator(email, limit)) {
                 recentOrders.add(mapOrderData(row, "PO"));
@@ -73,15 +74,12 @@ public class DashboardController {
                 recentOrders.add(mapOrderData(row, "SO"));
             }
 
+            // Sắp xếp gộp chung 2 loại theo th gian mới nhất
             recentOrders.sort((o1, o2) -> {
                 java.time.LocalDateTime t1 = (java.time.LocalDateTime) o1.get("createdAt");
                 java.time.LocalDateTime t2 = (java.time.LocalDateTime) o2.get("createdAt");
                 return t2.compareTo(t1);
             });
-
-            if (recentOrders.size() > 10) {
-                recentOrders = recentOrders.subList(0, 10);
-            }
         }
         model.addAttribute("recentOrders", recentOrders);
 
@@ -152,7 +150,7 @@ public class DashboardController {
         if ("PENDING".equals(status)) {
             category = "pending"; badgeClass = "badge-pending"; statusText = "Chờ duyệt";
         } else if ("APPROVED".equals(status)) {
-            category = "processing"; badgeClass = "badge-approved"; statusText = "Đã duyệt";
+            category = "approved"; badgeClass = "badge-approved"; statusText = "Đã duyệt";
         } else if ("RECEIVING".equals(status) || "PICKING".equals(status) || "PICKED".equals(status) || "IN_PROGRESS".equals(status)) {
             category = "processing"; badgeClass = "badge-in-progress"; statusText = "Đang xử lý";
         } else if ("COMPLETED".equals(status)) {

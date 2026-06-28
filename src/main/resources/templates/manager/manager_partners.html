@@ -110,7 +110,7 @@
                                     <td class="fw-600 text-secondary" th:text="${partner.id}">1</td>
                                     <td class="fw-700">
                                         <a th:href="@{/manager/partners/detail/{id}(id=${partner.id})}"
-                                           class="text-primary hover-primary" th:text="${partner.code}">PAR-001</a>
+                                           class="text-primary hover-primary" th:text="${partner.code}"></a>
                                     </td>
                                     <td>
                                         <div class="fw-700 text-dark">
@@ -121,12 +121,14 @@
                                     </td>
                                     <td>
                                     <span class="badge"
-                                          th:classappend="${partner.type != null and partner.type.name() == 'COMPANY' ? 'bg-primary text-white' : 'bg-info text-dark'}"
-                                          th:text="${partner.type != null and partner.type.name() == 'COMPANY' ? 'Công ty/Cửa hàng' : 'Khách lẻ'}">Loại</span>
+                                          th:classappend="${partner.type != null and partner.type.name() == 'COMPANY' ?
+                                           'bg-primary text-white' : 'bg-info text-dark'}"
+                                          th:text="${partner.type != null and partner.type.name() == 'COMPANY' ?
+                                           'Công ty/Cửa hàng' : 'Khách lẻ'}">Loại</span>
                                     </td>
                                     <td th:text="${partner.contactName}">Người đại diện</td>
-                                    <td class="fw-500" th:text="${partner.phone}">0912345678</td>
-                                    <td th:text="${partner.email}">email@domain.com</td>
+                                    <td class="fw-500" th:text="${partner.phone}"></td>
+                                    <td th:text="${partner.email}"></td>
                                     <td>
                                     <span class="badge-status text-nowrap"
                                           th:classappend="${partner.isActive ? 'badge-completed' : 'badge-cancelled'}"

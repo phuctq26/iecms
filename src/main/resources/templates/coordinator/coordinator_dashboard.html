@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -87,10 +87,18 @@
                                         <i class="bi bi-list-stars text-primary-custom"></i>
                                         <span>Trạng thái đơn hàng gần đây của tôi</span>
                                     </div>
-                                    <div class="btn-group text-xs" role="group">
-                                        <button type="button" class="btn btn-light btn-sm py-1 px-2 active">Tất cả</button>
-                                        <button type="button" class="btn btn-light btn-sm py-1 px-2">Chờ duyệt</button>
-                                        <button type="button" class="btn btn-light btn-sm py-1 px-2">Đang xử lý</button>
+                                    <div class="filter-dropdown">
+
+                                        <select class="form-select form-select-sm shadow-none w-auto cursor-pointer"
+                                                style="min-width: 160px; padding-right: 30px;"
+                                                id="orderStatusFilter">
+                                            <option value="all" selected>Tất cả trạng thái</option>
+                                            <option value="pending">Chờ duyệt</option>
+                                            <option value="approved">Đã duyệt</option>
+                                            <option value="processing">Đang xử lý</option>
+                                            <option value="completed">Hoàn thành</option>
+                                            <option value="exception">Lỗi / Hủy</option>
+                                        </select>
                                     </div>
                                 </div>
                                 <div class="card-body p-0">
@@ -119,7 +127,7 @@
                                                 <td class="text-end fw-600" th:text="${order.skuCount}">SL</td>
                                                 <td><span class="badge-status" th:classappend="${order.badgeClass}" th:text="${order.statusText}">Trạng thái</span></td>
                                                 <td class="text-center">
-                                                    <a  class="btn btn-light btn-sm py-1 px-2 text-xs"> <!-- link detail chauw có-->
+                                                    <a th:href="@{${order.detailUrl}}" class="btn btn-light btn-sm py-1 px-2 text-xs" title="Xem chi tiết">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                 </td>
