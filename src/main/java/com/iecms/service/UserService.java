@@ -15,8 +15,6 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.util.*;
-import java.util.Objects;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -33,12 +31,12 @@ public class UserService {
     public void processForgotPassword(String email) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
-                
+
         String otp = otpService.generateOtp(email);
         emailService.sendOtpToEmail(email, otp);
-        
+
         String detail = String.format("Người dùng %s(%s) đã yêu cầu lấy mã OTP khôi phục mật khẩu",
-                user.getFullName(),user.getEmail());
+                user.getFullName(), user.getEmail());
         SystemLog log = SystemLog.builder()
                 .performedBy(user)
                 .action(SystemAction.builder().name("RESET_PASSWORD_REQUEST").build())
@@ -54,20 +52,29 @@ public class UserService {
     public void resetPasswordWithToken(String email, String token, String newPassword) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Email không tồn tại trong hệ thống"));
-                
+
         if (!otpService.validateResetToken(email, token)) {
             throw new IllegalArgumentException("Mã bảo mật không hợp lệ hoặc đã hết hạn");
         }
-        
+        if (newPassword == null || newPassword.isEmpty()) {
+            throw new IllegalArgumentException("Mật khẩu không được để trống");
+        }
+        String passwordTrim = newPassword.trim();
+        if (passwordTrim.length() != newPassword.length()) {
+            throw new IllegalArgumentException("Mật khẩu không được chứa khoảng trắng ở đầu và cuối");
+        }
+        if (passwordTrim.length() < 8) {
+            throw new IllegalArgumentException("Mật khẩu phải có ít nhất 8 ký tự");
+        }
+
         // Cập nhật mật khẩu
-        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setPasswordHash(passwordEncoder.encode(passwordTrim));
         userRepo.save(user);
-        
-        // Xóa Token
-        otpService.clearResetToken(token);
-        
+
+
+
         String detail = String.format("Người dùng %s(%s) đã đặt lại mật khẩu thành công",
-                user.getFullName(),user.getEmail());
+                user.getFullName(), user.getEmail());
         SystemLog log = SystemLog.builder()
                 .performedBy(user)
                 .action(SystemAction.builder().name("RESET_PASSWORD_SUCCESS").build())
@@ -107,7 +114,6 @@ public class UserService {
     public java.util.List<Object[]> countGroupByRole() {
         return userRepo.countGroupByRole();
     }
-
 
     @Transactional
     public void updateProfile(String email, ProfileUpdateForm form) {
@@ -231,7 +237,8 @@ public class UserService {
 
         // Ghi System Log tạo tài khoản mới
         try {
-            String adminEmail = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
+            String adminEmail = org.springframework.security.core.context.SecurityContextHolder.getContext()
+                    .getAuthentication().getName();
             User performedBy = userRepo.findByEmail(adminEmail).orElse(null);
             SystemLog log = SystemLog.builder()
                     .performedBy(performedBy)

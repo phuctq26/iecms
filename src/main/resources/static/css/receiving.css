@@ -219,3 +219,107 @@
         padding: 0.15rem 0.35rem;
     }
 }
+
+/* Claim button wrapper in PO Task Pool */
+.claim-btn-wrapper {
+    position: sticky;
+    bottom: 0;
+    background: var(--card-bg, #ffffff);
+    padding: 1rem 0 0.25rem;
+    border-top: 1px solid var(--border-color);
+    margin-top: 1.5rem;
+}
+
+/* Refactored inline style classes */
+.po-sidebar-card {
+    border-radius: var(--radius-lg) !important;
+}
+
+.po-list-scroll {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.po-detail-card {
+    border-radius: var(--radius-lg) !important;
+}
+
+.empty-list-text {
+    font-size: var(--font-size-sm);
+}
+
+.empty-list-icon {
+    font-size: 1.5rem;
+}
+
+.text-xs {
+    font-size: var(--font-size-xs) !important;
+}
+
+.text-sm {
+    font-size: var(--font-size-sm) !important;
+}
+
+.table-receiving {
+    min-width: 800px;
+}
+
+.table-receiving-preview {
+    min-width: 680px;
+}
+
+.col-location {
+    width: 130px;
+}
+
+.col-qty-ordered {
+    width: 80px;
+}
+
+.col-qty-actual {
+    width: 110px;
+}
+
+.col-qty-defective {
+    width: 110px;
+}
+
+.col-note {
+    min-width: 180px;
+}
+
+.col-product-preview {
+    min-width: 200px;
+}
+
+.col-qty-preview {
+    width: 90px;
+}
+
+.btn-rounded-md {
+    border-radius: var(--radius-md) !important;
+}
+
+.text-warning-dark {
+    color: #856404 !important;
+}
+
+.empty-pool-icon {
+    font-size: 1.5rem;
+    color: #198754 !important;
+}
+
+.empty-state-large-icon {
+    font-size: 3rem;
+}
+
+.po-detail-card-header {
+    border-bottom: 2px solid #ffc107 !important;
+}
+
+.btn-claim {
+    font-size: 1rem !important;
+    border-radius: var(--radius-md) !important;
+}
+

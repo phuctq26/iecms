@@ -3,6 +3,7 @@ package com.iecms.service;
 import com.iecms.dto.PODetail;
 import com.iecms.dto.POReceivingDetailDTO;
 import com.iecms.dto.POReceivingForm;
+import com.iecms.dto.POTaskPoolDTO;
 import com.iecms.entity.*;
 import com.iecms.repository.*;
 
@@ -246,16 +247,25 @@ public class POService {
             int defectiveQty = formItem.getDefectiveQty();
             int totalReceived = acceptedQty + defectiveQty;
 
-            // 2. Validate không cho số lượng âm
-            if (acceptedQty < 0 || defectiveQty < 0) {
-                throw new IllegalArgumentException("Số lượng không được phép âm!");
+            // 1. Validate số lượng thực nhận không âm
+            if (acceptedQty < 0) {
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Số lượng thực nhận không được nhỏ hơn 0!");
             }
 
-            // 3. Validate tổng số lượng thực nhận không vượt quá số lượng đặt
+            // 2. Validate số lượng hàng lỗi không âm
+            if (defectiveQty < 0) {
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Số lượng hàng lỗi không được nhỏ hơn 0!");
+            }
+
+            // 3. Validate tổng số lượng thực nhận và lỗi không vượt quá số lượng đặt
             if (totalReceived > dbItem.getExpectedQty()) {
-                throw new IllegalArgumentException("Tổng số lượng thực nhận và hàng lỗi (" + totalReceived
-                        + ") không được vượt quá số lượng đặt hàng (" + dbItem.getExpectedQty() + ") đối với SKU: "
-                        + formItem.getSkuCode());
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Tổng số lượng thực nhận và hàng lỗi (" 
+                        + totalReceived + ") không được vượt quá số lượng đặt hàng (" + dbItem.getExpectedQty() + ")!");
+            }
+
+            // 4. Validate khi cả hai bằng 0 thì phải có ghi chú lý do
+            if (acceptedQty == 0 && defectiveQty == 0 && (formItem.getNote() == null || formItem.getNote().trim().isEmpty())) {
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Khi số lượng nhận và lỗi đều là 0, vui lòng nhập ghi chú lý do!");
             }
 
             // Cập nhật số lượng kiểm đếm vào POItem
@@ -341,6 +351,57 @@ public class POService {
                     .status(status.name())
                     .build();
         }).toList();
+    }
+
+    // ──────────────────────────────────────────────
+    // Task Pool
+    // ──────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<POTaskPoolDTO> getTaskPool() {
+        List<Object[]> results = poRepo.findApprovedAndUnassignedWithStats();
+        return results.stream().map(row -> {
+            String code = (String) row[0];
+            String supplierName = (String) row[1];
+            Number totalOrderedQty = (Number) row[2];
+            Number totalSkuCount = (Number) row[3];
+            LocalDateTime createdAt = (LocalDateTime) row[4];
+            String fullName = (String) row[5];
+            String email = (String) row[6];
+
+            String createdByName = (fullName != null && !fullName.trim().isEmpty()) ? fullName : email;
+
+            return POTaskPoolDTO.builder()
+                    .code(code)
+                    .supplierName(supplierName)
+                    .totalOrderedQty(totalOrderedQty != null ? totalOrderedQty.intValue() : 0)
+                    .totalSkuCount(totalSkuCount != null ? totalSkuCount.intValue() : 0)
+                    .createdAt(createdAt)
+                    .createdByName(createdByName)
+                    .build();
+        }).toList();
+    }
+
+    @Transactional
+    public void claimPO(String poCode, String username) {
+        User staff = userRepo.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+
+        PurchaseOrder po = poRepo.findByCodeWithSupplierAndReceiver(poCode)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + poCode));
+
+        // Kiểm tra trạng thái
+        if (!PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())) {
+            throw new IllegalStateException("Đơn hàng không còn ở trạng thái chờ nhận.");
+        }
+
+        // Kiểm tra race condition: đã có người nhận chưa
+        if (po.getReceivedBy() != null) {
+            throw new IllegalStateException("Đơn hàng này đã được nhân viên khác nhận rồi.");
+        }
+
+        po.setReceivedBy(staff);
+        poRepo.save(po);
     }
 
 }

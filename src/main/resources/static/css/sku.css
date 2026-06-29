@@ -206,3 +206,7 @@
     position: relative;
     z-index: 2;
 }
+
+.sku-parent-badge {
+    font-size: 0.75rem !important;
+}
