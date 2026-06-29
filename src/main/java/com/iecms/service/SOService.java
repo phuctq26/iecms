@@ -146,22 +146,22 @@ public class SOService {
                         i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
                 .skuActive(i.getSku().isActive())
                 .build()).sorted((a, b) -> {
-            if (!a.isSkuActive() && b.isSkuActive())
-                return 1;
-            if (a.isSkuActive() && !b.isSkuActive())
-                return -1;
-            String zoneA = a.getStorageZoneName();
-            String zoneB = b.getStorageZoneName();
-            boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
-            boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
-            if (isAUnassigned && !isBUnassigned)
-                return 1;
-            if (!isAUnassigned && isBUnassigned)
-                return -1;
-            if (isAUnassigned && isBUnassigned)
-                return 0;
-            return zoneA.compareToIgnoreCase(zoneB);
-        }).toList();
+                    if (!a.isSkuActive() && b.isSkuActive())
+                        return 1;
+                    if (a.isSkuActive() && !b.isSkuActive())
+                        return -1;
+                    String zoneA = a.getStorageZoneName();
+                    String zoneB = b.getStorageZoneName();
+                    boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
+                    boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
+                    if (isAUnassigned && !isBUnassigned)
+                        return 1;
+                    if (!isAUnassigned && isBUnassigned)
+                        return -1;
+                    if (isAUnassigned && isBUnassigned)
+                        return 0;
+                    return zoneA.compareToIgnoreCase(zoneB);
+                }).toList();
 
         int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
 
@@ -345,7 +345,7 @@ public class SOService {
     }
 
     public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, int id, int page,
-                                                         int pageSize) {
+            int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;
@@ -375,5 +375,15 @@ public class SOService {
         so.setStatus(SalesOrder.SoStatus.REJECTED);
         so.setCancelReason(rejectReason);
         soRepo.save(so);
+    }
+
+    @jakarta.annotation.PostConstruct
+    @Transactional
+    public void fixOldExceptionStatuses() {
+        try {
+            soRepo.fixExceptionStatuses();
+        } catch (Exception e) {
+            System.err.println("Failed to fix old EXCEPTION status records: " + e.getMessage());
+        }
     }
 }
