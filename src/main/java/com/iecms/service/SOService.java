@@ -53,8 +53,7 @@ public class SOService {
 
         List<SalesOrder> sos = soRepo.findByPickedByIdAndStatusIn(
                 user.getId(),
-                List.of(SalesOrder.SoStatus.APPROVED, SalesOrder.SoStatus.PICKING, SalesOrder.SoStatus.PICKED,
-                        SalesOrder.SoStatus.EXCEPTION));
+                List.of(SalesOrder.SoStatus.APPROVED, SalesOrder.SoStatus.PICKING, SalesOrder.SoStatus.PICKED));
 
         return sos.stream().map(so -> {
             List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(so.getCode());
@@ -123,7 +122,7 @@ public class SOService {
         }
 
         if (so.getStatus() != SalesOrder.SoStatus.APPROVED && so.getStatus() != SalesOrder.SoStatus.PICKING
-                && so.getStatus() != SalesOrder.SoStatus.PICKED && so.getStatus() != SalesOrder.SoStatus.EXCEPTION) {
+                && so.getStatus() != SalesOrder.SoStatus.PICKED) {
             throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng xuất kho!");
         }
 
@@ -147,22 +146,22 @@ public class SOService {
                         i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
                 .skuActive(i.getSku().isActive())
                 .build()).sorted((a, b) -> {
-                    if (!a.isSkuActive() && b.isSkuActive())
-                        return 1;
-                    if (a.isSkuActive() && !b.isSkuActive())
-                        return -1;
-                    String zoneA = a.getStorageZoneName();
-                    String zoneB = b.getStorageZoneName();
-                    boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
-                    boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
-                    if (isAUnassigned && !isBUnassigned)
-                        return 1;
-                    if (!isAUnassigned && isBUnassigned)
-                        return -1;
-                    if (isAUnassigned && isBUnassigned)
-                        return 0;
-                    return zoneA.compareToIgnoreCase(zoneB);
-                }).toList();
+            if (!a.isSkuActive() && b.isSkuActive())
+                return 1;
+            if (a.isSkuActive() && !b.isSkuActive())
+                return -1;
+            String zoneA = a.getStorageZoneName();
+            String zoneB = b.getStorageZoneName();
+            boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
+            boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
+            if (isAUnassigned && !isBUnassigned)
+                return 1;
+            if (!isAUnassigned && isBUnassigned)
+                return -1;
+            if (isAUnassigned && isBUnassigned)
+                return 0;
+            return zoneA.compareToIgnoreCase(zoneB);
+        }).toList();
 
         int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
 
@@ -329,7 +328,7 @@ public class SOService {
         }
 
         // so.setShortPickSku(sku);
-        so.setStatus(SalesOrder.SoStatus.EXCEPTION);
+        // so.setStatus(SalesOrder.SoStatus.EXCEPTION);
         soRepo.save(so);
 
         notificationService.sendNotificationToRole(
@@ -346,7 +345,7 @@ public class SOService {
     }
 
     public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, int id, int page,
-            int pageSize) {
+                                                         int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;
@@ -355,5 +354,26 @@ public class SOService {
         }
 
         return soRepo.findByFiltersAndCreatedById(searchQuery, status, id, pageable);
+    }
+
+    @Transactional
+    public void approveSO(String soCode, Integer staffId) {
+        SalesOrder so = soRepo.findByCode(soCode).orElseThrow();
+        so.setStatus(SalesOrder.SoStatus.APPROVED);
+
+        if (staffId != null) {
+            User staff = userRepository.findById(staffId).orElseThrow();
+            so.setPickedBy(staff);
+        }
+
+        soRepo.save(so);
+    }
+
+    @Transactional
+    public void rejectSO(String soCode, String rejectReason) {
+        SalesOrder so = soRepo.findByCode(soCode).orElseThrow();
+        so.setStatus(SalesOrder.SoStatus.REJECTED);
+        so.setCancelReason(rejectReason);
+        soRepo.save(so);
     }
 }
