@@ -323,3 +323,66 @@
     border-radius: var(--radius-md) !important;
 }
 
+.badge-picked {
+    background-color: #6f42c1 !important;
+    color: #FFFFFF !important;
+}
+
+.note-text-cell {
+    max-width: 200px;
+}
+
+/* ── Task Pool: KPI Cards ─────────────────── */
+.kpi-card {
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    background: var(--card-bg, #fff);
+}
+
+.kpi-card-po { border-left: 5px solid var(--bs-primary); }
+.kpi-card-so { border-left: 5px solid var(--bs-info); }
+.kpi-card-cc { border-left: 5px solid var(--bs-warning); }
+
+.kpi-value {
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.kpi-icon {
+    font-size: 2.5rem;
+    opacity: 0.2;
+}
+
+/* ── Task Pool: Custom Nav Tabs ───────────── */
+.nav-tabs-custom {
+    border-bottom: 2px solid #e9ecef;
+    margin-bottom: 1.5rem;
+}
+
+.nav-tabs-custom .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    position: relative;
+    background: transparent;
+}
+
+.nav-tabs-custom .nav-link.active {
+    color: var(--bs-primary);
+    background: transparent;
+}
+
+.nav-tabs-custom .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--bs-primary);
+}

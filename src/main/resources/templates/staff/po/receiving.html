@@ -31,7 +31,7 @@
             <div class="page-breadcrumb animate__animated animate__fadeIn">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/staff/dashboard}"><i class="bi bi-house-door me-1"></i> Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/staff/task-pool}"><i class="bi bi-house-door me-1"></i> Kho việc chung</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Nhận hàng (PO)</li>
                     </ol>
                 </nav>
@@ -78,8 +78,10 @@
                                         </div>
                                         <div class="po-supplier" th:text="${po.supplierName}">Nhà cung cấp A</div>
                                         <div class="po-meta">
-                                            <span>SL Đặt: <strong th:text="${po.totalOrderedQty}">0</strong></span>
-                                            <span th:text="${#temporals.format(po.createdDate, 'dd/MM/yyyy')}">01/01/2026</span>
+                                            <span><i class="bi bi-box-seam me-1"></i>
+                                                <strong th:text="${po.totalSkuCount}">0</strong> SKU &mdash;
+                                                <strong th:text="${po.totalOrderedQty}">0</strong> sản phẩm
+                                            </span>
                                         </div>
                                     </a>
                                 </th:block>
@@ -110,7 +112,7 @@
                                 </div>
                                 <div class="text-end">
                                     <div class="text-muted text-xs">Ngày tạo đơn:</div>
-                                    <strong th:text="${#temporals.format(selectedPO.createdDate, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</strong>
+                                    <strong th:text="${selectedPO.createdAt}">01/01/2026 12:00</strong>
                                 </div>
                             </div>
 
@@ -151,15 +153,15 @@
                                                                 <span th:text="${item.storageZoneName}">Kệ A</span>
                                                             </span>
                                                 </td>
-                                                <td class="text-center fw-600" th:text="${item.orderedQty}">0</td>
+                                                <td class="text-center fw-600" th:text="${item.expectedQty}">0</td>
                                                 <td class="text-center">
                                                     <input type="number"
                                                            class="form-control input-qty actual-qty"
                                                            th:name="'items[' + ${stat.index} + '].actualQty'"
                                                            value="0"
                                                            min="0"
-                                                           th:max="${item.orderedQty}"
-                                                           th:data-ordered="${item.orderedQty}"
+                                                           th:max="${item.expectedQty}"
+                                                           th:data-ordered="${item.expectedQty}"
                                                            th:data-sku="${item.skuCode}"
                                                            required />
                                                 </td>
