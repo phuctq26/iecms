@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <title>Coordinator Dashboard</title>
+    <link th:href="@{/css/coordinator_dashboard.css}" rel="stylesheet">
+
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/coordinator_dashboard.css}" rel="stylesheet">
 </head>
 <body>
     <div class="app-wrapper" id="appWrapper">
         <!-- Sidebar -->
         <div th:replace="~{fragments/sidebar-coordinator :: sidebar-coordinator}"></div>
-        
         <!-- Sidebar Backdrop for Mobile -->
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -18,9 +21,255 @@
 
             <!-- Content Area -->
             <main class="content-area">
-                Đây là trang dashboard của coordinator
+                <div class="page-breadcrumb animate__animated animate__fadeIn">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item active" aria-current="page">
+                                <i class="bi bi-house-door me-1"></i> Tổng quan
+                            </li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title">Điều phối Mua/Bán & Tồn khả dụng</h1>
+                </div>
+                <div class="content-body">
+                    <div class="row g-4 mb-4">
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="card kpi-card slide-up">
+                                <div class="kpi-icon kpi-icon-po">
+                                    <i class="bi bi-file-earmark-plus-fill"></i>
+                                </div>
+                                <div class="kpi-value" th:text="${poCount}"></div>
+                                <div class="kpi-label">Đơn nhập kho (PO) đã tạo</div>
+                                <div class="kpi-trend text-muted" th:text="${poCompletedToday} + ' đơn nhập thành công trong ngày'">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="card kpi-card slide-up delay-1">
+                                <div class="kpi-icon kpi-icon-so">
+                                    <i class="bi bi-file-earmark-minus-fill"></i>
+                                </div>
+                                <div class="kpi-value" th:text="${soCount}"></div>
+                                <div class="kpi-label">Đơn xuất kho (SO) đã tạo</div>
+                                <div class="kpi-trend text-muted" th:text="${soCompletedToday} + ' đơn đã giao thành công hôm nay'">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="card kpi-card slide-up delay-2">
+                                <div class="kpi-icon kpi-icon-err">
+                                    <i class="bi bi-exclamation-triangle-fill"></i>
+                                </div>
+                                <div class="kpi-value text-danger" th:text="${errorCount}"></div>
+                                <div class="kpi-label">Đơn hàng lỗi / Bị từ chối</div>
+                                <div class="kpi-trend down">
+                                    <i class="bi bi-arrow-right-short"></i> Cần xử lý ngay lập tức
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="card kpi-card slide-up delay-3">
+                                <div class="kpi-icon kpi-icon-rev">
+                                    <i class="bi bi-currency-dollar"></i>
+                                </div>
+                                <div class="kpi-value text-success" th:text="${totalTransaction}"></div>
+                                <div class="kpi-label">Giá trị giao dịch tháng này (VND)</div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="row g-4">
+                        <div class="col-12 col-lg-8">
+                            <div class="card table-card slide-up delay-4">
+                                <div class="card-header d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-list-stars text-primary-custom"></i>
+                                        <span>Trạng thái đơn hàng gần đây của tôi</span>
+                                    </div>
+                                    <div class="filter-dropdown">
+
+                                        <select class="form-select form-select-sm shadow-none w-auto cursor-pointer"
+                                                style="min-width: 160px; padding-right: 30px;"
+                                                id="orderStatusFilter">
+                                            <option value="all" selected>Tất cả trạng thái</option>
+                                            <option value="pending">Chờ duyệt</option>
+                                            <option value="approved">Đã duyệt</option>
+                                            <option value="processing">Đang xử lý</option>
+                                            <option value="completed">Hoàn thành</option>
+                                            <option value="exception">Lỗi / Hủy</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                            <tr>
+                                                <th>Mã đơn</th>
+                                                <th>Loại</th>
+                                                <th>Ngày tạo</th>
+                                                <th>Đối tác / Khách hàng</th>
+                                                <th class="text-end">SL SKU</th>
+                                                <th>Trạng thái</th>
+                                                <th class="text-center">Chi tiết</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <tr th:each="order : ${recentOrders}" th:classappend="'order-row cat-' + ${order.category}">
+                                                <td class="fw-600 text-primary" th:text="${order.code}">Mã đơn</td>
+                                                <td>
+                                                    <span th:if="${order.type == 'PO'}" class="badge bg-primary bg-opacity-10 text-primary text-xs">PO (Nhập)</span>
+                                                    <span th:if="${order.type == 'SO'}" class="badge bg-info bg-opacity-10 text-info text-xs">SO (Xuất)</span>
+                                                </td>
+                                                <td th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">Ngày tạo</td>
+                                                <td class="fw-500" th:text="${order.partner}">Đối tác</td>
+                                                <td class="text-end fw-600" th:text="${order.skuCount}">SL</td>
+                                                <td><span class="badge-status" th:classappend="${order.badgeClass}" th:text="${order.statusText}">Trạng thái</span></td>
+                                                <td class="text-center">
+                                                    <a th:href="@{${order.detailUrl}}" class="btn btn-light btn-sm py-1 px-2 text-xs" title="Xem chi tiết">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-4">
+                            <div class="row g-4">
+
+                                <div class="col-12">
+                                    <div class="card slide-up delay-5">
+                                        <div class="card-header d-flex align-items-center gap-2">
+                                            <i class="bi bi-lightning-charge text-primary-custom"></i>
+                                            <span>Thao tác nhanh</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-3">
+
+                                                <a th:href="@{/coordinator/purchase-orders/create}" class="btn btn-primary btn-lg d-flex align-items-center justify-content-between p-3 btn-action-po">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div class="d-flex align-items-center justify-content-center bg-white bg-opacity-20 text-white rounded-circle icon-circle-bg">
+                                                            <i class="bi bi-box-arrow-in-down" ></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-700 text-white text-md">Tạo Đơn Nhập (PO)</div>
+                                                            <div class="text-white text-opacity-75 text-xs">Nhập thêm hàng hóa vào kho</div>
+                                                        </div>
+                                                    </div>
+                                                    <i class="bi bi-chevron-right text-white text-opacity-50"></i>
+                                                </a>
+
+
+                                                <a href="#" class="btn btn-info btn-lg d-flex align-items-center justify-content-between p-3 btn-action-so">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div class="d-flex align-items-center justify-content-center bg-white bg-opacity-20 text-white rounded-circle icon-circle-bg">
+                                                            <i class="bi bi-box-arrow-up" ></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-700 text-white text-md">Tạo Đơn Xuất (SO)</div>
+                                                            <div class="text-white text-opacity-75 text-xs">Lên đơn hàng xuất đi khách hàng</div>
+                                                        </div>
+                                                    </div>
+                                                    <i class="bi bi-chevron-right text-white text-opacity-50"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-12">
+                                    <div class="card slide-up delay-6">
+                                        <div class="card-header d-flex align-items-center justify-content-between">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="bi bi-shield-check text-success-custom"></i>
+                                                <span>Tồn kho khả dụng</span>
+                                            </div>
+                                            <span class="text-success fw-600 text-xs">Ổn định</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="text-secondary mb-3 text-sm">
+                                                Tỷ lệ lấp đầy kho đang ở mức an toàn. Dưới đây là năng lực chứa hiện tại của các phân khu:
+                                            </p>
+                                            <div th:each="zone : ${zoneCapacities}" class="mb-3 border-bottom pb-2">
+                                                <div class="d-flex justify-content-between align-items-center text-sm">
+                                                    <span class="fw-500" th:text="${zone.name}">Tên phân khu</span>
+                                                    <span class="fw-700 text-primary-custom" th:text="${#numbers.formatDecimal(zone.stock, 0, 'COMMA', 0, 'POINT')} + ' Sản phẩm'">1,500 Sản phẩm</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-4 mt-1">
+                        <div class="col-12">
+                            <div class="card table-card slide-up delay-7">
+                                <div class="card-header d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-graph-down-arrow text-danger-custom"></i>
+                                        <span>Danh sách sản phẩm cần nhập gấp</span>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                            <tr>
+                                                <th>Mã SKU</th>
+                                                <th>Tên sản phẩm</th>
+                                                <th>Danh mục</th>
+                                                <th class="text-end">Tồn thực tế</th>
+                                                <th class="text-end">Ngưỡng tối thiểu</th>
+                                                <th class="text-center">Trạng thái</th>
+                                                <th class="text-center">Hành động</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="low-stock-tbody">
+                                            <tr th:each="sku : ${lowStockSkus}" class="low-stock-row">
+                                                <td class="fw-600 text-primary" th:text="${sku.code}">Mã SKU</td>
+                                                <td class="fw-500" th:text="${sku.product.name + ' ' + sku.color.name + ' ' + sku.size.name}">Tên SP</td>
+                                                <td th:text="${sku.product.category.name}">Danh mục</td>
+                                                <td class="text-end fw-600 text-danger" th:text="${sku.stockQuantity}">0</td>
+                                                <td class="text-end" th:text="${sku.minimumThreshold}">10</td>
+                                                <td class="text-center">
+                                                    <span class="badge-status badge-rejected" th:if="${sku.stockQuantity == 0}">Hết hàng</span>
+                                                    <span class="badge-status badge-exception" th:if="${sku.stockQuantity > 0 && sku.stockQuantity <= sku.minimumThreshold / 2}">Chạm đáy</span>
+                                                    <span class="badge-status badge-pending" th:if="${sku.stockQuantity > sku.minimumThreshold / 2}">Sắp hết hàng</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <a th:href="@{/coordinator/purchase-orders/create}" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
+                                                        <i class="bi bi-plus-circle"></i> Tạo PO
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${#lists.isEmpty(lowStockSkus)}">
+                                                <td colspan="7" class="text-center py-4 text-muted">Kho đang an toàn, không có sản phẩm nào sắp hết hàng.</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div> <!-- Kết thúc thẻ div class="table-responsive" -->
+
+                                    <!-- Khung chứa các nút phân trang -->
+                                    <div class="d-flex justify-content-end p-3 border-top bg-white">
+                                        <nav aria-label="Page navigation">
+                                            <ul class="pagination pagination-sm mb-0 shadow-sm" id="low-stock-pagination-ul">
+                                            </ul>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </main>
         </div>
     </div>
+    <script th:src="@{/js/coordinator_dashboard.js}"></script>
 </body>
 </html>

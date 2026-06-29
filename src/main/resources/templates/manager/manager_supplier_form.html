@@ -77,13 +77,19 @@
                                                         <label for="name" class="form-label">Tên nhà cung cấp <span class="text-danger">*</span></label>
                                                         <input type="text" class="form-control" id="name" th:field="*{name}"
                                                                pattern="^[\p{L}\s]+$"
-                                                               placeholder="Nhập tên nhà cung cấp..." required>
+                                                               placeholder="Nhập tên nhà cung cấp..."
+                                                               th:readonly="${supplier.id != 0}"
+                                                               th:classappend="${supplier.id != 0 ? 'bg-light' : ''}"
+                                                               required>
                                                         <div class="invalid-feedback">Tên nhà cung cấp chỉ được chứa chữ cái, không được chứa số hoặc ký tự đặc biệt.</div>
                                                     </div>
 
                                                     <div class="mb-3">
                                                         <label for="code" class="form-label">Mã nhà cung cấp</label>
-                                                        <input type="text" class="form-control text-uppercase" id="code" th:field="*{code}" placeholder="Hệ thống tự sinh nếu bỏ trống">
+                                                        <input type="text" class="form-control text-uppercase" id="code" th:field="*{code}"
+                                                               placeholder="Hệ thống tự sinh nếu bỏ trống"
+                                                               th:readonly="${supplier.id != 0}"
+                                                               th:classappend="${supplier.id != 0 ? 'bg-light' : ''}">
                                                     </div>
 
                                                     <div class="mb-3">

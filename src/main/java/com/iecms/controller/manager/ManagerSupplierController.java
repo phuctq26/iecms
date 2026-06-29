@@ -13,7 +13,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-import java.util.List;
 
 @Controller
 @RequestMapping("/manager")
@@ -27,17 +26,19 @@ public class ManagerSupplierController {
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "1") int page, // Bắt trang số
-            Model model) {
-        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 5 người, xếp mới nhất lên
-        // đầu
+            @RequestParam(defaultValue = "1") int page, Model model) {
+
+        // Bắt đầu từ trang (page - 1), mỗi trang 5 người, xếp mới nhất lên đầu
         Pageable pageable = PageRequest.of(page - 1, 5, Sort.by("id").descending());
 
+        // Gọi hàm lấy dữ liệu đã được cắt lát
         Page<Supplier> supplierPage = supplierRepository.searchSuppliers(query, status, pageable);
+
         // Đẩy 5 người này ra màn hình kèm theo số liệu phân trang
         model.addAttribute("suppliers", supplierPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", supplierPage.getTotalPages());
+
         // Giữ lại các bộ lọc hiện tại trên thanh tìm kiếm
         model.addAttribute("activePage", "manager-suppliers");
         model.addAttribute("pageTitle", "Danh mục Nhà cung cấp");
@@ -60,7 +61,7 @@ public class ManagerSupplierController {
             supplierRepository.save(supplier);
         }
 
-        // Lấy lại đường dẫn hiện tại (để giữ nguyên trạng thái tìm kiếm nếu có)
+        // Lấy lại đường dẫn hiện tại
         String referer = request.getHeader("Referer");
         return "redirect:" + (referer != null ? referer : "/manager/suppliers");
     }

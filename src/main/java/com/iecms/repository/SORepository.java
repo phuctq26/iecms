@@ -116,4 +116,16 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                                                  @Param("status") SalesOrder.SoStatus status,
                                                  @Param("userId") int userId,
                                                  Pageable pageable);
+
+    // Đếm số lượng đơn xuất (SO) thành công trong ngày hôm nay
+    @Query(value = "SELECT COUNT(*) FROM sales_orders WHERE status = 'COMPLETED' AND DATE(created_at) = CURDATE()", nativeQuery = true)
+    long countSoCompletedToday();
+
+    //để lấy danh sách đơn mới nhất của user đang đăng nhập, kèm theo số lượng SKU bên trong:
+    @Query("SELECT so.code, so.partner.name, so.createdAt, so.status, COALESCE(SUM(soi.orderedQty), 0) " +
+            "FROM SalesOrder so LEFT JOIN SalesOrderItem soi ON soi.salesOrder = so " +
+            "WHERE so.createdBy.email = :email " +
+            "GROUP BY so.id, so.code, so.partner.name, so.createdAt, so.status " +
+            "ORDER BY so.createdAt DESC")
+    List<Object[]> findRecentSOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
 }
