@@ -143,4 +143,8 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     List<Object[]> findApprovedSOsWithStats(
                     @Param("staffId") Integer staffId,
                     @Param("statuses") List<SalesOrder.SoStatus> statuses);
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query(value = "UPDATE sales_orders SET status = 'REJECTED' WHERE status = 'EXCEPTION'", nativeQuery = true)
+    int fixExceptionStatuses();
 }
