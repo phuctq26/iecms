@@ -36,8 +36,7 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
         Page<SalesOrder> findByFilters(@Param("query") String searchQuery, @Param("status") SalesOrder.SoStatus status,
                         Pageable pageable);
 
-        java.util.List<SalesOrder> findByPickedByIdAndStatusIn(int pickedById,
-                        java.util.List<SalesOrder.SoStatus> statuses);
+
 
         @Query("SELECT so FROM SalesOrder so JOIN FETCH so.partner LEFT JOIN FETCH so.pickedBy WHERE so.code = :code")
         java.util.Optional<SalesOrder> findByCodeWithDetails(@Param("code") String code);
@@ -130,4 +129,18 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     List<Object[]> findRecentSOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
 
     Optional<SalesOrder> findByCode(String code);
+
+    // Truy vấn lấy danh sách SO dùng chung (cho Task Pool hoặc Staff List)
+    @Query("SELECT so.code, so.partner.name, COALESCE(SUM(soi.orderedQty), 0), COUNT(soi.id), so.createdAt, u.fullName, so.status " +
+                    "FROM SalesOrder so " +
+                    "JOIN so.partner p " +
+                    "JOIN so.createdBy u " +
+                    "LEFT JOIN SalesOrderItem soi ON soi.salesOrder = so " +
+                    "WHERE (:staffId IS NULL AND so.pickedBy IS NULL OR so.pickedBy.id = :staffId) " +
+                    "AND so.status in :statuses " +
+                    "GROUP BY so.code, so.partner.name, so.createdAt, u.fullName, so.status " +
+                    "ORDER BY so.createdAt ASC")
+    List<Object[]> findApprovedSOsWithStats(
+                    @Param("staffId") Integer staffId,
+                    @Param("statuses") List<SalesOrder.SoStatus> statuses);
 }

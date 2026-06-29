@@ -18,4 +18,5 @@ public class POTaskPoolDTO {
     private int totalSkuCount;
     private LocalDateTime createdAt;
     private String createdByName;
+    private String status;
 }
