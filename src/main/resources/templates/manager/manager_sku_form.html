@@ -164,14 +164,14 @@
                                 <!-- Ảnh sản phẩm -->
                                 <div class="col-12 col-md-4 mb-3" th:if="${selectedProduct != null}">
                                     <img th:if="${selectedProduct != null and !selectedProduct.name.isEmpty()}"
-                                        th:src="${selectedProduct.imageUrl}"
-                                        class="img-fluid rounded shadow-sm"
+                                        th:src="${selectedProduct.imageUrl}" class="img-fluid rounded shadow-sm"
                                         style="max-height: 250px; object-fit: contain;">
 
                                     <!-- Nếu sản phẩm không có ảnh đại diện -->
-                                    <span th:unless="${selectedProduct.imageUrl != null and !selectedProduct.imageUrl.isEmpty()}"
-                                          class="text-muted d-block mb-2">
-                                          <i class="bi bi-image"></i> Chưa có ảnh
+                                    <span
+                                        th:unless="${selectedProduct.imageUrl != null and !selectedProduct.imageUrl.isEmpty()}"
+                                        class="text-muted d-block mb-2">
+                                        <i class="bi bi-image"></i> Chưa có ảnh
                                     </span>
                                 </div>
                             </div>
@@ -305,14 +305,12 @@
                                                 <input type="hidden" id="defaultZone" th:value="*{defaultZone}">
                                                 <div class="searchable-select-dropdown d-none">
                                                     <div th:each="zone : ${warehouseZones}" th:data-value="${zone.name}"
-                                                        th:text="${zone.name}"
-                                                        class="searchable-select-option">
+                                                        th:text="${zone.name}" class="searchable-select-option">
                                                     </div>
                                                 </div>
                                             </div>
                                             <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal"
-                                                    data-bs-target="#addZoneModal" type="button"
-                                                    id="btn-add-custom-zone">
+                                                data-bs-target="#addZoneModal" type="button" id="btn-add-custom-zone">
                                                 <i class="bi bi-plus-lg me-1"></i>Thêm mới
                                             </button>
                                         </div>
@@ -391,9 +389,16 @@
                                             </tr>
                                         </thead>
                                         <tbody id="variants-tbody">
-                                            <!-- 1. Hiển thị các SKU ĐÃ CÓ của sản phẩm (chỉ đọc, không cho xóa, không submit) -->
-                                            <tr th:each="sku : ${existingSkus}" class="table-light">
+                                            <!-- 1. Hiển thị các SKU ĐÃ CÓ của sản phẩm (cho phép chỉnh sửa trực tiếp) -->
+                                            <tr th:each="sku : ${existingSkus}" class="existing-sku-row table-light">
                                                 <td>
+                                                    <!-- ID và các thuộc tính ẩn để liên kết SKU cũ -->
+                                                    <input type="hidden" class="sku-id-input" th:value="${sku.id}">
+                                                    <input type="hidden" class="sku-color-id-input"
+                                                        th:value="${sku.color?.id}">
+                                                    <input type="hidden" class="sku-size-id-input"
+                                                        th:value="${sku.size?.id}">
+
                                                     <span class="variant-badge" th:data-color="${sku.color?.name}"
                                                         th:data-size="${sku.size?.name}">
                                                         <i class="bi bi-tag-fill me-1"></i>
@@ -402,27 +407,43 @@
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    <input type="text" class="form-control" th:value="${sku.code}"
-                                                        readonly style="background-color: #f8f9fa;" />
+                                                    <input type="text" class="form-control sku-code-input"
+                                                        th:value="${sku.code}" readonly
+                                                        style="background-color: #f8f9fa;" />
                                                 </td>
                                                 <td>
-                                                    <input type="text" class="form-control"
-                                                        th:value="${sku.storageZone?.name}"
-                                                        readonly style="background-color: #f8f9fa;" />
+                                                    <!-- Searchable Select cho kệ kho của SKU cũ -->
+                                                    <div class="searchable-select-wrapper" style="min-width: 140px;">
+                                                        <input type="text"
+                                                            class="form-control searchable-select-input sku-zone-text-input"
+                                                            th:value="${sku.storageZone?.name}" placeholder="Kệ..."
+                                                            autocomplete="off">
+                                                        <input type="hidden" class="sku-zone-input"
+                                                            th:value="${sku.storageZone?.name}">
+                                                        <div class="searchable-select-dropdown d-none">
+                                                            <div th:each="zone : ${warehouseZones}"
+                                                                th:data-value="${zone.name}" th:text="${zone.name}"
+                                                                class="searchable-select-option">
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </td>
                                                 <td>
-                                                    <div class="d-flex align-items-center justify-content-center">
+                                                    <div
+                                                        class="d-flex flex-column align-items-center justify-content-center gap-1">
                                                         <img th:if="${sku.imageUrl != null}" th:src="${sku.imageUrl}"
                                                             class="img-thumbnail"
                                                             style="width: 40px; height: 40px; object-fit: cover;" />
                                                         <span th:if="${sku.imageUrl == null}" class="text-muted"
                                                             style="font-size: 0.85rem;">Không có ảnh</span>
+                                                        <input type="file" class="form-control sku-image-input"
+                                                            accept="image/*"
+                                                            style="font-size: 0.72rem; padding: 4px 6px;">
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <input type="number" class="form-control"
-                                                        th:value="${sku.minimumThreshold}" readonly
-                                                        style="background-color: #f8f9fa;" />
+                                                    <input type="number" class="form-control sku-min-input"
+                                                        th:value="${sku.minimumThreshold}" min="0" />
                                                 </td>
                                                 <td class="text-center">
                                                     <button type="button" class="btn-row-delete" disabled
@@ -436,7 +457,6 @@
                                         </tbody>
                                     </table>
                                 </div>
-
                                 <!-- Empty state -->
                                 <div class="variants-empty-state" id="variants-empty-state"
                                     th:class="${selectedProduct != null} ? 'variants-empty-state d-none' : 'variants-empty-state'">
@@ -472,7 +492,7 @@
             </main>
         </div>
     </div>
-    
+
     <!-- Inline script to pass DB colors, sizes and warehouse zones lists to JS -->
     <script th:inline="javascript">
         /*<![CDATA[*/

@@ -1,17 +1,48 @@
 package com.iecms.repository;
 
 import com.iecms.entity.InventoryCheck;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, Integer> {
-    java.util.List<InventoryCheck> findByReferenceSoCode(String soCode);
 
-    @Query("SELECT ic FROM InventoryCheck ic JOIN FETCH ic.assignedStaff WHERE ic.code = :code")
+    /**
+     * Tìm phiếu kiểm kê theo code đơn SO (dành cho SOService báo thiếu hàng).
+     * Dùng notes LIKE để tìm vì referenceSoCode đã bị xóa khỏi schema mới.
+     */
+    @Query("SELECT ic FROM InventoryCheck ic WHERE ic.notes LIKE %:soCode%")
+    List<InventoryCheck> findByReferenceSoCode(@Param("soCode") String soCode);
+
+    @Query("SELECT ic FROM InventoryCheck ic " +
+           "LEFT JOIN FETCH ic.assignedStaff " +
+           "WHERE ic.code = :code")
     Optional<InventoryCheck> findByCodeWithStaff(@Param("code") String code);
+
+    /**
+     * Tìm kiếm + lọc phân trang danh sách phiếu kiểm kê (Header-Item architecture).
+     * Không JOIN FETCH items ở đây vì phân trang sẽ dùng countQuery riêng.
+     */
+    @Query(value = "SELECT ic FROM InventoryCheck ic " +
+                   "LEFT JOIN FETCH ic.createdBy u " +
+                   "WHERE (:keyword IS NULL OR :keyword = '' " +
+                   "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+                   "   OR LOWER(CAST(ic.type AS string)) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                   "AND (:status IS NULL OR ic.status = :status) " +
+                   "ORDER BY ic.createdAt DESC",
+           countQuery = "SELECT COUNT(ic) FROM InventoryCheck ic " +
+                        "WHERE (:keyword IS NULL OR :keyword = '' " +
+                        "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                        "AND (:status IS NULL OR ic.status = :status)")
+    Page<InventoryCheck> searchChecks(
+            @Param("keyword") String keyword,
+            @Param("status") InventoryCheck.CheckStatus status,
+            Pageable pageable);
 }

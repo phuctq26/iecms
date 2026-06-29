@@ -15,16 +15,15 @@ import jakarta.validation.constraints.Min;
 @NoArgsConstructor
 public class SkuSubForm {
 
+    private Integer id;
     private String code;
     private Integer colorId;
     private Integer sizeId;
 
-    @NotBlank(message = "Kệ kho của biến thể không được để trống")
     private String zoneCode;
 
     // initialStock đã bị bỏ — controller mặc định stockQuantity = 0 khi tạo mới
 
-    @NotNull(message = "Tồn tối thiểu không được để trống")
     @Min(value = 0, message = "Tồn tối thiểu phải lớn hơn hoặc bằng 0")
     private Integer minThreshold;
 

@@ -14,6 +14,10 @@ function ajaxSubmitSize() {
         return;
     }
 
+    if (type === "LETTER" && !/^[A-Za-z]+$/.test(name)) {
+        showModalError("Size chữ chỉ được phép nhập ký tự chữ!");
+        return;
+    }
     if (type === "NUMBER" && !/^\d+$/.test(name)) {
         showModalError("Size số chỉ được phép nhập ký tự số!");
         return;

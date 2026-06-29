@@ -448,12 +448,19 @@ public class ManagerProductController {
     public org.springframework.http.ResponseEntity<?> addSize(
             @RequestParam("name") String name,
             @RequestParam("type") String type) {
+        String trimmedName = name.trim();
+        if (type.equalsIgnoreCase("LETTER") && !trimmedName.matches("^[A-Za-z]+$")) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Size chữ chỉ được phép chứa ký tự chữ!");
+        }
+        if (type.equalsIgnoreCase("NUMBER") && !trimmedName.matches("^\\d+$")) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Size số chỉ được phép chứa ký tự số!");
+        }
         SizeType sizeType = SizeType.valueOf(type.toUpperCase());
-        if (sizeRepository.existsByNameIgnoreCaseAndType(name.trim(), sizeType)) {
+        if (sizeRepository.existsByNameIgnoreCaseAndType(trimmedName, sizeType)) {
             return org.springframework.http.ResponseEntity.badRequest().body("Kích cỡ này đã tồn tại!");
         }
         Size newSize = Size.builder()
-                .name(name.trim())
+                .name(trimmedName)
                 .type(sizeType)
                 .build();
 
@@ -510,6 +517,38 @@ public class ManagerProductController {
                 .build();
         StorageZone saveZone = storageZoneRepository.save(newZone);
         return org.springframework.http.ResponseEntity.ok(saveZone);
+    }
+
+    @PostMapping("/products/quick-create-brand")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<?> addBrand(
+            @RequestParam("name") String name) {
+        boolean exists = brandRepository.findAll().stream()
+                .anyMatch(b -> b.getName().equalsIgnoreCase(name.trim()));
+        if (exists) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Thương hiệu này đã tồn tại!");
+        }
+        Brand newBrand = Brand.builder()
+                .name(name.trim())
+                .build();
+        Brand savedBrand = brandRepository.save(newBrand);
+        return org.springframework.http.ResponseEntity.ok(savedBrand);
+    }
+
+    @PostMapping("/products/quick-create-season")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<?> addSeason(
+            @RequestParam("name") String name) {
+        boolean exists = seasonRepository.findAll().stream()
+                .anyMatch(s -> s.getName().equalsIgnoreCase(name.trim()));
+        if (exists) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Mùa vụ này đã tồn tại!");
+        }
+        Season newSeason = Season.builder()
+                .name(name.trim())
+                .build();
+        Season savedSeason = seasonRepository.save(newSeason);
+        return org.springframework.http.ResponseEntity.ok(savedSeason);
     }
 
     public static String cleanProductName(String name) {
