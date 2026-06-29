@@ -43,24 +43,25 @@ public class PartnerController {
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "1") int page, // Trang mặc định là 1
-            Model model) {
+            @RequestParam(defaultValue = "1") int page, Model model) {
         Partner.PartnerType partnerType = (type != null && !type.isEmpty()) ? Partner.PartnerType.valueOf(type) : null;
         Boolean isActive = null;
         if ("ACTIVE".equals(status))
             isActive = true;
         if ("INACTIVE".equals(status))
             isActive = false;
-        // Cắt bánh: Bắt đầu từ trang (page - 1), mỗi trang 8 người, sắp xếp ID giảm dần
-        // (mới nhất lên đầu)
+
+        // Bắt đầu từ trang (page - 1), mỗi trang 8 người, sắp xếp ID giảm dần
         Pageable pageable = PageRequest.of(page - 1, 8, Sort.by("id").descending());
 
-        // Gọi hàm hút dữ liệu đã được cắt lát
+        // Gọi hàm lấy dữ liệu đã được cắt lát
         Page<Partner> partnerPage = partnerRepository.searchPartners(query, partnerType, isActive, pageable);
+
         // Đẩy dữ liệu ra view
         model.addAttribute("partners", partnerPage.getContent()); // Chỉ lấy 8 người
         model.addAttribute("currentPage", page); // Đang ở trang mấy
         model.addAttribute("totalPages", partnerPage.getTotalPages()); // Tổng cộng bao nhiêu trang
+
         // Giữ lại trạng thái lọc
         model.addAttribute("currentQuery", query);
         model.addAttribute("currentType", type);
@@ -82,7 +83,7 @@ public class PartnerController {
         return "manager/manager_partner_form";
     }
 
-    // 1. Hàm hiển thị Form khi bấm nút "Thêm Đối tác"
+    // Hàm hiển thị Form khi bấm nút "Thêm Đối tác"
     @GetMapping("/create")
     public String showCreateForm(Model model) {
         Partner partner = new Partner();
@@ -93,7 +94,7 @@ public class PartnerController {
         return "manager/manager_partner_form";
     }
 
-    // 2. Hàm xem Chi tiết Đối tác khi click vào tên
+    // Hàm xem Chi tiết Đối tác khi click vào tên
     @GetMapping("/detail/{id}")
     public String showPartnerDetail(@PathVariable("id") int id, Model model) {
         Partner partner = partnerRepository.findById(id).orElse(null);
@@ -135,8 +136,7 @@ public class PartnerController {
             return "manager/manager_partner_form";
         }
 
-        // 4. Nếu vượt qua bài kiểm tra trùng lặp thì tiến hành sinh mã và Lưu bình
-        // thường
+        // 4. Nếu vượt qua bài kiểm tra trùng lặp thì tiến hành sinh mã và Lưu bình thường
         if (partner.getId() == 0 && (partner.getCode() == null || partner.getCode().isEmpty())) {
             partner.setCode("PAR-" + (System.currentTimeMillis() % 500));
         }

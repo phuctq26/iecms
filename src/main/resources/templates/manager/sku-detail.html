@@ -105,6 +105,11 @@
                                         <div class="fw-600 text-secondary mb-2" >
                                             Mã SKU: <span class="text-dark" th:text="${sku.code}">SKU-001</span>
                                         </div>
+                                        <div class="d-flex justify-content-center flex-wrap gap-1 mb-2">
+                                            <span class="badge bg-light text-muted border sku-parent-badge" th:text="${sku.productCode}">PROD-001</span>
+                                            <span th:if="${sku.brandName != null}" class="badge bg-primary-subtle text-primary border border-primary-subtle sku-parent-badge" th:text="${sku.brandName}">Brand</span>
+                                            <span th:if="${sku.seasonName != null}" class="badge bg-info-subtle text-info border border-info-subtle sku-parent-badge" th:text="${sku.seasonName}">Season</span>
+                                        </div>
                                         <span th:if="${sku.active}"
                                             class="badge bg-success bg-opacity-10 text-success fw-600 sku-status-badge">
                                             Đang hoạt động
@@ -119,20 +124,25 @@
                                     <div class="mb-3 border-bottom pb-2">
                                         <label class="form-label text-muted mb-1 sku-field-label">Thuộc tính biến
                                             thể</label>
-                                        <div>
+                                        <div class="d-flex flex-wrap gap-1">
                                             <span
                                                 class="badge bg-primary bg-opacity-10 text-primary d-inline-block sku-detail-badge"
                                                 th:text="'Size: ' + ${sku.sizeName}">Size: M</span>
                                             <span
                                                 class="badge bg-info bg-opacity-10 text-info d-inline-block sku-detail-badge"
                                                 th:text="'Màu: ' + ${sku.colorName}">Màu: Trắng</span>
+                                            <span th:if="${sku.velocityLabel != null}" th:switch="${sku.velocityLabel.name()}">
+                                                <span th:case="'FAST_MOVING'" class="badge-status badge-completed">Bán nhanh</span>
+                                                <span th:case="'SLOW_MOVING'" class="badge-status badge-picking">Bán chậm</span>
+                                                <span th:case="'DEAD_STOCK'" class="badge-status badge-cancelled">Hàng tồn đọng</span>
+                                                <span th:case="'NOT_SOLD'" class="badge-status badge-hold">Chưa bán</span>
+                                            </span>
                                         </div>
                                     </div>
 
                                     <!-- Vị trí phân khu -->
                                     <div class="mb-3 border-bottom pb-2">
-                                        <label class="form-label text-muted mb-0 sku-field-label">Phân khu lưu
-                                            kho</label>
+                                        <label class="form-label text-muted mb-0 sku-field-label">Vị trí</label>
                                         <div class="sku-field-value">
                                             <i class="bi bi-geo-alt-fill text-danger me-1"></i>
                                             <span th:text="${sku.zoneName}">Khu A</span>
@@ -140,7 +150,7 @@
                                     </div>
 
                                     <!-- Ngưỡng tối thiểu -->
-                                    <div class="mb-0">
+                                    <div class="mb-3 border-bottom pb-2">
                                         <label class="form-label text-muted mb-0 sku-field-label">Ngưỡng cảnh báo tồn
                                             tối thiểu</label>
                                         <div class="sku-field-value">
@@ -148,6 +158,24 @@
                                             <span
                                                 th:text="${#numbers.formatInteger(sku.minimumThreshold, 1, 'COMMA')}">100</span>
                                             đơn vị
+                                        </div>
+                                    </div>
+
+                                    <!-- Danh mục -->
+                                    <div class="mb-3 border-bottom pb-2">
+                                        <label class="form-label text-muted mb-0 sku-field-label">Danh mục ngành hàng</label>
+                                        <div class="sku-field-value">
+                                            <i class="bi bi-tag-fill text-info me-1"></i>
+                                            <span th:text="${sku.categoryName != null ? sku.categoryName : 'Chưa phân loại'}">Danh mục</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ngày tạo -->
+                                    <div class="mb-0">
+                                        <label class="form-label text-muted mb-0 sku-field-label">Ngày khởi tạo SKU</label>
+                                        <div class="sku-field-value">
+                                            <i class="bi bi-calendar-event-fill text-secondary me-1"></i>
+                                            <span th:text="${#temporals.format(sku.createdAt, 'dd/MM/yyyy HH:mm')}">25/06/2026 12:00</span>
                                         </div>
                                     </div>
 
@@ -166,7 +194,7 @@
                                 <!-- KPI 1: Tồn thực tế -->
                                 <div class="col-12 col-sm-4">
                                     <div class="card slide-up p-3 border-0 bg-primary-light sku-kpi-card">
-                                        <div class="text-primary fw-600 sku-kpi-label">Tồn thực tế (Physical)</div>
+                                        <div class="text-primary fw-600 sku-kpi-label">SL thực tế</div>
                                         <h2 class="fw-700 text-primary mt-1 mb-0"
                                             th:text="${#numbers.formatInteger(sku.stockQuantity, 1, 'COMMA')}">0</h2>
                                         <small th:if="${sku.belowThreshold}" class="text-danger fw-600 d-block mt-1">
@@ -182,8 +210,7 @@
                                 <!-- KPI 2: Đã cam kết xuất -->
                                 <div class="col-12 col-sm-4">
                                     <div class="card slide-up p-3 border-0 bg-warning-light sku-kpi-card">
-                                        <div class="fw-600 sku-kpi-label sku-kpi-warning-label">Đã cam kết xuất
-                                            (Committed)</div>
+                                        <div class="fw-600 sku-kpi-label sku-kpi-warning-label">SL Hàng Đã Đặt</div>
                                         <h2 class="fw-700 mt-1 mb-0 sku-kpi-warning-value"
                                             th:text="${#numbers.formatInteger(sku.committedQty, 1, 'COMMA')}">0</h2>
                                         <small class="text-muted d-block mt-1">Đang chờ xuất kho (SO)</small>
@@ -193,169 +220,87 @@
                                 <!-- KPI 3: Tồn khả dụng -->
                                 <div class="col-12 col-sm-4">
                                     <div class="card slide-up p-3 border-0 bg-success-light sku-kpi-card">
-                                        <div class="fw-600 sku-kpi-label sku-kpi-success-label">Tồn khả dụng (Available)
+                                        <div class="fw-600 sku-kpi-label sku-kpi-success-label">SL khả dụng
                                         </div>
                                         <h2 class="fw-700 mt-1 mb-0 sku-kpi-success-value"
                                             th:text="${#numbers.formatInteger(sku.availableStock, 1, 'COMMA')}">0</h2>
-                                        <small class="text-muted d-block mt-1">Sẵn sàng để bán / xuất</small>
+                                        <small class="text-muted d-block mt-1">Sẵn sàng để bán</small>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Tab card: Nhật ký kho / Đơn hàng liên quan -->
+                            <!-- Nhà cung cấp -->
                             <div class="card slide-up">
-                                <div class="card-header p-0 border-bottom">
-                                    <ul class="nav nav-tabs border-0" id="skuTab" role="tablist">
-                                        <li class="nav-item" role="presentation">
-                                            <button class="nav-link active sku-tab-btn" id="logs-tab"
-                                                data-bs-toggle="tab" data-bs-target="#logs" type="button" role="tab"
-                                                aria-controls="logs" aria-selected="true">
-                                                <i class="bi bi-clock-history me-1"></i> Nhật ký Kho gần đây
-                                            </button>
-                                        </li>
-
-                                        <li class="nav-item" role="presentation">
-                                            <button class="nav-link sku-tab-btn" id="suppliers-tab" data-bs-toggle="tab"
-                                                data-bs-target="#suppliers" type="button" role="tab"
-                                                aria-controls="suppliers" aria-selected="false">
-                                                <i class="bi bi-truck me-1"></i> Nhà cung cấp
-                                            </button>
-                                        </li>
-                                    </ul>
+                                <div class="card-header d-flex justify-content-between align-items-center bg-light border-bottom">
+                                    <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-truck me-1"></i> Nhà cung cấp</h5>
                                 </div>
-
-                                <div class="card-body p-0">
-                                    <div class="tab-content" id="skuTabContent">
-
-                                        <!-- ── Tab 1: Nhật ký kho ── -->
-                                        <div class="tab-pane fade show active p-3" id="logs" role="tabpanel"
-                                            aria-labelledby="logs-tab">
-                                            <div class="table-responsive">
-                                                <table class="table table-hover mb-0">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Thời gian</th>
-                                                            <th>Mã chứng từ</th>
-                                                            <th>Loại điều chỉnh</th>
-                                                            <th class="text-end">Số lượng</th>
-                                                            <th>Người thực hiện</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-
-                                                        <!-- Không có log -->
-                                                        <tr th:if="${#lists.isEmpty(sku.inventoryLogs)}">
-                                                            <td colspan="5" class="text-center text-muted py-4">
-                                                                Chưa có nhật ký kho nào.
-                                                            </td>
-                                                        </tr>
-
-                                                        <tr th:each="log : ${sku.inventoryLogs}">
-                                                            <td
-                                                                th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}">
-                                                                22/05/2026 10:15:00</td>
-                                                            <td class="fw-600 text-primary"
-                                                                th:text="${log.referenceCode}">SO-001</td>
-                                                            <td>
-                                                                <span th:switch="${log.adjustSrc}">
-                                                                    <span th:case="'PO'"
-                                                                        class="badge-status badge-completed">Nhập
-                                                                        kho</span>
-                                                                    <span th:case="'SO'"
-                                                                        class="badge-status badge-picking">Xuất
-                                                                        kho</span>
-                                                                    <span th:case="'INVENTORY_CHECK'"
-                                                                        class="badge-status badge-warning">Kiểm
-                                                                        kho</span>
-                                                                    <span th:case="*"
-                                                                        class="badge-status badge-approved">Thủ
-                                                                        công</span>
-                                                                </span>
-                                                            </td>
-                                                            <td class="text-end fw-600"
-                                                                th:classappend="${log.change > 0 ? 'text-success' : (log.change < 0 ? 'text-danger' : 'text-muted')}">
-                                                                <span
-                                                                    th:text="${log.change > 0 ? '+' + log.change : log.change}">0</span>
-                                                            </td>
-                                                            <td th:text="${log.performedByName}">Nhân viên</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                            <!-- Link xem tất cả nhật ký kho -->
-                                            <div class="text-end mt-3 px-2"
-                                                th:if="${not #lists.isEmpty(sku.inventoryLogs)}">
-                                                <a th:href="@{/manager/logs/inventory(query=${sku.code})}"
-                                                    class="btn btn-sm btn-outline-primary fw-600">
-                                                    <i class="bi bi-eye me-1"></i> Xem tất cả nhật ký
-                                                </a>
-                                            </div>
+                                <div class="card-body p-3">
+                                    <!-- Form lọc ngày -->
+                                    <form method="get" class="row g-2 align-items-center mb-3">
+                                        <div class="col-auto">
+                                            <label for="startDate" class="col-form-label col-form-label-sm">Từ ngày:</label>
                                         </div>
-
-                                        <!-- ── Tab 2: Nhà cung cấp ── -->
-                                        <div class="tab-pane fade p-3" id="suppliers" role="tabpanel"
-                                            aria-labelledby="suppliers-tab">
-                                            <div class="table-responsive">
-                                                <table class="table table-hover mb-0">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Mã nhà cung cấp</th>
-                                                            <th>Tên nhà cung cấp</th>
-                                                            <th>Thông tin liên hệ</th>
-                                                            <th class="text-end">Số lượng nhập</th>
-                                                            <th class="text-end">Tỷ lệ đạt yêu cầu</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr th:if="${#lists.isEmpty(sku.suppliers)}">
-                                                            <td colspan="6" class="text-center text-muted py-4">
-                                                                Chưa liên kết nhà cung cấp nào cho SKU này.
-                                                            </td>
-                                                        </tr>
-                                                        <tr th:each="sup : ${sku.suppliers}" class="position-relative">
-                                                            <td>
-                                                                <a th:href="@{/manager/suppliers/{id}(id=${sup.id})}"
-                                                                    class="fw-600 text-primary text-decoration-none stretched-link"
-                                                                    th:text="${sup.code}">SUP-001</a>
-                                                            </td>
-                                                            <td>
-                                                                <span class="fw-600 text-dark" th:text="${sup.name}">Tên
-                                                                    nhà cung cấp</span>
-                                                            </td>
-                                                            <td>
-                                                                <div th:text="${sup.phone}">0123456789</div>
-                                                                <small class="text-muted"
-                                                                    th:text="${sup.email}">email@supplier.com</small>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <span class="fw-600 text-success"
-                                                                    th:text="${#numbers.formatInteger(sup.totalAccepted, 1, 'COMMA')}">0</span>
-                                                                <span class="text-muted"> / </span>
-                                                                <span class="text-secondary"
-                                                                    th:text="${#numbers.formatInteger(sup.totalExpected, 1, 'COMMA')}">0</span>
-                                                                <div th:if="${sup.totalDefective > 0}"
-                                                                    class="text-danger fw-500"
-                                                                    >
-                                                                    Lỗi: <span th:text="${sup.totalDefective}">0</span>
-                                                                </div>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <span th:if="${sup.totalExpected == 0}"
-                                                                    class="text-muted">(Chưa giao dịch)</span>
-                                                                <span th:unless="${sup.totalExpected == 0}"
-                                                                    class="badge-status"
-                                                                    th:classappend="${sup.acceptanceRate >= 90.0} ? 'badge-completed' : (${sup.acceptanceRate >= 75.0} ? 'badge-picking' : 'badge-rejected')"
-                                                                    th:text="${#numbers.formatDecimal(sup.acceptanceRate, 1, 1)} + '%'">100.0%</span>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
+                                        <div class="col-auto">
+                                            <input type="date" id="startDate" name="startDate" class="form-control form-control-sm" th:value="${param.startDate}">
                                         </div>
+                                        <div class="col-auto">
+                                            <label for="endDate" class="col-form-label col-form-label-sm">Đến ngày:</label>
+                                        </div>
+                                        <div class="col-auto">
+                                            <input type="date" id="endDate" name="endDate" class="form-control form-control-sm" th:value="${param.endDate}">
+                                        </div>
+                                        <div class="col-auto">
+                                            <button type="submit" class="btn btn-sm btn-primary">Lọc</button>
+                                            <a th:href="@{/manager/skus/{id}(id=${sku.id})}" class="btn btn-sm btn-secondary">Đặt lại</a>
+                                        </div>
+                                    </form>
 
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Mã</th>
+                                                    <th>Tên nhà cung cấp</th>
+                                                    <th>Thông tin liên hệ</th>
+                                                    <th class="text-end">Giá nhập gần nhất</th>
+                                                    <th class="text-end">SL Nhập</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:if="${#lists.isEmpty(sku.suppliers)}">
+                                                    <td colspan="5" class="text-center text-muted py-4">
+                                                        Chưa liên kết nhà cung cấp nào cho SKU này.
+                                                    </td>
+                                                </tr>
+                                                <tr th:each="sup : ${sku.suppliers}" class="position-relative">
+                                                    <td>
+                                                        <a th:href="@{/manager/suppliers/{id}(id=${sup.id})}"
+                                                            class="fw-600 text-primary text-decoration-none stretched-link"
+                                                            th:text="${sup.code}">SUP-001</a>
+                                                    </td>
+                                                    <td>
+                                                        <span class="fw-600 text-dark" th:text="${sup.name}">Tên nhà cung cấp</span>
+                                                    </td>
+                                                    <td>
+                                                        <div th:text="${sup.phone}">0123456789</div>
+                                                        <small class="text-muted" th:text="${sup.email}">email@supplier.com</small>
+                                                    </td>
+                                                    <td class="text-end fw-600 text-dark">
+                                                        <span th:if="${sup.latestImportPrice != null}"
+                                                              th:text="${#numbers.formatDecimal(sup.latestImportPrice, 1, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                                                        <span th:if="${sup.latestImportPrice == null}" class="text-muted">-</span>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <span class="fw-600 text-success"
+                                                            th:text="${#numbers.formatInteger(sup.totalAccepted, 1, 'COMMA')}">0</span>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
+
 
                         </div>
                     </div>

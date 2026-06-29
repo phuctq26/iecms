@@ -52,4 +52,20 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     }
+
+    // ────────────────────────────────────────────────────────
+    // 2. Tom Select cho các bộ lọc
+    // ────────────────────────────────────────────────────────
+    if (typeof TomSelect !== 'undefined') {
+        document.querySelectorAll('.tom-select-filter').forEach(function(el) {
+            new TomSelect(el, {
+                create: false,
+                allowEmptyOption: true,
+                plugins: ['clear_button'],
+                classNames: {
+                    control: 'form-select ts-control',
+                }
+            });
+        });
+    }
 });

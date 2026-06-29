@@ -4,6 +4,7 @@ import com.iecms.dto.SkuListDTO;
 import com.iecms.entity.Sku;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,14 +15,21 @@ import java.util.*;
 @Repository
 public interface SkuRepository extends JpaRepository<Sku, Integer> {
 
-        @Query(value = "SELECT s FROM Sku s " +
-                        "JOIN FETCH s.product p " +
-                        "LEFT JOIN FETCH p.category " +
-                        "LEFT JOIN FETCH p.brand " +
-                        "LEFT JOIN FETCH p.season " +
-                        "JOIN FETCH s.size sz " +
-                        "JOIN FETCH s.color c " +
-                        "LEFT JOIN FETCH s.storageZone z " +
+        @EntityGraph(attributePaths = {
+                "product",
+                "product.category",
+                "product.brand",
+                "product.season",
+                "size",
+                "color",
+                "storageZone"
+        })
+        @Query("SELECT s FROM Sku s " +
+                        "LEFT JOIN s.product p " +
+                        "LEFT JOIN p.brand b " +
+                        "LEFT JOIN p.season se " +
+                        "LEFT JOIN p.category c " +
+                        "LEFT JOIN s.storageZone z " +
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                         "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
                         "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
@@ -30,29 +38,64 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
                         "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold)) " +
-                        "AND (:velocityLabel IS NULL OR :velocityLabel = '' OR s.velocityLabel = :velocityLabel)" ,countQuery = "SELECT COUNT(s) FROM Sku s "
-                                        +
-                                        "JOIN s.product p " +
-                                        "LEFT JOIN s.storageZone z " +
-                                        "WHERE (:keyword IS NULL OR :keyword = '' " +
-                                        "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-                                        "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                                        "AND (:zoneId IS NULL OR z.id = :zoneId) " +
-                                        "AND (:active IS NULL OR s.isActive = :active) " +
-                                        "AND (:stockStatus IS NULL OR :stockStatus = '' " +
-                                        "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
-                                        "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold)) " +
-                                        "AND (:velocityLabel IS NULL OR :velocityLabel = '' OR s.velocityLabel = :velocityLabel)"
-        )
+                        "AND (:velocityLabel IS NULL OR s.velocityLabel = :velocityLabel) " +
+                        "AND (:brandId IS NULL OR b.id = :brandId) " +
+                        "AND (:seasonId IS NULL OR se.id = :seasonId) " +
+                        "AND (:categoryId IS NULL OR c.id = :categoryId)")
         Page<Sku> findSkusFiltered(@Param("keyword") String keyword,
                         @Param("zoneId") Integer zoneId,
                         @Param("stockStatus") String stockStatus,
                         @Param("active") Boolean active,
                         @Param("velocityLabel") SkuListDTO.VelocityLabel velocityLabel,
+                        @Param("brandId") Integer brandId,
+                        @Param("seasonId") Integer seasonId,
+                        @Param("categoryId") Integer categoryId,
                         Pageable pageable);
+
+        @Query("SELECT distinct s.id FROM Sku s " +
+                "LEFT JOIN s.product p " +
+                "LEFT JOIN p.brand b " +
+                "LEFT JOIN p.season se " +
+                "LEFT JOIN p.category c " +
+                "LEFT JOIN s.storageZone z " +
+                "WHERE (:keyword IS NULL OR :keyword = '' " +
+                "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+                "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                "AND (:zoneId IS NULL OR z.id = :zoneId) " +
+                "AND (:active IS NULL OR s.isActive = :active) " +
+                "AND (:stockStatus IS NULL OR :stockStatus = '' " +
+                "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
+                "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold)) " +
+                "AND (:velocityLabel IS NULL OR s.velocityLabel = :velocityLabel) " +
+                "AND (:brandId IS NULL OR b.id = :brandId) " +
+                "AND (:seasonId IS NULL OR se.id = :seasonId) " +
+                "AND (:categoryId IS NULL OR c.id = :categoryId)")
+        List<Integer> findSkusIdFiltered(@Param("keyword") String keyword,
+                                   @Param("zoneId") Integer zoneId,
+                                   @Param("stockStatus") String stockStatus,
+                                   @Param("active") Boolean active,
+                                   @Param("velocityLabel") SkuListDTO.VelocityLabel velocityLabel,
+                                   @Param("brandId") Integer brandId,
+                                   @Param("seasonId") Integer seasonId,
+                                   @Param("categoryId") Integer categoryId
+                                   );
+
+        @Query("""
+        select count(distinct s.color.id) from Sku s
+        where s.id in :skuList
+""")
+        long findNumberOfColor(@Param("skuList") List<Integer> skuList);
+
+        @Query("""
+        select count(distinct s.size.id) from Sku s
+        where s.id in :skuList
+""")
+        long findNumberOfSize(@Param("skuList") List<Integer> skuList);
+
 
         @Query("SELECT s FROM Sku s " +
                         "JOIN FETCH s.product p " +
+                        "LEFT JOIN FETCH p.category " +
                         "LEFT JOIN FETCH p.brand " +
                         "LEFT JOIN FETCH p.season " +
                         "JOIN FETCH s.size sz " +
@@ -132,3 +175,5 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                "WHERE z.id = :zoneId AND s.isActive = true")
         List<Sku> findActiveByStorageZoneId(@Param("zoneId") int zoneId);
 }
+
+

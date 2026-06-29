@@ -57,7 +57,7 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                         "  (:action = 'created-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING) OR " +
                         "  (:action = 'approved' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.APPROVED, com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED)) OR " +
                         "  (:action = 'completed-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED, com.iecms.entity.SalesOrder.SoStatus.EXCEPTION)) OR " +
+                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED)) OR " +
                         "  (:action = 'pending' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING)) " +
                         "AND (:actor IS NULL OR :actor = '' OR " +
                         "  LOWER(creator.email) = LOWER(:actor) OR " +
@@ -74,7 +74,7 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                         "  (:action = 'created-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING) OR " +
                         "  (:action = 'approved' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.APPROVED, com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED)) OR " +
                         "  (:action = 'completed-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED, com.iecms.entity.SalesOrder.SoStatus.EXCEPTION)) OR " +
+                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED)) OR " +
                         "  (:action = 'pending' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING)) " +
                         "AND (:actor IS NULL OR :actor = '' OR " +
                         "  LOWER(creator.email) = LOWER(:actor) OR " +
@@ -116,4 +116,18 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                                                  @Param("status") SalesOrder.SoStatus status,
                                                  @Param("userId") int userId,
                                                  Pageable pageable);
+
+    // Đếm số lượng đơn xuất (SO) thành công trong ngày hôm nay
+    @Query(value = "SELECT COUNT(*) FROM sales_orders WHERE status = 'COMPLETED' AND DATE(created_at) = CURDATE()", nativeQuery = true)
+    long countSoCompletedToday();
+
+    //để lấy danh sách đơn mới nhất của user đang đăng nhập, kèm theo số lượng SKU bên trong:
+    @Query("SELECT so.code, so.partner.name, so.createdAt, so.status, COALESCE(SUM(soi.orderedQty), 0) " +
+            "FROM SalesOrder so LEFT JOIN SalesOrderItem soi ON soi.salesOrder = so " +
+            "WHERE so.createdBy.email = :email " +
+            "GROUP BY so.id, so.code, so.partner.name, so.createdAt, so.status " +
+            "ORDER BY so.createdAt DESC")
+    List<Object[]> findRecentSOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
+
+    Optional<SalesOrder> findByCode(String code);
 }

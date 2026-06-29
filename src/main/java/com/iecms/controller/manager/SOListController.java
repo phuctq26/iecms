@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -74,5 +75,20 @@ public class SOListController {
         model.addAttribute("soDetail", soService.getSODetail(soCode));
 
         return "manager/manager_so_detail";
+    }
+
+    @PostMapping("/approve")
+    public String approvePO(@RequestParam("soCode") String soCode
+                            //@RequestParam("assignedStaffId") int staffId
+    ) {
+        soService.approveSO(soCode, null);
+        return "redirect:/manager/sales-orders/detail?soCode=" + soCode;
+    }
+
+    @PostMapping("/reject")
+    public String rejectPO(@RequestParam("soCode") String soCode, @RequestParam("rejectReason") String rejectReason) {
+        soService.rejectSO(soCode, rejectReason);
+        System.out.println(soCode + " " + rejectReason);
+        return "redirect:/manager/sales-orders/detail?soCode=" + soCode;
     }
 }

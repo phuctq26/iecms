@@ -80,9 +80,10 @@ public class POListController {
     }
 
     @PostMapping("/approve")
-    public String approvePO(@RequestParam("poCode") String poCode,
-            @RequestParam("assignedStaffId") int staffId) {
-        poService.approvePO(poCode, staffId);
+    public String approvePO(@RequestParam("poCode") String poCode
+            //@RequestParam("assignedStaffId") int staffId
+    ) {
+        poService.approvePO(poCode, null);
         return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
     }
 

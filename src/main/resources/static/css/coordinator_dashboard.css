@@ -1,0 +1,35 @@
+﻿/* coordinator_dashboard.css */
+
+/* KPI Icons */
+.kpi-icon-po { background: var(--primary-light); color: var(--primary); }
+.kpi-icon-so { background: var(--info-light); color: #0284C7; }
+.kpi-icon-err { background: var(--danger-light); color: var(--danger); }
+.kpi-icon-rev { background: var(--success-light); color: var(--success); }
+
+/* Animation Delays */
+.delay-1 { animation-delay: 0.05s; }
+.delay-2 { animation-delay: 0.1s; }
+.delay-3 { animation-delay: 0.15s; }
+.delay-4 { animation-delay: 0.2s; }
+.delay-5 { animation-delay: 0.25s; }
+.delay-6 { animation-delay: 0.3s; }
+.delay-7 { animation-delay: 0.35s; }
+
+/* Font Sizes */
+.text-xs { font-size: 0.75rem !important; }
+.text-sm { font-size: 0.8rem !important; }
+.text-md { font-size: 0.95rem !important; }
+
+/* Quick Action Buttons */
+.btn-action-po { text-align: left; border-radius: var(--radius-lg); }
+.btn-action-so { text-align: left; color: white; background-color: #0284C7; border-color: #0284C7; border-radius: var(--radius-lg); }
+.icon-circle-bg { width: 42px; height: 42px; }
+.icon-circle-bg i { font-size: 1.3rem; }
+
+/* Progress Bars */
+.progress-sm { height: 6px; }
+
+/* Generic Text Colors */
+.text-primary-custom { color: var(--primary); }
+.text-success-custom { color: var(--success); }
+.text-danger-custom { color: var(--danger); }

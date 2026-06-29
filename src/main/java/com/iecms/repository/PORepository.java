@@ -89,6 +89,18 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         "WHERE po.code = :code")
         Optional<PurchaseOrder> findByCodeWithSupplierAndReceiver(@Param("code") String code);
 
+        // Task Pool: lấy danh sách PO ở trạng thái APPROVED chưa có nhân viên nhận kèm thống kê số lượng
+        @Query("SELECT po.code, s.name, COALESCE(SUM(poi.expectedQty), 0), COUNT(poi.id), po.createdAt, u.fullName, u.email " +
+                        "FROM PurchaseOrder po " +
+                        "JOIN po.supplier s " +
+                        "JOIN po.createdBy u " +
+                        "LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder = po " +
+                        "WHERE po.status = com.iecms.entity.PurchaseOrder.PoStatus.APPROVED " +
+                        "AND po.receivedBy IS NULL " +
+                        "GROUP BY po.code, s.name, po.createdAt, u.fullName, u.email " +
+                        "ORDER BY po.createdAt ASC")
+        List<Object[]> findApprovedAndUnassignedWithStats();
+
         // ── ORDER LOG QUERIES ─────────────────────────────────────────────────────
 
         /**
@@ -147,4 +159,15 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         @Param("startDate") java.time.LocalDateTime startDate,
                         @Param("endDate") java.time.LocalDateTime endDate);
 
+        // Đếm số lượng đơn nhập (PO) thành công trong ngày hôm nay
+        @Query(value = "SELECT COUNT(*) FROM purchase_orders WHERE status = 'COMPLETED' AND DATE(created_at) = CURDATE()", nativeQuery = true)
+        long countPoCompletedToday();
+
+        //lấy danh sách đơn mới nhất của user đang đăng nhập, kèm theo số lượng SKU bên trong:
+        @Query("SELECT po.code, po.supplier.name, po.createdAt, po.status, COALESCE(SUM(poi.expectedQty), 0) " +
+                "FROM PurchaseOrder po LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder = po " +
+                "WHERE po.createdBy.email = :email " +
+                "GROUP BY po.id, po.code, po.supplier.name, po.createdAt, po.status " +
+                "ORDER BY po.createdAt DESC")
+        List<Object[]> findRecentPOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
 }
