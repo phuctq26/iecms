@@ -1,0 +1,163 @@
+/* ==========================================================
+   inventorycheck-list.css — Styles cho trang Danh sách Kiểm kê
+   ========================================================== */
+
+/* ── Cột bảng ── */
+.ic-col-code {
+    width: 18%;
+}
+
+.ic-col-type {
+    width: 13%;
+}
+
+.ic-col-items {
+    width: 12%;
+}
+
+.ic-col-creator {
+    width: 17%;
+}
+
+.ic-col-date {
+    width: 17%;
+}
+
+.ic-col-status {
+    width: 13%;
+}
+
+.ic-col-action {
+    width: 10%;
+}
+
+/* ── Badge trạng thái phiếu kiểm ── */
+.ic-badge-counting {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+    border: 1px solid rgba(13, 110, 253, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-reviewing {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-canceled {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+    border: 1px solid rgba(108, 117, 125, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(234, 179, 8, 0.12);
+    color: #854d0e;
+    border: 1px solid rgba(234, 179, 8, 0.35);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-counted {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(59, 130, 246, 0.12);
+    color: #1d4ed8;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-adjusted {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(34, 197, 94, 0.12);
+    color: #15803d;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-novariance {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(156, 163, 175, 0.15);
+    color: #4b5563;
+    border: 1px solid rgba(156, 163, 175, 0.35);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+/* ── Ô số lượng ── */
+.ic-qty-match {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.ic-qty-diff {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.ic-qty-pending {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* ── Empty state ── */
+.ic-empty-icon {
+    font-size: 2.5rem;
+    opacity: 0.35;
+}
+
+/* ── Action icon ── */
+.ic-action-icon {
+    font-size: 1rem;
+}
+
+/* ── Hàng bảng hover ── */
+.table-hover tbody tr:hover {
+    background-color: rgba(var(--primary-rgb, 79, 70, 229), 0.04);
+}

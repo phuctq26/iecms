@@ -6,11 +6,11 @@ function ajaxSubmitBrand() {
     const name = nameInput.value.trim();
     // 1.Validation
     if (!name) {
-        showModalError("Vui lòng nhập màu sắc!");
+        showModalError("Vui lòng nhập tên thương hiệu!");
         return;
     }
     if (/^\d+$/.test(name)) {
-        showModalError("Vui lòng nhập màu sắc bằng chữ!");
+        showModalError("Vui lòng nhập tên thương hiệu bằng chữ!");
         return;
     }
 
@@ -60,7 +60,7 @@ function ajaxSubmitBrand() {
             }, 150);
         })
         .catch(error => {
-            showModalError(error.message || "Có lỗi xảy ra khi lưu màu sắc!");
+            showModalError(error.message || "Có lỗi xảy ra khi lưu thương hiệu!");
         });
 
     function showModalError(msg) {

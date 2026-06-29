@@ -24,6 +24,10 @@ public class SkuDetailDTO {
     private String zoneName;
     private int minimumThreshold;
     private boolean active;
+    private String brandName;
+    private String seasonName;
+    private String categoryName;
+    private com.iecms.dto.SkuListDTO.VelocityLabel velocityLabel;
     private LocalDateTime createdAt;
 
     // ── 3 thẻ KPI ──
@@ -40,11 +44,6 @@ public class SkuDetailDTO {
 
     // ── Nhà cung cấp ──
     private List<SupplierInfo> suppliers;
-
-    // ── Nhật ký kho gần đây ──
-    private List<InventoryLogInfo> inventoryLogs;
-
-
 
     // ──────────────────────────────────────────────
     // Inner DTOs
@@ -64,33 +63,8 @@ public class SkuDetailDTO {
         private String address;
 
         // Thống kê chất lượng nhập hàng từ PO
-        private long totalExpected;
+        private java.math.BigDecimal latestImportPrice;
         private long totalAccepted;
-        private long totalDefective;
-        private double acceptanceRate;
     }
-
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class InventoryLogInfo {
-        private LocalDateTime createdAt;
-        private String referenceCode;
-        /** "PO" | "SO" | "INVENTORY_CHECK" | "MANUAL" */
-        private String adjustSrc;
-        /** "INCREASE" | "DECREASE" */
-        private String changeType;
-        private int stockBefore;
-        private int stockAfter;
-        private String performedByName;
-
-        /** Số lượng thay đổi có dấu (+/-) */
-        public int getChange() {
-            return stockAfter - stockBefore;
-        }
-    }
-
-
 }
+

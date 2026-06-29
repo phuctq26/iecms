@@ -1,0 +1,24 @@
+<!-- src/main/resources/templates/fragments/modal-add-season.html -->
+<div th:fragment="modal-add-season" class="modal fade" id="addSeasonModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Mùa vụ mới nhanh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Nhập mùa vụ -->
+                <div class="mb-3">
+                    <label for="modalSeasonName" class="form-label fw-semibold">Tên mùa vụ</label>
+                    <input type="text" id="modalSeasonName" class="form-control"
+                        placeholder="Ví dụ: Xuân-Hè 2026, Thu-Đông 2026...">
+                    <div id="modalSeasonError" class="text-danger small mt-1" style="display: none;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="ajaxSubmitSeason()">Lưu Mùa vụ</button>
+            </div>
+        </div>
+    </div>
+</div>

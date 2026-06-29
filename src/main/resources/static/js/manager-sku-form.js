@@ -54,6 +54,35 @@ document.addEventListener("DOMContentLoaded", function () {
         return null;
     }
 
+    /* ============================================================
+       SIZE SORTING HELPERS (MUST BE DECLARED BEFORE initSizes())
+       ============================================================ */
+    const letterOrder = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL", "XXXL", "4XL", "XXXXL", "5XL", "6XL"];
+
+    function sortLetterSizes(arr) {
+        return arr.sort((a, b) => {
+            const indexA = letterOrder.indexOf(a.toUpperCase().replace(/\s+/g, ''));
+            const indexB = letterOrder.indexOf(b.toUpperCase().replace(/\s+/g, ''));
+            if (indexA !== -1 && indexB !== -1) {
+                return indexA - indexB;
+            }
+            if (indexA !== -1) return -1;
+            if (indexB !== -1) return 1;
+            return a.localeCompare(b);
+        });
+    }
+
+    function sortNumberSizes(arr) {
+        return arr.sort((a, b) => {
+            const numA = parseFloat(a);
+            const numB = parseFloat(b);
+            if (!isNaN(numA) && !isNaN(numB)) {
+                return numA - numB;
+            }
+            return a.localeCompare(b);
+        });
+    }
+
     /** State */
     let selectedColors = [];
     let selectedSizes = [];   // tất cả size đã chọn (chữ + số + custom)
@@ -278,11 +307,17 @@ document.addEventListener("DOMContentLoaded", function () {
         const letterContainer = document.getElementById("letter-sizes-container");
         const numberContainer = document.getElementById("number-sizes-container");
 
-        letterContainer.innerHTML = "";
-        letterSizes.forEach((size, idx) => createSizeBadge(size, `sz-letter-${idx}`, letterContainer));
+        if (letterContainer) {
+            letterContainer.innerHTML = "";
+            sortLetterSizes(letterSizes);
+            letterSizes.forEach((size, idx) => createSizeBadge(size, `sz-letter-${idx}`, letterContainer));
+        }
 
-        numberContainer.innerHTML = "";
-        numberSizes.forEach((size, idx) => createSizeBadge(size, `sz-number-${idx}`, numberContainer));
+        if (numberContainer) {
+            numberContainer.innerHTML = "";
+            sortNumberSizes(numberSizes);
+            numberSizes.forEach((size, idx) => createSizeBadge(size, `sz-number-${idx}`, numberContainer));
+        }
     }
 
     function createSizeBadge(size, id, container, isChecked = false) {
@@ -292,7 +327,7 @@ document.addEventListener("DOMContentLoaded", function () {
         checkbox.className = "size-checkbox";
         checkbox.id = id;
         checkbox.value = size;
-        checkbox.checked = isChecked || isExisting;
+        checkbox.checked = isChecked || isExisting || (typeof selectedSizes !== 'undefined' && selectedSizes.includes(size));
         if (isExisting) {
             checkbox.disabled = true;
         }
@@ -395,8 +430,9 @@ document.addEventListener("DOMContentLoaded", function () {
        6. VARIANTS TABLE GENERATION & REINDEXING
        ============================================================ */
     function reindexRows() {
-        const rows = variantsTbody.querySelectorAll("tr.new-sku-row");
+        const rows = variantsTbody.querySelectorAll("tr");
         rows.forEach((tr, index) => {
+            const idInput = tr.querySelector(".sku-id-input");
             const skuInput = tr.querySelector(".sku-code-input");
             const colorInput = tr.querySelector(".sku-color-id-input");
             const sizeInput = tr.querySelector(".sku-size-id-input");
@@ -405,6 +441,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const initialInput = tr.querySelector(".sku-initial-input");
             const minInput = tr.querySelector(".sku-min-input");
 
+            if (idInput) idInput.name = `skus[${index}].id`;
             if (skuInput) skuInput.name = `skus[${index}].code`;
             if (colorInput) colorInput.name = `skus[${index}].colorId`;
             if (sizeInput) sizeInput.name = `skus[${index}].sizeId`;
@@ -498,7 +535,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         <div class="searchable-select-wrapper" style="min-width: 140px;">
                             <input type="text" class="form-control searchable-select-input sku-zone-text-input"
                                    value="${zoneText}" placeholder="Kệ..." autocomplete="off">
-                            <input type="hidden" class="sku-zone-input" value="${zoneVal}" required>
+                            <input type="hidden" class="sku-zone-input" value="${zoneVal}">
                             <div class="searchable-select-dropdown d-none">
                                 ${zoneOptionsHtml}
                             </div>
@@ -520,7 +557,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 `;
 
                 const fileInput = tr.querySelector(".sku-image-input");
-                
+
                 // Phục hồi file từ cache nếu có
                 const cachedFile = skuImagesCache[`${color}_${size}`];
                 if (cachedFile) {
@@ -698,13 +735,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 e.stopPropagation();
             }
 
-            // Kiểm tra có ít nhất 1 variant mới để lưu
-            const newRowsCount = variantsTbody ? variantsTbody.querySelectorAll("tr.new-sku-row").length : 0;
-            if (newRowsCount === 0) {
-                e.preventDefault();
-                alert("Vui lòng chọn ít nhất một màu sắc và kích cỡ mới để tạo biến thể SKU.");
-                return;
-            }
             this.classList.add("was-validated");
         });
     }
@@ -824,6 +854,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     initSearchableSelects();
+    reindexRows();
 
     const toasts = document.querySelectorAll(".toast-custom");
     toasts.forEach(toast => {
@@ -843,17 +874,21 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
-        const letterContainer = document.getElementById("letter-sizes-container");
-        const numberContainer = document.getElementById("number-sizes-container");
-        if (letterContainer && numberContainer) {
-            const container = (newSize.type === "LETTER") ? letterContainer : numberContainer;
-            const uniqueId = `sz-custom-${newSize.id}`;
-            createSizeBadge(newSize.name, uniqueId, container, true);
+        if (newSize.type === 'LETTER') {
+            if (!letterSizes.includes(newSize.name)) {
+                letterSizes.push(newSize.name);
+            }
+        } else if (newSize.type === 'NUMBER') {
+            if (!numberSizes.includes(newSize.name)) {
+                numberSizes.push(newSize.name);
+            }
         }
 
         if (!selectedSizes.includes(newSize.name)) {
             selectedSizes.push(newSize.name);
         }
+
+        initSizes();
         triggerGeneration();
     };
     // Đăng ký callback toàn cục cho quick-add-color.js
