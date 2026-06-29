@@ -32,7 +32,7 @@ public class AuthController {
             if (roles.contains("MANAGER"))
                 return "redirect:/manager/dashboard";
             if (roles.contains("STAFF"))
-                return "redirect:/staff/dashboard";
+                return "redirect:/staff/task-pool";
             if (roles.contains("COORDINATOR"))
                 return "redirect:/coordinator/dashboard";
         }
@@ -48,7 +48,7 @@ public class AuthController {
             if (roles.contains("MANAGER"))
                 return "redirect:/manager/dashboard";
             if (roles.contains("STAFF"))
-                return "redirect:/staff/dashboard";
+                return "redirect:/staff/task-pool";
             if (roles.contains("COORDINATOR"))
                 return "redirect:/coordinator/dashboard";
         }
