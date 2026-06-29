@@ -2,7 +2,9 @@ package com.iecms.controller.staff;
 
 import com.iecms.dto.SODetail;
 import com.iecms.dto.SOPickingForm;
-import com.iecms.dto.ShortPickForm;
+import com.iecms.dto.SOTaskPoolDTO;
+import com.iecms.entity.User;
+import com.iecms.repository.UserRepository;
 import com.iecms.service.SOService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -20,6 +22,40 @@ import java.util.List;
 public class StaffSOController {
 
     private final SOService soService;
+    private final UserRepository userRepository;
+
+    @GetMapping("/detail")
+    public String showSODetail(
+            @RequestParam("soCode") String soCode,
+            Authentication authentication,
+            Model model) {
+
+        String username = authentication.getName();
+        User currentUser = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+
+        try {
+            SODetail soDetail = soService.getSODetail(soCode.trim());
+
+            if (!currentUser.getEmail().equals(soDetail.getPickedByEmail())) {
+                model.addAttribute("errorMessage", "Bạn không có quyền xem đơn hàng này.");
+                model.addAttribute("activePage", "staff-so-picking");
+                model.addAttribute("pageTitle", "Lỗi truy cập");
+                return "staff/so/detail";
+            }
+
+            model.addAttribute("soDetail", soDetail);
+            model.addAttribute("activePage", "staff-so-picking");
+            model.addAttribute("pageTitle", "Chi tiết đơn xuất kho: " + soCode);
+
+        } catch (Exception e) {
+            model.addAttribute("errorMessage", "Không tìm thấy đơn hàng: " + soCode);
+            model.addAttribute("activePage", "staff-so-picking");
+            model.addAttribute("pageTitle", "Không tìm thấy đơn hàng");
+        }
+
+        return "staff/so/detail";
+    }
 
     @GetMapping("/picking")
     public String showPickingPage(
@@ -40,16 +76,12 @@ public class StaffSOController {
                 form.setSoCode(selectedSO.getCode());
                 model.addAttribute("pickingForm", form);
 
-                ShortPickForm shortPickForm = new ShortPickForm();
-                shortPickForm.setSoCode(selectedSO.getCode());
-                model.addAttribute("shortPickForm", shortPickForm);
-
             } catch (IllegalArgumentException | IllegalStateException e) {
                 model.addAttribute("errorMessage", e.getMessage());
             }
         }
 
-        List<SODetail> saleOrders = soService.getApprovedSOsForStaff(username);
+        List<SOTaskPoolDTO> saleOrders = soService.getApprovedSOsForStaff(username);
         model.addAttribute("saleOrders", saleOrders);
 
         return "staff/so/picking";
@@ -84,7 +116,7 @@ public class StaffSOController {
         try {
             soService.confirmSOCompleted(soCode, username);
             redirectAttributes.addFlashAttribute("successMessage", "Xác nhận xuất hàng thành công!");
-            return "redirect:/staff/sale-orders/picking";
+            return "redirect:/staff/sale-orders/detail?soCode=" + soCode;
         } catch (ObjectOptimisticLockingFailureException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Tồn kho vừa bị thay đổi bởi giao dịch khác. Vui lòng thử lại.");
             return "redirect:/staff/sale-orders/picking?soCode=" + soCode;
@@ -93,23 +125,5 @@ public class StaffSOController {
             return "redirect:/staff/sale-orders/picking?soCode=" + soCode;
         }
     }
-    @PostMapping("/picking/short-pick")
-    public String reportShortPick(
-            @ModelAttribute("shortPickForm") ShortPickForm form,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes) {
-
-        String username = authentication.getName();
-
-        try {
-            soService.reportShortPick(form, username);
-            redirectAttributes.addFlashAttribute("successMessage", "Đã gửi báo cáo thiếu hàng cho quản lý.");
-            return "redirect:/staff/sale-orders/picking";
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/staff/sale-orders/picking?soCode=" + form.getSoCode();
-        }
-    }
-
 
 }

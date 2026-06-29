@@ -1,7 +1,6 @@
 package com.iecms.controller.staff;
 
 import com.iecms.dto.PODetail;
-import com.iecms.dto.POReceivingDetailDTO;
 import com.iecms.dto.POReceivingForm;
 import com.iecms.dto.POTaskPoolDTO;
 import com.iecms.entity.PurchaseOrder;
@@ -81,7 +80,7 @@ public class StaffPOController {
         // -> RECEIVING in DB)
         if (poCode != null && !poCode.trim().isEmpty()) {
             try {
-                POReceivingDetailDTO selectedPO = poService.openReceivingForm(poCode.trim(), username);
+                PODetail selectedPO = poService.openReceivingForm(poCode.trim(), username);
                 model.addAttribute("selectedPO", selectedPO);
 
                 // Prepare the form backing object for Thymeleaf
@@ -95,7 +94,7 @@ public class StaffPOController {
         }
 
         // 2. Load sidebar purchase orders after state transition
-        List<POReceivingDetailDTO> purchaseOrders = poService.getApprovedPOsForStaff(username);
+        List<POTaskPoolDTO> purchaseOrders = poService.getApprovedPOsForStaff(username);
         model.addAttribute("purchaseOrders", purchaseOrders);
 
         return "staff/po/receiving";
@@ -126,56 +125,6 @@ public class StaffPOController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Đã xảy ra lỗi không xác định: " + e.getMessage());
             return "redirect:/staff/purchase-orders/receiving?poCode=" + form.getPoCode();
-        }
-    }
-
-    @GetMapping("/task-pool")
-    public String showTaskPool(
-            @RequestParam(value = "poCode", required = false) String poCode,
-            Model model) {
-
-        model.addAttribute("activePage", "staff-po-task-pool");
-        model.addAttribute("pageTitle", "Kho đơn chờ nhận (PO)");
-
-        if (poCode != null && !poCode.trim().isEmpty()) {
-            try {
-                PODetail poDetail = poService.getPurchaseOrderDetail(poCode.trim());
-                if (poDetail == null || 
-                    !PurchaseOrder.PoStatus.APPROVED.name().equals(poDetail.getStatus()) || 
-                    (poDetail.getReceivedBy() != null && !poDetail.getReceivedBy().equals("N/A"))) {
-                    model.addAttribute("errorMessage", "Đơn hàng này không còn trong kho chờ nhận.");
-                } else {
-                    model.addAttribute("selectedPO", poDetail);
-                }
-            } catch (Exception e) {
-                model.addAttribute("errorMessage", "Không tìm thấy đơn hàng: " + poCode);
-            }
-        }
-
-        List<POTaskPoolDTO> pool = poService.getTaskPool();
-        model.addAttribute("pool", pool);
-
-        return "staff/po/task_pool";
-    }
-
-    @PostMapping("/task-pool/claim")
-    public String claimTask(
-            @RequestParam("poCode") String poCode,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes) {
-
-        String username = authentication.getName();
-        try {
-            poService.claimPO(poCode, username);
-            redirectAttributes.addFlashAttribute("successMessage",
-                    "Bạn đã nhận đơn " + poCode + " thành công! Vui lòng tiến hành kiểm đếm hàng hóa.");
-            return "redirect:/staff/purchase-orders/receiving?poCode=" + poCode;
-        } catch (IllegalStateException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/staff/purchase-orders/task-pool";
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Đã xảy ra lỗi: " + e.getMessage());
-            return "redirect:/staff/purchase-orders/task-pool";
         }
     }
 
