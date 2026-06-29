@@ -53,8 +53,7 @@ public class SOService {
 
         List<SalesOrder> sos = soRepo.findByPickedByIdAndStatusIn(
                 user.getId(),
-                List.of(SalesOrder.SoStatus.APPROVED, SalesOrder.SoStatus.PICKING, SalesOrder.SoStatus.PICKED,
-                        SalesOrder.SoStatus.EXCEPTION));
+                List.of(SalesOrder.SoStatus.APPROVED, SalesOrder.SoStatus.PICKING, SalesOrder.SoStatus.PICKED));
 
         return sos.stream().map(so -> {
             List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(so.getCode());
@@ -123,7 +122,7 @@ public class SOService {
         }
 
         if (so.getStatus() != SalesOrder.SoStatus.APPROVED && so.getStatus() != SalesOrder.SoStatus.PICKING
-                && so.getStatus() != SalesOrder.SoStatus.PICKED && so.getStatus() != SalesOrder.SoStatus.EXCEPTION) {
+                && so.getStatus() != SalesOrder.SoStatus.PICKED) {
             throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng xuất kho!");
         }
 
@@ -319,7 +318,7 @@ public class SOService {
         }
 
         //so.setShortPickSku(sku);
-        so.setStatus(SalesOrder.SoStatus.EXCEPTION);
+        //so.setStatus(SalesOrder.SoStatus.EXCEPTION);
         soRepo.save(so);
 
         notificationService.sendNotificationToRole(

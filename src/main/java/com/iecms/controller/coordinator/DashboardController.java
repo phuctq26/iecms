@@ -47,7 +47,6 @@ public class DashboardController {
 
         // 2. Đếm đơn lỗi
         long errorOrders = poRepository.countByStatus(PurchaseOrder.PoStatus.REJECTED)
-                + soRepository.countByStatus(SalesOrder.SoStatus.EXCEPTION)
                 + soRepository.countByStatus(SalesOrder.SoStatus.REJECTED);
 
         // 3. Tính tổng tiền giao dịch tháng này

@@ -263,7 +263,7 @@ public class OrderLogController {
         User actor = switch (so.getStatus()) {
             case APPROVED, PICKING, PICKED, COMPLETED -> so.getPickedBy() != null ? so.getPickedBy()
                     : (so.getApprovedBy() != null ? so.getApprovedBy() : so.getCreatedBy());
-            case REJECTED, EXCEPTION -> so.getApprovedBy() != null ? so.getApprovedBy() : so.getCreatedBy();
+            case REJECTED -> so.getApprovedBy() != null ? so.getApprovedBy() : so.getCreatedBy();
             default -> so.getCreatedBy();
         };
 
@@ -302,8 +302,7 @@ public class OrderLogController {
                     PICKED ->
                 "approved";
             case COMPLETED -> "completed-out";
-            case REJECTED,
-                    EXCEPTION ->
+            case REJECTED ->
                 "cancelled";
         };
     }
