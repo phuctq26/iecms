@@ -130,4 +130,9 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     List<Object[]> findRecentSOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
 
     Optional<SalesOrder> findByCode(String code);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query(value = "UPDATE sales_orders SET status = 'REJECTED' WHERE status = 'EXCEPTION'", nativeQuery = true)
+    int fixExceptionStatuses();
 }
