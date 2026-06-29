@@ -128,4 +128,6 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
             "GROUP BY so.id, so.code, so.partner.name, so.createdAt, so.status " +
             "ORDER BY so.createdAt DESC")
     List<Object[]> findRecentSOsByCreator(@Param("email") String email, org.springframework.data.domain.Pageable pageable);
+
+    Optional<SalesOrder> findByCode(String code);
 }
