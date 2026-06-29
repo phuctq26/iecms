@@ -346,4 +346,23 @@ public class SOService {
 
         return soRepo.findByFiltersAndCreatedById(searchQuery, status, id, pageable);
     }
+
+    public void approveSO(String soCode, Integer staffId) {
+        SalesOrder so = soRepo.findByCode(soCode).orElseThrow();
+        so.setStatus(SalesOrder.SoStatus.APPROVED);
+
+        if (staffId != null) {
+            User staff = userRepository.findById(staffId).orElseThrow();
+            so.setPickedBy(staff);
+        }
+
+        soRepo.save(so);
+    }
+
+    public void rejectSO(String soCode, String rejectReason) {
+        SalesOrder so = soRepo.findByCode(soCode).orElseThrow();
+        so.setStatus(SalesOrder.SoStatus.REJECTED);
+        so.setCancelReason(rejectReason);
+        soRepo.save(so);
+    }
 }
