@@ -319,7 +319,17 @@ public class InventoryLogController {
                 fields.add(makeField("Loại điều chỉnh", "Kiểm kê định kỳ"));
                 fields.add(makeField("Số SKU điều chỉnh", "1"));
 
-                int variance = ic.getActualQty() != null ? (ic.getActualQty() - ic.getSystemQty()) : 0;
+                // Tính tổng chênh lệch từ các InventoryItem trong phiếu
+                int totalActual = (ic.getItems() != null)
+                        ? ic.getItems().stream()
+                              .filter(i -> i.getActualQty() != null)
+                              .mapToInt(com.iecms.entity.InventoryItem::getActualQty).sum()
+                        : 0;
+                int totalSystem = (ic.getItems() != null)
+                        ? ic.getItems().stream()
+                              .mapToInt(com.iecms.entity.InventoryItem::getSystemQty).sum()
+                        : 0;
+                int variance = totalActual - totalSystem;
                 String varianceStr = (variance >= 0 ? "+" : "") + String.format("%,d", variance);
                 fields.add(makeField("Chênh lệch", varianceStr));
                 fields.add(makeField("Người thực hiện",

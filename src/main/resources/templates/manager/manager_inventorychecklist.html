@@ -61,7 +61,7 @@
                             </div>
                             <div class="toast-action-bar">
                                 <button type="button" class="btn-success-toast-close"
-                                        onclick="closeToast('successToast')">Đóng</button>
+                                    onclick="closeToast('successToast')">Đóng</button>
                             </div>
                         </div>
                     </div>
@@ -77,7 +77,7 @@
                             </div>
                             <div class="toast-action-bar">
                                 <button type="button" class="btn-error-toast-close"
-                                        onclick="closeToast('errorToast')">Đóng</button>
+                                    onclick="closeToast('errorToast')">Đóng</button>
                             </div>
                         </div>
                     </div>
@@ -150,20 +150,19 @@
                                     <thead>
                                         <tr>
                                             <th class="text-nowrap ic-col-code">Mã phiếu</th>
-                                            <th class="text-nowrap ic-col-sku">Mã SKU</th>
-                                            <th class="ic-name-col">Tên biến thể</th>
-                                            <th class="text-nowrap ic-col-zone">Kệ kho</th>
-                                            <th class="text-end text-nowrap ic-col-qty">SL hệ thống</th>
-                                            <th class="text-end text-nowrap ic-col-qty">SL thực tế</th>
-                                            <th class="text-nowrap ic-col-status">Trạng thái</th>
+                                            <th class="text-nowrap ic-col-type">Hình thức</th>
+                                            <th class="text-end text-nowrap ic-col-items">Số lượng SKU</th>
+                                            <th class="text-nowrap ic-col-creator">Người tạo</th>
                                             <th class="text-nowrap ic-col-date">Ngày tạo</th>
+                                            <th class="text-nowrap ic-col-status">Trạng thái</th>
+                                            <th class="text-center text-nowrap ic-col-action">Hành động</th>
                                         </tr>
                                     </thead>
                                     <tbody>
 
                                         <!-- Không có dữ liệu -->
                                         <tr th:if="${checkPage.totalElements == 0}">
-                                            <td colspan="8" class="text-center text-muted py-5">
+                                            <td colspan="7" class="text-center text-muted py-5">
                                                 <i class="bi bi-clipboard2-x ic-empty-icon d-block mb-2"></i>
                                                 Không tìm thấy phiếu kiểm kê nào phù hợp với bộ lọc.
                                             </td>
@@ -176,38 +175,35 @@
                                             <td class="fw-700 text-nowrap text-primary" th:text="${ic.code}">ICK-001
                                             </td>
 
-                                            <!-- Mã SKU -->
-                                            <td class="fw-600 text-nowrap font-monospace" th:text="${ic.sku.code}">
-                                                SKU-001</td>
-
-                                            <!-- Tên biến thể (Tên sản phẩm + Màu + Size) -->
-                                            <td class="ic-name-col">
-                                                <div class="fw-600 text-dark text-truncate"
-                                                    th:text="${ic.sku.product.name}">Tên sản phẩm</div>
-                                                <small class="text-muted"
-                                                    th:text="${ic.sku.color.name + ' / ' + ic.sku.size.name}">Màu /
-                                                    Size</small>
-                                            </td>
-
-                                            <!-- Kệ kho -->
+                                            <!-- Hình thức -->
                                             <td class="text-nowrap">
-                                                <span th:if="${ic.sku.storageZone != null}"
-                                                    th:text="${ic.sku.storageZone.name}">Kệ A</span>
-                                                <span th:unless="${ic.sku.storageZone != null}"
-                                                    class="text-muted fst-italic">—</span>
+                                                <span th:switch="${ic.type?.name()}">
+                                                    <span th:case="'PERIODIC'"
+                                                        class="badge bg-primary bg-opacity-10 text-primary">Định
+                                                        kỳ</span>
+                                                    <span th:case="'CATEGORY'"
+                                                        class="badge bg-warning bg-opacity-10 text-warning">Theo
+                                                        nhóm</span>
+                                                    <span th:case="'AD_HOC'"
+                                                        class="badge bg-danger bg-opacity-10 text-danger">Bất
+                                                        thường</span>
+                                                    <span th:case="*">—</span>
+                                                </span>
                                             </td>
 
-                                            <!-- Số lượng hệ thống -->
+                                            <!-- Số lượng SKU -->
                                             <td class="text-end font-monospace fw-600"
-                                                th:text="${#numbers.formatInteger(ic.systemQty, 1, 'COMMA')}">0</td>
+                                                th:text="${ic.itemCount}">0</td>
 
-                                            <!-- Số lượng thực tế -->
-                                            <td class="text-end font-monospace">
-                                                <span th:if="${ic.actualQty != null}"
-                                                    th:classappend="${ic.actualQty == ic.systemQty} ? 'ic-qty-match' : 'ic-qty-diff'"
-                                                    th:text="${#numbers.formatInteger(ic.actualQty, 1, 'COMMA')}">0</span>
-                                                <span th:unless="${ic.actualQty != null}"
-                                                    class="ic-qty-pending">—</span>
+                                            <!-- Người tạo -->
+                                            <td class="text-nowrap"
+                                                th:text="${ic.createdBy != null ? (ic.createdBy.fullName != null ? ic.createdBy.fullName : ic.createdBy.email) : 'N/A'}">
+                                                Manager</td>
+
+                                            <!-- Ngày tạo -->
+                                            <td class="text-nowrap text-secondary"
+                                                th:text="${#temporals.format(ic.createdAt, 'dd/MM/yyyy HH:mm')}">
+                                                01/01/2025 08:00
                                             </td>
 
                                             <!-- Trạng thái -->
@@ -216,23 +212,28 @@
                                                     <span th:case="'PENDING'" class="ic-badge-pending">
                                                         <i class="bi bi-hourglass-split"></i> Chờ kiểm
                                                     </span>
-                                                    <span th:case="'COUNTED'" class="ic-badge-counted">
-                                                        <i class="bi bi-clipboard-check"></i> Đã kiểm
+                                                    <span th:case="'COUNTING'" class="ic-badge-counting">
+                                                        <i class="bi bi-pencil-square"></i> Đang đếm
                                                     </span>
-                                                    <span th:case="'ADJUSTED'" class="ic-badge-adjusted">
-                                                        <i class="bi bi-check2-circle"></i> Đã điều chỉnh
+                                                    <span th:case="'REVIEWING'" class="ic-badge-reviewing">
+                                                        <i class="bi bi-eye"></i> Chờ duyệt
                                                     </span>
-                                                    <span th:case="'NO_VARIANCE'" class="ic-badge-novariance">
-                                                        <i class="bi bi-check-circle"></i> Không lệch
+                                                    <span th:case="'COMPLETED'" class="ic-badge-adjusted">
+                                                        <i class="bi bi-check2-circle"></i> Đã hoàn thành
+                                                    </span>
+                                                    <span th:case="'CANCELED'" class="ic-badge-canceled">
+                                                        <i class="bi bi-x-circle"></i> Đã hủy
                                                     </span>
                                                     <span th:case="*" class="text-muted">—</span>
                                                 </span>
                                             </td>
 
-                                            <!-- Ngày tạo -->
-                                            <td class="text-nowrap text-secondary"
-                                                th:text="${#temporals.format(ic.createdAt, 'dd/MM/yyyy HH:mm')}">
-                                                01/01/2025 08:00
+                                            <!-- Hành động -->
+                                            <td class="text-center text-nowrap">
+                                                <a th:href="@{/manager/inventorycheck/detail(code=${ic.code})}"
+                                                    class="btn btn-xs btn-outline-primary px-2.5 rounded-pill shadow-xs d-inline-flex align-items-center gap-1 transition-all">
+                                                    <i class="bi bi-eye"></i><span>Chi tiết</span>
+                                                </a>
                                             </td>
 
                                         </tr>

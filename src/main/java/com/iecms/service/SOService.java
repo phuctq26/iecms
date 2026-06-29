@@ -210,7 +210,8 @@ public class SOService {
 
             if (pickedQty < dbItem.getOrderedQty()) {
                 if (formItem.getNote() == null || formItem.getNote().trim().isEmpty()) {
-                    throw new IllegalArgumentException("Vui lòng nhập lý do (Ghi chú) cho sản phẩm bốc thiếu (SKU: " + dbItem.getSku().getCode() + ")");
+                    throw new IllegalArgumentException("Vui lòng nhập lý do (Ghi chú) cho sản phẩm bốc thiếu (SKU: "
+                            + dbItem.getSku().getCode() + ")");
                 }
             }
 
@@ -270,6 +271,7 @@ public class SOService {
         so.setStatus(SalesOrder.SoStatus.COMPLETED);
         soRepo.save(so);
     }
+
     @Transactional
     public void reportShortPick(ShortPickForm form, String username) {
         User user = userRepository.findByEmail(username)
@@ -297,28 +299,36 @@ public class SOService {
         sku.setActive(false);
         skuRepository.save(sku);
 
-        // Check if a PENDING check already exists
+        // Tạo phiếu kiểm kê AD_HOC cho trường hợp báo thiếu hàng
         List<InventoryCheck> existingChecks = inventoryCheckRepository.findByReferenceSoCode(so.getCode());
         boolean hasPending = existingChecks.stream().anyMatch(c -> c.getStatus() == InventoryCheck.CheckStatus.PENDING);
 
         if (!hasPending) {
+            // Tạo Header
             InventoryCheck check = InventoryCheck.builder()
                     .code("IC-SO-" + System.currentTimeMillis())
-                    .sku(sku)
+                    .type(InventoryCheck.CheckType.AD_HOC)
                     .createdBy(user)
-                    .assignedStaff(user) // Or Manager? Let's say user since they reported it, but it might need manager
-                    // review. Actually, Manager will review it.
+                    .assignedStaff(user)
+                    .status(InventoryCheck.CheckStatus.PENDING)
+                    .notes("Reported Short Pick from SO: " + so.getCode() + ". Note: " + form.getNote())
+                    .build();
+            // Tạo Item cho SKU bị thiếu
+            com.iecms.entity.InventoryItem item = com.iecms.entity.InventoryItem.builder()
+                    .inventoryCheck(check)
+                    .sku(sku)
                     .systemQty(sku.getStockQuantity())
                     .actualQty(form.getActualQty())
                     .defectiveQty(form.getDefectiveQty())
-                    .status(InventoryCheck.CheckStatus.COUNTED)
-                    .notes("Reported Short Pick from SO: " + so.getCode() + ". Note: " + form.getNote())
-                    .referenceSoCode(so.getCode())
+                    .isAdjusted(false)
+                    .storageZone(sku.getStorageZone())
+                    .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
                     .build();
+            check.setItems(java.util.List.of(item));
             inventoryCheckRepository.save(check);
         }
 
-        //so.setShortPickSku(sku);
+        // so.setShortPickSku(sku);
         so.setStatus(SalesOrder.SoStatus.EXCEPTION);
         soRepo.save(so);
 
@@ -330,13 +340,13 @@ public class SOService {
                 "/manager/sale-orders/detail?soCode=" + so.getCode());
     }
 
-
     public Page<SalesOrder> getSOByCreatedByIdPaged(int id, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         return soRepo.findAllByCreatedByIdPaged(id, pageable);
     }
 
-    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, int id, int page, int pageSize) {
+    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, int id, int page,
+            int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;

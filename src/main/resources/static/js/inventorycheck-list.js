@@ -2,6 +2,21 @@
    IECMS WMS — Inventory Check List Script (inventorycheck-list.js)
    ============================================================= */
 
+// Định nghĩa closeToast ở global scope để các nút HTML onclick="closeToast(...)" gọi được
+function closeToast(toastId) {
+    const toast = document.getElementById(toastId);
+    if (toast) {
+        toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-20px)";
+        setTimeout(() => { 
+            if (toast.parentNode) {
+                toast.remove(); 
+            }
+        }, 300);
+    }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
 
     // ── Auto-submit bộ lọc khi thay đổi select ──
@@ -29,22 +44,11 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // ── Tự động ẩn alert flash sau 4 giây ──
-    const alerts = document.querySelectorAll(".ic-flash-alert");
-    alerts.forEach(function (el) {
+    // ── Tự động ẩn toast sau 4 giây ──
+    const toasts = document.querySelectorAll(".toast-custom");
+    toasts.forEach(function (toast) {
         setTimeout(function () {
-            el.classList.remove("show");
-            el.classList.add("fade");
-            setTimeout(function () { el.remove(); }, 300);
+            closeToast(toast.id);
         }, 4000);
     });
-    function closeToast(toastId) {
-        const toast = document.getElementById(toastId);
-        if (toast) {
-            toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
-            toast.style.opacity = "0";
-            toast.style.transform = "translateX(100px)";
-            setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 300);
-        }
-    }
 });

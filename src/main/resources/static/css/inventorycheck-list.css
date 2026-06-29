@@ -4,39 +4,76 @@
 
 /* ── Cột bảng ── */
 .ic-col-code {
-    width: 160px;
+    width: 18%;
 }
 
-.ic-col-sku {
-    width: 130px;
+.ic-col-type {
+    width: 13%;
 }
 
-.ic-col-zone {
-    width: 120px;
+.ic-col-items {
+    width: 12%;
 }
 
-.ic-col-qty {
-    width: 100px;
-}
-
-.ic-col-status {
-    width: 130px;
+.ic-col-creator {
+    width: 17%;
 }
 
 .ic-col-date {
-    width: 140px;
+    width: 17%;
+}
+
+.ic-col-status {
+    width: 13%;
 }
 
 .ic-col-action {
-    width: 80px;
-}
-
-.ic-name-col {
-    min-width: 170px;
-    max-width: 260px;
+    width: 10%;
 }
 
 /* ── Badge trạng thái phiếu kiểm ── */
+.ic-badge-counting {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+    border: 1px solid rgba(13, 110, 253, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-reviewing {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-canceled {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+    border: 1px solid rgba(108, 117, 125, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
 .ic-badge-pending {
     display: inline-flex;
     align-items: center;
