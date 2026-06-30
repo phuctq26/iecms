@@ -1,5 +1,7 @@
 package com.iecms.controller.coordinator;
 
+import com.iecms.service.SupplierService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,14 +9,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 @RequestMapping("/coordinator")
+@RequiredArgsConstructor // Tự động inject SupplierService (Lombok)
 public class CoordinatorSupplierController {
+
+    private final SupplierService supplierService;
 
     @GetMapping("/suppliers")
     public String showSuppliersPage(Model model) {
-        // Đặt thuộc tính activePage giúp menu Sidebar sáng lên đúng vị trí "Danh mục Nhà cung cấp"
         model.addAttribute("activePage", "coordinator-po-suppliers");
 
-        // Trỏ về đúng file giao diện coordinator_po_suppliers.html trong thư mục templates/coordinator/
+        // Gọi service lấy danh sách các Supplier đang hoạt động và truyền sang view
+        model.addAttribute("suppliers", supplierService.getAllSuppliers());
+
         return "coordinator/coordinator_po_suppliers";
     }
 }

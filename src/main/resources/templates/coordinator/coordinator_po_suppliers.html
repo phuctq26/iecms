@@ -110,55 +110,37 @@
                                 <tr>
                                     <th>Mã NCC</th>
                                     <th>Tên nhà cung cấp</th>
-                                    <th>Phân loại</th>
                                     <th>Trạng thái</th>
                                     <th class="text-center action-col-custom">Hành động</th>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr data-search="SUP-001 Xưởng dệt kim Phong Phú" class="supplier-row">
-                                    <td class="fw-700 text-primary">SUP-001</td>
-                                    <td class="fw-600 text-dark">Xưởng dệt kim Phong Phú</td>
-                                    <td>Bên ngoài</td>
+                                <!-- Dòng lặp lấy dữ liệu từ database -->
+                                <tr th:each="supplier : ${suppliers}"
+                                    th:data-search="${supplier.code + ' ' + supplier.name}"
+                                    class="supplier-row">
+
+                                    <!-- Mã Nhà Cung Cấp -->
+                                    <td class="fw-700 text-primary" th:text="${supplier.code}"></td>
+
+                                    <!-- Tên Nhà Cung Cấp -->
+                                    <td class="fw-600 text-dark" th:text="${supplier.name}"></td>
+
+                                    <!-- Trạng thái (Hàm Service đã lọc IsActiveTrue nên chắc chắn là Hoạt động) -->
                                     <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
+
+                                    <!-- Nút Đặt Hàng -->
                                     <td class="text-center">
-                                        <a href="coordinator-po-create.html?supplierId=1" class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-custom">
+                                        <a th:href="@{/coordinator/purchase-orders/create(supplierId=${supplier.id})}"
+                                           class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-custom">
                                             <i class="bi bi-cart-plus me-1"></i> Đặt hàng
                                         </a>
                                     </td>
                                 </tr>
-                                <tr data-search="SUP-002 Tổng Công Ty Cổ Phần May Việt Tiến" class="supplier-row">
-                                    <td class="fw-700 text-primary">SUP-002</td>
-                                    <td class="fw-600 text-dark">Tổng Công Ty Cổ Phần May Việt Tiến</td>
-                                    <td>Bên ngoài</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a href="coordinator-po-create.html?supplierId=2" class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-custom">
-                                            <i class="bi bi-cart-plus me-1"></i> Đặt hàng
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-search="SUP-003 Kho phụ liệu dệt may Tân Bình" class="supplier-row">
-                                    <td class="fw-700 text-primary">SUP-003</td>
-                                    <td class="fw-600 text-dark">Kho phụ liệu dệt may Tân Bình</td>
-                                    <td>Nội bộ</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a href="coordinator-po-create.html?supplierId=3" class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-custom">
-                                            <i class="bi bi-cart-plus me-1"></i> Đặt hàng
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-search="SUP-004 Xưởng may gia công nội bộ Q12" class="supplier-row">
-                                    <td class="fw-700 text-primary">SUP-004</td>
-                                    <td class="fw-600 text-dark">Xưởng may gia công nội bộ Q12</td>
-                                    <td>Nội bộ</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a href="coordinator-po-create.html?supplierId=4" class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-custom">
-                                            <i class="bi bi-cart-plus me-1"></i> Đặt hàng
-                                        </a>
-                                    </td>
+
+                                <!-- Hiển thị thông báo nếu không có nhà cung cấp nào -->
+                                <tr th:if="${#lists.isEmpty(suppliers)}">
+                                    <td colspan="5" class="text-center text-muted py-4">Hiện không có nhà cung cấp nào đang hoạt động.</td>
                                 </tr>
                                 </tbody>
                             </table>
