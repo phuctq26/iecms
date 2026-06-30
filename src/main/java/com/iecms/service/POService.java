@@ -43,6 +43,11 @@ public class POService {
         return poRepo.findAllByCreatedByIdPaged(userId, pageable);
     }
 
+    public Page<PurchaseOrder> getPOByReceivedByIdPaged(int userId, int page, int size){
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return poRepo.findAllByReceivedByIdPaged(userId, pageable);
+    }
+
     public Page<PurchaseOrder> getPurchaseOrdersFiltered(String query, String statusStr, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
@@ -421,4 +426,14 @@ public class POService {
                 .build());
     }
 
+    public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, int id, int page, int pageSize) {
+        Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        PurchaseOrder.PoStatus status = null;
+        if (statusFilter != null && !statusFilter.trim().isEmpty()) {
+            status = PurchaseOrder.PoStatus.valueOf(statusFilter.trim());
+        }
+
+        return poRepo.findByFiltersAndReceivedById(searchQuery, status, id, pageable);
+    }
 }

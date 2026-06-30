@@ -8,6 +8,7 @@ import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.POService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -15,6 +16,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.security.Principal;
 import java.util.List;
 
 @Controller
@@ -25,9 +27,51 @@ public class StaffPOController {
     private final POService poService;
     private final UserRepository userRepository;
 
+    private static final int PAGE_SIZE = 10;
+
     // ────────────────────────────────────────────────────────────────────────
     // Trang chi tiết PO dành cho Staff
     // ────────────────────────────────────────────────────────────────────────
+
+    @GetMapping
+    public String showPOList(Authentication authentication, Model model, @RequestParam(defaultValue = "0") int page) {
+        var userMail = authentication.getName();
+        User staff = userRepository.findByEmail(userMail).orElseThrow();
+
+        Page<PurchaseOrder> poPage = poService.getPOByReceivedByIdPaged(staff.getId(), page, PAGE_SIZE);
+
+        model.addAttribute("activePage", "staff-po-list");
+        model.addAttribute("pageTitle", "Danh sách PO của tôi");
+        model.addAttribute("purchaseOrders", poPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", poPage.getTotalPages());
+        model.addAttribute("totalItems", poPage.getTotalElements());
+
+        return "staff/po/staff_po_all";
+    }
+
+    @GetMapping("/search")
+    public String filterPO(Model model, Authentication authentication,
+                           @RequestParam(defaultValue = "0") int page,
+                           @RequestParam(required = false) String searchQuery,
+                           @RequestParam(required = false) String statusFilter) {
+
+        var userMail = authentication.getName();
+        User staff = userRepository.findByEmail(userMail).orElseThrow();
+        Page<PurchaseOrder> poPage = poService.getPOFilteredWithReceivedById(searchQuery, statusFilter, staff.getId(), page, PAGE_SIZE);
+
+        model.addAttribute("pageTitle", "Danh sách PO của tôi");
+        model.addAttribute("purchaseOrders", poPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", poPage.getTotalPages());
+        model.addAttribute("totalItems", poPage.getTotalElements());
+
+        model.addAttribute("searchQuery", searchQuery);
+        model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("isFiltered", true);
+
+        return "staff/po/staff_po_all";
+    }
 
     @GetMapping("/detail")
     public String showPODetail(

@@ -1,6 +1,5 @@
 package com.iecms.controller.coordinator;
 
-import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.SalesOrder;
 import com.iecms.entity.User;
 import com.iecms.service.SOService;
@@ -61,5 +60,13 @@ public class SOListController {
         model.addAttribute("isFiltered", true);
 
         return "coordinator/coordinator_so_all";
+    }
+
+    @GetMapping("/detail")
+    public String getSODetail(@RequestParam("soCode") String soCode, Model model) {
+        model.addAttribute("pageTitle", "Chi tiết Sales Order: " + soCode);
+        model.addAttribute("soDetail", soService.getSODetail(soCode));
+
+        return "coordinator/coordinator_so_detail";
     }
 }
