@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>IECMS WMS - Danh mục Đối tác</title>
+    <meta name="description" content="Hệ thống Quản lý Kho Nội bộ IECMS">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0066B3">
+    
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <th:block></th:block>
+</head>
+<body>
+    
+    <div class="app-wrapper" id="appWrapper">
+
+        <!-- Sidebar (Thay thế bằng Fragment) -->
+        <div th:replace="~{fragments/sidebar-coordinator :: sidebar-coordinator}"></div>
+        
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-panel">
+
+            <!-- Header (Thay thế bằng Fragment) -->
+            <div th:replace="~{fragments/header-coordinator :: header-coordinator}"></div>
+            
+            <main class="content-area fade-in">
+                <div class="page-breadcrumb animate__animated animate__fadeIn">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a th:href="@{/coordinator/dashboard}"><i class="fa-solid fa-house me-1"></i> Tổng quan</a>
+                            </li>
+                            <li class="breadcrumb-item">Đơn Xuất Kho (SO)</li>
+                            <li class="breadcrumb-item active" aria-current="page">Danh mục Đối tác</li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title">Danh mục Đối tác (Partner)</h1>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
