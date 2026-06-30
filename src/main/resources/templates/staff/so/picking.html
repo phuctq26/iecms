@@ -28,7 +28,7 @@
             <div class="page-breadcrumb animate__animated animate__fadeIn">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/staff/dashboard}"><i class="bi bi-house-door me-1"></i> Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/staff/task-pool}"><i class="bi bi-house-door me-1"></i> Kho việc chung</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Xuất hàng (SO)</li>
                     </ol>
                 </nav>
@@ -74,8 +74,10 @@
                                         </div>
                                         <div class="po-supplier" th:text="${so.partnerName}">Đối tác A</div>
                                         <div class="po-meta">
-                                            <span>SL Xuất: <strong th:text="${so.totalOrderedQty}">0</strong></span>
-                                            <span th:text="${#temporals.format(so.createdDate, 'dd/MM/yyyy')}">01/01/2026</span>
+                                            <span><i class="bi bi-box-seam me-1"></i>
+                                                <strong th:text="${so.totalSkuCount}">0</strong> SKU &mdash;
+                                                <strong th:text="${so.totalOrderedQty}">0</strong> sản phẩm
+                                            </span>
                                         </div>
                                     </a>
                                 </th:block>
@@ -128,7 +130,6 @@
                                                     <th class="text-center" style="width: 80px;">SL Yêu cầu</th>
                                                     <th class="text-center" style="width: 90px;">Thực bốc</th>
                                                     <th class="text-center" style="min-width: 120px;">Ghi chú</th>
-                                                    <th class="text-center" style="width: 80px;">Báo lỗi</th>
                                                 </tr>
                                                 </thead>
                                                 <tbody>
@@ -166,15 +167,6 @@
                                                                class="form-control form-control-sm mx-auto"
                                                                th:name="'items[' + ${stat.index} + '].note'"
                                                                placeholder="Nhập lý do" />
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <button th:if="${item.skuActive}" type="button" class="btn btn-sm btn-outline-danger px-2 py-1" 
-                                                                data-bs-toggle="modal" data-bs-target="#shortPickModal"
-                                                                th:data-sku="${item.skuCode}" th:data-name="${item.productName}" th:data-req="${item.orderedQty}"
-                                                                title="Báo thiếu hàng"
-                                                                onclick="openShortPickModal(this)">
-                                                            <i class="bi bi-exclamation-triangle"></i>
-                                                        </button>
                                                     </td>
                                                 </tr>
                                                 </tbody>
@@ -240,61 +232,7 @@
     </div>
 </div>
 
-<!-- Modal Báo thiếu hàng (Short Pick) -->
-<th:block th:if="${selectedSO != null}">
-<div class="modal fade" id="shortPickModal" tabindex="-1" aria-labelledby="shortPickModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <form th:action="@{/staff/sale-orders/picking/short-pick}" method="POST" th:object="${shortPickForm}">
-          <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title" id="shortPickModalLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i> Báo cáo thiếu hàng</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <p>Sản phẩm: <strong id="spProductName">Tên SP</strong> (<span id="spSkuCode">SKU</span>)</p>
-            <p>Yêu cầu: <strong id="spOrderedQty">0</strong></p>
-            
-            <input type="hidden" th:field="*{soCode}" />
-            <input type="hidden" id="modalSkuCode" th:field="*{skuCode}" />
-            
-            <div class="mb-3">
-                <label class="form-label">Số lượng thực tế còn dùng được <span class="text-danger">*</span></label>
-                <input type="number" class="form-control" th:field="*{actualQty}" min="0" required>
-            </div>
-            
-            <div class="mb-3">
-                <label class="form-label">Số lượng hỏng hóc (nếu có)</label>
-                <input type="number" class="form-control" th:field="*{defectiveQty}" min="0" value="0">
-                <div class="form-text">Điền số lượng hàng bị hỏng, móp méo, rách vỡ... tại vị trí lấy hàng.</div>
-            </div>
-            
-            <div class="mb-3">
-                <label class="form-label">Ghi chú (Lý do) <span class="text-danger">*</span></label>
-                <textarea class="form-control" th:field="*{note}" rows="3" placeholder="Ví dụ: Hàng trên kệ A3 đã hết, hoặc có 2 áo bị rách chỉ..." required></textarea>
-            </div>
-            
-            <div class="alert alert-warning" style="font-size: 0.85rem;">
-                <strong>Lưu ý:</strong> Khi gửi báo cáo, mã SKU này sẽ bị tạm khoá để Manager kiểm tra. Đơn hàng sẽ bị chuyển sang trạng thái Ngoại lệ (Exception).
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-            <button type="submit" class="btn btn-danger">Gửi báo cáo</button>
-          </div>
-      </form>
-    </div>
-  </div>
-</div>
-</th:block>
 
-<script>
-    function openShortPickModal(button) {
-        document.getElementById('spProductName').innerText = button.getAttribute('data-name');
-        document.getElementById('spSkuCode').innerText = button.getAttribute('data-sku');
-        document.getElementById('spOrderedQty').innerText = button.getAttribute('data-req');
-        document.getElementById('modalSkuCode').value = button.getAttribute('data-sku');
-    }
-</script>
 
 </body>
 </html>

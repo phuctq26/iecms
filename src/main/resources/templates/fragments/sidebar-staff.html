@@ -33,15 +33,15 @@
     <div class="sidebar-menu">
         <ul class="sidebar-nav">
 
-            <!-- Tác vụ của tôi (Dashboard) -->
+            <!-- 1. Kho việc chung -->
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'staff-dashboard'} ? 'active'" th:href="@{/staff/dashboard}">
-                    <i class="fa-solid fa-list-check nav-icon"></i>
-                    <span class="nav-text">Tác vụ của tôi</span>
+                <a class="nav-link" th:classappend="${activePage == 'staff-task-pool'} ? 'active'" th:href="@{/staff/task-pool}">
+                    <i class="fa-solid fa-briefcase nav-icon"></i>
+                    <span class="nav-text">Kho việc chung</span>
                 </a>
             </li>
 
-            <!-- Nhận hàng (PO) -->
+            <!-- 2. Nhận hàng (PO) -->
             <li class="nav-item">
                 <a class="nav-link"
                    th:classappend="${activePage != null and activePage.startsWith('staff-po')} ? 'active'"
@@ -57,22 +57,22 @@
                      id="submenu-staff-po">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-po-task-pool'} ? 'active'" th:href="@{/staff/purchase-orders/task-pool}">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-po-receiving'} ? 'active'" th:href="@{/staff/purchase-orders/receiving}">
                                 <span class="sub-dot"></span>
-                                <span class="nav-text">Kho đơn chờ nhận</span>
+                                <span class="nav-text">Đơn đang xử lý</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-po-receiving'} ? 'active'" th:href="@{/staff/purchase-orders/receiving}">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-po-list'} ? 'active'" th:href="@{/staff/purchase-orders}">
                                 <span class="sub-dot"></span>
-                                <span class="nav-text">PO Sẵn sàng nhận</span>
+                                <span class="nav-text">Danh sách PO của tôi</span>
                             </a>
                         </li>
                     </ul>
                 </div>
             </li>
 
-            <!-- Xuất hàng (SO) -->
+            <!-- 3. Xuất hàng (SO) -->
             <li class="nav-item">
                 <a class="nav-link"
                    th:classappend="${activePage != null and activePage.startsWith('staff-so')} ? 'active'"
@@ -90,14 +90,20 @@
                         <li class="nav-item">
                             <a class="nav-link" th:classappend="${activePage == 'staff-so-picking'} ? 'active'" th:href="@{/staff/sale-orders/picking}">
                                 <span class="sub-dot"></span>
-                                <span class="nav-text">Tác vụ Xuất hàng</span>
+                                <span class="nav-text">Đơn đang xử lý</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-so-list'} ? 'active'" th:href="@{/staff/sale-orders}">
+                                <span class="sub-dot"></span>
+                                <span class="nav-text">Danh sách SO của tôi</span>
                             </a>
                         </li>
                     </ul>
                 </div>
             </li>
 
-            <!-- Kiểm kê hàng -->
+            <!-- 4. Kiểm kê kho -->
             <li class="nav-item">
                 <a class="nav-link"
                    th:classappend="${activePage != null and activePage.startsWith('staff-check')} ? 'active'"
@@ -105,7 +111,7 @@
                    th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-check')}"
                    aria-controls="submenu-staff-check">
                     <i class="fa-solid fa-clipboard-check nav-icon"></i>
-                    <span class="nav-text">Kiểm kê hàng</span>
+                    <span class="nav-text">Kiểm kê kho</span>
                     <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                 </a>
                 <div class="collapse sidebar-submenu"
@@ -115,7 +121,13 @@
                         <li class="nav-item">
                             <a class="nav-link" th:classappend="${activePage == 'staff-check-counting'} ? 'active'" th:href="@{/staff/cycle-counts/counting}">
                                 <span class="sub-dot"></span>
-                                <span class="nav-text">Đợt kiểm kê cần đếm</span>
+                                <span class="nav-text">Phiếu đang thực hiện</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-check-history'} ? 'active'" th:href="@{/staff/cycle-counts/history}">
+                                <span class="sub-dot"></span>
+                                <span class="nav-text">Lịch sử kiểm kê</span>
                             </a>
                         </li>
                     </ul>
@@ -124,7 +136,7 @@
 
             <hr class="sidebar-divider">
 
-            <!-- Thông báo -->
+            <!-- 5. Thông báo -->
             <li class="nav-item">
                 <a class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'" th:href="@{/staff/notifications}">
                     <i class="fa-solid fa-bell nav-icon"></i>

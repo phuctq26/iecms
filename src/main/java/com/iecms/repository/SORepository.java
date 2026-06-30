@@ -135,4 +135,42 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     @org.springframework.transaction.annotation.Transactional
     @Query(value = "UPDATE sales_orders SET status = 'REJECTED' WHERE status = 'EXCEPTION'", nativeQuery = true)
     int fixExceptionStatuses();
+
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner " +
+            "JOIN FETCH so.pickedBy u " +
+            "LEFT JOIN FETCH so.createdBy " +
+            "LEFT JOIN FETCH so.approvedBy " +
+            "WHERE u.id = :userId",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so WHERE so.pickedBy.id = :userId")
+    Page<SalesOrder> findAllByPickedByIdPaged(@Param("userId") int id, Pageable pageable);
+
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner p " +
+            "JOIN FETCH so.pickedBy u " +
+            "LEFT JOIN FETCH so.createdBy " +
+            "LEFT JOIN FETCH so.approvedBy " +
+            "WHERE u.id = :userId " +
+            "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+            "AND (:status IS NULL OR so.status = :status)",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
+                    "WHERE so.pickedBy.id = :userId " +
+                    "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                    "AND (:status IS NULL OR so.status = :status)")
+    Page<SalesOrder> findByFiltersAndPickedById(@Param("query") String searchQuery,
+                                                @Param("status") SalesOrder.SoStatus status,
+                                                @Param("userId") int id, Pageable pageable);
+    // Truy vấn lấy danh sách SO dùng chung (cho Task Pool hoặc Staff List)
+    @Query("SELECT so.code, so.partner.name, COALESCE(SUM(soi.orderedQty), 0), COUNT(soi.id), so.createdAt, u.fullName, so.status " +
+            "FROM SalesOrder so " +
+            "JOIN so.partner p " +
+            "JOIN so.createdBy u " +
+            "LEFT JOIN SalesOrderItem soi ON soi.salesOrder = so " +
+            "WHERE (:staffId IS NULL AND so.pickedBy IS NULL OR so.pickedBy.id = :staffId) " +
+            "AND so.status in :statuses " +
+            "GROUP BY so.code, so.partner.name, so.createdAt, u.fullName, so.status " +
+            "ORDER BY so.createdAt ASC")
+    List<Object[]> findApprovedSOsWithStats(
+            @Param("staffId") Integer staffId,
+            @Param("statuses") List<SalesOrder.SoStatus> statuses);
 }
