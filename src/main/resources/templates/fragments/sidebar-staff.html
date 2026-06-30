@@ -68,6 +68,12 @@
                                 <span class="nav-text">PO Sẵn sàng nhận</span>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-po-list'} ? 'active'" th:href="@{/staff/purchase-orders}">
+                                <span class="sub-dot"></span>
+                                <span class="nav-text">Danh sách PO của tôi</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </li>
@@ -91,6 +97,12 @@
                             <a class="nav-link" th:classappend="${activePage == 'staff-so-picking'} ? 'active'" th:href="@{/staff/sale-orders/picking}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Tác vụ Xuất hàng</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-so-list'} ? 'active'" th:href="@{/staff/sale-orders}">
+                                <span class="sub-dot"></span>
+                                <span class="nav-text">Danh sách SO của tôi</span>
                             </a>
                         </li>
                     </ul>
