@@ -1,7 +1,6 @@
 package com.iecms.service;
 
 import com.iecms.dto.PODetail;
-import com.iecms.dto.POReceivingDetailDTO;
 import com.iecms.dto.POReceivingForm;
 import com.iecms.dto.POTaskPoolDTO;
 import com.iecms.entity.*;
@@ -39,7 +38,7 @@ public class POService {
         return poRepo.findAllPaged(pageable);
     }
 
-    public Page<PurchaseOrder> getPOByCreatedByIdPaged(int userId, int page, int size){
+    public Page<PurchaseOrder> getPOByCreatedByIdPaged(int userId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         return poRepo.findAllByCreatedByIdPaged(userId, pageable);
     }
@@ -60,14 +59,15 @@ public class POService {
         return poRepo.findByFilters(query, status, pageable);
     }
 
-    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, int userId, int page, int size){
+    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, int userId, int page,
+            int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
         if (statusStr != null && !statusStr.trim().isEmpty()) {
             status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
         }
-        
+
         return poRepo.findByFiltersAndCreatedById(query, status, userId, pageable);
     }
 
@@ -135,7 +135,7 @@ public class POService {
                 .supplierCode(po.getSupplier().getCode())
                 .createdAt(po.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
                 .createdBy(po.getCreatedBy().getEmail())
-                .receivedBy(po.getReceivedBy() != null ? po.getReceivedBy().getEmail() : "N/A")
+                .receivedBy(po.getReceivedBy() != null ? po.getReceivedBy().getEmail() : null)
                 .status(po.getStatus().name())
                 .rejectReason(po.getRejectReason())
                 .totalExpectedQty(totalExpectedQty)
@@ -161,60 +161,59 @@ public class POService {
     }
 
     @Transactional
-    public POReceivingDetailDTO openReceivingForm(String poCode, String username) {
+    public PODetail openReceivingForm(String poCode, String username) {
         // Tải thông tin User và PO từ database
         User user = userRepo.findByEmail(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
         PurchaseOrder po = poRepo.findByCodeWithSupplierAndReceiver(poCode)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + poCode));
 
-        // 1. Kiểm tra nếu PO chưa được gán cho ai HOẶC ID của người được gán khác ID
-        // của User đang đăng nhập
+        // 1. Kiểm tra nếu PO chưa được gán cho ai HOẶC ID của người được gán khác ID của User đang đăng nhập
         if (po.getReceivedBy() == null || po.getReceivedBy().getId() != user.getId()) {
             throw new IllegalStateException("Đơn hàng này không được gán cho bạn!");
         }
 
-        // 2. Kiểm tra nếu trạng thái PO khác APPROVED và cũng khác RECEIVING
-        if (!PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())
-                && !PurchaseOrder.PoStatus.RECEIVING.equals(po.getStatus())) {
+        // 2. Kiểm tra nếu trạng thái PO khác RECEIVING
+        if (!PurchaseOrder.PoStatus.RECEIVING.equals(po.getStatus())) {
             throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng tiếp nhận!");
-        }
-
-        // 3. Nếu trạng thái PO đang là APPROVED, hãy đổi sang trạng thái RECEIVING và
-        // lưu lại
-        if (PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())) {
-            po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
-            poRepo.save(po);
-            poLogRepo.save(PoLog.builder()
-                    .purchaseOrder(po)
-                    .performBy(user)
-                    .statusFrom(PurchaseOrder.PoStatus.APPROVED)
-                    .statusTo(PurchaseOrder.PoStatus.RECEIVING)
-                    .reason("Nhân viên bắt đầu tiếp nhận kiểm đếm hàng")
-                    .build());
         }
 
         // 4. Lấy danh sách sản phẩm của PO kèm thông tin SKU đầy đủ
         List<PurchaseOrderItem> items = poItemRepo.getItemsByPoCodeWithFullSku(poCode);
 
         // 5. Ánh xạ danh sách Entity sang danh sách DTO để hiển thị lên View
-        List<POReceivingDetailDTO.ItemDTO> itemDTOs = items.stream().map(i -> POReceivingDetailDTO.ItemDTO.builder()
-                .skuCode(i.getSku().getCode())
-                .productName(i.getSku().getProduct() != null ? i.getSku().getProduct().getName() : "N/A")
-                .sizeName(i.getSku().getSize() != null ? i.getSku().getSize().getName() : "N/A")
-                .colorName(i.getSku().getColor() != null ? i.getSku().getColor().getName() : "N/A")
-                .orderedQty(i.getExpectedQty())
-                .storageZoneName(i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "N/A")
-                .build()).toList();
+        List<PODetail.Item> itemDTOs = items.stream().map(i -> {
+            Sku sku = i.getSku();
+            return PODetail.Item.builder()
+                    .productName(sku.getProduct() != null ? sku.getProduct().getName() : "N/A")
+                    .skuCode(sku.getCode())
+                    .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
+                    .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
+                    .storageZoneName(sku.getStorageZone() != null ? sku.getStorageZone().getName() : "N/A")
+                    .expectedQty(i.getExpectedQty())
+                    .acceptedQty(i.getAcceptedQty())
+                    .defectiveQty(i.getDefectiveQty())
+                    .price(i.getPrice())
+                    .note(i.getNote())
+                    .build();
+        }).toList();
 
         int totalExpectedQty = items.stream().mapToInt(PurchaseOrderItem::getExpectedQty).sum();
+        int totalAcceptedQty = items.stream().mapToInt(PurchaseOrderItem::getAcceptedQty).sum();
+        int totalDefectiveQty = items.stream().mapToInt(PurchaseOrderItem::getDefectiveQty).sum();
 
-        return POReceivingDetailDTO.builder()
+        return PODetail.builder()
                 .code(po.getCode())
                 .supplierName(po.getSupplier().getName())
-                .totalOrderedQty(totalExpectedQty)
-                .createdDate(po.getCreatedAt())
+                .supplierCode(po.getSupplier().getCode())
+                .createdAt(po.getCreatedAt().format(DATE_FORMATTER))
+                .createdBy(po.getCreatedBy() != null ? po.getCreatedBy().getEmail() : "N/A")
+                .receivedBy(po.getReceivedBy() != null ? po.getReceivedBy().getEmail() : null)
                 .status(po.getStatus().name())
+                .rejectReason(po.getRejectReason())
+                .totalExpectedQty(totalExpectedQty)
+                .totalAcceptedQty(totalAcceptedQty)
+                .totalDefectiveQty(totalDefectiveQty)
                 .items(itemDTOs)
                 .build();
     }
@@ -254,23 +253,28 @@ public class POService {
 
             // 1. Validate số lượng thực nhận không âm
             if (acceptedQty < 0) {
-                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Số lượng thực nhận không được nhỏ hơn 0!");
+                throw new IllegalArgumentException(
+                        "Mã " + formItem.getSkuCode() + ": Số lượng thực nhận không được nhỏ hơn 0!");
             }
 
             // 2. Validate số lượng hàng lỗi không âm
             if (defectiveQty < 0) {
-                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Số lượng hàng lỗi không được nhỏ hơn 0!");
+                throw new IllegalArgumentException(
+                        "Mã " + formItem.getSkuCode() + ": Số lượng hàng lỗi không được nhỏ hơn 0!");
             }
 
             // 3. Validate tổng số lượng thực nhận và lỗi không vượt quá số lượng đặt
             if (totalReceived > dbItem.getExpectedQty()) {
-                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Tổng số lượng thực nhận và hàng lỗi (" 
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode()
+                        + ": Tổng số lượng thực nhận và hàng lỗi ("
                         + totalReceived + ") không được vượt quá số lượng đặt hàng (" + dbItem.getExpectedQty() + ")!");
             }
 
             // 4. Validate khi cả hai bằng 0 thì phải có ghi chú lý do
-            if (acceptedQty == 0 && defectiveQty == 0 && (formItem.getNote() == null || formItem.getNote().trim().isEmpty())) {
-                throw new IllegalArgumentException("Mã " + formItem.getSkuCode() + ": Khi số lượng nhận và lỗi đều là 0, vui lòng nhập ghi chú lý do!");
+            if (acceptedQty == 0 && defectiveQty == 0
+                    && (formItem.getNote() == null || formItem.getNote().trim().isEmpty())) {
+                throw new IllegalArgumentException("Mã " + formItem.getSkuCode()
+                        + ": Khi số lượng nhận và lỗi đều là 0, vui lòng nhập ghi chú lý do!");
             }
 
             // Cập nhật số lượng kiểm đếm vào POItem
@@ -325,34 +329,33 @@ public class POService {
     }
 
     @Transactional(readOnly = true)
-    public List<POReceivingDetailDTO> getApprovedPOsForStaff(String username) {
+    public List<POTaskPoolDTO> getApprovedPOsForStaff(String username) {
         // 1. Tìm User đăng nhập theo email
         User user = userRepo.findByEmail(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
 
-        // 2. Gọi Repository lấy danh sách Object[] chứa thông tin PO
-        List<Object[]> rows = poRepo.findApprovedPOsWithTotalQty(
+        // 2. Gọi Repository lấy danh sách PO của riêng Staff này (chỉ lấy trạng thái RECEIVING)
+        List<Object[]> rows = poRepo.findApprovedPOsWithStats(
                 user.getId(),
-                List.of(PurchaseOrder.PoStatus.APPROVED, PurchaseOrder.PoStatus.RECEIVING));
+                List.of(PurchaseOrder.PoStatus.RECEIVING));
 
-        // 3. Duyệt danh sách rows và ánh xạ sang List<POReceivingDetailDTO>
+        // 3. Map sang POTaskPoolDTO
         return rows.stream().map(row -> {
-            // Thứ tự các cột lấy từ câu Query JPQL ở PORepository:
             String code = (String) row[0];
             String supplierName = (String) row[1];
+            Number totalExpectedQty = (Number) row[2];
+            Number totalSkuCount = (Number) row[3];
+            LocalDateTime createdAt = (LocalDateTime) row[4];
+            String createdByName = (String) row[5];
+            PurchaseOrder.PoStatus status = (PurchaseOrder.PoStatus) row[6];
 
-            Number totalExpectedQtyVal = (Number) row[2];
-            int totalExpectedQty = totalExpectedQtyVal != null ? totalExpectedQtyVal.intValue() : 0;
-
-            LocalDateTime createdAt = (LocalDateTime) row[3];
-            PurchaseOrder.PoStatus status = (PurchaseOrder.PoStatus) row[4];
-
-            // Điền các biến đã lấy ở trên vào đúng vị trí Builder của DTO
-            return POReceivingDetailDTO.builder()
+            return POTaskPoolDTO.builder()
                     .code(code)
                     .supplierName(supplierName)
-                    .totalOrderedQty(totalExpectedQty)
-                    .createdDate(createdAt)
+                    .totalOrderedQty(totalExpectedQty != null ? totalExpectedQty.intValue() : 0)
+                    .totalSkuCount(totalSkuCount != null ? totalSkuCount.intValue() : 0)
+                    .createdAt(createdAt)
+                    .createdByName(createdByName)
                     .status(status.name())
                     .build();
         }).toList();
@@ -363,26 +366,30 @@ public class POService {
     // ──────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public List<POTaskPoolDTO> getTaskPool() {
-        List<Object[]> results = poRepo.findApprovedAndUnassignedWithStats();
+    public List<POTaskPoolDTO> getUnclaimedApprovedPOs() {
+        // Lấy danh sách PO chờ nhận (status APPROVED và chưa gán cho ai)
+        List<Object[]> results = poRepo.findApprovedPOsWithStats(
+                null,
+                List.of(PurchaseOrder.PoStatus.APPROVED));
+
+        // Map sang POTaskPoolDTO
         return results.stream().map(row -> {
             String code = (String) row[0];
             String supplierName = (String) row[1];
-            Number totalOrderedQty = (Number) row[2];
+            Number totalExpectedQty = (Number) row[2];
             Number totalSkuCount = (Number) row[3];
             LocalDateTime createdAt = (LocalDateTime) row[4];
-            String fullName = (String) row[5];
-            String email = (String) row[6];
-
-            String createdByName = (fullName != null && !fullName.trim().isEmpty()) ? fullName : email;
+            String createdByName = (String) row[5];
+            PurchaseOrder.PoStatus status = (PurchaseOrder.PoStatus) row[6];
 
             return POTaskPoolDTO.builder()
                     .code(code)
                     .supplierName(supplierName)
-                    .totalOrderedQty(totalOrderedQty != null ? totalOrderedQty.intValue() : 0)
+                    .totalOrderedQty(totalExpectedQty != null ? totalExpectedQty.intValue() : 0)
                     .totalSkuCount(totalSkuCount != null ? totalSkuCount.intValue() : 0)
                     .createdAt(createdAt)
                     .createdByName(createdByName)
+                    .status(status.name())
                     .build();
         }).toList();
     }
@@ -406,7 +413,17 @@ public class POService {
         }
 
         po.setReceivedBy(staff);
+        po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
         poRepo.save(po);
+
+        // Lưu log chuyển trạng thái
+        poLogRepo.save(PoLog.builder()
+                .purchaseOrder(po)
+                .performBy(staff)
+                .statusFrom(PurchaseOrder.PoStatus.APPROVED)
+                .statusTo(PurchaseOrder.PoStatus.RECEIVING)
+                .reason("Nhân viên nhận việc từ Task Pool, chuyển sang RECEIVING")
+                .build());
     }
 
     public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, int id, int page, int pageSize) {
