@@ -3,7 +3,6 @@ package com.iecms.controller.staff;
 import com.iecms.dto.SODetail;
 import com.iecms.dto.SOPickingForm;
 import com.iecms.dto.ShortPickForm;
-import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.SalesOrder;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
@@ -42,6 +41,28 @@ public class StaffSOController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", poPage.getTotalPages());
         model.addAttribute("totalItems", poPage.getTotalElements());
+
+        return "staff/so/staff_so_all";
+    }
+
+    @GetMapping("/search")
+    public String filterSO(Model model, Authentication authentication,
+                           @RequestParam(defaultValue = "0") int page,
+                           @RequestParam(required = false) String searchQuery,
+                           @RequestParam(required = false) String statusFilter){
+        var userMail = authentication.getName();
+        User staff = userRepository.findByEmail(userMail).orElseThrow();
+        Page<SalesOrder> soPage = soService.getSOFilteredWithPickedById(searchQuery, statusFilter, staff.getId(), page, PAGE_SIZE);
+
+        model.addAttribute("pageTitle", "Danh sách SO của tôi");
+        model.addAttribute("salesOrders", soPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", soPage.getTotalPages());
+        model.addAttribute("totalItems", soPage.getTotalElements());
+
+        model.addAttribute("searchQuery", searchQuery);
+        model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("isFiltered", true);
 
         return "staff/so/staff_so_all";
     }

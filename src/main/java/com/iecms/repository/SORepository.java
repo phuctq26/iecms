@@ -144,4 +144,20 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
             "WHERE u.id = :userId",
             countQuery = "SELECT COUNT(so) FROM SalesOrder so WHERE so.pickedBy.id = :userId")
     Page<SalesOrder> findAllByPickedByIdPaged(@Param("userId") int id, Pageable pageable);
+
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner p " +
+            "JOIN FETCH so.pickedBy u " +
+            "LEFT JOIN FETCH so.createdBy " +
+            "LEFT JOIN FETCH so.approvedBy " +
+            "WHERE u.id = :userId " +
+            "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+            "AND (:status IS NULL OR so.status = :status)",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
+                    "WHERE so.pickedBy.id = :userId " +
+                    "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                    "AND (:status IS NULL OR so.status = :status)")
+    Page<SalesOrder> findByFiltersAndPickedById(@Param("query") String searchQuery,
+                                                @Param("status") SalesOrder.SoStatus status,
+                                                @Param("userId") int id, Pageable pageable);
 }
