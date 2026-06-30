@@ -59,7 +59,6 @@
                                     <option value="PICKING" th:selected="${statusFilter == 'PICKING'}">PICKING (Đang xếp hàng)</option>
                                     <option value="PICKED" th:selected="${statusFilter == 'PICKED'}">PICKED (Đã xếp xong hàng)</option>
                                     <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED (Hoàn thành xuất kho)</option>
-                                    <option value="EXCEPTION" th:selected="${statusFilter == 'EXCEPTION'}">EXCEPTION (Bị thiếu hàng)</option>
                                     <option value="CANCELLED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị hủy)</option>
                                 </select>
                             </div>
@@ -128,8 +127,6 @@
 
                                         <span th:if="${so.status.name() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
 
-                                        <span th:if="${so.status.name() == 'EXCEPTION'}" class="badge text-white" style="background-color: #fd7e14;">EXCEPTION</span>
-
                                         <span th:if="${so.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
                                     </td>
 
@@ -164,9 +161,6 @@
                                             <div class="text-truncate" style="max-width: 200px;" th:title="${so.cancelReason}">
                                                 Lý do: <span th:text="${so.cancelReason}">...</span>
                                             </div>
-                                        </div>
-                                        <div th:if="${so.status.name() == 'EXCEPTION'}" class="text-danger d-flex align-items-center">
-                                            <i class="fa-solid fa-circle-xmark me-1 flex-shrink-0"></i> Số lượng sản phẩm thực tế không đáp ứng đơn hàng
                                         </div>
 
                                         <div class="d-none so-metadata" th:data-code="${so.code}"></div>
