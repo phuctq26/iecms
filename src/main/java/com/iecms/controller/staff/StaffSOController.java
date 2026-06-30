@@ -3,10 +3,12 @@ package com.iecms.controller.staff;
 import com.iecms.dto.SODetail;
 import com.iecms.dto.SOPickingForm;
 import com.iecms.dto.SOTaskPoolDTO;
+import com.iecms.entity.SalesOrder;
 import com.iecms.entity.User;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.SOService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -23,6 +25,48 @@ public class StaffSOController {
 
     private final SOService soService;
     private final UserRepository userRepository;
+
+    private static final int PAGE_SIZE = 10;
+
+    @GetMapping
+    public String showSOList(Authentication authentication, Model model, @RequestParam(defaultValue = "0") int page){
+        var userMail = authentication.getName();
+        User staff = userRepository.findByEmail(userMail).orElseThrow();
+
+        Page<SalesOrder> poPage = soService.getSOByPickedByIdPaged(staff.getId(), page, PAGE_SIZE);
+
+        model.addAttribute("activePage", "staff-so-list");
+        model.addAttribute("pageTitle", "Danh sách SO của tôi");
+        model.addAttribute("salesOrders", poPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", poPage.getTotalPages());
+        model.addAttribute("totalItems", poPage.getTotalElements());
+
+        return "staff/so/staff_so_all";
+    }
+
+    @GetMapping("/search")
+    public String filterSO(Model model, Authentication authentication,
+                           @RequestParam(defaultValue = "0") int page,
+                           @RequestParam(required = false) String searchQuery,
+                           @RequestParam(required = false) String statusFilter){
+        var userMail = authentication.getName();
+        User staff = userRepository.findByEmail(userMail).orElseThrow();
+        Page<SalesOrder> soPage = soService.getSOFilteredWithPickedById(searchQuery, statusFilter, staff.getId(), page, PAGE_SIZE);
+
+        model.addAttribute("pageTitle", "Danh sách SO của tôi");
+        model.addAttribute("salesOrders", soPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", soPage.getTotalPages());
+        model.addAttribute("totalItems", soPage.getTotalElements());
+
+        model.addAttribute("searchQuery", searchQuery);
+        model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("isFiltered", true);
+
+        return "staff/so/staff_so_all";
+    }
+
 
     @GetMapping("/detail")
     public String showSODetail(

@@ -85,10 +85,9 @@ public class StaffPOController {
 
         try {
             PODetail poDetail = poService.getPurchaseOrderDetail(poCode.trim());
-
             if (!currentUser.getEmail().equals(poDetail.getReceivedBy())) {
                 model.addAttribute("errorMessage", "Bạn không có quyền xem đơn hàng này.");
-                model.addAttribute("activePage", "staff-po-receiving");
+                model.addAttribute("activePage", "staff-so-list");
                 model.addAttribute("pageTitle", "Lỗi truy cập");
                 return "staff/po/detail";
             }

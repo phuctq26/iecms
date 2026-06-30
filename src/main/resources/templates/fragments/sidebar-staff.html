@@ -63,12 +63,6 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-po-history'} ? 'active'" th:href="@{/staff/purchase-orders/history}">
-                                <span class="sub-dot"></span>
-                                <span class="nav-text">Lịch sử nhận hàng</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link" th:classappend="${activePage == 'staff-po-list'} ? 'active'" th:href="@{/staff/purchase-orders}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Danh sách PO của tôi</span>
@@ -97,12 +91,6 @@
                             <a class="nav-link" th:classappend="${activePage == 'staff-so-picking'} ? 'active'" th:href="@{/staff/sale-orders/picking}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Đơn đang xử lý</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-so-history'} ? 'active'" th:href="@{/staff/sale-orders/history}">
-                                <span class="sub-dot"></span>
-                                <span class="nav-text">Lịch sử xuất hàng</span>
                             </a>
                         </li>
                         <li class="nav-item">
