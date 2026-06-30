@@ -135,4 +135,13 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     @org.springframework.transaction.annotation.Transactional
     @Query(value = "UPDATE sales_orders SET status = 'REJECTED' WHERE status = 'EXCEPTION'", nativeQuery = true)
     int fixExceptionStatuses();
+
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner " +
+            "JOIN FETCH so.pickedBy u " +
+            "LEFT JOIN FETCH so.createdBy " +
+            "LEFT JOIN FETCH so.approvedBy " +
+            "WHERE u.id = :userId",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so WHERE so.pickedBy.id = :userId")
+    Page<SalesOrder> findAllByPickedByIdPaged(@Param("userId") int id, Pageable pageable);
 }

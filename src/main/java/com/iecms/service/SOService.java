@@ -386,4 +386,9 @@ public class SOService {
             System.err.println("Failed to fix old EXCEPTION status records: " + e.getMessage());
         }
     }
+
+    public Page<SalesOrder> getSOByPickedByIdPaged(int id, int page, int pageSize) {
+        Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return soRepo.findAllByPickedByIdPaged(id, pageable);
+    }
 }
