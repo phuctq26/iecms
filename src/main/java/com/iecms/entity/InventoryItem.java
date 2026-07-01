@@ -48,7 +48,4 @@ public class InventoryItem {
     @JoinColumn(name = "category_id")
     private Category category; // Snapshot danh mục lúc kiểm kê
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "counted_by")
-    private User countedBy; // Nhân viên thực tế đếm SKU này
 }

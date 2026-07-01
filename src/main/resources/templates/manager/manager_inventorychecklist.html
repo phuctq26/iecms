@@ -8,6 +8,8 @@
     <title>IECMS — Danh sách Phiếu Kiểm kê</title>
     <meta name="description" content="Danh sách quản lý phiếu kiểm kê kho hàng IECMS">
     <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/css/inventorycheck-list.css}" rel="stylesheet">
 </head>
 
@@ -220,6 +222,17 @@
                                                     class="btn btn-xs btn-outline-primary px-2.5 rounded-pill shadow-xs d-inline-flex align-items-center gap-1 transition-all">
                                                     <i class="bi bi-eye"></i><span>Chi tiết</span>
                                                 </a>
+                                                <form th:if="${ic.status?.name() == 'PENDING'}"
+                                                      th:action="@{/manager/inventorycheck/cancel}"
+                                                      method="POST"
+                                                      style="display: inline-block; margin-left: 5px;">
+                                                    <input type="hidden" name="code" th:value="${ic.code}" />
+                                                    <button type="submit"
+                                                            class="btn btn-xs btn-outline-danger px-2.5 rounded-pill shadow-xs d-inline-flex align-items-center gap-1 transition-all"
+                                                            onclick="return confirm('Bạn có chắc chắn muốn hủy phiếu kiểm kê này?')">
+                                                        <i class="bi bi-x-circle"></i><span>Hủy</span>
+                                                    </button>
+                                                </form>
                                             </td>
 
                                         </tr>

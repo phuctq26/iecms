@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
 </head>
 
 <body>
@@ -47,18 +48,36 @@
 
                 <div class="content-body">
                     <!-- Flash messages -->
-                    <div th:if="${successMessage}"
-                        class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert"
-                        style="border-radius: 8px;">
-                        <i class="bi bi-check-circle-fill me-2"></i>
-                        <span th:text="${successMessage}">Thành công</span>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-check toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thành công</h6>
+                                    <p class="toast-message" th:text="${successMessage}"></p>
+                                </div>
+                            </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-success-toast-close"
+                                    onclick="closeToast('successToast')">Đóng</button>
+                            </div>
+                        </div>
                     </div>
-                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm mb-4"
-                        role="alert" style="border-radius: 8px;">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                        <span th:text="${errorMessage}">Lỗi</span>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+                    <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thất bại</h6>
+                                    <p class="toast-message" th:text="${errorMessage}"></p>
+                                </div>
+                            </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-error-toast-close"
+                                    onclick="closeToast('errorToast')">Đóng</button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
@@ -152,8 +171,6 @@
                                             <th class="text-end">Tồn thực tế</th>
                                             <th class="text-end">Lệch chênh</th>
                                             <th class="text-end">Hàng lỗi</th>
-                                            <th>Trạng thái SKU</th>
-                                            <th>Người đếm</th>
                                             <th>Lý do chênh lệch</th>
                                         </tr>
                                     </thead>
@@ -164,7 +181,7 @@
                                                 <div class="fw-semibold text-dark" th:text="${item.sku.product?.name}">
                                                     Tên sản phẩm</div>
                                                 <small class="text-muted"
-                                                    th:text="${item.sku.color?.name + ' / ' + item.sku.size?.name}">Đỏ /
+                                                    th:text="${(item.sku.color != null ? item.sku.color.name : '—') + ' / ' + (item.sku.size != null ? item.sku.size.name : '—')}">Đỏ /
                                                     M</small>
                                             </td>
                                             <td>
@@ -196,30 +213,6 @@
                                             </td>
                                             <td class="text-end font-monospace text-danger"
                                                 th:text="${item.defectiveQty}">0</td>
-                                            <td>
-                                                <span th:switch="${item.status?.name()}">
-                                                    <span th:case="'PENDING'" class="badge px-3 py-2 text-white"
-                                                        style="background-color: #f59e0b; font-size: 0.85rem; font-weight: 700; border-radius: 6px;">Chờ
-                                                        kiểm</span>
-                                                    <span th:case="'COUNTING'" class="badge px-3 py-2 text-white"
-                                                        style="background-color: #3b82f6; font-size: 0.85rem; font-weight: 700; border-radius: 6px;">Đang
-                                                        đếm</span>
-                                                    <span th:case="'COUNTED'" class="badge px-3 py-2 text-white"
-                                                        style="background-color: #10b981; font-size: 0.85rem; font-weight: 700; border-radius: 6px;">Đã
-                                                        đếm</span>
-                                                    <span th:case="'RECOUNT'" class="badge px-3 py-2 text-white"
-                                                        style="background-color: #ef4444; font-size: 0.85rem; font-weight: 700; border-radius: 6px;">Yêu
-                                                        cầu đếm lại</span>
-                                                    <span th:case="*"
-                                                        class="badge bg-light text-dark px-2.5 py-1.5">—</span>
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span th:if="${item.countedBy != null}"
-                                                    th:text="${item.countedBy.fullName != null ? item.countedBy.fullName : item.countedBy.email}">Staff</span>
-                                                <span th:unless="${item.countedBy != null}"
-                                                    class="text-muted fst-italic">—</span>
-                                            </td>
                                             <td>
                                                 <span th:if="${item.reason != null && !item.reason.isEmpty()}"
                                                     th:text="${item.reason}">Lý do</span>
@@ -260,6 +253,30 @@
             </main>
         </div>
     </div>
+    <script>
+        function closeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-20px)";
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.remove();
+                    }
+                }, 300);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const toasts = document.querySelectorAll(".toast-custom");
+            toasts.forEach(function (toast) {
+                setTimeout(function () {
+                    closeToast(toast.id);
+                }, 4000);
+            });
+        });
+    </script>
 </body>
 
 </html>
