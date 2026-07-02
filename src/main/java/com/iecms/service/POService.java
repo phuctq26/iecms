@@ -15,7 +15,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +51,7 @@ public class POService {
         return poRepo.findAllByReceivedByIdPaged(userId, pageable);
     }
 
-    public Page<PurchaseOrder> getPurchaseOrdersFiltered(String query, String statusStr, int page, int size) {
+    public Page<PurchaseOrder> getPurchaseOrdersFiltered(String query, String statusStr, LocalDate startDate, LocalDate endDate, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
@@ -57,7 +59,10 @@ public class POService {
             status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
         }
 
-        return poRepo.findByFilters(query, status, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null; // Ví dụ: 2026-07-01 00:00:00
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;  // Ví dụ: 2026-07-05 23:59:59.999999
+
+        return poRepo.findByFilters(query, status, startDateTime, endDateTime, pageable);
     }
 
     public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, int userId, int page, int size){
