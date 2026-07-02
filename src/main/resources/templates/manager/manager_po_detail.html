@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="/js/manager-po-detail.js"></script>
+    <script src="/js/flash-notification.js"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -52,6 +53,7 @@
                             <span th:if="${poDetail.getStatus() == 'RECEIVING'}" class="badge bg-info text-dark p-2 fs-6">RECEIVING</span>
                             <span th:if="${poDetail.getStatus() == 'COMPLETED'}" class="badge bg-success p-2 fs-6">COMPLETED</span>
                             <span th:if="${poDetail.getStatus() == 'REJECTED'}" class="badge bg-danger p-2 fs-6">REJECTED</span>
+                            <span th:if="${poDetail.getStatus() == 'CANCELED'}" class="badge bg-secondary p-2 fs-6">CANCELED</span>
                         </div>
                     </div>
 
@@ -191,6 +193,11 @@
 
         </main>
     </div>
+</div>
+<div id="notification-data"
+     th:data-error="${errorMessage}"
+     th:data-success="${successMessage}"
+     style="display: none;">
 </div>
 </body>
 

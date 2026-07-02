@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SOService {
     private final SORepository soRepo;
+    private final SalesOrderItemRepository soItemRepo;
     private final SalesOrderItemRepository soItemRepository;
     private final UserRepository userRepository;
     private final InventoryLogRepository inventoryLogRepository;
@@ -113,7 +114,7 @@ public class SOService {
                 .partnerCode(so.getPartner().getCode())
                 .createdDate(so.getCreatedAt())
                 .createdBy(so.getCreatedBy() != null ? so.getCreatedBy().getEmail() : "N/A")
-                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : null)
+                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : "N/A")
                 .status(so.getStatus().name())
                 .rejectReason(so.getCancelReason())
                 .totalOrderedQty(totalOrderedQty)
@@ -384,5 +385,27 @@ public class SOService {
         LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
 
         return soRepo.findByFiltersAndPickedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
+    }
+
+    public void saveSO(SalesOrder so, List<SalesOrderItem> items) {
+        SalesOrder savedSo = soRepo.save(so);
+
+        for (SalesOrderItem item : items) {
+            item.setSalesOrder(savedSo);
+
+            item.setPickedQty(0);
+
+            soItemRepo.save(item);;
+        }
+    }
+
+    public SalesOrder getSOByCode(String soCode) {
+        return soRepo.findByCode(soCode).orElseThrow();
+    }
+
+    public void cancelSO(String soCode) {
+        SalesOrder so = soRepo.findByCode(soCode).orElseThrow();
+        so.setStatus(SalesOrder.SoStatus.CANCELED);
+        soRepo.save(so);
     }
 }

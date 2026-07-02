@@ -75,6 +75,7 @@
                                     <option value="APPROVED" th:selected="${statusFilter == 'APPROVED'}">APPROVED (Sẵn sàng nhận)</option>
                                     <option value="RECEIVING" th:selected="${statusFilter == 'RECEIVING'}">RECEIVING (Đang kiểm hàng)</option>
                                     <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị từ chối)</option>
+                                    <option value="REJECTED" th:selected="${statusFilter == 'CANCELED'}">CANCELED (Bị hủy)</option>
                                     <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED (Hoàn thành nhập kho)</option>
                                 </select>
                             </div>
@@ -138,6 +139,7 @@
                                         <span th:if="${po.status.name() == 'RECEIVING'}" class="badge bg-info text-dark">RECEIVING</span>
                                         <span th:if="${po.status.name() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
                                         <span th:if="${po.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                                        <span th:if="${po.status.name() == 'CANCELED'}" class="badge bg-secondary">CANCELED</span>
                                     </td>
 
                                     <td>
@@ -168,6 +170,9 @@
                                             <div class="text-truncate" style="max-width: 200px;" th:title="${po.rejectReason}">
                                                 Lý do: <span th:text="${po.rejectReason}">...</span>
                                             </div>
+                                        </div>
+                                        <div th:if="${po.status.name() == 'CANCELED'}" class="text-secondary">
+                                            <i class="fa-solid fa-circle-check me-1"></i> Đơn hàng đã bị hủy
                                         </div>
 
                                         <div class="d-none po-metadata" th:data-code="${po.code}"></div>

@@ -9,8 +9,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.LocalDate;
@@ -86,5 +88,19 @@ public class POListController {
         model.addAttribute("poDetail", poService.getPurchaseOrderDetail(poCode));
 
         return "coordinator/coordinator_po_detail";
+    }
+
+    @PostMapping("/cancel")
+    public String cancelPO(@RequestParam("poCode") String poCode, RedirectAttributes redirectAttributes) {
+        var po = poService.getPOByCode(poCode);
+
+        if (po.getStatus() == PurchaseOrder.PoStatus.PENDING) {
+            poService.cancelPO(poCode);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã hủy đơn hàng thành công.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy đơn hàng do trạng thái đã thay đổi.");
+        }
+
+        return "redirect:/coordinator/purchase-orders/detail?poCode=" + poCode;
     }
 }

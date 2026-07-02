@@ -1,5 +1,6 @@
 package com.iecms.controller.manager;
 
+import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.SalesOrder;
 import com.iecms.service.SOService;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -77,7 +79,7 @@ public class SOListController {
     }
 
     @GetMapping("/pending")
-    public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page) {  
+    public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page) {
         Page<SalesOrder> soPage = soService.getAllSOFiltered(null, "PENDING", null, null, page, Integer.MAX_VALUE);
 
         model.addAttribute("pageTitle", "Sales Orders chờ duyệt");
@@ -98,17 +100,44 @@ public class SOListController {
     }
 
     @PostMapping("/approve")
-    public String approvePO(@RequestParam("soCode") String soCode
+    public String approvePO(@RequestParam("soCode") String soCode, RedirectAttributes redirectAttributes
                             //@RequestParam("assignedStaffId") int staffId
     ) {
+        var so = soService.getSOByCode(soCode);
+        if (so.getStatus() == SalesOrder.SoStatus.CANCELED) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Thao tác không thành công do đơn hàng đã bị hủy.");
+            return "redirect:/manager/sales-orders/detail?soCode=" + soCode;
+        }
+
+        if (so.getStatus() == SalesOrder.SoStatus.PENDING) {
+            soService.approveSO(soCode, null);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã phê duyệt đơn hàng thành công.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Đơn hàng đã được xử lý trước đó.");
+        }
+
         soService.approveSO(soCode, null);
         return "redirect:/manager/sales-orders/detail?soCode=" + soCode;
     }
 
     @PostMapping("/reject")
-    public String rejectPO(@RequestParam("soCode") String soCode, @RequestParam("rejectReason") String rejectReason) {
-        soService.rejectSO(soCode, rejectReason);
-        System.out.println(soCode + " " + rejectReason);
+    public String rejectPO(@RequestParam("soCode") String soCode,
+                           @RequestParam("rejectReason") String rejectReason,
+                           RedirectAttributes redirectAttributes)
+    {
+        var so = soService.getSOByCode(soCode);
+        if (so.getStatus() == SalesOrder.SoStatus.CANCELED) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Thao tác không thành công do đơn hàng đã bị hủy.");
+            return "redirect:/manager/sales-orders/detail?soCode=" + soCode;
+        }
+
+        if (so.getStatus() == SalesOrder.SoStatus.PENDING) {
+            soService.rejectSO(soCode, rejectReason);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã từ chối đơn hàng thành công.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Đơn hàng đã được xử lý trước đó.");
+        }
+
         return "redirect:/manager/sales-orders/detail?soCode=" + soCode;
     }
 }

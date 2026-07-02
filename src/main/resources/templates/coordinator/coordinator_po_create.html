@@ -40,7 +40,7 @@
                         <div class="card shadow-sm slide-up" id="formCard" style="border-radius: 12px;">
                             <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
                                 <span class="fw-bold text-dark m-0" style="font-size: 1.1rem;">
-                                    <i class="fa-solid fa-clipboard-question text-primary me-2"></i> Thông tin đơn PO chờ duyệt
+                                    <i class="fa-solid fa-clipboard-question text-primary me-2"></i> Thông tin đơn PO
                                 </span>
                             </div>
 
@@ -161,16 +161,19 @@
                                                                                      style="width: 32px; height: 32px; object-fit: cover;">
                                                                             </th:block>
                                                                             <div>
-                                                                                <div class="fw-semibold text-dark"
-                                                                                     th:text="${product.name}">Tên Sản
-                                                                                    Phẩm
+                                                                                <div class="fw-semibold text-dark mb-1" th:text="${product.name}">Tên Sản Phẩm</div>
+
+                                                                                <div class="text-muted" style="font-size: 0.8rem;">
+                                                                                    <div class="mb-1">
+                                                                                        Danh mục: <strong class="text-dark" th:text="${product.category}">Category</strong>
+                                                                                    </div>
+                                                                                    <div class="mb-1">
+                                                                                        Thương hiệu: <strong class="text-dark" th:text="${product.brand != null ? product.brand : 'N/A'}">Brand</strong>
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        Bộ sưu tập: <strong class="text-dark" th:text="${product.season != null ? product.season : 'N/A'}">Season</strong>
+                                                                                    </div>
                                                                                 </div>
-                                                                                <small class="text-muted">
-                                                                                    <span class="badge bg-secondary-subtle text-secondary small me-1"
-                                                                                          th:text="${product.code}">PROD-001</span>
-                                                                                    Danh mục: <span
-                                                                                        th:text="${product.category}">Category</span>
-                                                                                </small>
                                                                             </div>
                                                                         </div>
                                                                     </div>

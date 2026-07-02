@@ -76,7 +76,8 @@
                                     <option value="PICKING" th:selected="${statusFilter == 'PICKING'}">PICKING (Đang xếp hàng)</option>
                                     <option value="PICKED" th:selected="${statusFilter == 'PICKED'}">PICKED (Đã xếp xong hàng)</option>
                                     <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED (Hoàn thành xuất kho)</option>
-                                    <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị hủy)</option>
+                                    <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị từ chối)</option>
+                                    <option value="CANCELED" th:selected="${statusFilter == 'CANCELED'}">CANCELED (Đã hủy)</option>
                                 </select>
                             </div>
 
@@ -145,6 +146,8 @@
                                         <span th:if="${so.status.name() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
 
                                         <span th:if="${so.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+
+                                        <span th:if="${so.status.name() == 'CANCELED'}" class="badge bg-secondary">CANCELED</span>
                                     </td>
 
                                     <td>
@@ -178,6 +181,9 @@
                                             <div class="text-truncate" style="max-width: 200px;" th:title="${so.cancelReason}">
                                                 Lý do: <span th:text="${so.cancelReason}">...</span>
                                             </div>
+                                        </div>
+                                        <div th:if="${so.status.name() == 'CANCELED'}" class="text-secondary">
+                                            <i class="fa-solid fa-circle-check me-1"></i> Đơn hàng đã bị hủy
                                         </div>
 
                                         <div class="d-none so-metadata" th:data-code="${so.code}"></div>

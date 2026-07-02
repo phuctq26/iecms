@@ -5,6 +5,7 @@
     <title>IECMS WMS</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="/js/manager-so-pending.js"></script>
+    <script src="/js/flash-notification.js"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -135,6 +136,11 @@
             </div>
         </main>
     </div>
+</div>
+<div id="notification-data"
+     th:data-error="${errorMessage}"
+     th:data-success="${successMessage}"
+     style="display: none;">
 </div>
 </body>
 </html>
