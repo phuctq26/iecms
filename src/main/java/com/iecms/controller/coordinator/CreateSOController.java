@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
@@ -22,7 +23,7 @@ public class CreateSOController {
 
     private final PartnerService partnerService;
     private final SkuService skuService;
-    private final SOService soService;             
+    private final SOService soService;
     private final UserService userService;
     private final ProductService productService;
 
@@ -50,7 +51,7 @@ public class CreateSOController {
     }
 
     @PostMapping("/submit")
-    public String submitSO(@ModelAttribute SOCreateForm form) {
+    public String submitSO(@ModelAttribute SOCreateForm form, RedirectAttributes redirectAttributes) {
         // Log kiểm tra dữ liệu từ Frontend gửi lên
         form.getItems().forEach(item -> {
             System.out.println("SKU ID: " + item.getSkuId());
@@ -93,6 +94,7 @@ public class CreateSOController {
 
         soService.saveSO(so, items);
 
+        redirectAttributes.addFlashAttribute("successMessage", "Đã tạo hàng thành công.");
         return "redirect:/coordinator/sales-orders/detail?soCode=" + code;
     }
 

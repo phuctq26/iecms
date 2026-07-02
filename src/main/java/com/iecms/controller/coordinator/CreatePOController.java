@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
@@ -52,13 +53,7 @@ public class CreatePOController {
     }
 
     @PostMapping("/submit")
-    public String submitPO(@ModelAttribute POCreateForm form) {
-        form.getItems().forEach(item -> {
-            System.out.println("SKU ID: " + item.getSkuId());
-            System.out.println("Số lượng: " + item.getQuantity());
-            System.out.println("Đơn giá từ Frontend: " + item.getPrice()); // Đã có giá ở đây!
-        });
-
+    public String submitPO(@ModelAttribute POCreateForm form, RedirectAttributes redirectAttributes) {
         String code = form.getPoCode();
         Integer supplierId = form.getSupplierId();
         String creatorEmail = form.getCreatedBy();
@@ -96,6 +91,7 @@ public class CreatePOController {
 
         poService.savePO(po, items);
 
+        redirectAttributes.addFlashAttribute("successMessage", "Đã tạo hàng thành công.");
         return "redirect:/coordinator/purchase-orders/detail?poCode=" + code;
     }
 
