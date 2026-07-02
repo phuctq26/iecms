@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SOService {
     private final SORepository soRepo;
+    private final SalesOrderItemRepository soItemRepo;
     private final SalesOrderItemRepository soItemRepository;
     private final UserRepository userRepository;
     private final InventoryLogRepository inventoryLogRepository;
@@ -384,5 +385,17 @@ public class SOService {
         LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
 
         return soRepo.findByFiltersAndPickedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
+    }
+
+    public void saveSO(SalesOrder so, List<SalesOrderItem> items) {
+        SalesOrder savedSo = soRepo.save(so);
+
+        for (SalesOrderItem item : items) {
+            item.setSalesOrder(savedSo);
+
+            item.setPickedQty(0);
+
+            soItemRepo.save(item);;
+        }
     }
 }
