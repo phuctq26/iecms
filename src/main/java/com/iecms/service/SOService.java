@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,7 +38,7 @@ public class SOService {
 
     }
 
-    public Page<SalesOrder> getAllSOFiltered(String searchQuery, String statusFilter, int page, int pageSize) {
+    public Page<SalesOrder> getAllSOFiltered(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;
@@ -44,7 +46,10 @@ public class SOService {
             status = SalesOrder.SoStatus.valueOf(statusFilter.trim());
         }
 
-        return soRepo.findByFilters(searchQuery, status, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return soRepo.findByFilters(searchQuery, status, startDateTime, endDateTime, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -277,8 +282,8 @@ public class SOService {
         return soRepo.findAllByCreatedByIdPaged(id, pageable);
     }
 
-    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, int id, int page,
-                                                         int pageSize) {
+    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page,
+            int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;
@@ -286,7 +291,10 @@ public class SOService {
             status = SalesOrder.SoStatus.valueOf(statusFilter.trim());
         }
 
-        return soRepo.findByFiltersAndCreatedById(searchQuery, status, id, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return soRepo.findByFiltersAndCreatedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
     }
 
     @Transactional
@@ -364,7 +372,7 @@ public class SOService {
         return soRepo.findAllByPickedByIdPaged(id, pageable);
     }
 
-    public Page<SalesOrder> getSOFilteredWithPickedById(String searchQuery, String statusFilter, int id, int page, int pageSize) {
+    public Page<SalesOrder> getSOFilteredWithPickedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;
@@ -372,6 +380,9 @@ public class SOService {
             status = SalesOrder.SoStatus.valueOf(statusFilter.trim());
         }
 
-        return soRepo.findByFiltersAndPickedById(searchQuery, status, id, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return soRepo.findByFiltersAndPickedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
     }
 }

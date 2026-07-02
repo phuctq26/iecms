@@ -11,6 +11,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -39,7 +41,7 @@ public class POListController {
 
     @GetMapping("/pending")
     public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page) {
-        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(null, "PENDING", page, Integer.MAX_VALUE);
+        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(null, "PENDING", null, null, page, Integer.MAX_VALUE);
 
         model.addAttribute("pageTitle", "Purchase Orders chờ duyệt");
         model.addAttribute("purchaseOrders", poPage.getContent());
@@ -52,11 +54,27 @@ public class POListController {
 
     @GetMapping("/search")
     public String filterPO(Model model,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(required = false) String searchQuery,
-            @RequestParam(required = false) String statusFilter) {
+                           @RequestParam(defaultValue = "0") int page,
+                           @RequestParam(required = false) String searchQuery,
+                           @RequestParam(required = false) String statusFilter,
+                           @RequestParam(value = "dateRange", required = false) String dateRange
+    ) {
+        LocalDate startDate = null;
+        LocalDate endDate = null;
 
-        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(searchQuery, statusFilter, page, PAGE_SIZE);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
+        if (dateRange != null && !dateRange.trim().isEmpty()) {
+            if (dateRange.contains(" đến ")) {
+                String[] dates = dateRange.split(" đến ");
+                startDate = LocalDate.parse(dates[0].trim(), formatter);
+                endDate = LocalDate.parse(dates[1].trim(), formatter);
+            } else {
+                startDate = LocalDate.parse(dateRange.trim(), formatter);
+                endDate = startDate;
+            }
+        }
+
+        Page<PurchaseOrder> poPage = poService.getPurchaseOrdersFiltered(searchQuery, statusFilter, startDate, endDate, page, PAGE_SIZE);
 
         model.addAttribute("pageTitle", "Tất cả Purchase Orders");
         model.addAttribute("purchaseOrders", poPage.getContent());
@@ -66,6 +84,7 @@ public class POListController {
 
         model.addAttribute("searchQuery", searchQuery);
         model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("dateRange", dateRange);
         model.addAttribute("isFiltered", true);
 
         return "manager/manager_po_all";
@@ -81,7 +100,7 @@ public class POListController {
 
     @PostMapping("/approve")
     public String approvePO(@RequestParam("poCode") String poCode
-            //@RequestParam("assignedStaffId") int staffId
+                            //@RequestParam("assignedStaffId") int staffId
     ) {
         poService.approvePO(poCode, null);
         return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;

@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 @Controller
 @RequestMapping("/coordinator/purchase-orders")
@@ -43,10 +45,26 @@ public class POListController {
     public String filterPO(Model model, Principal principal,
                            @RequestParam(defaultValue = "0") int page,
                            @RequestParam(required = false) String searchQuery,
-                           @RequestParam(required = false) String statusFilter) {
+                           @RequestParam(required = false) String statusFilter,
+                           @RequestParam(value = "dateRange", required = false) String dateRange
+    ) {
+        LocalDate startDate = null;
+        LocalDate endDate = null;
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
+        if (dateRange != null && !dateRange.trim().isEmpty()) {
+            if (dateRange.contains(" đến ")) {
+                String[] dates = dateRange.split(" đến ");
+                startDate = LocalDate.parse(dates[0].trim(), formatter);
+                endDate = LocalDate.parse(dates[1].trim(), formatter);
+            } else {
+                startDate = LocalDate.parse(dateRange.trim(), formatter);
+                endDate = startDate;
+            }
+        }
 
         User user = userService.getUserByEmail(principal.getName());
-        Page<PurchaseOrder> poPage = poService.getPOFilteredWithCreatedById(searchQuery, statusFilter, user.getId(), page, PAGE_SIZE);
+        Page<PurchaseOrder> poPage = poService.getPOFilteredWithCreatedById(searchQuery, statusFilter, startDate, endDate, user.getId(), page, PAGE_SIZE);
 
         model.addAttribute("pageTitle", "Danh sách PO của tôi");
         model.addAttribute("purchaseOrders", poPage.getContent());
@@ -56,6 +74,7 @@ public class POListController {
 
         model.addAttribute("searchQuery", searchQuery);
         model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("dateRange", dateRange);
         model.addAttribute("isFiltered", true);
 
         return "coordinator/coordinator_po_all";

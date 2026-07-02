@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>IECMS WMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+    <script th:src="@{/js/date_filter.js}"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -18,14 +22,17 @@
             <div class="page-breadcrumb animate__animated animate__fadeIn">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}"><i class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}"><i
+                                class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
                         <li class="breadcrumb-item">Đơn Nhập Kho</li>
                         <li class="breadcrumb-item active" aria-current="page">Tất cả PO</li>
                     </ol>
                 </nav>
                 <div class="d-flex justify-content-between align-items-center">
-                    <h1 class="page-title"><i class="fa-solid fa-list-check me-2 text-primary"></i> Nhật ký Đơn đặt hàng Nhập Kho (PO)</h1>
-                    <a th:href="@{/manager/purchase-orders/pending}" class="btn btn-warning text-dark fw-semibold" style="border-radius: 8px;">
+                    <h1 class="page-title"><i class="fa-solid fa-list-check me-2 text-primary"></i> Nhật ký Đơn đặt hàng
+                        Nhập Kho (PO)</h1>
+                    <a th:href="@{/manager/purchase-orders/pending}" class="btn btn-warning text-dark fw-semibold"
+                       style="border-radius: 8px;">
                         <i class="fa-solid fa-stamp me-1"></i> Đến Trang Duyệt PO
                     </a>
                 </div>
@@ -35,34 +42,64 @@
 
                 <div class="card mb-4 shadow-sm slide-up" style="border-radius: 12px; border: none;">
                     <div class="card-body p-4">
-                        <form id="poSearchForm" method="GET" th:action="@{/manager/purchase-orders/search}" class="row g-3 align-items-end">
-                            <div class="col-12 col-md-5">
+                        <form id="poSearchForm" method="GET" th:action="@{/manager/purchase-orders/search}"
+                              class="row g-3 align-items-end">
+                            <div class="col-12 col-md-4">
                                 <label for="searchQuery" class="form-label fw-600">Tìm kiếm đơn hàng</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-transparent border-end-0 text-muted">
                                         <i class="fa-solid fa-magnifying-glass"></i>
                                     </span>
-                                    <input type="text" name="searchQuery" th:value="${searchQuery}" class="form-control border-start-0" id="searchQuery" placeholder="Nhập mã PO hoặc tên nhà cung cấp..." style="border-radius: 0 8px 8px 0;">
+                                    <input type="text" name="searchQuery" th:value="${searchQuery}"
+                                           class="form-control border-start-0" id="searchQuery"
+                                           placeholder="Nhập mã PO hoặc tên nhà cung cấp..."
+                                           style="border-radius: 0 8px 8px 0;">
                                 </div>
                             </div>
 
-                            <div class="col-12 col-sm-8 col-md-4">
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <label for="dateRange" class="form-label fw-600">Ngày tạo đơn</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                        <i class="fa-solid fa-calendar-days"></i>
+                                    </span>
+                                    <input type="text" name="dateRange" th:value="${dateRange}"
+                                           class="form-control border-start-0" id="dateRange"
+                                           placeholder="Chọn khoảng ngày..."
+                                           style="border-radius: 0 8px 8px 0; background-color: #fff;" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-8 col-md-3">
                                 <label for="statusFilter" class="form-label fw-600">Trạng thái đơn hàng</label>
-                                <select class="form-select" name="statusFilter" id="statusFilter" style="border-radius: 8px;">
+                                <select class="form-select" name="statusFilter" id="statusFilter"
+                                        style="border-radius: 8px;">
                                     <option value="">Tất cả trạng thái</option>
-                                    <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">PENDING (Chờ duyệt)</option>
-                                    <option value="APPROVED" th:selected="${statusFilter == 'APPROVED'}">APPROVED (Sẵn sàng nhận)</option>
-                                    <option value="RECEIVING" th:selected="${statusFilter == 'RECEIVING'}">RECEIVING (Đang kiểm hàng)</option>
-                                    <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị từ chối)</option>
-                                    <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED (Hoàn thành nhập kho)</option>
+                                    <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">PENDING (Chờ
+                                        duyệt)
+                                    </option>
+                                    <option value="APPROVED" th:selected="${statusFilter == 'APPROVED'}">APPROVED (Sẵn
+                                        sàng nhận)
+                                    </option>
+                                    <option value="RECEIVING" th:selected="${statusFilter == 'RECEIVING'}">RECEIVING
+                                        (Đang kiểm hàng)
+                                    </option>
+                                    <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị từ
+                                        chối)
+                                    </option>
+                                    <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED
+                                        (Hoàn thành nhập kho)
+                                    </option>
                                 </select>
                             </div>
 
-                            <div class="col-12 col-sm-4 col-md-3 d-flex gap-2">
-                                <button type="submit" class="btn btn-primary flex-grow-1" id="btnFilter" style="background-color: #0066B3; border: none; border-radius: 8px;">
+                            <div class="col-12 col-sm-4 col-md-2 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-grow-1" id="btnFilter"
+                                        style="background-color: #0066B3; border: none; border-radius: 8px;">
                                     <i class="fa-solid fa-filter me-1"></i> Lọc dữ liệu
                                 </button>
-                                <a th:href="@{/manager/purchase-orders}" class="btn btn-light border" id="btnResetFilter" style="border-radius: 8px; line-height: 24px;">
+                                <a th:href="@{/manager/purchase-orders}" class="btn btn-light border"
+                                   id="btnResetFilter" style="border-radius: 8px; line-height: 24px;">
                                     <i class="fa-solid fa-rotate-left"></i>
                                 </a>
                             </div>
@@ -87,7 +124,8 @@
                                     <th>Ngày tạo đơn</th>
                                     <th class="text-center" style="width: 120px;">Trạng thái</th>
                                     <th class="text-center" style="width: 180px;"></th>
-                                    <th style="width: 250px; max-width: 250px; padding-right: 20px;">Kết quả / Ghi chú</th>
+                                    <th style="width: 250px; max-width: 250px; padding-right: 20px;">Kết quả / Ghi chú
+                                    </th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -97,26 +135,34 @@
                                     class="po-row">
 
                                     <td style="padding-left: 20px;">
-                                        <a th:href="@{/manager/purchase-orders/detail(poCode=${po.code})}" class="po-code-link"
+                                        <a th:href="@{/manager/purchase-orders/detail(poCode=${po.code})}"
+                                           class="po-code-link"
                                            style="text-decoration: none; color: #0066B3; font-weight: bold;"
                                            th:text="${po.code}">PO-2026-0001</a>
                                     </td>
 
                                     <td>
-                                        <div class="fw-semibold text-dark" th:text="${po.supplier.name}">Xưởng dệt kim Phong Phú</div>
+                                        <div class="fw-semibold text-dark" th:text="${po.supplier.name}">Xưởng dệt kim
+                                            Phong Phú
+                                        </div>
                                         <small class="text-muted" th:text="${po.supplier.code}">SUP-001</small>
                                     </td>
 
                                     <td th:text="${po.createdBy.email}">coordinator</td>
 
-                                    <td th:text="${#temporals.format(po.createdAt, 'dd/MM/yyyy HH:mm')}">18/05/2026 10:15</td>
+                                    <td th:text="${#temporals.format(po.createdAt, 'dd/MM/yyyy HH:mm')}">18/05/2026
+                                        10:15
+                                    </td>
 
                                     <td class="text-center">
-                                        <span th:if="${po.status.name() == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
+                                        <span th:if="${po.status.name() == 'PENDING'}"
+                                              class="badge bg-warning text-dark">PENDING</span>
                                         <span th:if="${po.status.name() == 'APPROVED'}" class="badge bg-primary">APPROVED</span>
-                                        <span th:if="${po.status.name() == 'RECEIVING'}" class="badge bg-info text-dark">RECEIVING</span>
+                                        <span th:if="${po.status.name() == 'RECEIVING'}"
+                                              class="badge bg-info text-dark">RECEIVING</span>
                                         <span th:if="${po.status.name() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
-                                        <span th:if="${po.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                                        <span th:if="${po.status.name() == 'REJECTED'}"
+                                              class="badge bg-danger">REJECTED</span>
                                     </td>
 
                                     <td>
@@ -134,7 +180,8 @@
                                             <i class="fa-solid fa-circle-exclamation me-1"></i> Đang chờ phê duyệt
                                         </div>
                                         <div th:if="${po.status.name() == 'APPROVED'}" class="text-primary">
-                                            <i class="fa-solid fa-circle-check me-1"></i> Đã được duyệt, chờ đơn vị vận chuyển
+                                            <i class="fa-solid fa-circle-check me-1"></i> Đã được duyệt, chờ đơn vị vận
+                                            chuyển
                                         </div>
                                         <div th:if="${po.status.name() == 'RECEIVING'}" class="text-primary">
                                             <i class="fa-solid fa-hourglass-start me-1"></i> Đang nhận hàng
@@ -142,9 +189,11 @@
                                         <div th:if="${po.status.name() == 'COMPLETED'}" class="text-success">
                                             <i class="fa-solid fa-circle-check me-1"></i> Đã nhận hàng thành công
                                         </div>
-                                        <div th:if="${po.status.name() == 'REJECTED'}" class="text-danger d-flex align-items-center">
+                                        <div th:if="${po.status.name() == 'REJECTED'}"
+                                             class="text-danger d-flex align-items-center">
                                             <i class="fa-solid fa-circle-xmark me-1 flex-shrink-0"></i>
-                                            <div class="text-truncate" style="max-width: 200px;" th:title="${po.rejectReason}">
+                                            <div class="text-truncate" style="max-width: 200px;"
+                                                 th:title="${po.rejectReason}">
                                                 Lý do: <span th:text="${po.rejectReason}">...</span>
                                             </div>
                                         </div>
@@ -168,13 +217,15 @@
 
                     <ul class="pagination justify-content-end mb-0">
                         <li class="page-item" th:if="${startPage > 0}">
-                            <a class="page-link" th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=0, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=0)}">
+                            <a class="page-link"
+                               th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=0, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/purchase-orders(page=0)}">
                                 <i class="fa-solid fa-angles-left"></i>
                             </a>
                         </li>
 
                         <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                            <a class="page-link" th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${currentPage - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=${currentPage - 1})}">
+                            <a class="page-link"
+                               th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${currentPage - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/purchase-orders(page=${currentPage - 1})}">
                                 <i class="fa-solid fa-angle-left"></i>
                             </a>
                         </li>
@@ -183,9 +234,10 @@
                             <span class="page-link">...</span>
                         </li>
 
-                        <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}" th:classappend="${currentPage == i} ? 'active'">
+                        <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                            th:classappend="${currentPage == i} ? 'active'">
                             <a class="page-link"
-                               th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${i}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=${i})}"
+                               th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${i}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/purchase-orders(page=${i})}"
                                th:text="${i + 1}">1</a>
                         </li>
 
@@ -194,13 +246,15 @@
                         </li>
 
                         <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
-                            <a class="page-link" th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${currentPage + 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=${currentPage + 1})}">
+                            <a class="page-link"
+                               th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${currentPage + 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/purchase-orders(page=${currentPage + 1})}">
                                 <i class="fa-solid fa-angle-right"></i>
                             </a>
                         </li>
 
                         <li class="page-item" th:if="${endPage < totalPages - 1}">
-                            <a class="page-link" th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${totalPages - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/purchase-orders(page=${totalPages - 1})}">
+                            <a class="page-link"
+                               th:href="${isFiltered} ? @{/manager/purchase-orders/search(page=${totalPages - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/purchase-orders(page=${totalPages - 1})}">
                                 <i class="fa-solid fa-angles-right"></i>
                             </a>
                         </li>
