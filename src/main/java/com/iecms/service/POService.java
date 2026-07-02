@@ -65,15 +65,18 @@ public class POService {
         return poRepo.findByFilters(query, status, startDateTime, endDateTime, pageable);
     }
 
-    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, int userId, int page, int size){
+    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, LocalDate startDate, LocalDate endDate, int userId, int page, int size){
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
         if (statusStr != null && !statusStr.trim().isEmpty()) {
             status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
         }
+
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
         
-        return poRepo.findByFiltersAndCreatedById(query, status, userId, pageable);
+        return poRepo.findByFiltersAndCreatedById(query, status, startDateTime, endDateTime, userId, pageable);
     }
 
     public void approvePO(String code, Integer staffId) {
