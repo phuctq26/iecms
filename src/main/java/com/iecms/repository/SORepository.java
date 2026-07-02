@@ -112,13 +112,19 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
             "JOIN FETCH so.createdBy u " +
             "WHERE u.id = :userId " +
             "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-            "AND (:status IS NULL OR so.status = :status)",
+            "AND (:status IS NULL OR so.status = :status) " +
+            "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR so.createdAt <= :endDate)",
             countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
                     "WHERE so.createdBy.id = :userId " +
                     "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                    "AND (:status IS NULL OR so.status = :status)")
+                    "AND (:status IS NULL OR so.status = :status) " +
+                    "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR so.createdAt <= :endDate)")
     Page<SalesOrder> findByFiltersAndCreatedById(@Param("query") String query,
                                                  @Param("status") SalesOrder.SoStatus status,
+                                                 @Param("startDate") LocalDateTime startDate,
+                                                 @Param("endDate") LocalDateTime endDate,
                                                  @Param("userId") int userId,
                                                  Pageable pageable);
 

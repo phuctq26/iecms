@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>IECMS WMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+    <script th:src="@{/js/date_filter.js}"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -40,7 +44,7 @@
                 <div class="card mb-4 shadow-sm slide-up" style="border-radius: 12px; border: none;">
                     <div class="card-body p-4">
                         <form id="poSearchForm" method="GET" th:action="@{/coordinator/sales-orders/search}" class="row g-3 align-items-end">
-                            <div class="col-12 col-md-5">
+                            <div class="col-12 col-md-4">
                                 <label for="searchQuery" class="form-label fw-600">Tìm kiếm đơn hàng</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-transparent border-end-0 text-muted">
@@ -50,7 +54,20 @@
                                 </div>
                             </div>
 
-                            <div class="col-12 col-sm-8 col-md-4">
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <label for="dateRange" class="form-label fw-600">Ngày tạo đơn</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                        <i class="fa-solid fa-calendar-days"></i>
+                                    </span>
+                                    <input type="text" name="dateRange" th:value="${dateRange}"
+                                           class="form-control border-start-0" id="dateRange"
+                                           placeholder="Chọn khoảng ngày..."
+                                           style="border-radius: 0 8px 8px 0; background-color: #fff;" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-8 col-md-3">
                                 <label for="statusFilter" class="form-label fw-600">Trạng thái đơn hàng</label>
                                 <select class="form-select" name="statusFilter" id="statusFilter" style="border-radius: 8px;">
                                     <option value="">Tất cả trạng thái</option>
@@ -63,7 +80,7 @@
                                 </select>
                             </div>
 
-                            <div class="col-12 col-sm-4 col-md-3 d-flex gap-2">
+                            <div class="col-12 col-sm-4 col-md-2 d-flex gap-2">
                                 <button type="submit" class="btn btn-primary flex-grow-1" id="btnFilter" style="background-color: #0066B3; border: none; border-radius: 8px;">
                                     <i class="fa-solid fa-filter me-1"></i> Lọc dữ liệu
                                 </button>
@@ -182,13 +199,13 @@
 
                     <ul class="pagination justify-content-end mb-0">
                         <li class="page-item" th:if="${startPage > 0}">
-                            <a class="page-link" th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=0, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/coordinator/sales-orders(page=0)}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=0, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/coordinator/sales-orders(page=0)}">
                                 <i class="fa-solid fa-angles-left"></i>
                             </a>
                         </li>
 
                         <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                            <a class="page-link" th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=${currentPage - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/coordinator/sales-orders(page=${currentPage - 1})}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=${currentPage - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/coordinator/sales-orders(page=${currentPage - 1})}">
                                 <i class="fa-solid fa-angle-left"></i>
                             </a>
                         </li>
@@ -199,7 +216,7 @@
 
                         <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}" th:classappend="${currentPage == i} ? 'active'">
                             <a class="page-link"
-                               th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=${i}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/coordinator/sales-orders(page=${i})}"
+                               th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=${i}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/coordinator/sales-orders(page=${i})}"
                                th:text="${i + 1}">1</a>
                         </li>
 
@@ -208,13 +225,13 @@
                         </li>
 
                         <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
-                            <a class="page-link" th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=${currentPage + 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/coordinator/sales-orders(page=${currentPage + 1})}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=${currentPage + 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/coordinator/sales-orders(page=${currentPage + 1})}">
                                 <i class="fa-solid fa-angle-right"></i>
                             </a>
                         </li>
 
                         <li class="page-item" th:if="${endPage < totalPages - 1}">
-                            <a class="page-link" th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=${totalPages - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/coordinator/sales-orders(page=${totalPages - 1})}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/coordinator/sales-orders/search(page=${totalPages - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/coordinator/sales-orders(page=${totalPages - 1})}">
                                 <i class="fa-solid fa-angles-right"></i>
                             </a>
                         </li>

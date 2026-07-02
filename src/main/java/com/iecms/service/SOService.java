@@ -350,7 +350,7 @@ public class SOService {
         return soRepo.findAllByCreatedByIdPaged(id, pageable);
     }
 
-    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, int id, int page,
+    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page,
             int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
@@ -359,7 +359,10 @@ public class SOService {
             status = SalesOrder.SoStatus.valueOf(statusFilter.trim());
         }
 
-        return soRepo.findByFiltersAndCreatedById(searchQuery, status, id, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return soRepo.findByFiltersAndCreatedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
     }
 
     @Transactional
