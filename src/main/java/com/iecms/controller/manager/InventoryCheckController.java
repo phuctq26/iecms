@@ -1,10 +1,13 @@
 package com.iecms.controller.manager;
 
 import com.iecms.entity.InventoryCheck;
+import com.iecms.entity.InventoryItem;
 import com.iecms.entity.StorageZone;
 import com.iecms.entity.User;
 import com.iecms.repository.CategoryRepository;
 import com.iecms.repository.InventoryCheckRepository;
+import com.iecms.repository.InventoryItemRepository;
+import com.iecms.repository.InventoryLogRepository;
 import com.iecms.repository.ProductRepository;
 import com.iecms.repository.SeasonRepository;
 import com.iecms.repository.SkuRepository;
@@ -44,6 +47,8 @@ public class InventoryCheckController {
     private final CategoryRepository categoryRepository;
     private final SeasonRepository seasonRepository;
     private final ProductRepository productRepository;
+    private final InventoryItemRepository itemRepo;
+    private final InventoryLogRepository inventoryLogRepository;
 
     /**
      * API: Load danh sách SKU kèm số lượng tồn thuộc 1 kệ kho
@@ -115,6 +120,29 @@ public class InventoryCheckController {
         model.addAttribute("selectedStatus", status);
         model.addAttribute("warehouseZones", warehouseZones);
         model.addAttribute("activePage", "manager-inventorycheck-list");
+        model.addAttribute("isPendingPage", false);
+        return "manager/manager_inventorychecklist";
+    }
+
+    @GetMapping("/list/pending")
+    public String checkListPendingPage(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            Model model) {
+
+        int pageSize = 15;
+        Pageable pageable = PageRequest.of(page, pageSize);
+        Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, InventoryCheck.CheckStatus.REVIEWING,
+                pageable);
+
+        List<StorageZone> warehouseZones = storageZoneRepository.findAll();
+
+        model.addAttribute("checkPage", checkPage);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("selectedStatus", "REVIEWING");
+        model.addAttribute("warehouseZones", warehouseZones);
+        model.addAttribute("activePage", "manager-inventorycheck-list");
+        model.addAttribute("isPendingPage", true);
         return "manager/manager_inventorychecklist";
     }
 
@@ -123,6 +151,7 @@ public class InventoryCheckController {
         model.addAttribute("warehouseZones", storageZoneRepository.findAll());
         model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
         model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
+
         if (authentication != null) {
             model.addAttribute("managerEmail", authentication.getName());
             userRepo.findByEmail(authentication.getName())
@@ -178,6 +207,7 @@ public class InventoryCheckController {
                     .code(checkCode)
                     .type(checkType)
                     .createdBy(manager)
+                    .assignedStaff(null)
                     .status(InventoryCheck.CheckStatus.PENDING)
                     .notes(notes)
                     .build();
@@ -298,12 +328,32 @@ public class InventoryCheckController {
             return "redirect:/manager/inventorycheck/list";
         }
 
+        // Tải trước các quan hệ lazy của InventoryCheck
+        if (ic.getCreatedBy() != null) {
+            ic.getCreatedBy().getFullName();
+            ic.getCreatedBy().getEmail();
+        }
+        if (ic.getAssignedStaff() != null) {
+            ic.getAssignedStaff().getFullName();
+            ic.getAssignedStaff().getEmail();
+        }
+        if (ic.getAdjustedBy() != null) {
+            ic.getAdjustedBy().getFullName();
+            ic.getAdjustedBy().getEmail();
+        }
+
         // Tải trước tập hợp items và các quan hệ lazy của item
         ic.getItems().forEach(item -> {
             if (item.getSku() != null) {
                 item.getSku().getCode();
                 if (item.getSku().getProduct() != null) {
                     item.getSku().getProduct().getName();
+                }
+                if (item.getSku().getColor() != null) {
+                    item.getSku().getColor().getName();
+                }
+                if (item.getSku().getSize() != null) {
+                    item.getSku().getSize().getName();
                 }
             }
             if (item.getStorageZone() != null) {
@@ -316,5 +366,145 @@ public class InventoryCheckController {
 
         model.addAttribute("check", ic);
         return "manager/manager_inventorycheckdetail";
+    }
+
+    @PostMapping("/cancel")
+    public String cancelCheckFromList(
+            @RequestParam("code") String checkCode,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            if (authentication == null) {
+                return "redirect:/login";
+            }
+
+            InventoryCheck check = inventoryCheckRepo.findAll().stream()
+                    .filter(c -> c.getCode().equals(checkCode))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode));
+
+            if (check.getStatus() != InventoryCheck.CheckStatus.PENDING) {
+                throw new IllegalStateException("Chỉ có thể hủy phiếu kiểm kê ở trạng thái Chờ kiểm.");
+            }
+
+            check.setStatus(InventoryCheck.CheckStatus.CANCELED);
+            inventoryCheckRepo.save(check);
+
+            redirectAttributes.addFlashAttribute("successMessage", "Hủy bỏ phiếu kiểm kê thành công: " + check.getCode());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy phiếu: " + e.getMessage());
+        }
+
+        return "redirect:/manager/inventorycheck/list";
+    }
+
+    @PostMapping("/detail/cancel")
+    public String cancelCheck(
+            @RequestParam("code") String checkCode,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            if (authentication == null) {
+                return "redirect:/login";
+            }
+            User currentUser = userRepo.findByEmail(authentication.getName()).orElseThrow();
+
+            InventoryCheck check = inventoryCheckRepo.findAll().stream()
+                    .filter(c -> c.getCode().equals(checkCode))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode));
+
+            if (check.getStatus() == InventoryCheck.CheckStatus.COMPLETED || check.getStatus() == InventoryCheck.CheckStatus.CANCELED) {
+                throw new IllegalStateException("Không thể hủy phiếu kiểm kê đã hoàn thành hoặc đã hủy.");
+            }
+
+            check.setStatus(InventoryCheck.CheckStatus.CANCELED);
+            inventoryCheckRepo.save(check);
+
+            redirectAttributes.addFlashAttribute("successMessage", "Hủy bỏ phiếu kiểm kê thành công: " + check.getCode());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy phiếu: " + e.getMessage());
+        }
+
+        return "redirect:/manager/inventorycheck/detail?code=" + checkCode;
+    }
+
+    @PostMapping("/detail/approve-adjustments")
+    @org.springframework.transaction.annotation.Transactional
+    public String approveAdjustments(
+            @RequestParam("code") String checkCode,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            if (authentication == null) {
+                return "redirect:/login";
+            }
+            User currentUser = userRepo.findByEmail(authentication.getName()).orElseThrow();
+
+            InventoryCheck check = inventoryCheckRepo.findAll().stream()
+                    .filter(c -> c.getCode().equals(checkCode))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode));
+
+            if (check.getStatus() != InventoryCheck.CheckStatus.REVIEWING) {
+                throw new IllegalStateException("Phiếu kiểm kê phải ở trạng thái Chờ duyệt.");
+            }
+
+            List<InventoryItem> items = itemRepo.findByInventoryCheckIdWithDetails(check.getId());
+
+            // 1. Kiểm tra xem tất cả các dòng hàng đã đếm xong chưa
+            boolean anyNotCounted = items.stream()
+                    .anyMatch(item -> item.getActualQty() == null);
+            if (anyNotCounted) {
+                throw new IllegalStateException("Vẫn còn dòng hàng chưa hoàn thành kiểm đếm.");
+            }
+
+            // 2. Thực hiện điều chỉnh tồn kho và ghi nhật ký log
+            for (InventoryItem item : items) {
+                com.iecms.entity.Sku sku = item.getSku();
+                int stockBefore = sku.getStockQuantity();
+                int stockAfter = item.getActualQty(); // Con số thực tế đếm được
+
+                // Nếu có chênh lệch tồn kho
+                if (stockBefore != stockAfter) {
+                    sku.setStockQuantity(stockAfter);
+                    skuRepo.save(sku);
+
+                    // Ghi log thay đổi kho
+                    com.iecms.entity.InventoryLog.ChangeType changeType = (stockAfter > stockBefore)
+                            ? com.iecms.entity.InventoryLog.ChangeType.INCREASE
+                            : com.iecms.entity.InventoryLog.ChangeType.DECREASE;
+
+                    inventoryLogRepository.save(com.iecms.entity.InventoryLog.builder()
+                            .sku(sku)
+                            .adjustSrc(com.iecms.entity.InventoryLog.AdjustSrc.INVENTORY_CHECK)
+                            .changeType(changeType)
+                            .stockBefore(stockBefore)
+                            .stockAfter(stockAfter)
+                            .reason("Cân tồn sau kiểm kê phiếu " + check.getCode() + ". Lý do kiểm đếm: " + item.getReason())
+                            .referenceCode(check.getCode())
+                            .performedBy(currentUser)
+                            .build());
+                }
+                item.setAdjusted(true);
+                itemRepo.save(item);
+            }
+
+            // 3. Cập nhật trạng thái phiếu tổng thành COMPLETED
+            check.setStatus(InventoryCheck.CheckStatus.COMPLETED);
+            check.setAdjustedAt(LocalDateTime.now());
+            check.setAdjustedBy(currentUser);
+            inventoryCheckRepo.save(check);
+
+            redirectAttributes.addFlashAttribute("successMessage", "Duyệt điều chỉnh và cân tồn thành công cho phiếu: " + check.getCode());
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể duyệt điều chỉnh: " + e.getMessage());
+        }
+
+        return "redirect:/manager/inventorycheck/detail?code=" + checkCode;
     }
 }

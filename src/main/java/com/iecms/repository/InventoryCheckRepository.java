@@ -14,35 +14,43 @@ import java.util.Optional;
 @Repository
 public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, Integer> {
 
-    /**
-     * Tìm phiếu kiểm kê theo code đơn SO (dành cho SOService báo thiếu hàng).
-     * Dùng notes LIKE để tìm vì referenceSoCode đã bị xóa khỏi schema mới.
-     */
-    @Query("SELECT ic FROM InventoryCheck ic WHERE ic.notes LIKE %:soCode%")
-    List<InventoryCheck> findByReferenceSoCode(@Param("soCode") String soCode);
+        /**
+         * Tìm phiếu kiểm kê theo code đơn SO (dành cho SOService báo thiếu hàng).
+         * Dùng notes LIKE để tìm vì referenceSoCode đã bị xóa khỏi schema mới.
+         */
+        @Query("SELECT ic FROM InventoryCheck ic WHERE ic.notes LIKE %:soCode%")
+        List<InventoryCheck> findByReferenceSoCode(@Param("soCode") String soCode);
 
-    @Query("SELECT ic FROM InventoryCheck ic " +
-           "LEFT JOIN FETCH ic.assignedStaff " +
-           "WHERE ic.code = :code")
-    Optional<InventoryCheck> findByCodeWithStaff(@Param("code") String code);
+        @Query("SELECT ic FROM InventoryCheck ic " +
+                        "LEFT JOIN FETCH ic.assignedStaff " +
+                        "WHERE ic.code = :code")
+        Optional<InventoryCheck> findByCodeWithStaff(@Param("code") String code);
 
-    /**
-     * Tìm kiếm + lọc phân trang danh sách phiếu kiểm kê (Header-Item architecture).
-     * Không JOIN FETCH items ở đây vì phân trang sẽ dùng countQuery riêng.
-     */
-    @Query(value = "SELECT ic FROM InventoryCheck ic " +
-                   "LEFT JOIN FETCH ic.createdBy u " +
-                   "WHERE (:keyword IS NULL OR :keyword = '' " +
-                   "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-                   "   OR LOWER(CAST(ic.type AS string)) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                   "AND (:status IS NULL OR ic.status = :status) " +
-                   "ORDER BY ic.createdAt DESC",
-           countQuery = "SELECT COUNT(ic) FROM InventoryCheck ic " +
+        /**
+         * Tìm kiếm + lọc phân trang danh sách phiếu kiểm kê (Header-Item architecture).
+         * Không JOIN FETCH items ở đây vì phân trang sẽ dùng countQuery riêng.
+         */
+        @Query(value = "SELECT ic FROM InventoryCheck ic " +
+                        "LEFT JOIN FETCH ic.createdBy u " +
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
-                        "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                        "AND (:status IS NULL OR ic.status = :status)")
-    Page<InventoryCheck> searchChecks(
-            @Param("keyword") String keyword,
-            @Param("status") InventoryCheck.CheckStatus status,
-            Pageable pageable);
+                        "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+                        "   OR LOWER(CAST(ic.type AS string)) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                        "AND (:status IS NULL OR ic.status = :status) " +
+                        "ORDER BY ic.createdAt DESC", countQuery = "SELECT COUNT(ic) FROM InventoryCheck ic " +
+                                        "WHERE (:keyword IS NULL OR :keyword = '' " +
+                                        "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                                        "AND (:status IS NULL OR ic.status = :status)")
+        Page<InventoryCheck> searchChecks(
+                        @Param("keyword") String keyword,
+                        @Param("status") InventoryCheck.CheckStatus status,
+                        Pageable pageable);
+
+        @Query("SELECT ic FROM InventoryCheck ic " +
+                        "LEFT JOIN FETCH ic.assignedStaff " +
+                        "WHERE ic.status IN (:statuses) " +
+                        "AND (ic.assignedStaff.id = :staffId OR ic.assignedStaff IS NULL) " +
+                        "ORDER BY ic.createdAt DESC")
+        List<InventoryCheck> findActiveChecksForStaff(
+                        @Param("staffId") int staffId,
+                        @Param("statuses") List<InventoryCheck.CheckStatus> statuses);
 }

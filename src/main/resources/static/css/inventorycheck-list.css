@@ -66,8 +66,8 @@
     gap: 5px;
     font-size: 0.72rem;
     font-weight: 600;
-    background-color: rgba(108, 117, 125, 0.1);
-    color: #6c757d;
+    background-color: #e67c7c;
+    color: 212529;
     border: 1px solid rgba(108, 117, 125, 0.3);
     border-radius: 20px;
     padding: 3px 10px;

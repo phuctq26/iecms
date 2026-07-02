@@ -92,6 +92,7 @@
     --radius-xl: 1rem;
     /* 16px */
     --radius-full: 9999px;
+    --bs-badge-font-size: 1.00em;
 }
 
 /* =============================================================
@@ -1417,4 +1418,115 @@ li.unread .notification-item::after {
 .po-row,
 .so-row {
     cursor: pointer;
+}
+
+/* =============================================================
+   CUSTOM FLOATING TOAST NOTIFICATION (Global)
+   ============================================================= */
+.toast-custom {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    min-width: 350px;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    border: 1px solid #e2e8f0;
+    animation: slideInLeftToast 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: inherit;
+    overflow: hidden;
+}
+
+@keyframes slideInLeftToast {
+    from {
+        opacity: 0;
+        transform: translateX(100px) translateY(0);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) translateY(0);
+    }
+}
+
+.toast-body {
+    padding: 16px;
+}
+
+.toast-content-wrapper {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.toast-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.toast-success .toast-icon {
+    color: #10b981; /* Emerald 500 */
+}
+
+.toast-error .toast-icon {
+    color: #ef4444; /* Red 500 */
+}
+
+.toast-text {
+    flex-grow: 1;
+}
+
+.toast-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: #1e293b;
+}
+
+.toast-message {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.toast-action-bar {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    padding-top: 10px;
+}
+
+.btn-success-toast-close {
+    background: #10b981;
+    color: #ffffff;
+    border: none;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    transition: background 0.15s ease;
+}
+
+.btn-success-toast-close:hover {
+    background: #059669;
+    color: #ffffff;
+}
+
+.btn-error-toast-close {
+    background: #ef4444;
+    color: #ffffff;
+    border: none;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    transition: background 0.15s ease;
+}
+
+.btn-error-toast-close:hover {
+    background: #dc2626;
+    color: #ffffff;
 }

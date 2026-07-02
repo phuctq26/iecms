@@ -1,0 +1,301 @@
+/* ==========================================================================
+   IECMS WMS — Staff Inventory Counting Custom Styles
+   ========================================================================== */
+
+.split-container {
+    display: flex;
+    gap: 1.5rem;
+    min-height: calc(100vh - var(--header-height) - 3rem);
+}
+
+.sidebar-po-list {
+    flex: 0 0 320px;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.main-form-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.po-card-item {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    background-color: var(--card-bg);
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+}
+
+.po-card-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.po-card-item.active {
+    border-color: var(--primary);
+    background-color: var(--primary-light);
+    box-shadow: var(--shadow-md);
+}
+
+.po-card-item .po-code {
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.po-card-item .po-supplier {
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.po-card-item .po-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.badge-status {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+}
+
+.badge-approved {
+    background-color: var(--warning-light) !important;
+    color: #b45309 !important;
+}
+
+.badge-receiving {
+    background-color: var(--primary-light) !important;
+    color: var(--primary) !important;
+}
+
+.empty-state-card {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    text-align: center;
+    min-height: 400px;
+    color: var(--text-secondary);
+}
+
+.empty-state-icon {
+    font-size: 3.5rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    background: var(--primary-light);
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+/* Items Table custom styling */
+.table-receiving th {
+    background-color: #F8FAFC;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border-color);
+    padding: 0.75rem 1rem;
+}
+
+.table-receiving td {
+    vertical-align: middle;
+    padding: 1rem;
+}
+
+.input-qty {
+    width: 80px;
+    font-weight: 700;
+    text-align: center;
+    display: inline-block;
+}
+
+.product-meta-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    margin-right: 0.25rem;
+    background-color: #F1F5F9;
+    color: #475569;
+}
+
+.location-badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    background-color: #f1f5f9;
+    color: #000000;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.status-badge {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* Rich colors for status badges */
+.bg-warning.bg-opacity-15 {
+    background-color: #f59e0b !important;
+    color: #ffffff !important;
+}
+
+.bg-primary.bg-opacity-15 {
+    background-color: #3b82f6 !important;
+    color: #ffffff !important;
+}
+
+.bg-success.bg-opacity-15 {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+}
+
+.bg-danger.bg-opacity-15 {
+    background-color: #ef4444 !important;
+    color: #ffffff !important;
+}
+
+.text-warning-dark {
+    color: #ffffff !important;
+}
+
+.po-sidebar-card {
+    border-radius: var(--radius-lg) !important;
+}
+
+.po-list-scroll {
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+.po-detail-card {
+    border-radius: var(--radius-lg) !important;
+}
+
+/* Specific column widths and edit styles to avoid inline styles in HTML */
+.col-qty-actual {
+    width: 120px;
+}
+
+.col-qty-defective {
+    width: 110px;
+}
+
+.col-action-header {
+    width: 180px;
+}
+
+.btn-action-edit {
+    font-size: 0.75rem;
+}
+
+.completed-checkmark {
+    color: #64748b !important;
+    /* Neutral Slate-500 instead of green */
+}
+
+/* State Styling for Table Rows */
+
+/* 1. COUNTED Row: highlighted in neutral slate background */
+.row-counted {
+    background-color: #f8fafc !important;
+    /* Premium neutral slate */
+    transition: background-color 0.3s ease;
+}
+
+.row-counted td {
+    border-bottom-color: #e2e8f0 !important;
+}
+
+/* 2. DISABLED Row (Claimed by someone else): dimmed and non-interactive */
+.row-disabled-counting {
+    opacity: 0.65;
+    background-color: #f8fafc !important;
+    /* Off-white grey */
+    pointer-events: none;
+    /* Disable standard interactions */
+    user-select: none;
+    transition: opacity 0.3s ease;
+}
+
+.row-disabled-counting input {
+    background-color: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+    pointer-events: none;
+}
+
+.row-disabled-counting button {
+    display: none !important;
+    /* Hide action buttons */
+}
+
+/* Table columns */
+.col-location {
+    width: 100px;
+}
+
+.col-qty-ordered {
+    width: 100px;
+}
+
+.col-qty-actual {
+    width: 120px;
+}
+
+.col-qty-defective {
+    width: 110px;
+}
+
+.col-note {
+    min-width: 150px;
+}
+
+@media (max-width: 768px) {
+    .split-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .sidebar-po-list {
+        flex: 1;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .main-form-area {
+        width: 100%;
+    }
+}

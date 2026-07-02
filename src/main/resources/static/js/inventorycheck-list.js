@@ -9,9 +9,9 @@ function closeToast(toastId) {
         toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
         toast.style.opacity = "0";
         toast.style.transform = "translateY(-20px)";
-        setTimeout(() => { 
+        setTimeout(() => {
             if (toast.parentNode) {
-                toast.remove(); 
+                toast.remove();
             }
         }, 300);
     }
@@ -20,9 +20,9 @@ function closeToast(toastId) {
 document.addEventListener("DOMContentLoaded", function () {
 
     // ── Auto-submit bộ lọc khi thay đổi select ──
-    const filterForm  = document.getElementById("checkFilterForm");
+    const filterForm = document.getElementById("checkFilterForm");
     const statusSelect = document.getElementById("statusFilter");
-    const zoneSelect   = document.getElementById("zoneFilter");
+    const zoneSelect = document.getElementById("zoneFilter");
 
     if (statusSelect) {
         statusSelect.addEventListener("change", function () {
@@ -40,7 +40,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const clearBtn = document.getElementById("clearFilterBtn");
     if (clearBtn) {
         clearBtn.addEventListener("click", function () {
-            window.location.href = "/manager/inventorycheck/list";
+            if (window.location.pathname.includes("/list/pending")) {
+                window.location.href = "/manager/inventorycheck/list/pending";
+            } else {
+                window.location.href = "/manager/inventorycheck/list";
+            }
         });
     }
 
