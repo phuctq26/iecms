@@ -41,7 +41,265 @@
                     <h1 class="page-title">Danh mục Đối tác (Partner)</h1>
                 </div>
             </main>
+
+            <div class="page-breadcrumb animate__animated animate__fadeIn">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a href="coordinator-dashboard.html"><i class="fa-solid fa-house me-1"></i> Tổng quan</a>
+                        </li>
+                        <li class="breadcrumb-item">Đơn Xuất Kho (SO)</li>
+                        <li class="breadcrumb-item active" aria-current="page">Danh mục Đối tác</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title">Danh mục Đối tác (Partner)</h1>
+            </div>
+
+
+
+            <div class="content-body">
+
+
+
+
+
+
+                <div class="card mb-4 shadow-sm slide-up" style="border-radius: 12px; border: none;">
+                    <div class="card-body p-4">
+                        <form id="partnerSearchForm" class="row g-3 align-items-end">
+                            <div class="col-12 col-md-9">
+                                <label for="searchQuery" class="form-label fw-600">Tìm kiếm đối tác</label>
+                                <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                                    <input type="text" class="form-control border-start-0" id="searchQuery" placeholder="Nhập mã đối tác, tên đối tác hoặc người đại diện..." style="border-radius: 0 8px 8px 0;">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3 d-flex gap-2">
+                                <button type="button" class="btn btn-primary flex-grow-1" id="btnFilter" style="background-color: #0066B3; border: none; border-radius: 8px;">
+                                    <i class="fa-solid fa-filter me-1"></i> Tìm kiếm
+                                </button>
+                                <button type="reset" class="btn btn-light border" id="btnResetFilter" style="border-radius: 8px;">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+
+                <div class="card table-card slide-up mb-4" style="animation-delay: 0.1s;">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <span class="fw-700 text-dark"><i class="fa-solid fa-handshake text-primary me-2"></i>Danh sách Đối tác hoạt động</span>
+                        <span class="badge bg-primary-light text-primary fw-600" style="font-size: 0.78rem;">Dữ liệu cập nhật tức thời</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="partnersTable">
+                                <thead>
+                                <tr>
+                                    <th>Mã Đối tác</th>
+                                    <th>Tên đối tác / Kênh bán</th>
+                                    <th>Phân loại</th>
+                                    <th>Người đại diện</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-center" style="width: 150px;">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+
+
+
+
+                                <tr data-search="PAR-001 Chuỗi cửa hàng thời trang ChicLand Nguyễn Trọng Luật" class="partner-row">
+                                    <td class="fw-700 text-primary">PAR-001</td>
+                                    <td>
+                                        <div class="fw-600 text-dark">Chuỗi cửa hàng thời trang ChicLand</div>
+                                        <small class="text-muted">239 Cầu Giấy, Quận Cầu Giấy, Hà Nội</small>
+                                    </td>
+                                    <td><span class="badge bg-primary text-white">Công ty hoặc cửa hàng</span></td>
+                                    <td>Nguyễn Trọng Luật</td>
+                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
+                                    <td class="text-center">
+                                        <a href="coordinator-so-create.html?partnerId=1" class="btn btn-sm btn-outline-primary px-3 fw-600" style="font-size: 0.8rem;">
+                                            <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr data-search="PAR-002 Công Ty TNHH Bán Lẻ Canifa Phạm Hải Đăng" class="partner-row">
+                                    <td class="fw-700 text-primary">PAR-002</td>
+                                    <td>
+                                        <div class="fw-600 text-dark">Công Ty TNHH Bán Lẻ Canifa</div>
+                                        <small class="text-muted">180 Hoàng Quốc Việt, Quận Cầu Giấy, Hà Nội</small>
+                                    </td>
+                                    <td><span class="badge bg-primary text-white">Công ty hoặc cửa hàng</span></td>
+                                    <td>Phạm Hải Đăng</td>
+                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
+                                    <td class="text-center">
+                                        <a href="coordinator-so-create.html?partnerId=2" class="btn btn-sm btn-outline-primary px-3 fw-600" style="font-size: 0.8rem;">
+                                            <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr data-search="PAR-003 Kênh bán lẻ Shopee Mall (IECMS Shop) Bùi Minh Thu" class="partner-row">
+                                    <td class="fw-700 text-primary">PAR-003</td>
+                                    <td>
+                                        <div class="fw-600 text-dark">Kênh bán lẻ Shopee Mall (IECMS Shop)</div>
+                                        <small class="text-muted">Kho hàng Shopee, KCN Cát Lái, Quận 2, TP. HCM</small>
+                                    </td>
+                                    <td><span class="badge bg-primary text-white">Công ty hoặc cửa hàng</span></td>
+                                    <td>Bùi Minh Thu</td>
+                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
+                                    <td class="text-center">
+                                        <a href="coordinator-so-create.html?partnerId=3" class="btn btn-sm btn-outline-primary px-3 fw-600" style="font-size: 0.8rem;">
+                                            <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr data-search="PAR-004 Khách hàng cá nhân lẻ Nguyễn Thu Hà" class="partner-row">
+                                    <td class="fw-700 text-primary">PAR-004</td>
+                                    <td>
+                                        <div class="fw-600 text-dark">Khách hàng cá nhân lẻ</div>
+                                        <small class="text-muted">Nhận trực tiếp tại kho trung tâm, Q. Tân Bình, TP. HCM</small>
+                                    </td>
+                                    <td><span class="badge bg-info text-dark">Khách lẻ</span></td>
+                                    <td>Nguyễn Thu Hà</td>
+                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
+                                    <td class="text-center">
+                                        <a href="coordinator-so-create.html?partnerId=4" class="btn btn-sm btn-outline-primary px-3 fw-600" style="font-size: 0.8rem;">
+                                            <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
+                                        </a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </main>
         </div>
     </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+
+    <script src="../src/main/resources/static/js/sidebar.js"></script>
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchQuery = document.getElementById("searchQuery");
+            const btnFilter = document.getElementById("btnFilter");
+            const btnResetFilter = document.getElementById("btnResetFilter");
+            const partnerRows = document.querySelectorAll(".partner-row");
+
+            function applyFilters() {
+                const query = searchQuery.value.trim().toLowerCase();
+
+                partnerRows.forEach(row => {
+                    const rowSearch = row.getAttribute("data-search").toLowerCase();
+                    const matchesQuery = query === "" || rowSearch.includes(query);
+
+                    if (matchesQuery) {
+                        row.style.display = "";
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+            }
+
+            if (btnFilter) btnFilter.addEventListener("click", applyFilters);
+            if (btnResetFilter) {
+                btnResetFilter.addEventListener("click", function() {
+                    setTimeout(() => {
+                        searchQuery.value = "";
+                        partnerRows.forEach(row => row.style.display = "");
+                    }, 50);
+                });
+            }
+            if (searchQuery) {
+                searchQuery.addEventListener("keyup", function(event) {
+                    if (event.key === "Enter") {
+                        applyFilters();
+                    }
+                });
+            }
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const forms = document.querySelectorAll("form");
+            forms.forEach(form => {
+                if (form.id === 'staticLoginForm') return;
+                form.addEventListener("submit", function(e) {
+                    e.preventDefault();
+
+                    // Check if it is a logout form
+                    const isLogout = form.action.includes('logout') ||
+                        form.outerHTML.includes('logout') ||
+                        (e.submitter && e.submitter.textContent.includes('Đăng xuất'));
+                    if (isLogout) {
+                        window.location.href = "login.html?logout";
+                        return;
+                    }
+
+                    if (form.checkValidity && !form.checkValidity()) {
+                        form.classList.add("was-validated");
+                        return;
+                    }
+
+                    // Show Toast
+                    const toastContainer = document.createElement("div");
+                    toastContainer.className = "position-fixed top-0 end-0 p-3";
+                    toastContainer.style.zIndex = "9999";
+                    toastContainer.innerHTML = `
+                <div class="toast show align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-check-circle-fill me-2"></i> Thao tác giả lập thành công! (Dữ liệu tĩnh không lưu lên máy chủ)
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+                    document.body.appendChild(toastContainer);
+                    setTimeout(() => { toastContainer.remove(); }, 3000);
+
+                    // Redirect back to matching list page
+                    setTimeout(() => {
+                        const currentUrl = window.location.href;
+                        if (currentUrl.includes("user-form")) {
+                            window.location.href = "admin-users.html";
+                        } else if (currentUrl.includes("product-form")) {
+                            window.location.href = "manager-products.html";
+                        } else if (currentUrl.includes("sku-form")) {
+                            window.location.href = "manager-skus.html";
+                        } else if (currentUrl.includes("supplier-form")) {
+                            window.location.href = "manager-suppliers.html";
+                        } else if (currentUrl.includes("partner-form")) {
+                            window.location.href = "manager-partners.html";
+                        } else if (currentUrl.includes("change-password")) {
+                            window.location.href = "manager-dashboard.html";
+                        } else if (currentUrl.includes("po-create")) {
+                            window.location.href = "coordinator-po-list.html";
+                        } else if (currentUrl.includes("so-create")) {
+                            window.location.href = "coordinator-so-list.html";
+                        } else if (currentUrl.includes("check-create")) {
+                            window.location.href = "manager-check-list.html";
+                        } else if (currentUrl.includes("so-picking")) {
+                            window.location.href = "staff-so-picking.html";
+                        } else if (currentUrl.includes("so-exception")) {
+                            window.location.href = "manager-so-exception.html";
+                        }
+                    }, 1000);
+                });
+            });
+        });
+    </script>
 </body>
 </html>
