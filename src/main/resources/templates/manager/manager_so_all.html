@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>IECMS WMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+    <script th:src="@{/js/date_filter.js}"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -38,7 +42,7 @@
                 <div class="card mb-4 shadow-sm slide-up" style="border-radius: 12px; border: none;">
                     <div class="card-body p-4">
                         <form id="soSearchForm" method="GET" th:action="@{/manager/sales-orders/search}" class="row g-3 align-items-end">
-                            <div class="col-12 col-md-5">
+                            <div class="col-12 col-md-4">
                                 <label for="searchQuery" class="form-label fw-600">Tìm kiếm đơn hàng</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-transparent border-end-0 text-muted">
@@ -48,7 +52,20 @@
                                 </div>
                             </div>
 
-                            <div class="col-12 col-sm-8 col-md-4">
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <label for="dateRange" class="form-label fw-600">Ngày tạo đơn</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                        <i class="fa-solid fa-calendar-days"></i>
+                                    </span>
+                                    <input type="text" name="dateRange" th:value="${dateRange}"
+                                           class="form-control border-start-0" id="dateRange"
+                                           placeholder="Chọn khoảng ngày..."
+                                           style="border-radius: 0 8px 8px 0; background-color: #fff;" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-8 col-md-3">
                                 <label for="statusFilter" class="form-label fw-600">Trạng thái đơn hàng</label>
                                 <select class="form-select" name="statusFilter" id="statusFilter" style="border-radius: 8px;">
                                     <option value="">Tất cả trạng thái</option>
@@ -57,11 +74,12 @@
                                     <option value="PICKING" th:selected="${statusFilter == 'PICKING'}">PICKING (Đang xếp hàng)</option>
                                     <option value="PICKED" th:selected="${statusFilter == 'PICKED'}">PICKED (Đã xếp xong hàng)</option>
                                     <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED (Hoàn thành xuất kho)</option>
-                                    <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị hủy)</option>
+                                    <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị từ chối)</option>
+                                    <option value="CANCELED" th:selected="${statusFilter == 'CANCELED'}">CANCELED (Đã hủy)</option>
                                 </select>
                             </div>
 
-                            <div class="col-12 col-sm-4 col-md-3 d-flex gap-2">
+                            <div class="col-12 col-sm-4 col-md-2 d-flex gap-2">
                                 <button type="submit" class="btn btn-primary flex-grow-1" id="btnFilter" style="background-color: #0066B3; border: none; border-radius: 8px;">
                                     <i class="fa-solid fa-filter me-1"></i> Lọc dữ liệu
                                 </button>
@@ -126,6 +144,8 @@
                                         <span th:if="${so.status.name() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
 
                                         <span th:if="${so.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+
+                                        <span th:if="${so.status.name() == 'CANCELED'}" class="badge bg-secondary">CANCELED</span>
                                     </td>
 
                                     <td>
@@ -160,8 +180,18 @@
                                                 Lý do: <span th:text="${so.cancelReason}">...</span>
                                             </div>
                                         </div>
+                                        <div th:if="${so.status.name() == 'CANCELED'}" class="text-secondary">
+                                            <i class="fa-solid fa-circle-xmark me-1"></i> Đơn hàng đã bị hủy
+                                        </div>
 
                                         <div class="d-none so-metadata" th:data-code="${so.code}"></div>
+                                    </td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(salesOrders)}">
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox"></i>
+                                        <span>Không có đơn tồn tại</span>
                                     </td>
                                 </tr>
                                 </tbody>
@@ -180,13 +210,13 @@
 
                     <ul class="pagination justify-content-end mb-0">
                         <li class="page-item" th:if="${startPage > 0}">
-                            <a class="page-link" th:href="${isFiltered} ? @{/manager/sales-orders/search(page=0, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/sales-orders(page=0)}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/manager/sales-orders/search(page=0, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/sales-orders(page=0)}">
                                 <i class="fa-solid fa-angles-left"></i>
                             </a>
                         </li>
 
                         <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                            <a class="page-link" th:href="${isFiltered} ? @{/manager/sales-orders/search(page=${currentPage - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/sales-orders(page=${currentPage - 1})}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/manager/sales-orders/search(page=${currentPage - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/sales-orders(page=${currentPage - 1})}">
                                 <i class="fa-solid fa-angle-left"></i>
                             </a>
                         </li>
@@ -197,7 +227,7 @@
 
                         <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}" th:classappend="${currentPage == i} ? 'active'">
                             <a class="page-link"
-                               th:href="${isFiltered} ? @{/manager/sales-orders/search(page=${i}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/sales-orders(page=${i})}"
+                               th:href="${isFiltered} ? @{/manager/sales-orders/search(page=${i}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/sales-orders(page=${i})}"
                                th:text="${i + 1}">1</a>
                         </li>
 
@@ -206,13 +236,13 @@
                         </li>
 
                         <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
-                            <a class="page-link" th:href="${isFiltered} ? @{/manager/sales-orders/search(page=${currentPage + 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/sales-orders(page=${currentPage + 1})}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/manager/sales-orders/search(page=${currentPage + 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/sales-orders(page=${currentPage + 1})}">
                                 <i class="fa-solid fa-angle-right"></i>
                             </a>
                         </li>
 
                         <li class="page-item" th:if="${endPage < totalPages - 1}">
-                            <a class="page-link" th:href="${isFiltered} ? @{/manager/sales-orders/search(page=${totalPages - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter})} : @{/manager/sales-orders(page=${totalPages - 1})}">
+                            <a class="page-link" th:href="${isFiltered} ? @{/manager/sales-orders/search(page=${totalPages - 1}, searchQuery=${searchQuery}, statusFilter=${statusFilter}, dateRange=${dateRange})} : @{/manager/sales-orders(page=${totalPages - 1})}">
                                 <i class="fa-solid fa-angles-right"></i>
                             </a>
                         </li>

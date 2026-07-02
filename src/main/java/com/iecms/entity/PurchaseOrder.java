@@ -50,6 +50,6 @@ public class PurchaseOrder {
     private LocalDateTime createdAt;
 
     public enum PoStatus {
-        PENDING, APPROVED, RECEIVING, COMPLETED, REJECTED
+        PENDING, APPROVED, RECEIVING, COMPLETED, REJECTED, CANCELED
     }
 }

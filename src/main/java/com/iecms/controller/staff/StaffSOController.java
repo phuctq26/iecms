@@ -16,6 +16,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Controller
@@ -49,10 +51,27 @@ public class StaffSOController {
     public String filterSO(Model model, Authentication authentication,
                            @RequestParam(defaultValue = "0") int page,
                            @RequestParam(required = false) String searchQuery,
-                           @RequestParam(required = false) String statusFilter){
+                           @RequestParam(required = false) String statusFilter,
+                           @RequestParam(value = "dateRange", required = false) String dateRange
+    ){
+        LocalDate startDate = null;
+        LocalDate endDate = null;
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
+        if (dateRange != null && !dateRange.trim().isEmpty()) {
+            if (dateRange.contains(" đến ")) {
+                String[] dates = dateRange.split(" đến ");
+                startDate = LocalDate.parse(dates[0].trim(), formatter);
+                endDate = LocalDate.parse(dates[1].trim(), formatter);
+            } else {
+                startDate = LocalDate.parse(dateRange.trim(), formatter);
+                endDate = startDate;
+            }
+        }
+
         var userMail = authentication.getName();
         User staff = userRepository.findByEmail(userMail).orElseThrow();
-        Page<SalesOrder> soPage = soService.getSOFilteredWithPickedById(searchQuery, statusFilter, staff.getId(), page, PAGE_SIZE);
+        Page<SalesOrder> soPage = soService.getSOFilteredWithPickedById(searchQuery, statusFilter, startDate, endDate, staff.getId(), page, PAGE_SIZE);
 
         model.addAttribute("pageTitle", "Danh sách SO của tôi");
         model.addAttribute("salesOrders", soPage.getContent());
@@ -62,6 +81,7 @@ public class StaffSOController {
 
         model.addAttribute("searchQuery", searchQuery);
         model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("dateRange", dateRange);
         model.addAttribute("isFiltered", true);
 
         return "staff/so/staff_so_all";
