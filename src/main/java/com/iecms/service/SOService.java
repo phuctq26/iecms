@@ -401,7 +401,7 @@ public class SOService {
         return soRepo.findAllByPickedByIdPaged(id, pageable);
     }
 
-    public Page<SalesOrder> getSOFilteredWithPickedById(String searchQuery, String statusFilter, int id, int page, int pageSize) {
+    public Page<SalesOrder> getSOFilteredWithPickedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;
@@ -409,6 +409,9 @@ public class SOService {
             status = SalesOrder.SoStatus.valueOf(statusFilter.trim());
         }
 
-        return soRepo.findByFiltersAndPickedById(searchQuery, status, id, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return soRepo.findByFiltersAndPickedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
     }
 }
