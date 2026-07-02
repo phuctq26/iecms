@@ -114,7 +114,7 @@ public class SOService {
                 .partnerCode(so.getPartner().getCode())
                 .createdDate(so.getCreatedAt())
                 .createdBy(so.getCreatedBy() != null ? so.getCreatedBy().getEmail() : "N/A")
-                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : null)
+                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : "N/A")
                 .status(so.getStatus().name())
                 .rejectReason(so.getCancelReason())
                 .totalOrderedQty(totalOrderedQty)
@@ -397,5 +397,9 @@ public class SOService {
 
             soItemRepo.save(item);;
         }
+    }
+
+    public SalesOrder getSOByCode(String soCode) {
+        return soRepo.findByCode(soCode).orElseThrow();
     }
 }

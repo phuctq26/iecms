@@ -99,17 +99,42 @@ public class POListController {
     }
 
     @PostMapping("/approve")
-    public String approvePO(@RequestParam("poCode") String poCode
+    public String approvePO(@RequestParam("poCode") String poCode, RedirectAttributes redirectAttributes
                             //@RequestParam("assignedStaffId") int staffId
     ) {
-        poService.approvePO(poCode, null);
+        var po = poService.getPOByCode(poCode);
+        if (po.getStatus() == PurchaseOrder.PoStatus.CANCELED) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Thao tác không thành công do đơn hàng đã bị hủy.");
+            return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
+        }
+
+        if (po.getStatus() == PurchaseOrder.PoStatus.PENDING) {
+            poService.approvePO(poCode, null);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã phê duyệt đơn hàng thành công.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Đơn hàng đã được xử lý trước đó.");
+        }
+
         return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
     }
 
     @PostMapping("/reject")
-    public String rejectPO(@RequestParam("poCode") String poCode, @RequestParam("rejectReason") String rejectReason) {
-        poService.rejectPO(poCode, rejectReason);
-        System.out.println(poCode + " " + rejectReason);
+    public String rejectPO(@RequestParam("poCode") String poCode,
+                           @RequestParam("rejectReason") String rejectReason,
+                           RedirectAttributes redirectAttributes) {
+        var po = poService.getPOByCode(poCode);
+        if (po.getStatus() == PurchaseOrder.PoStatus.CANCELED) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Thao tác không thành công do đơn hàng đã bị hủy.");
+            return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
+        }
+
+        if (po.getStatus() == PurchaseOrder.PoStatus.PENDING) {
+            poService.rejectPO(poCode, rejectReason);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã từ chối đơn hàng thành công.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Đơn hàng đã được xử lý trước đó.");
+        }
+
         return "redirect:/manager/purchase-orders/detail?poCode=" + poCode;
     }
 

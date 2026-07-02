@@ -460,4 +460,8 @@ public class POService {
 
         return poRepo.findByFiltersAndReceivedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
     }
+
+    public PurchaseOrder getPOByCode(String poCode) {
+        return poRepo.findByCode(poCode).orElseThrow();
+    }
 }
