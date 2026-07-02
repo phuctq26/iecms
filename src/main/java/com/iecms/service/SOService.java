@@ -92,6 +92,7 @@ public class SOService {
 
         List<SODetail.Item> itemDTOs = items.stream().map(i -> SODetail.Item.builder()
                 .soItemId(i.getId())
+                .skuId(i.getSku().getId())
                 .skuCode(i.getSku().getCode())
                 .productName(i.getSku().getProduct() != null ? i.getSku().getProduct().getName() : "N/A")
                 .sizeName(i.getSku().getSize() != null ? i.getSku().getSize().getName() : "N/A")

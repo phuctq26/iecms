@@ -112,6 +112,7 @@ public class POService {
             Sku sku = i.getSku();
             return PODetail.Item.builder()
                     .productName(i.getSku().getProduct().getName())
+                    .skuId(i.getSku().getId())
                     .skuCode(i.getSku().getCode())
                     .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
                     .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
@@ -207,6 +208,7 @@ public class POService {
             Sku sku = i.getSku();
             return PODetail.Item.builder()
                     .productName(sku.getProduct() != null ? sku.getProduct().getName() : "N/A")
+                    .skuId(sku.getId())
                     .skuCode(sku.getCode())
                     .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
                     .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")

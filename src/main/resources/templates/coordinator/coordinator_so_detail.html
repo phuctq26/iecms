@@ -117,7 +117,9 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:each="item : ${soDetail.items}">
+                                <tr th:each="item : ${soDetail.items}" class="clickable-row"
+                                    th:data-href="@{/coordinator/catalog/{id}(id=${item.skuId})}"
+                                    style="cursor: pointer;">
                                     <td style="padding-left: 15px;">
                                         <div class="fw-semibold text-dark" th:text="${item.productName}">Tên sản phẩm mặc định</div>
                                     </td>
