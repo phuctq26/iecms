@@ -53,6 +53,7 @@
                             <span th:if="${poDetail.getStatus() == 'RECEIVING'}" class="badge bg-info text-dark p-2 fs-6">RECEIVING</span>
                             <span th:if="${poDetail.getStatus() == 'COMPLETED'}" class="badge bg-success p-2 fs-6">COMPLETED</span>
                             <span th:if="${poDetail.getStatus() == 'REJECTED'}" class="badge bg-danger p-2 fs-6">REJECTED</span>
+                            <span th:if="${poDetail.getStatus() == 'CANCELED'}" class="badge bg-secondary p-2 fs-6">CANCELED</span>
                         </div>
                     </div>
 

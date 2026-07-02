@@ -464,4 +464,10 @@ public class POService {
     public PurchaseOrder getPOByCode(String poCode) {
         return poRepo.findByCode(poCode).orElseThrow();
     }
+
+    public void cancelPO(String poCode) {
+        PurchaseOrder po = poRepo.findByCode(poCode).orElseThrow();
+        po.setStatus(PurchaseOrder.PoStatus.CANCELED);
+        poRepo.save(po);
+    }
 }
