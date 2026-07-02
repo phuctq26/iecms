@@ -485,4 +485,20 @@
         productContainer.classList.remove("show");
         skuDropdownContainer.classList.remove("show");
     });
+
+    // ====================================================================
+    // TỰ ĐỘNG CHỌN NHÀ CUNG CẤP NẾU CÓ TRUYỀN ID QUA URL (Từ trang Danh sách)
+    // ====================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const preselectedSupplierId = urlParams.get('supplierId');
+
+    if (preselectedSupplierId) {
+        // Tìm thẻ <li> chứa nhà cung cấp tương ứng với ID trên URL
+        const targetOption = document.querySelector(`#supplierSelectOptions .custom-select-option[data-value='${preselectedSupplierId}']`);
+        if (targetOption) {
+            // Giả lập một thao tác Click chuột của người dùng vào thẻ đó
+            // Việc này sẽ tự động gọi toàn bộ logic đổi tên, gán hidden input mà bạn đã viết ở trên
+            targetOption.click();
+        }
+    }
 });

@@ -13,8 +13,7 @@
     <meta name="theme-color" content="#0066B3">
 
 
-    <link href="../src/main/resources/static/css/style.css" rel="stylesheet">
-
+    <link th:href="@{/css/coordinator_po_suppliers.css}" rel="stylesheet">
 
     <th:block></th:block>
 </head>
@@ -22,256 +21,21 @@
 
 <div class="app-wrapper" id="appWrapper">
 
-    <nav xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" class="sidebar" id="sidebar">
-
-
-        <div class="sidebar-brand">
-            <div class="brand-icon">IE</div>
-            <div class="brand-text">
-                <span class="brand-name">IECMS</span>
-                <span class="brand-subtitle">Warehouse Management</span>
-            </div>
-        </div>
-
-
-        <div class="sidebar-menu">
-            <ul class="sidebar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" href="coordinator-dashboard.html">
-                        <i class="fa-solid fa-chart-pie nav-icon"></i>
-                        <span class="nav-text">Tổng quan</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" data-bs-toggle="collapse" href="#submenu-coord-po" role="button" aria-expanded="false" aria-controls="submenu-coord-po">
-                        <i class="fa-solid fa-file-import nav-icon"></i>
-                        <span class="nav-text">Đơn Nhập Kho (PO)</span>
-                        <i class="fa-solid fa-chevron-right submenu-arrow"></i>
-                    </a>
-                    <div class="collapse sidebar-submenu show" id="submenu-coord-po">
-                        <ul class="sidebar-nav">
-                            <li class="nav-item">
-                                <a class="nav-link" href="coordinator-po-create.html">
-                                    <span class="sub-dot"></span>
-                                    <span class="nav-text">Tạo PO mới</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="coordinator-po-list.html">
-                                    <span class="sub-dot"></span>
-                                    <span class="nav-text">Danh sách PO của tôi</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link active" href="coordinator-po-suppliers.html">
-                                    <span class="sub-dot"></span>
-                                    <span class="nav-text">Danh mục Nhà cung cấp</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-
-
-                <li class="nav-item">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#submenu-coord-so" role="button" aria-expanded="false" aria-controls="submenu-coord-so">
-                        <i class="fa-solid fa-file-export nav-icon"></i>
-                        <span class="nav-text">Đơn Xuất Kho (SO)</span>
-                        <i class="fa-solid fa-chevron-right submenu-arrow"></i>
-                    </a>
-                    <div class="collapse sidebar-submenu" id="submenu-coord-so">
-                        <ul class="sidebar-nav">
-                            <li class="nav-item">
-                                <a class="nav-link" href="coordinator-so-create.html">
-                                    <span class="sub-dot"></span>
-                                    <span class="nav-text">Tạo SO mới</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="coordinator-so-list.html">
-                                    <span class="sub-dot"></span>
-                                    <span class="nav-text">Danh sách SO của tôi</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="coordinator-so-partners.html">
-                                    <span class="sub-dot"></span>
-                                    <span class="nav-text">Danh mục Đối tác</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-
-
-                <li class="nav-item">
-                    <a class="nav-link" href="coordinator-catalog.html">
-                        <i class="fa-solid fa-warehouse nav-icon"></i>
-                        <span class="nav-text">Danh mục & Tồn kho</span>
-                    </a>
-                </li>
-
-
-
-                <hr class="sidebar-divider">
-
-                <li class="nav-item">
-                    <a class="nav-link" href="common-notifications.html">
-                        <i class="fa-solid fa-bell nav-icon"></i>
-                        <span class="nav-text">Thông báo</span>
-                    </a>
-                </li>
-
-            </ul>
-        </div>
-    </nav>
-
-
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar-coordinator :: sidebar-coordinator}"></div>
 
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-
     <div class="main-panel">
+        <!-- Header -->
+        <div th:replace="~{fragments/header-coordinator :: header-coordinator}"></div>
 
-
-
-        <header xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" class="header" id="header">
-
-
-            <div class="header-left">
-
-                <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle sidebar" title="Thu gọn/mở rộng menu">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-
-
-
-
-
-                <span class="d-none d-md-inline-block fw-600">Danh mục Nhà cung cấp</span>
-            </div>
-
-
-            <div class="header-right">
-
-
-                <div class="header-notification dropdown">
-                    <button class="btn-icon" id="notificationDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Thông báo">
-                        <i class="fa-solid fa-bell"></i>
-
-                        <span class="notification-badge">99+</span>
-                    </button>
-
-                    <div class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationDropdown">
-
-                        <div class="dropdown-header-custom">
-                            <h6>Thông báo</h6>
-                            <button class="mark-all-read" type="button" id="markAllReadBtn">
-                                Đánh dấu tất cả đã đọc
-                            </button>
-                        </div>
-
-
-                        <ul class="notification-list" id="notificationList">
-                            <li class="unread">
-                                <a class="notification-item" href="manager-sku-detail.html">
-                                    <div class="notif-icon bg-danger">
-                                        <i class="bi bi-exclamation-triangle"></i>
-                                    </div>
-                                    <div class="notif-body">
-                                        <div class="notif-text">
-                                            Biến thể SKU <strong>SKU-TSH-WHT-L</strong> đã xuống dưới ngưỡng an toàn.
-                                        </div>
-                                        <div class="notif-time">5 phút trước</div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="notification-item" href="manager-po-pending.html">
-                                    <div class="notif-icon bg-primary">
-                                        <i class="bi bi-box-arrow-in-down"></i>
-                                    </div>
-                                    <div class="notif-body">
-                                        <div class="notif-text">
-                                            Đơn nhập kho <strong>PO-2026-0089</strong> mới được tạo chờ duyệt.
-                                        </div>
-                                        <div class="notif-time">2 giờ trước</div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="notification-item" href="staff-so-picking.html">
-                                    <div class="notif-icon bg-warning">
-                                        <i class="bi bi-box-arrow-up"></i>
-                                    </div>
-                                    <div class="notif-body">
-                                        <div class="notif-text">
-                                            Đơn xuất kho <strong>SO-2026-0045</strong> đã được duyệt, sẵn sàng soạn hàng.
-                                        </div>
-                                        <div class="notif-time">1 ngày trước</div>
-                                    </div>
-                                </a>
-                            </li>
-                        </ul>
-
-
-                        <div class="dropdown-footer-custom">
-                            <a href="common-notifications.html">Xem tất cả thông báo →</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="vr mx-1 opacity-25 d-none d-sm-block" style="height: 28px;"></div>
-
-                <div class="dropdown">
-                    <button class="header-user dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false" type="button">
-                        <div class="user-avatar">
-
-                            <span>B</span>
-                        </div>
-                        <div class="user-info d-none d-sm-block">
-                            <div class="user-name">Business Coordinator</div>
-                            <div class="user-role">
-                                <span>Điều phối viên</span>
-                            </div>
-                        </div>
-                    </button>
-
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
-                        <li>
-                            <div class="dropdown-header">
-                                <small class="text-muted">Đăng nhập bởi</small>
-                                <div class="fw-600">Business Coordinator</div>
-                            </div>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item" href="common-profile.html">
-                                <i class="fa-solid fa-user me-2"></i> Hồ sơ cá nhân
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="common-change-password.html">
-                                <i class="fa-solid fa-key me-2"></i> Đổi mật khẩu
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <form method="post" class="d-inline w-100" action="#">
-                                <button type="submit" class="dropdown-item text-danger">
-                                    <i class="fa-solid fa-right-from-bracket me-2"></i> Đăng xuất
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </header>
         <main class="content-area fade-in">
             <div class="page-breadcrumb animate__animated animate__fadeIn">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item">
-                            <a href="coordinator-dashboard.html"><i class="bi bi-house-door me-1"></i> Tổng quan</a>
+                            <a th:href="@{/coordinator/dashboard}"><i class="bi bi-house-door me-1"></i> Tổng quan</a>
                         </li>
                         <li class="breadcrumb-item active" aria-current="page">Danh mục Nhà cung cấp</li>
                     </ol>
@@ -281,35 +45,35 @@
 
             <div class="content-body">
 
-                <div class="alert alert-success alert-dismissible fade show slide-up border-0 shadow-sm mb-4" role="alert" id="demoSuccessAlert" style="display: none; background: rgba(220, 252, 231, 0.9); border-left: 5px solid var(--success) !important;">
+                <div class="alert alert-success alert-dismissible fade show slide-up border-0 shadow-sm mb-4 alert-demo-success" role="alert" id="demoSuccessAlert" style="display: none;">
                     <div class="d-flex align-items-center">
-                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 32px; height: 32px; flex-shrink: 0;">
-                            <i class="bi bi-check-lg" style="font-size: 1.1rem;"></i>
+                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 demo-icon-container">
+                            <i class="bi bi-check-lg demo-icon"></i>
                         </div>
                         <div>
-                            <h5 class="alert-heading mb-1 fw-700 text-success" style="font-size: 0.95rem;">Thành công (Giả lập Preview)!</h5>
-                            <p class="mb-0 text-dark" style="font-size: 0.88rem;" id="demoAlertText">Tạo đơn PO chờ duyệt thành công!</p>
+                            <h5 class="alert-heading mb-1 fw-700 text-success demo-heading">Thành công (Giả lập Preview)!</h5>
+                            <p class="mb-0 text-dark demo-text" id="demoAlertText">Tạo đơn PO chờ duyệt thành công!</p>
                         </div>
                     </div>
                     <button type="button" class="btn-close" onclick="document.getElementById('demoSuccessAlert').style.display='none'"></button>
                 </div>
 
 
-                <div class="alert alert-warning alert-dismissible fade show slide-up border-0 shadow-sm mb-4" role="alert" id="demoWarningAlert" style="display: none; background: rgba(254, 243, 199, 0.9); border-left: 5px solid var(--warning) !important;">
+                <div class="alert alert-warning alert-dismissible fade show slide-up border-0 shadow-sm mb-4 alert-demo-warning" role="alert" id="demoWarningAlert" style="display: none;">
                     <div class="d-flex align-items-center">
-                        <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 32px; height: 32px; flex-shrink: 0; background-color: var(--warning) !important; color: white !important;">
-                            <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.1rem;"></i>
+                        <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3 demo-warning-icon-container">
+                            <i class="bi bi-exclamation-triangle-fill demo-icon"></i>
                         </div>
                         <div>
-                            <h5 class="alert-heading mb-1 fw-700 text-warning" style="font-size: 0.95rem; color: #92400e !important;">Cảnh báo (Giả lập Preview)!</h5>
-                            <p class="mb-0 text-dark" style="font-size: 0.88rem;" id="demoWarningText">Cảnh báo rủi ro chất lượng.</p>
+                            <h5 class="alert-heading mb-1 fw-700 text-warning demo-warning-heading">Cảnh báo (Giả lập Preview)!</h5>
+                            <p class="mb-0 text-dark demo-text" id="demoWarningText">Cảnh báo rủi ro chất lượng.</p>
                         </div>
                     </div>
                     <button type="button" class="btn-close" onclick="document.getElementById('demoWarningAlert').style.display='none'"></button>
                 </div>
 
 
-                <div class="card mb-4 shadow-sm slide-up" style="border-radius: 12px; border: none;">
+                <div class="card mb-4 shadow-sm slide-up search-card-custom">
                     <div class="card-body p-4">
                         <form id="supplierSearchForm" class="row g-3 align-items-end">
                             <div class="col-12 col-md-9">
@@ -318,14 +82,14 @@
                             <span class="input-group-text bg-transparent border-end-0 text-muted">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                             </span>
-                                    <input type="text" class="form-control border-start-0" id="searchQuery" placeholder="Nhập mã nhà cung cấp hoặc tên nhà cung cấp..." style="border-radius: 0 8px 8px 0;">
+                                    <input type="text" class="form-control border-start-0 search-input-custom" id="searchQuery" placeholder="Nhập mã nhà cung cấp hoặc tên nhà cung cấp...">
                                 </div>
                             </div>
                             <div class="col-12 col-md-3 d-flex gap-2">
-                                <button type="button" class="btn btn-primary flex-grow-1" id="btnFilter" style="background-color: #0066B3; border: none; border-radius: 8px;">
+                                <button type="button" class="btn btn-primary flex-grow-1 btn-filter-custom" id="btnFilter">
                                     <i class="fa-solid fa-filter me-1"></i> Tìm kiếm
                                 </button>
-                                <button type="reset" class="btn btn-light border" id="btnResetFilter" style="border-radius: 8px;">
+                                <button type="reset" class="btn btn-light border btn-reset-custom" id="btnResetFilter">
                                     <i class="fa-solid fa-rotate-left"></i>
                                 </button>
                             </div>
@@ -334,10 +98,10 @@
                 </div>
 
 
-                <div class="card table-card slide-up mb-4" style="animation-delay: 0.1s;">
+                <div class="card table-card slide-up mb-4 table-card-custom">
                     <div class="card-header d-flex align-items-center justify-content-between">
                         <span class="fw-700 text-dark"><i class="bi bi-building-fill-check text-primary me-1"></i>Danh sách Nhà cung cấp hoạt động</span>
-                        <span class="badge bg-primary-light text-primary fw-600" style="font-size: 0.78rem;">Dữ liệu cập nhật tức thời</span>
+                        <span class="badge bg-primary-light text-primary fw-600 badge-custom">Dữ liệu cập nhật tức thời</span>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
@@ -346,55 +110,37 @@
                                 <tr>
                                     <th>Mã NCC</th>
                                     <th>Tên nhà cung cấp</th>
-                                    <th>Phân loại</th>
                                     <th>Trạng thái</th>
-                                    <th class="text-center" style="width: 150px;">Hành động</th>
+                                    <th class="text-center action-col-custom">Hành động</th>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr data-search="SUP-001 Xưởng dệt kim Phong Phú" class="supplier-row">
-                                    <td class="fw-700 text-primary">SUP-001</td>
-                                    <td class="fw-600 text-dark">Xưởng dệt kim Phong Phú</td>
-                                    <td>Bên ngoài</td>
+                                <!-- Dòng lặp lấy dữ liệu từ database -->
+                                <tr th:each="supplier : ${suppliers}"
+                                    th:data-search="${supplier.code + ' ' + supplier.name}"
+                                    class="supplier-row">
+
+                                    <!-- Mã Nhà Cung Cấp -->
+                                    <td class="fw-700 text-primary" th:text="${supplier.code}"></td>
+
+                                    <!-- Tên Nhà Cung Cấp -->
+                                    <td class="fw-600 text-dark" th:text="${supplier.name}"></td>
+
+                                    <!-- Trạng thái (Hàm Service đã lọc IsActiveTrue nên chắc chắn là Hoạt động) -->
                                     <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
+
+                                    <!-- Nút Đặt Hàng -->
                                     <td class="text-center">
-                                        <a href="coordinator-po-create.html?supplierId=1" class="btn btn-sm btn-outline-primary px-3 fw-600" style="font-size: 0.8rem;">
+                                        <a th:href="@{/coordinator/purchase-orders/create(supplierId=${supplier.id})}"
+                                           class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-custom">
                                             <i class="bi bi-cart-plus me-1"></i> Đặt hàng
                                         </a>
                                     </td>
                                 </tr>
-                                <tr data-search="SUP-002 Tổng Công Ty Cổ Phần May Việt Tiến" class="supplier-row">
-                                    <td class="fw-700 text-primary">SUP-002</td>
-                                    <td class="fw-600 text-dark">Tổng Công Ty Cổ Phần May Việt Tiến</td>
-                                    <td>Bên ngoài</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a href="coordinator-po-create.html?supplierId=2" class="btn btn-sm btn-outline-primary px-3 fw-600" style="font-size: 0.8rem;">
-                                            <i class="bi bi-cart-plus me-1"></i> Đặt hàng
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-search="SUP-003 Kho phụ liệu dệt may Tân Bình" class="supplier-row">
-                                    <td class="fw-700 text-primary">SUP-003</td>
-                                    <td class="fw-600 text-dark">Kho phụ liệu dệt may Tân Bình</td>
-                                    <td>Nội bộ</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a href="coordinator-po-create.html?supplierId=3" class="btn btn-sm btn-outline-primary px-3 fw-600" style="font-size: 0.8rem;">
-                                            <i class="bi bi-cart-plus me-1"></i> Đặt hàng
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-search="SUP-004 Xưởng may gia công nội bộ Q12" class="supplier-row">
-                                    <td class="fw-700 text-primary">SUP-004</td>
-                                    <td class="fw-600 text-dark">Xưởng may gia công nội bộ Q12</td>
-                                    <td>Nội bộ</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a href="coordinator-po-create.html?supplierId=4" class="btn btn-sm btn-outline-primary px-3 fw-600" style="font-size: 0.8rem;">
-                                            <i class="bi bi-cart-plus me-1"></i> Đặt hàng
-                                        </a>
-                                    </td>
+
+                                <!-- Hiển thị thông báo nếu không có nhà cung cấp nào -->
+                                <tr th:if="${#lists.isEmpty(suppliers)}">
+                                    <td colspan="5" class="text-center text-muted py-4">Hiện không có nhà cung cấp nào đang hoạt động.</td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -406,176 +152,7 @@
     </div>
 </div>
 
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-
-
-<script src="../src/main/resources/static/js/sidebar.js"></script>
-
-
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const searchQuery = document.getElementById("searchQuery");
-        const btnFilter = document.getElementById("btnFilter");
-        const btnResetFilter = document.getElementById("btnResetFilter");
-        const supplierRows = document.querySelectorAll(".supplier-row");
-
-        function applyFilters() {
-            const query = searchQuery.value.trim().toLowerCase();
-
-            supplierRows.forEach(row => {
-                const rowSearch = row.getAttribute("data-search").toLowerCase();
-                const matchesQuery = query === "" || rowSearch.includes(query);
-
-                if (matchesQuery) {
-                    row.style.display = "";
-                } else {
-                    row.style.display = "none";
-                }
-            });
-        }
-
-        if (btnFilter) btnFilter.addEventListener("click", applyFilters);
-        if (btnResetFilter) {
-            btnResetFilter.addEventListener("click", function() {
-                setTimeout(() => {
-                    searchQuery.value = "";
-                    supplierRows.forEach(row => row.style.display = "");
-                }, 50);
-            });
-        }
-        if (searchQuery) {
-            searchQuery.addEventListener("keyup", function(event) {
-                if (event.key === "Enter") {
-                    applyFilters();
-                }
-            });
-        }
-    });
-</script>
-
-
-<!-- FLOATING ACTOR SWITCHER (Static Preview Tool) -->
-<div id="staticActorSwitcher" class="position-fixed bottom-0 end-0 m-4 z-3">
-    <div class="dropdown">
-        <button class="btn btn-primary rounded-circle shadow-lg d-flex align-items-center justify-content-center"
-                id="switcherBtn" data-bs-toggle="dropdown" aria-expanded="false"
-                style="width: 56px; height: 56px; background-color: #0066B3; border: none; box-shadow: 0 4px 15px rgba(0, 102, 179, 0.4) !important;"
-                title="Chuyển đổi vai trò Demo">
-            <i class="fa-solid fa-users" style="font-size: 1.5rem; color: white;"></i>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" aria-labelledby="switcherBtn" style="min-width: 220px; border-radius: 12px;">
-            <li class="dropdown-header text-uppercase fw-bold text-muted pb-2 border-bottom mb-2" style="font-size: 0.75rem;">
-                Chuyển Vai trò Demo
-            </li>
-            <li>
-                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="admin-dashboard.html" style="border-radius: 8px;">
-                    <span class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;font-size:0.8rem;">A</span>
-                    <span>Quản trị viên (Admin)</span>
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="manager-dashboard.html" style="border-radius: 8px;">
-                    <span class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;font-size:0.8rem;">M</span>
-                    <span>Quản lý kho (Manager)</span>
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="staff-dashboard.html" style="border-radius: 8px;">
-                    <span class="rounded-circle bg-info bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;font-size:0.8rem;">S</span>
-                    <span>Nhân viên kho (Staff)</span>
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="coordinator-dashboard.html" style="border-radius: 8px;">
-                    <span class="rounded-circle bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;font-size:0.8rem;">C</span>
-                    <span>Điều phối viên (BC)</span>
-                </a>
-            </li>
-            <li><hr class="dropdown-divider"></li>
-            <li>
-                <a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" href="login.html" style="border-radius: 8px;">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Thoát ra màn hình Login</span>
-                </a>
-            </li>
-        </ul>
-    </div>
-</div>
-
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const forms = document.querySelectorAll("form");
-        forms.forEach(form => {
-            if (form.id === 'staticLoginForm') return;
-            form.addEventListener("submit", function(e) {
-                e.preventDefault();
-
-                // Check if it is a logout form
-                const isLogout = form.action.includes('logout') ||
-                    form.outerHTML.includes('logout') ||
-                    (e.submitter && e.submitter.textContent.includes('Đăng xuất'));
-                if (isLogout) {
-                    window.location.href = "login.html?logout";
-                    return;
-                }
-
-                if (form.checkValidity && !form.checkValidity()) {
-                    form.classList.add("was-validated");
-                    return;
-                }
-
-                // Show Toast
-                const toastContainer = document.createElement("div");
-                toastContainer.className = "position-fixed top-0 end-0 p-3";
-                toastContainer.style.zIndex = "9999";
-                toastContainer.innerHTML = `
-                <div class="toast show align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-                    <div class="d-flex">
-                        <div class="toast-body">
-                            <i class="bi bi-check-circle-fill me-2"></i> Thao tác giả lập thành công! (Dữ liệu tĩnh không lưu lên máy chủ)
-                        </div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                    </div>
-                </div>
-            `;
-                document.body.appendChild(toastContainer);
-                setTimeout(() => { toastContainer.remove(); }, 3000);
-
-                // Redirect back to matching list page
-                setTimeout(() => {
-                    const currentUrl = window.location.href;
-                    if (currentUrl.includes("user-form")) {
-                        window.location.href = "admin-users.html";
-                    } else if (currentUrl.includes("product-form")) {
-                        window.location.href = "manager-products.html";
-                    } else if (currentUrl.includes("sku-form")) {
-                        window.location.href = "manager-skus.html";
-                    } else if (currentUrl.includes("supplier-form")) {
-                        window.location.href = "manager-suppliers.html";
-                    } else if (currentUrl.includes("partner-form")) {
-                        window.location.href = "manager-partners.html";
-                    } else if (currentUrl.includes("change-password")) {
-                        window.location.href = "manager-dashboard.html";
-                    } else if (currentUrl.includes("po-create")) {
-                        window.location.href = "coordinator-po-list.html";
-                    } else if (currentUrl.includes("so-create")) {
-                        window.location.href = "coordinator-so-list.html";
-                    } else if (currentUrl.includes("check-create")) {
-                        window.location.href = "manager-check-list.html";
-                    } else if (currentUrl.includes("so-picking")) {
-                        window.location.href = "staff-so-picking.html";
-                    } else if (currentUrl.includes("so-exception")) {
-                        window.location.href = "manager-so-exception.html";
-                    }
-                }, 1000);
-            });
-        });
-    });
-</script>
+<script th:src="@{/js/coordinator_po_suppliers.js}"></script>
 
 </body>
 </html>
