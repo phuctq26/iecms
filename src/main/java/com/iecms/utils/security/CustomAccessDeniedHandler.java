@@ -29,7 +29,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
                 return;
             }
             else if (roles.contains("STAFF")){
-                response.sendRedirect("/staff/dashboard");
+                response.sendRedirect("/staff/task-pool");
                 return;
             }
             else if (roles.contains("COORDINATOR")){

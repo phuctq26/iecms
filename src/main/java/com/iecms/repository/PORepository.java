@@ -78,20 +78,18 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
         // Đếm số đơn theo trạng thái (chờ duyệt)
         long countByStatus(PurchaseOrder.PoStatus status);
 
-        // Lay ra danh sach po gan cho staff o trang thai approved hoac receiving
-        @Query("SELECT po.code, po.supplier.name, SUM(poi.expectedQty), po.createdAt, po.status " +
+        // Truy vấn lấy danh sách PO dùng chung (cho Task Pool hoặc Staff List)
+        @Query("SELECT po.code, po.supplier.name, COALESCE(SUM(poi.expectedQty), 0), COUNT(poi.id), po.createdAt, u.fullName, po.status " +
                         "FROM PurchaseOrder po " +
+                        "JOIN po.supplier s " +
+                        "JOIN po.createdBy u " +
                         "LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder = po " +
-                        "WHERE po.receivedBy.id = :staffId " +
+                        "WHERE (:staffId IS NULL AND po.receivedBy IS NULL OR po.receivedBy.id = :staffId) " +
                         "AND po.status in :statuses " +
-                        "GROUP BY po.code, po.supplier.name, po.createdAt, po.status " +
-                        "ORDER BY CASE WHEN po.status = com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING THEN 0 ELSE 1 END ASC, "
-                        +
-                        "CASE WHEN po.status = com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING THEN po.createdAt END ASC, "
-                        +
-                        "po.createdAt DESC")
-        List<Object[]> findApprovedPOsWithTotalQty(
-                        @Param("staffId") int staffId,
+                        "GROUP BY po.code, po.supplier.name, po.createdAt, u.fullName, po.status " +
+                        "ORDER BY po.createdAt ASC")
+        List<Object[]> findApprovedPOsWithStats(
+                        @Param("staffId") Integer staffId,
                         @Param("statuses") List<PurchaseOrder.PoStatus> statuses);
 
         // Lay ra po tuong ung kem theo supplier va staff
@@ -100,18 +98,6 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         "LEFT JOIN FETCH po.receivedBy " +
                         "WHERE po.code = :code")
         Optional<PurchaseOrder> findByCodeWithSupplierAndReceiver(@Param("code") String code);
-
-        // Task Pool: lấy danh sách PO ở trạng thái APPROVED chưa có nhân viên nhận kèm thống kê số lượng
-        @Query("SELECT po.code, s.name, COALESCE(SUM(poi.expectedQty), 0), COUNT(poi.id), po.createdAt, u.fullName, u.email " +
-                        "FROM PurchaseOrder po " +
-                        "JOIN po.supplier s " +
-                        "JOIN po.createdBy u " +
-                        "LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder = po " +
-                        "WHERE po.status = com.iecms.entity.PurchaseOrder.PoStatus.APPROVED " +
-                        "AND po.receivedBy IS NULL " +
-                        "GROUP BY po.code, s.name, po.createdAt, u.fullName, u.email " +
-                        "ORDER BY po.createdAt ASC")
-        List<Object[]> findApprovedAndUnassignedWithStats();
 
         // ── ORDER LOG QUERIES ─────────────────────────────────────────────────────
 

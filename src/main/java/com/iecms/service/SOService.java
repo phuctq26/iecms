@@ -1,8 +1,8 @@
 package com.iecms.service;
 
 import com.iecms.dto.SODetail;
+import com.iecms.dto.SOTaskPoolDTO;
 import com.iecms.dto.SOPickingForm;
-import com.iecms.dto.ShortPickForm;
 import com.iecms.entity.*;
 import com.iecms.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +13,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
@@ -53,24 +53,31 @@ public class SOService {
     }
 
     @Transactional(readOnly = true)
-    public List<SODetail> getApprovedSOsForStaff(String username) {
+    public List<SOTaskPoolDTO> getApprovedSOsForStaff(String username) {
         User user = userRepository.findByEmail(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
 
-        List<SalesOrder> sos = soRepo.findByPickedByIdAndStatusIn(
+        List<Object[]> rows = soRepo.findApprovedSOsWithStats(
                 user.getId(),
-                List.of(SalesOrder.SoStatus.APPROVED, SalesOrder.SoStatus.PICKING, SalesOrder.SoStatus.PICKED));
+                List.of(SalesOrder.SoStatus.PICKING, SalesOrder.SoStatus.PICKED));
 
-        return sos.stream().map(so -> {
-            List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(so.getCode());
-            int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
+        return rows.stream().map(row -> {
+            String code = (String) row[0];
+            String partnerName = (String) row[1];
+            Number totalOrderedQty = (Number) row[2];
+            Number totalSkuCount = (Number) row[3];
+            LocalDateTime createdAt = (LocalDateTime) row[4];
+            String createdByName = (String) row[5];
+            SalesOrder.SoStatus status = (SalesOrder.SoStatus) row[6];
 
-            return SODetail.builder()
-                    .code(so.getCode())
-                    .partnerName(so.getPartner().getName())
-                    .totalOrderedQty(totalOrderedQty)
-                    .createdDate(so.getCreatedAt())
-                    .status(so.getStatus().name())
+            return SOTaskPoolDTO.builder()
+                    .code(code)
+                    .partnerName(partnerName)
+                    .totalOrderedQty(totalOrderedQty != null ? totalOrderedQty.intValue() : 0)
+                    .totalSkuCount(totalSkuCount != null ? totalSkuCount.intValue() : 0)
+                    .createdAt(createdAt)
+                    .createdByName(createdByName)
+                    .status(status.name())
                     .build();
         }).toList();
     }
@@ -106,7 +113,7 @@ public class SOService {
                 .partnerCode(so.getPartner().getCode())
                 .createdDate(so.getCreatedAt())
                 .createdBy(so.getCreatedBy() != null ? so.getCreatedBy().getEmail() : "N/A")
-                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : "N/A")
+                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : null)
                 .status(so.getStatus().name())
                 .rejectReason(so.getCancelReason())
                 .totalOrderedQty(totalOrderedQty)
@@ -127,15 +134,8 @@ public class SOService {
             throw new IllegalStateException("Đơn hàng này không được gán cho bạn!");
         }
 
-        if (so.getStatus() != SalesOrder.SoStatus.APPROVED && so.getStatus() != SalesOrder.SoStatus.PICKING
-                && so.getStatus() != SalesOrder.SoStatus.PICKED) {
+        if (so.getStatus() != SalesOrder.SoStatus.PICKING && so.getStatus() != SalesOrder.SoStatus.PICKED) {
             throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng xuất kho!");
-        }
-
-        if (so.getStatus() == SalesOrder.SoStatus.APPROVED) {
-            so.setStatus(SalesOrder.SoStatus.PICKING);
-            soRepo.save(so);
-            // Log this somehow
         }
 
         List<SalesOrderItem> items = soItemRepository.findBySOCodeWithFullSku(soCode);
@@ -152,22 +152,22 @@ public class SOService {
                         i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
                 .skuActive(i.getSku().isActive())
                 .build()).sorted((a, b) -> {
-                    if (!a.isSkuActive() && b.isSkuActive())
-                        return 1;
-                    if (a.isSkuActive() && !b.isSkuActive())
-                        return -1;
-                    String zoneA = a.getStorageZoneName();
-                    String zoneB = b.getStorageZoneName();
-                    boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
-                    boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
-                    if (isAUnassigned && !isBUnassigned)
-                        return 1;
-                    if (!isAUnassigned && isBUnassigned)
-                        return -1;
-                    if (isAUnassigned && isBUnassigned)
-                        return 0;
-                    return zoneA.compareToIgnoreCase(zoneB);
-                }).toList();
+            if (!a.isSkuActive() && b.isSkuActive())
+                return 1;
+            if (a.isSkuActive() && !b.isSkuActive())
+                return -1;
+            String zoneA = a.getStorageZoneName();
+            String zoneB = b.getStorageZoneName();
+            boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
+            boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
+            if (isAUnassigned && !isBUnassigned)
+                return 1;
+            if (!isAUnassigned && isBUnassigned)
+                return -1;
+            if (isAUnassigned && isBUnassigned)
+                return 0;
+            return zoneA.compareToIgnoreCase(zoneB);
+        }).toList();
 
         int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
 
@@ -177,7 +177,7 @@ public class SOService {
                 .totalOrderedQty(totalOrderedQty)
                 .createdDate(so.getCreatedAt())
                 .status(so.getStatus().name())
-                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : "N/A")
+                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : null)
                 .items(itemDTOs)
                 .build();
     }
@@ -277,74 +277,6 @@ public class SOService {
         soRepo.save(so);
     }
 
-    @Transactional
-    public void reportShortPick(ShortPickForm form, String username) {
-        User user = userRepository.findByEmail(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        SalesOrder so = soRepo.findByCodeWithDetails(form.getSoCode())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn: " + form.getSoCode()));
-
-        if (so.getPickedBy() == null || so.getPickedBy().getId() != user.getId()) {
-            throw new IllegalStateException("Đơn không được gán cho bạn");
-        }
-
-        if (so.getStatus() != SalesOrder.SoStatus.PICKING) {
-            throw new IllegalStateException("Chỉ được báo lỗi khi đang ở trạng thái PICKING");
-        }
-
-        Sku sku = skuRepository.findByCode(form.getSkuCode())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy SKU"));
-
-        SalesOrderItem dbItem = soItemRepository.findBySOCodeWithFullSku(so.getCode()).stream()
-                .filter(i -> i.getSku().getCode().equals(form.getSkuCode()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Sản phẩm không thuộc đơn hàng"));
-
-        sku.setActive(false);
-        skuRepository.save(sku);
-
-        // Tạo phiếu kiểm kê AD_HOC cho trường hợp báo thiếu hàng
-        List<InventoryCheck> existingChecks = inventoryCheckRepository.findByReferenceSoCode(so.getCode());
-        boolean hasPending = existingChecks.stream().anyMatch(c -> c.getStatus() == InventoryCheck.CheckStatus.PENDING);
-
-        if (!hasPending) {
-            // Tạo Header
-            InventoryCheck check = InventoryCheck.builder()
-                    .code("IC-SO-" + System.currentTimeMillis())
-                    .type(InventoryCheck.CheckType.AD_HOC)
-                    .createdBy(user)
-                    .assignedStaff(user)
-                    .status(InventoryCheck.CheckStatus.PENDING)
-                    .notes("Reported Short Pick from SO: " + so.getCode() + ". Note: " + form.getNote())
-                    .build();
-            // Tạo Item cho SKU bị thiếu
-            com.iecms.entity.InventoryItem item = com.iecms.entity.InventoryItem.builder()
-                    .inventoryCheck(check)
-                    .sku(sku)
-                    .systemQty(sku.getStockQuantity())
-                    .actualQty(form.getActualQty())
-                    .defectiveQty(form.getDefectiveQty())
-                    .isAdjusted(false)
-                    .storageZone(sku.getStorageZone())
-                    .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
-                    .build();
-            check.setItems(java.util.List.of(item));
-            inventoryCheckRepository.save(check);
-        }
-
-        // so.setShortPickSku(sku);
-        // so.setStatus(SalesOrder.SoStatus.EXCEPTION);
-        soRepo.save(so);
-
-        notificationService.sendNotificationToRole(
-                "Manager",
-                Notification.NotificationEventType.SO_SHORT_PICK_EXCEPTION,
-                "Báo cáo thiếu hàng - Cần xử lý",
-                "Đơn xuất " + so.getCode() + " có SKU " + sku.getCode() + " bị thiếu hàng. Cần kiểm tra và quyết định.",
-                "/manager/sale-orders/detail?soCode=" + so.getCode());
-    }
-
     public Page<SalesOrder> getSOByCreatedByIdPaged(int id, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         return soRepo.findAllByCreatedByIdPaged(id, pageable);
@@ -386,14 +318,53 @@ public class SOService {
         soRepo.save(so);
     }
 
-    @jakarta.annotation.PostConstruct
+    @Transactional(readOnly = true)
+    public List<SOTaskPoolDTO> getUnclaimedApprovedSOs() {
+        // Lấy danh sách SO chờ nhận (status APPROVED và chưa gán cho ai)
+        List<Object[]> results = soRepo.findApprovedSOsWithStats(
+                null,
+                List.of(SalesOrder.SoStatus.APPROVED));
+
+        return results.stream().map(row -> {
+            String code = (String) row[0];
+            String partnerName = (String) row[1];
+            Number totalOrderedQty = (Number) row[2];
+            Number totalSkuCount = (Number) row[3];
+            LocalDateTime createdAt = (LocalDateTime) row[4];
+            String createdByName = (String) row[5];
+            SalesOrder.SoStatus status = (SalesOrder.SoStatus) row[6];
+
+            return SOTaskPoolDTO.builder()
+                    .code(code)
+                    .partnerName(partnerName)
+                    .totalOrderedQty(totalOrderedQty != null ? totalOrderedQty.intValue() : 0)
+                    .totalSkuCount(totalSkuCount != null ? totalSkuCount.intValue() : 0)
+                    .createdAt(createdAt)
+                    .createdByName(createdByName)
+                    .status(status.name())
+                    .build();
+        }).toList();
+    }
+
     @Transactional
-    public void fixOldExceptionStatuses() {
-        try {
-            soRepo.fixExceptionStatuses();
-        } catch (Exception e) {
-            System.err.println("Failed to fix old EXCEPTION status records: " + e.getMessage());
+    public void claimSO(String soCode, String username) {
+        User staff = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+
+        SalesOrder so = soRepo.findByCode(soCode)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + soCode));
+
+        if (so.getStatus() != SalesOrder.SoStatus.APPROVED) {
+            throw new IllegalStateException("Đơn hàng không ở trạng thái chờ nhận bốc hàng!");
         }
+
+        if (so.getPickedBy() != null) {
+            throw new IllegalStateException("Đơn hàng này đã được nhân viên khác nhận rồi!");
+        }
+
+        so.setPickedBy(staff);
+        so.setStatus(SalesOrder.SoStatus.PICKING); // Chuyển sang trạng thái PICKING ngay khi nhận việc!
+        soRepo.save(so);
     }
 
     public Page<SalesOrder> getSOByPickedByIdPaged(int id, int page, int pageSize) {

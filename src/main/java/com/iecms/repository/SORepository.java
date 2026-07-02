@@ -178,4 +178,18 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                                                 @Param("endDate") LocalDateTime endDate,
                                                 @Param("userId") int id,
                                                 Pageable pageable);
+
+    // Truy vấn lấy danh sách SO dùng chung (cho Task Pool hoặc Staff List)
+    @Query("SELECT so.code, so.partner.name, COALESCE(SUM(soi.orderedQty), 0), COUNT(soi.id), so.createdAt, u.fullName, so.status " +
+            "FROM SalesOrder so " +
+            "JOIN so.partner p " +
+            "JOIN so.createdBy u " +
+            "LEFT JOIN SalesOrderItem soi ON soi.salesOrder = so " +
+            "WHERE (:staffId IS NULL AND so.pickedBy IS NULL OR so.pickedBy.id = :staffId) " +
+            "AND so.status in :statuses " +
+            "GROUP BY so.code, so.partner.name, so.createdAt, u.fullName, so.status " +
+            "ORDER BY so.createdAt ASC")
+    List<Object[]> findApprovedSOsWithStats(
+            @Param("staffId") Integer staffId,
+            @Param("statuses") List<SalesOrder.SoStatus> statuses);
 }
