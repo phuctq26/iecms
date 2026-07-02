@@ -87,7 +87,7 @@
                                     <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">REJECTED (Bị từ
                                         chối)
                                     </option>
-                                    <option value="REJECTED" th:selected="${statusFilter == 'CANCELED'}">CANCELED (Bị hủy)
+                                    <option value="CANCELED" th:selected="${statusFilter == 'CANCELED'}">CANCELED (Bị hủy)
                                     </option>
                                     <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">COMPLETED
                                         (Hoàn thành nhập kho)
@@ -200,7 +200,7 @@
                                             </div>
                                         </div>
                                         <div th:if="${po.status.name() == 'CANCELED'}" class="text-secondary">
-                                            <i class="fa-solid fa-circle-check me-1"></i> Đơn hàng đã bị hủy
+                                            <i class="fa-solid fa-circle-xmark me-1"></i> Đơn hàng đã bị hủy
                                         </div>
 
                                         <div class="d-none po-metadata" th:data-code="${po.code}"></div>
