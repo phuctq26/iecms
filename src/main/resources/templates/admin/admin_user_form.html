@@ -96,7 +96,11 @@
                                                    placeholder="Ví dụ: username@domain.com"
                                                    required
                                                    autocomplete="off"
-                                                   th:readonly="${editId != null}">
+                                                   th:disabled="${editId != null}">
+
+                                            <!-- Thêm input hidden để form vẫn gửi giá trị email về backend khi lưu -->
+                                            <input type="hidden" th:field="*{email}" th:if="${editId != null}">
+
                                             <small class="text-muted d-block mt-1" th:if="${editId != null}">Email không được thay đổi sau khi tạo.</small>
                                             <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
                                         </div>
