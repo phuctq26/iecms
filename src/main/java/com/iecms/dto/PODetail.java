@@ -26,6 +26,7 @@ public class PODetail {
     @Builder
     public static class Item {
         private String productName;
+        private int skuId;
         private String skuCode;
         private int expectedQty;
         private int acceptedQty;
