@@ -402,4 +402,10 @@ public class SOService {
     public SalesOrder getSOByCode(String soCode) {
         return soRepo.findByCode(soCode).orElseThrow();
     }
+
+    public void cancelSO(String soCode) {
+        SalesOrder so = soRepo.findByCode(soCode).orElseThrow();
+        so.setStatus(SalesOrder.SoStatus.CANCELED);
+        soRepo.save(so);
+    }
 }

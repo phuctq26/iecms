@@ -59,6 +59,8 @@
               <span th:if="${soDetail.getStatus() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
 
               <span th:if="${soDetail.getStatus() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+
+              <span th:if="${soDetail.getStatus() == 'CANCELED'}" class="badge bg-secondary">CANCELED</span>
             </div>
           </div>
 
