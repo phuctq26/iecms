@@ -39,6 +39,8 @@ public class CreatePOController {
                 .name(p.getName())
                 .category(p.getCategory().getName())
                 .imageURL(p.getImageUrl())
+                .brand(p.getBrand().getName())
+                .season(p.getSeason().getName())
                 .build()).toList();
 
         model.addAttribute("pageTitle", "Tạo PO mới");

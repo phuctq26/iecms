@@ -13,23 +13,25 @@ import java.util.List;
 @Repository
 public interface PartnerRepository extends JpaRepository<Partner, Integer> {
 
-        @Query("SELECT p FROM Partner p WHERE " +
-                        "(:query IS NULL OR :query = '' OR p.code LIKE %:query% OR p.name LIKE %:query% OR p.contactName LIKE %:query% OR p.phone LIKE %:query%) "
-                        +
-                        "AND (:type IS NULL OR p.type = :type) " +
-                        "AND (:isActive IS NULL OR p.isActive = :isActive)")
-        Page<Partner> searchPartners(@Param("query") String query,
-                        @Param("type") Partner.PartnerType type,
-                        @Param("isActive") Boolean isActive,
-                        Pageable pageable);
+    @Query("SELECT p FROM Partner p WHERE " +
+            "(:query IS NULL OR :query = '' OR p.code LIKE %:query% OR p.name LIKE %:query% OR p.contactName LIKE %:query% OR p.phone LIKE %:query%) "
+            +
+            "AND (:type IS NULL OR p.type = :type) " +
+            "AND (:isActive IS NULL OR p.isActive = :isActive)")
+    Page<Partner> searchPartners(@Param("query") String query,
+                                 @Param("type") Partner.PartnerType type,
+                                 @Param("isActive") Boolean isActive,
+                                 Pageable pageable);
 
-        // Dùng cho form Thêm mới (Kiểm tra xem sđt/địa chỉ đã có ai dùng chưa)
-        boolean existsByPhone(String phone);
+    // Dùng cho form Thêm mới (Kiểm tra xem sđt/địa chỉ đã có ai dùng chưa)
+    boolean existsByPhone(String phone);
 
-        boolean existsByAddress(String address);
+    boolean existsByAddress(String address);
 
-        // Dùng cho form Chỉnh sửa (Kiểm tra xem sđt/địa chỉ đã có ai dùng chưa)
-        boolean existsByPhoneAndIdNot(String phone, int id);
+    // Dùng cho form Chỉnh sửa (Kiểm tra xem sđt/địa chỉ đã có ai dùng chưa)
+    boolean existsByPhoneAndIdNot(String phone, int id);
 
-        boolean existsByAddressAndIdNot(String address, int id);
+    boolean existsByAddressAndIdNot(String address, int id);
+
+    List<Partner> findAllByIsActiveTrue();
 }
