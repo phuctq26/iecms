@@ -299,3 +299,65 @@
         width: 100%;
     }
 }
+
+/* ==========================================================================
+   Print Styles - Hides layout, displays only the detail card for clean print
+   ========================================================================== */
+@media print {
+    /* Hide layout elements */
+    .app-wrapper .sidebar,
+    .main-panel .header,
+    .page-breadcrumb,
+    .sidebar-po-list,
+    .d-print-none,
+    #skuSearchInput,
+    .input-group,
+    #saveDraftBtn,
+    #submitReportForm,
+    #claimCheckBtn,
+    .btn {
+        display: none !important;
+    }
+
+    /* Expand main area to cover full width */
+    body, .app-wrapper, .main-panel, .content-area, .content-body, .split-container, .main-form-area {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+    }
+
+    /* Style the detail card */
+    .po-detail-card {
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+    }
+
+    /* Style inputs as simple lines/text */
+    input[type="number"], input[type="text"] {
+        border: none !important;
+        border-bottom: 1px dotted #94a3b8 !important;
+        background: transparent !important;
+        text-align: center;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    /* Print table formatting */
+    .table-responsive {
+        overflow: visible !important;
+        border: none !important;
+    }
+
+    table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+    }
+
+    th, td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 6px 10px !important;
+        font-size: var(--font-size-sm) !important;
+    }
+}
