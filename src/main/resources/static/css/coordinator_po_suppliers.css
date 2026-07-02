@@ -1,0 +1,80 @@
+
+
+/* --- 1. Custom styles cho phần Alert (Thông báo) --- */
+.alert-demo-success {
+    background: rgba(220, 252, 231, 0.9);
+    border-left: 5px solid var(--success) !important;
+}
+
+.alert-demo-warning {
+    background: rgba(254, 243, 199, 0.9);
+    border-left: 5px solid var(--warning) !important;
+}
+
+.demo-icon-container {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+.demo-warning-icon-container {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    background-color: var(--warning) !important;
+    color: white !important;
+}
+
+.demo-icon {
+    font-size: 1.1rem;
+}
+
+.demo-heading {
+    font-size: 0.95rem;
+}
+
+.demo-warning-heading {
+    font-size: 0.95rem;
+    color: #92400e !important;
+}
+
+.demo-text {
+    font-size: 0.88rem;
+}
+
+/* --- 2. Custom styles cho Card Tìm kiếm --- */
+.search-card-custom {
+    border-radius: 12px;
+    border: none;
+}
+
+.search-input-custom {
+    border-radius: 0 8px 8px 0;
+}
+
+.btn-filter-custom {
+    background-color: #0066B3;
+    border: none;
+    border-radius: 8px;
+}
+
+.btn-reset-custom {
+    border-radius: 8px;
+}
+
+/* --- 3. Custom styles cho Bảng dữ liệu (Table) --- */
+.table-card-custom {
+    animation-delay: 0.1s;
+}
+
+.badge-custom {
+    font-size: 0.78rem;
+}
+
+.action-col-custom {
+    width: 150px;
+}
+
+.btn-action-custom {
+    font-size: 0.8rem;
+}

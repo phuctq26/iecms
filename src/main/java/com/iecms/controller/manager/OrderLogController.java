@@ -290,7 +290,8 @@ public class OrderLogController {
             case APPROVED -> "approved";
             case RECEIVING -> "approved";
             case COMPLETED -> "completed-in";
-            case REJECTED -> "cancelled";
+            case REJECTED -> "rejected";
+            case CANCELED -> "canceled";
         };
     }
 
@@ -302,8 +303,8 @@ public class OrderLogController {
                     PICKED ->
                 "approved";
             case COMPLETED -> "completed-out";
-            case REJECTED ->
-                "cancelled";
+            case REJECTED -> "rejected";
+            case CANCELED -> "canceled";
         };
     }
 

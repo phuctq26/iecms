@@ -11,4 +11,6 @@ public class ProductDTO {
     private String name;
     private String category;
     private String imageURL;
+    private String brand;
+    private String season;
 }

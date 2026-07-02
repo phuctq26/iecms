@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,31 +28,42 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
         Page<PurchaseOrder> findAllByCreatedByIdPaged(@Param("userId") int userId, Pageable pageable);
 
         @Query(value = "SELECT po FROM PurchaseOrder po " +
-                        "JOIN FETCH po.supplier " +
-                        "JOIN FETCH po.createdBy " +
-                        "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
-                        +
-                        "AND (:status IS NULL OR po.status = :status)", countQuery = "SELECT COUNT(po) FROM PurchaseOrder po "
-                                        +
-                                        "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
-                                        +
-                                        "AND (:status IS NULL OR po.status = :status)")
-        Page<PurchaseOrder> findByFilters(@Param("query") String query,
-                        @Param("status") PurchaseOrder.PoStatus status,
-                        Pageable pageable);
+                "JOIN FETCH po.supplier " +
+                "JOIN FETCH po.createdBy " +
+                "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                "AND (:status IS NULL OR po.status = :status) " +
+                "AND (:startDate IS NULL OR po.createdAt >= :startDate) " +
+                "AND (:endDate IS NULL OR po.createdAt <= :endDate)",
+                countQuery = "SELECT COUNT(po) FROM PurchaseOrder po " +
+                        "WHERE (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                        "AND (:status IS NULL OR po.status = :status) " +
+                        "AND (:startDate IS NULL OR po.createdAt >= :startDate) " +
+                        "AND (:endDate IS NULL OR po.createdAt <= :endDate)")
+        Page<PurchaseOrder> findByFilters(
+                @Param("query") String query,
+                @Param("status") PurchaseOrder.PoStatus status,
+                @Param("startDate") LocalDateTime startDate,
+                @Param("endDate") LocalDateTime endDate,
+                Pageable pageable);
 
         @Query(value = "SELECT po FROM PurchaseOrder po " +
                 "JOIN FETCH po.supplier s " +
                 "JOIN FETCH po.createdBy u " +
                 "WHERE u.id = :userId " +
                 "AND (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(s.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                "AND (:status IS NULL OR po.status = :status)",
+                "AND (:status IS NULL OR po.status = :status) " +
+                "AND (:startDate IS NULL OR po.createdAt >= :startDate) " +
+                "AND (:endDate IS NULL OR po.createdAt <= :endDate)",
                 countQuery = "SELECT COUNT(po) FROM PurchaseOrder po " +
                         "WHERE po.createdBy.id = :userId " +
                         "AND (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                        "AND (:status IS NULL OR po.status = :status)")
+                        "AND (:status IS NULL OR po.status = :status) " +
+                        "AND (:startDate IS NULL OR po.createdAt >= :startDate) " +
+                        "AND (:endDate IS NULL OR po.createdAt <= :endDate)")
         Page<PurchaseOrder> findByFiltersAndCreatedById(@Param("query") String query,
                                                         @Param("status") PurchaseOrder.PoStatus status,
+                                                        @Param("startDate") LocalDateTime startDate,
+                                                        @Param("endDate") LocalDateTime endDate,
                                                         @Param("userId") int userId,
                                                         Pageable pageable);
 
@@ -173,12 +185,19 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                 "LEFT JOIN FETCH po.approvedBy " +
                 "WHERE u.id = :userId " +
                 "AND (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(s.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                "AND (:status IS NULL OR po.status = :status)",
+                "AND (:status IS NULL OR po.status = :status) " +
+                "AND (:startDate IS NULL OR po.createdAt >= :startDate) " +
+                "AND (:endDate IS NULL OR po.createdAt <= :endDate)",
                 countQuery = "SELECT COUNT(po) FROM PurchaseOrder po " +
                         "WHERE po.receivedBy.id = :userId " +
                         "AND (:query IS NULL OR :query = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(po.supplier.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                        "AND (:status IS NULL OR po.status = :status)")
+                        "AND (:status IS NULL OR po.status = :status) " +
+                        "AND (:startDate IS NULL OR po.createdAt >= :startDate) " +
+                        "AND (:endDate IS NULL OR po.createdAt <= :endDate)")
         Page<PurchaseOrder> findByFiltersAndReceivedById(@Param("query") String searchQuery,
                                                          @Param("status") PurchaseOrder.PoStatus status,
-                                                         @Param("userId") int id, Pageable pageable);
+                                                         @Param("startDate") LocalDateTime startDate,
+                                                         @Param("endDate") LocalDateTime endDate,
+                                                         @Param("userId") int id,
+                                                         Pageable pageable);
 }

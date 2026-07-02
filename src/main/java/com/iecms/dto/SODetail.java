@@ -32,6 +32,7 @@ public class SODetail {
     @AllArgsConstructor
     public static class Item {
         private int soItemId;
+        private int skuId;
         private String skuCode;
         private String productName;
         private String sizeName;

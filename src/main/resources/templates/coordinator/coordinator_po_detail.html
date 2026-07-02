@@ -7,7 +7,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/js/manager-po-detail.js"></script>
+    <script src="/js/coordinator-po-detail.js"></script>
+    <script src="/js/flash-notification.js"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -52,6 +53,7 @@
                             <span th:if="${poDetail.getStatus() == 'RECEIVING'}" class="badge bg-info text-dark p-2 fs-6">RECEIVING</span>
                             <span th:if="${poDetail.getStatus() == 'COMPLETED'}" class="badge bg-success p-2 fs-6">COMPLETED</span>
                             <span th:if="${poDetail.getStatus() == 'REJECTED'}" class="badge bg-danger p-2 fs-6">REJECTED</span>
+                            <span th:if="${poDetail.getStatus() == 'CANCELED'}" class="badge bg-secondary p-2 fs-6">CANCELED</span>
                         </div>
                     </div>
 
@@ -109,7 +111,9 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:each="item : ${poDetail.items}">
+                                <tr th:each="item : ${poDetail.items}" class="clickable-row"
+                                    th:data-href="@{/coordinator/catalog/{id}(id=${item.skuId})}"
+                                    style="cursor: pointer;">
                                     <td style="padding-left: 15px;">
                                         <div class="fw-semibold text-dark" th:text="${item.productName}">Tên sản phẩm mặc định</div>
                                     </td>
@@ -167,12 +171,27 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div th:if="${poDetail.status == 'PENDING'}" class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top animate__animated animate__fadeIn">
+                            <form id="cancelPoForm" th:action="@{/coordinator/purchase-orders/cancel}" method="POST" style="display: none;">
+                                <input type="hidden" name="poCode" th:value="${poDetail.code}">
+                            </form>
+
+                            <button type="button" onclick="confirmCancel()" class="btn btn-outline-danger fw-semibold px-4 py-2" style="border-radius: 8px;">
+                                <i class="fa-solid fa-trash-can me-2"></i>Hủy đơn hàng
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
         </main>
     </div>
+</div>
+<div id="notification-data"
+     th:data-error="${errorMessage}"
+     th:data-success="${successMessage}"
+     style="display: none;">
 </div>
 </body>
 

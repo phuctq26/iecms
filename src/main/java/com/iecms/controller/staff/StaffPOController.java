@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Controller
@@ -54,11 +56,27 @@ public class StaffPOController {
     public String filterPO(Model model, Authentication authentication,
                            @RequestParam(defaultValue = "0") int page,
                            @RequestParam(required = false) String searchQuery,
-                           @RequestParam(required = false) String statusFilter) {
+                           @RequestParam(required = false) String statusFilter,
+                           @RequestParam(value = "dateRange", required = false) String dateRange
+    ) {
+        LocalDate startDate = null;
+        LocalDate endDate = null;
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
+        if (dateRange != null && !dateRange.trim().isEmpty()) {
+            if (dateRange.contains(" đến ")) {
+                String[] dates = dateRange.split(" đến ");
+                startDate = LocalDate.parse(dates[0].trim(), formatter);
+                endDate = LocalDate.parse(dates[1].trim(), formatter);
+            } else {
+                startDate = LocalDate.parse(dateRange.trim(), formatter);
+                endDate = startDate;
+            }
+        }
 
         var userMail = authentication.getName();
         User staff = userRepository.findByEmail(userMail).orElseThrow();
-        Page<PurchaseOrder> poPage = poService.getPOFilteredWithReceivedById(searchQuery, statusFilter, staff.getId(), page, PAGE_SIZE);
+        Page<PurchaseOrder> poPage = poService.getPOFilteredWithReceivedById(searchQuery, statusFilter, startDate, endDate, staff.getId(), page, PAGE_SIZE);
 
         model.addAttribute("pageTitle", "Danh sách PO của tôi");
         model.addAttribute("purchaseOrders", poPage.getContent());
@@ -68,6 +86,7 @@ public class StaffPOController {
 
         model.addAttribute("searchQuery", searchQuery);
         model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("dateRange", dateRange);
         model.addAttribute("isFiltered", true);
 
         return "staff/po/staff_po_all";

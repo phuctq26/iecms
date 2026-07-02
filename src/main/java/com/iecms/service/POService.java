@@ -14,7 +14,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +40,7 @@ public class POService {
         return poRepo.findAllPaged(pageable);
     }
 
-    public Page<PurchaseOrder> getPOByCreatedByIdPaged(int userId, int page, int size) {
+    public Page<PurchaseOrder> getPOByCreatedByIdPaged(int userId, int page, int size){
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         return poRepo.findAllByCreatedByIdPaged(userId, pageable);
     }
@@ -48,7 +50,7 @@ public class POService {
         return poRepo.findAllByReceivedByIdPaged(userId, pageable);
     }
 
-    public Page<PurchaseOrder> getPurchaseOrdersFiltered(String query, String statusStr, int page, int size) {
+    public Page<PurchaseOrder> getPurchaseOrdersFiltered(String query, String statusStr, LocalDate startDate, LocalDate endDate, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
@@ -56,11 +58,13 @@ public class POService {
             status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
         }
 
-        return poRepo.findByFilters(query, status, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return poRepo.findByFilters(query, status, startDateTime, endDateTime, pageable);
     }
 
-    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, int userId, int page,
-            int size) {
+    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, LocalDate startDate, LocalDate endDate, int userId, int page, int size){
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
@@ -68,7 +72,10 @@ public class POService {
             status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
         }
 
-        return poRepo.findByFiltersAndCreatedById(query, status, userId, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return poRepo.findByFiltersAndCreatedById(query, status, startDateTime, endDateTime, userId, pageable);
     }
 
     public void approvePO(String code, Integer staffId) {
@@ -105,6 +112,7 @@ public class POService {
             Sku sku = i.getSku();
             return PODetail.Item.builder()
                     .productName(i.getSku().getProduct().getName())
+                    .skuId(i.getSku().getId())
                     .skuCode(i.getSku().getCode())
                     .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
                     .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
@@ -135,7 +143,7 @@ public class POService {
                 .supplierCode(po.getSupplier().getCode())
                 .createdAt(po.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
                 .createdBy(po.getCreatedBy().getEmail())
-                .receivedBy(po.getReceivedBy() != null ? po.getReceivedBy().getEmail() : null)
+                .receivedBy(po.getReceivedBy() != null ? po.getReceivedBy().getEmail() : "N/A")
                 .status(po.getStatus().name())
                 .rejectReason(po.getRejectReason())
                 .totalExpectedQty(totalExpectedQty)
@@ -178,6 +186,20 @@ public class POService {
             throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng tiếp nhận!");
         }
 
+        // 3. Nếu trạng thái PO đang là APPROVED, hãy đổi sang trạng thái RECEIVING và
+        // lưu lại
+        if (PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())) {
+            po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
+            poRepo.save(po);
+            poLogRepo.save(PoLog.builder()
+                    .purchaseOrder(po)
+                    .performBy(user)
+                    .statusFrom(PurchaseOrder.PoStatus.APPROVED)
+                    .statusTo(PurchaseOrder.PoStatus.RECEIVING)
+                    .reason("Nhân viên bắt đầu tiếp nhận kiểm đếm hàng")
+                    .build());
+        }
+
         // 4. Lấy danh sách sản phẩm của PO kèm thông tin SKU đầy đủ
         List<PurchaseOrderItem> items = poItemRepo.getItemsByPoCodeWithFullSku(poCode);
 
@@ -186,6 +208,7 @@ public class POService {
             Sku sku = i.getSku();
             return PODetail.Item.builder()
                     .productName(sku.getProduct() != null ? sku.getProduct().getName() : "N/A")
+                    .skuId(sku.getId())
                     .skuCode(sku.getCode())
                     .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
                     .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
@@ -426,7 +449,7 @@ public class POService {
                 .build());
     }
 
-    public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, int id, int page, int pageSize) {
+    public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
@@ -434,6 +457,19 @@ public class POService {
             status = PurchaseOrder.PoStatus.valueOf(statusFilter.trim());
         }
 
-        return poRepo.findByFiltersAndReceivedById(searchQuery, status, id, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return poRepo.findByFiltersAndReceivedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
+    }
+
+    public PurchaseOrder getPOByCode(String poCode) {
+        return poRepo.findByCode(poCode).orElseThrow();
+    }
+
+    public void cancelPO(String poCode) {
+        PurchaseOrder po = poRepo.findByCode(poCode).orElseThrow();
+        po.setStatus(PurchaseOrder.PoStatus.CANCELED);
+        poRepo.save(po);
     }
 }

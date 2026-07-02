@@ -23,18 +23,23 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                         "JOIN FETCH so.createdBy", countQuery = "SELECT COUNT(so) FROM SalesOrder so")
         Page<SalesOrder> findAllPaged(Pageable pageable);
 
-        @Query(value = "SELECT so FROM SalesOrder so " +
-                        "JOIN FETCH so.partner " +
-                        "JOIN FETCH so.createdBy " +
-                        "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
-                        +
-                        "AND (:status IS NULL OR so.status = :status)", countQuery = "SELECT COUNT(so) FROM SalesOrder so "
-                                        +
-                                        "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
-                                        +
-                                        "AND (:status IS NULL OR so.status = :status)")
-        Page<SalesOrder> findByFilters(@Param("query") String searchQuery, @Param("status") SalesOrder.SoStatus status,
-                        Pageable pageable);
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner " +
+            "JOIN FETCH so.createdBy " +
+            "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+            "AND (:status IS NULL OR so.status = :status) " +
+            "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR so.createdAt <= :endDate)",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
+                    "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                    "AND (:status IS NULL OR so.status = :status) " +
+                    "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR so.createdAt <= :endDate)")
+    Page<SalesOrder> findByFilters(@Param("query") String searchQuery,
+                                   @Param("status") SalesOrder.SoStatus status,
+                                   @Param("startDate") LocalDateTime startDate,
+                                   @Param("endDate") LocalDateTime endDate,
+                                   Pageable pageable);
 
         java.util.List<SalesOrder> findByPickedByIdAndStatusIn(int pickedById,
                         java.util.List<SalesOrder.SoStatus> statuses);
@@ -107,13 +112,19 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
             "JOIN FETCH so.createdBy u " +
             "WHERE u.id = :userId " +
             "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-            "AND (:status IS NULL OR so.status = :status)",
+            "AND (:status IS NULL OR so.status = :status) " +
+            "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR so.createdAt <= :endDate)",
             countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
                     "WHERE so.createdBy.id = :userId " +
                     "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                    "AND (:status IS NULL OR so.status = :status)")
+                    "AND (:status IS NULL OR so.status = :status) " +
+                    "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR so.createdAt <= :endDate)")
     Page<SalesOrder> findByFiltersAndCreatedById(@Param("query") String query,
                                                  @Param("status") SalesOrder.SoStatus status,
+                                                 @Param("startDate") LocalDateTime startDate,
+                                                 @Param("endDate") LocalDateTime endDate,
                                                  @Param("userId") int userId,
                                                  Pageable pageable);
 
@@ -152,14 +163,22 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
             "LEFT JOIN FETCH so.approvedBy " +
             "WHERE u.id = :userId " +
             "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-            "AND (:status IS NULL OR so.status = :status)",
+            "AND (:status IS NULL OR so.status = :status) " +
+            "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR so.createdAt <= :endDate)",
             countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
                     "WHERE so.pickedBy.id = :userId " +
                     "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                    "AND (:status IS NULL OR so.status = :status)")
+                    "AND (:status IS NULL OR so.status = :status) " +
+                    "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR so.createdAt <= :endDate)")
     Page<SalesOrder> findByFiltersAndPickedById(@Param("query") String searchQuery,
                                                 @Param("status") SalesOrder.SoStatus status,
-                                                @Param("userId") int id, Pageable pageable);
+                                                @Param("startDate") LocalDateTime startDate,
+                                                @Param("endDate") LocalDateTime endDate,
+                                                @Param("userId") int id,
+                                                Pageable pageable);
+
     // Truy vấn lấy danh sách SO dùng chung (cho Task Pool hoặc Staff List)
     @Query("SELECT so.code, so.partner.name, COALESCE(SUM(soi.orderedQty), 0), COUNT(soi.id), so.createdAt, u.fullName, so.status " +
             "FROM SalesOrder so " +
