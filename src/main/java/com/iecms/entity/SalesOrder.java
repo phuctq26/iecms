@@ -54,6 +54,6 @@ public class SalesOrder {
     private LocalDateTime createdAt;
 
     public enum SoStatus {
-        PENDING, APPROVED, PICKING, PICKED, COMPLETED, REJECTED
+        PENDING, APPROVED, PICKING, PICKED, COMPLETED, REJECTED, CANCELED
     }
 }

@@ -120,7 +120,7 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         "  (:action = 'created-in' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING) OR " +
                         "  (:action = 'approved' AND po.status IN (com.iecms.entity.PurchaseOrder.PoStatus.APPROVED, com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING)) OR " +
                         "  (:action = 'completed-in' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.REJECTED) OR " +
+                        "  (:action = 'cancelled' AND po.status IN (com.iecms.entity.PurchaseOrder.PoStatus.REJECTED, com.iecms.entity.PurchaseOrder.PoStatus.CANCELED)) OR " +
                         "  (:action = 'pending' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING)) " +
                         "AND (:actor IS NULL OR :actor = '' OR " +
                         "  LOWER(creator.email) = LOWER(:actor) OR " +
@@ -137,7 +137,7 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
                         "  (:action = 'created-in' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING) OR " +
                         "  (:action = 'approved' AND po.status IN (com.iecms.entity.PurchaseOrder.PoStatus.APPROVED, com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING)) OR " +
                         "  (:action = 'completed-in' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.REJECTED) OR " +
+                        "  (:action = 'cancelled' AND po.status IN (com.iecms.entity.PurchaseOrder.PoStatus.REJECTED, com.iecms.entity.PurchaseOrder.PoStatus.CANCELED)) OR " +
                         "  (:action = 'pending' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING)) " +
                         "AND (:actor IS NULL OR :actor = '' OR " +
                         "  LOWER(creator.email) = LOWER(:actor) OR " +

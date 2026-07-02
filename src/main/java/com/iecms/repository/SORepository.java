@@ -57,7 +57,7 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                         "  (:action = 'created-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING) OR " +
                         "  (:action = 'approved' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.APPROVED, com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED)) OR " +
                         "  (:action = 'completed-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED)) OR " +
+                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED, com.iecms.entity.SalesOrder.SoStatus.CANCELED)) OR " +
                         "  (:action = 'pending' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING)) " +
                         "AND (:actor IS NULL OR :actor = '' OR " +
                         "  LOWER(creator.email) = LOWER(:actor) OR " +
@@ -74,7 +74,7 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                         "  (:action = 'created-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING) OR " +
                         "  (:action = 'approved' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.APPROVED, com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED)) OR " +
                         "  (:action = 'completed-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED)) OR " +
+                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED, com.iecms.entity.SalesOrder.SoStatus.CANCELED)) OR " +
                         "  (:action = 'pending' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING)) " +
                         "AND (:actor IS NULL OR :actor = '' OR " +
                         "  LOWER(creator.email) = LOWER(:actor) OR " +
