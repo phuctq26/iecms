@@ -115,6 +115,13 @@
                                         </div>
                                     </td>
                                 </tr>
+
+                                <tr th:if="${#lists.isEmpty(salesOrders)}">
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox"></i>
+                                        <span>Không có đơn tồn tại</span>
+                                    </td>
+                                </tr>
                                 </tbody>
                             </table>
                             <form id="globalSoActionForm" th:action="@{/manager/sales-orders/approve}" method="POST" style="display: none;">
