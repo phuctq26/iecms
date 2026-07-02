@@ -93,71 +93,37 @@
                                 </tr>
                                 </thead>
                                 <tbody>
+                                <!-- Vòng lặp Thymeleaf: duyệt qua từng 'partner' trong danh sách 'partners' -->
+                                <tr th:each="partner : ${partners}"
+                                    th:data-search="${partner.code + ' ' + partner.name + ' ' + (partner.contactName != null ? partner.contactName : '')}"
+                                    class="partner-row">
 
-                                <tr data-search="PAR-001 Chuỗi cửa hàng thời trang ChicLand Nguyễn Trọng Luật" class="partner-row">
-                                    <td class="fw-700 text-primary">PAR-001</td>
+                                    <td class="fw-700 text-primary" th:text="${partner.code}">PAR-000</td>
                                     <td>
-                                        <div class="fw-600 text-dark">Chuỗi cửa hàng thời trang ChicLand</div>
-                                        <small class="text-muted">239 Cầu Giấy, Quận Cầu Giấy, Hà Nội</small>
+                                        <div class="fw-600 text-dark" th:text="${partner.name}">Tên đối tác</div>
+                                        <small class="text-muted" th:text="${partner.address != null ? partner.address : 'Chưa cập nhật địa chỉ'}">Địa chỉ</small>
                                     </td>
-                                    <td><span class="badge bg-primary text-white">Công ty hoặc cửa hàng</span></td>
-                                    <td>Nguyễn Trọng Luật</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
+                                    <td>
+                                                <span th:if="${partner.type != null and partner.type.name() == 'COMPANY'}"
+                                                      class="badge bg-primary text-white">Công ty hoặc cửa hàng</span>
+                                        <span th:if="${partner.type != null and partner.type.name() == 'INDIVIDUAL'}"
+                                              class="badge bg-info text-dark">Khách lẻ</span>
+                                    </td>
+
+                                    <td th:text="${partner.contactName != null ? partner.contactName : 'N/A'}">Người đại diện</td>
+
+                                    <td>
+                                        <span th:if="${partner.isActive}" class="badge bg-success-light text-success fw-600">Hoạt động</span>
+                                        <span th:unless="${partner.isActive}" class="badge bg-danger-light text-danger fw-600">Ngừng hoạt động</span>
+                                    </td>
+
                                     <td class="text-center">
-                                        <a th:href="@{/coordinator/sales-orders/create(partnerId=1)}" class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-partner">
+                                        <a th:href="@{/coordinator/sales-orders/create(partnerId=${partner.id})}"
+                                           class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-partner">
                                             <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
                                         </a>
                                     </td>
                                 </tr>
-
-                                <tr data-search="PAR-002 Công Ty TNHH Bán Lẻ Canifa Phạm Hải Đăng" class="partner-row">
-                                    <td class="fw-700 text-primary">PAR-002</td>
-                                    <td>
-                                        <div class="fw-600 text-dark">Công Ty TNHH Bán Lẻ Canifa</div>
-                                        <small class="text-muted">180 Hoàng Quốc Việt, Quận Cầu Giấy, Hà Nội</small>
-                                    </td>
-                                    <td><span class="badge bg-primary text-white">Công ty hoặc cửa hàng</span></td>
-                                    <td>Phạm Hải Đăng</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a th:href="@{/coordinator/sales-orders/create(partnerId=2)}" class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-partner">
-                                            <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr data-search="PAR-003 Kênh bán lẻ Shopee Mall (IECMS Shop) Bùi Minh Thu" class="partner-row">
-                                    <td class="fw-700 text-primary">PAR-003</td>
-                                    <td>
-                                        <div class="fw-600 text-dark">Kênh bán lẻ Shopee Mall (IECMS Shop)</div>
-                                        <small class="text-muted">Kho hàng Shopee, KCN Cát Lái, Quận 2, TP. HCM</small>
-                                    </td>
-                                    <td><span class="badge bg-primary text-white">Công ty hoặc cửa hàng</span></td>
-                                    <td>Bùi Minh Thu</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a th:href="@{/coordinator/sales-orders/create(partnerId=3)}" class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-partner">
-                                            <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr data-search="PAR-004 Khách hàng cá nhân lẻ Nguyễn Thu Hà" class="partner-row">
-                                    <td class="fw-700 text-primary">PAR-004</td>
-                                    <td>
-                                        <div class="fw-600 text-dark">Khách hàng cá nhân lẻ</div>
-                                        <small class="text-muted">Nhận trực tiếp tại kho trung tâm, Q. Tân Bình, TP. HCM</small>
-                                    </td>
-                                    <td><span class="badge bg-info text-dark">Khách lẻ</span></td>
-                                    <td>Nguyễn Thu Hà</td>
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
-                                    <td class="text-center">
-                                        <a th:href="@{/coordinator/sales-orders/create(partnerId=4)}" class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-partner">
-                                            <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
-                                        </a>
-                                    </td>
-                                </tr>
-
                                 </tbody>
                             </table>
                         </div>
