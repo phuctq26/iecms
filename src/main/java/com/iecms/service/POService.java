@@ -417,7 +417,7 @@ public class POService {
         poRepo.save(po);
     }
 
-    public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, int id, int page, int pageSize) {
+    public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
@@ -425,6 +425,9 @@ public class POService {
             status = PurchaseOrder.PoStatus.valueOf(statusFilter.trim());
         }
 
-        return poRepo.findByFiltersAndReceivedById(searchQuery, status, id, pageable);
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+
+        return poRepo.findByFiltersAndReceivedById(searchQuery, status, startDateTime, endDateTime, id, pageable);
     }
 }
