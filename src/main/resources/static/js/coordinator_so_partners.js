@@ -9,17 +9,37 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function applyFilters() {
         const query = searchQuery.value.trim().toLowerCase();
+        let hasVisibleRow = false;
 
         partnerRows.forEach(row => {
-            const rowSearch = row.getAttribute("data-search").toLowerCase();
+            // Lấy dữ liệu an toàn tránh lỗi
+            const dataSearch = row.getAttribute("data-search");
+            const rowSearch = dataSearch ? dataSearch.toLowerCase() : "";
             const matchesQuery = query === "" || rowSearch.includes(query);
 
             if (matchesQuery) {
                 row.style.display = "";
+                hasVisibleRow = true; // Đánh dấu có ít nhất 1 dòng hiển thị
             } else {
                 row.style.display = "none";
             }
         });
+
+        // Xử lý thông báo "Không tìm thấy" chuyên nghiệp
+        let noResultRow = document.getElementById('noResultRow');
+        const tableBody = document.querySelector('#partnersTable tbody');
+
+        if (!hasVisibleRow && tableBody) {
+            if (!noResultRow) {
+                noResultRow = document.createElement('tr');
+                noResultRow.id = 'noResultRow';
+                tableBody.appendChild(noResultRow);
+            }
+            noResultRow.innerHTML = `<td colspan="6" class="text-center py-4 text-danger fw-semibold">Không tìm thấy đối tác nào phù hợp với từ khóa "${searchQuery.value}"</td>`;
+            noResultRow.style.display = '';
+        } else if (noResultRow) {
+            noResultRow.style.display = 'none';
+        }
     }
 
     if (btnFilter) btnFilter.addEventListener("click", applyFilters);
@@ -40,48 +60,4 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     }
-
-    // ==========================================
-    // 2. LOGIC GIẢ LẬP FORM (Dành cho bản tĩnh)
-    // ==========================================
-    const forms = document.querySelectorAll("form");
-    forms.forEach(form => {
-        // Bỏ qua form tìm kiếm và form đăng nhập
-        if (form.id === 'staticLoginForm' || form.id === 'partnerSearchForm') return;
-
-        form.addEventListener("submit", function(e) {
-            e.preventDefault();
-
-            // Check if it is a logout form
-            const isLogout = form.action.includes('logout') ||
-                form.outerHTML.includes('logout') ||
-                (e.submitter && e.submitter.textContent.includes('Đăng xuất'));
-            if (isLogout) {
-                window.location.href = "login.html?logout";
-                return;
-            }
-
-            if (form.checkValidity && !form.checkValidity()) {
-                form.classList.add("was-validated");
-                return;
-            }
-
-            // Show Toast
-            const toastContainer = document.createElement("div");
-            toastContainer.className = "position-fixed top-0 end-0 p-3";
-            toastContainer.style.zIndex = "9999";
-            toastContainer.innerHTML = `
-                <div class="toast show align-items-center text-white bg-success border-0" role="alert">
-                    <div class="d-flex">
-                        <div class="toast-body">
-                            <i class="bi bi-check-circle-fill me-2"></i> Thao tác giả lập thành công!
-                        </div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(toastContainer);
-            setTimeout(() => { toastContainer.remove(); }, 3000);
-        });
-    });
 });
