@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 @Controller("manager_sale-orders")
 @RequestMapping("/manager/sales-orders")
 @RequiredArgsConstructor
@@ -39,9 +42,25 @@ public class SOListController {
     public String filterSO(Model model,
                            @RequestParam(defaultValue = "0") int page,
                            @RequestParam(required = false) String searchQuery,
-                           @RequestParam(required = false) String statusFilter) {
+                           @RequestParam(required = false) String statusFilter,
+                           @RequestParam(value = "dateRange", required = false) String dateRange
+    ) {
+        LocalDate startDate = null;
+        LocalDate endDate = null;
 
-        Page<SalesOrder> soPage = soService.getAllSOFiltered(searchQuery, statusFilter, page, PAGE_SIZE);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
+        if (dateRange != null && !dateRange.trim().isEmpty()) {
+            if (dateRange.contains(" đến ")) {
+                String[] dates = dateRange.split(" đến ");
+                startDate = LocalDate.parse(dates[0].trim(), formatter);
+                endDate = LocalDate.parse(dates[1].trim(), formatter);
+            } else {
+                startDate = LocalDate.parse(dateRange.trim(), formatter);
+                endDate = startDate;
+            }
+        }
+
+        Page<SalesOrder> soPage = soService.getAllSOFiltered(searchQuery, statusFilter, startDate, endDate, page, PAGE_SIZE);
 
         model.addAttribute("pageTitle", "Tất cả Sales Orders");
         model.addAttribute("salesOrders", soPage.getContent());
@@ -51,14 +70,15 @@ public class SOListController {
 
         model.addAttribute("searchQuery", searchQuery);
         model.addAttribute("statusFilter", statusFilter);
+        model.addAttribute("dateRange", dateRange);
         model.addAttribute("isFiltered", true);
 
         return "manager/manager_so_all";
     }
 
     @GetMapping("/pending")
-    public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page) {
-        Page<SalesOrder> soPage = soService.getAllSOFiltered(null, "PENDING", page, Integer.MAX_VALUE);
+    public String showPendingPOList(Model model, @RequestParam(defaultValue = "0") int page) {  
+        Page<SalesOrder> soPage = soService.getAllSOFiltered(null, "PENDING", null, null, page, Integer.MAX_VALUE);
 
         model.addAttribute("pageTitle", "Sales Orders chờ duyệt");
         model.addAttribute("salesOrders", soPage.getContent());

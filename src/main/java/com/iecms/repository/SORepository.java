@@ -23,18 +23,23 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                         "JOIN FETCH so.createdBy", countQuery = "SELECT COUNT(so) FROM SalesOrder so")
         Page<SalesOrder> findAllPaged(Pageable pageable);
 
-        @Query(value = "SELECT so FROM SalesOrder so " +
-                        "JOIN FETCH so.partner " +
-                        "JOIN FETCH so.createdBy " +
-                        "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
-                        +
-                        "AND (:status IS NULL OR so.status = :status)", countQuery = "SELECT COUNT(so) FROM SalesOrder so "
-                                        +
-                                        "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
-                                        +
-                                        "AND (:status IS NULL OR so.status = :status)")
-        Page<SalesOrder> findByFilters(@Param("query") String searchQuery, @Param("status") SalesOrder.SoStatus status,
-                        Pageable pageable);
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner " +
+            "JOIN FETCH so.createdBy " +
+            "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+            "AND (:status IS NULL OR so.status = :status) " +
+            "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR so.createdAt <= :endDate)",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
+                    "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                    "AND (:status IS NULL OR so.status = :status) " +
+                    "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR so.createdAt <= :endDate)")
+    Page<SalesOrder> findByFilters(@Param("query") String searchQuery,
+                                   @Param("status") SalesOrder.SoStatus status,
+                                   @Param("startDate") LocalDateTime startDate,
+                                   @Param("endDate") LocalDateTime endDate,
+                                   Pageable pageable);
 
         java.util.List<SalesOrder> findByPickedByIdAndStatusIn(int pickedById,
                         java.util.List<SalesOrder.SoStatus> statuses);

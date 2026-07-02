@@ -59,8 +59,8 @@ public class POService {
             status = PurchaseOrder.PoStatus.valueOf(statusStr.trim());
         }
 
-        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null; // Ví dụ: 2026-07-01 00:00:00
-        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;  // Ví dụ: 2026-07-05 23:59:59.999999
+        LocalDateTime startDateTime = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime endDateTime = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
 
         return poRepo.findByFilters(query, status, startDateTime, endDateTime, pageable);
     }
