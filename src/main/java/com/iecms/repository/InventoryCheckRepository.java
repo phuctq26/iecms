@@ -53,4 +53,43 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
         List<InventoryCheck> findActiveChecksForStaff(
                         @Param("staffId") int staffId,
                         @Param("statuses") List<InventoryCheck.CheckStatus> statuses);
+   
+    /**
+     * Tải toàn bộ chi tiết phiếu kiểm kê và các mối quan hệ lazy-loaded liên quan (Sku, Product, Color, Size, StorageZone, Category).
+     * Giải pháp này loại bỏ lỗi N+1 queries và ngăn ngừa LazyInitializationException.
+     */
+    @Query("SELECT ic FROM InventoryCheck ic " +
+            "LEFT JOIN FETCH ic.createdBy " +
+            "LEFT JOIN FETCH ic.assignedStaff " +
+            "LEFT JOIN FETCH ic.items items " +
+            "LEFT JOIN FETCH items.sku sku " +
+            "LEFT JOIN FETCH sku.product " +
+            "LEFT JOIN FETCH sku.color " +
+            "LEFT JOIN FETCH sku.size " +
+            "LEFT JOIN FETCH items.storageZone " +
+            "LEFT JOIN FETCH items.category " +
+            "WHERE ic.code = :code")
+    Optional<InventoryCheck> findByCodeWithDetails(@Param("code") String code);
+
+    /**
+     * Tìm kiếm + lọc phân trang danh sách phiếu kiểm kê dành riêng cho Staff được phân công.
+     */
+    @Query(value = "SELECT ic FROM InventoryCheck ic " +
+            "LEFT JOIN FETCH ic.createdBy u " +
+            "WHERE ic.assignedStaff.id = :staffId " +
+            "AND (:keyword IS NULL OR :keyword = '' " +
+            "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "   OR LOWER(CAST(ic.type AS string)) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+            "AND (:status IS NULL OR ic.status = :status) " +
+            "ORDER BY ic.createdAt DESC",
+            countQuery = "SELECT COUNT(ic) FROM InventoryCheck ic " +
+                    "WHERE ic.assignedStaff.id = :staffId " +
+                    "AND (:keyword IS NULL OR :keyword = '' " +
+                    "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                    "AND (:status IS NULL OR ic.status = :status)")
+    Page<InventoryCheck> searchChecksForStaff(
+            @Param("staffId") int staffId,
+            @Param("keyword") String keyword,
+            @Param("status") InventoryCheck.CheckStatus status,
+            Pageable pageable);
 }
