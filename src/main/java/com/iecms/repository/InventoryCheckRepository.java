@@ -45,14 +45,24 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
                         @Param("status") InventoryCheck.CheckStatus status,
                         Pageable pageable);
 
-        @Query("SELECT ic FROM InventoryCheck ic " +
+//        @Query("SELECT ic FROM InventoryCheck ic " +
+//                        "LEFT JOIN FETCH ic.assignedStaff " +
+//                        "WHERE ic.status IN (:statuses) " +
+//                        "AND (ic.assignedStaff.id = :staffId OR ic.assignedStaff IS NULL) " +
+//                        "ORDER BY ic.createdAt DESC")
+//        List<InventoryCheck> findActiveChecksForStaff(
+//                        @Param("staffId") int staffId,
+//                        @Param("statuses") List<InventoryCheck.CheckStatus> statuses);
+            @Query("SELECT ic FROM InventoryCheck ic " +
                         "LEFT JOIN FETCH ic.assignedStaff " +
                         "WHERE ic.status IN (:statuses) " +
-                        "AND (ic.assignedStaff.id = :staffId OR ic.assignedStaff IS NULL) " +
+                        "AND (ic.assignedStaff.id = :staffId) " +
                         "ORDER BY ic.createdAt DESC")
         List<InventoryCheck> findActiveChecksForStaff(
                         @Param("staffId") int staffId,
                         @Param("statuses") List<InventoryCheck.CheckStatus> statuses);
+
+
    
     /**
      * Tải toàn bộ chi tiết phiếu kiểm kê và các mối quan hệ lazy-loaded liên quan (Sku, Product, Color, Size, StorageZone, Category).
@@ -78,18 +88,32 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
             "LEFT JOIN FETCH ic.createdBy u " +
             "WHERE ic.assignedStaff.id = :staffId " +
             "AND (:keyword IS NULL OR :keyword = '' " +
-            "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "   OR LOWER(CAST(ic.type AS string)) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-            "AND (:status IS NULL OR ic.status = :status) " +
+            "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+            "AND (ic.status in :status) " +
+            "AND (:type IS NULL OR ic.type = :type) " +
+            "AND (:startDate IS NULL OR ic.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR ic.createdAt <= :endDate) " +
             "ORDER BY ic.createdAt DESC",
             countQuery = "SELECT COUNT(ic) FROM InventoryCheck ic " +
                     "WHERE ic.assignedStaff.id = :staffId " +
                     "AND (:keyword IS NULL OR :keyword = '' " +
                     "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                    "AND (:status IS NULL OR ic.status = :status)")
+                    "AND (ic.status in :status) " +
+                    "AND (:type IS NULL OR ic.type = :type) " +
+                    "AND (:startDate IS NULL OR ic.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR ic.createdAt <= :endDate)")
     Page<InventoryCheck> searchChecksForStaff(
             @Param("staffId") int staffId,
             @Param("keyword") String keyword,
-            @Param("status") InventoryCheck.CheckStatus status,
+            @Param("status") List<InventoryCheck.CheckStatus> status,
+            @Param("type") InventoryCheck.CheckType type,
+            @Param("startDate") java.time.LocalDateTime startDate,
+            @Param("endDate") java.time.LocalDateTime endDate,
             Pageable pageable);
+
+    @Query("SELECT ic FROM InventoryCheck ic " +
+            "WHERE ic.status IN (:statuses) " +
+            "ORDER BY ic.createdAt DESC")
+    List<InventoryCheck> findAllPendingChecks(
+            @Param("statuses") List<InventoryCheck.CheckStatus> statuses);
 }

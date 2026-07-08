@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/staff/cycle-counts")
 @RequiredArgsConstructor
@@ -28,6 +30,9 @@ public class StaffCycleCountController {
     public String checkHistoryPage(
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "type", required = false) String type,
+            @RequestParam(value = "startDate", required = false) String startDateStr,
+            @RequestParam(value = "endDate", required = false) String endDateStr,
             @RequestParam(value = "page", defaultValue = "0") int page,
             Authentication authentication,
             Model model) {
@@ -42,21 +47,48 @@ public class StaffCycleCountController {
         int pageSize = 10;
         Pageable pageable = PageRequest.of(page, pageSize);
 
-        InventoryCheck.CheckStatus checkStatus = null;
+        List<InventoryCheck.CheckStatus> checkStatuses = List.of(
+                InventoryCheck.CheckStatus.REVIEWING,
+                InventoryCheck.CheckStatus.CANCELED,
+                InventoryCheck.CheckStatus.COMPLETED
+        );
         if (status != null && !status.isBlank()) {
             try {
-                checkStatus = InventoryCheck.CheckStatus.valueOf(status);
-            } catch (IllegalArgumentException ignored) {
-            }
+                checkStatuses = List.of(InventoryCheck.CheckStatus.valueOf(status.trim()));
+            } catch (IllegalArgumentException ignored) {}
+        }
+
+        InventoryCheck.CheckType checkType = null;
+        if (type != null && !type.isBlank()) {
+            try {
+                checkType = InventoryCheck.CheckType.valueOf(type.trim());
+            } catch (IllegalArgumentException ignored) {}
+        }
+
+        java.time.LocalDateTime startDate = null;
+        if (startDateStr != null && !startDateStr.isBlank()) {
+            try {
+                startDate = java.time.LocalDate.parse(startDateStr.trim()).atStartOfDay();
+            } catch (Exception ignored) {}
+        }
+
+        java.time.LocalDateTime endDate = null;
+        if (endDateStr != null && !endDateStr.isBlank()) {
+            try {
+                endDate = java.time.LocalDate.parse(endDateStr.trim()).atTime(23, 59, 59);
+            } catch (Exception ignored) {}
         }
 
         Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecksForStaff(
-                staff.getId(), keyword, checkStatus, pageable);
+                staff.getId(), keyword, checkStatuses, checkType, startDate, endDate, pageable);
 
         model.addAttribute("checkPage", checkPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedStatus", status);
-        model.addAttribute("activePage", "staff-check-history");
+        model.addAttribute("selectedType", type);
+        model.addAttribute("startDate", startDateStr);
+        model.addAttribute("endDate", endDateStr);
+        model.addAttribute("activePage", "staff-inventory-history");
         model.addAttribute("pageTitle", "Lịch sử Kiểm kê Kho");
 
         return "staff/cycle-count/history";
@@ -89,7 +121,7 @@ public class StaffCycleCountController {
         }
 
         model.addAttribute("check", ic);
-        model.addAttribute("activePage", "staff-check-history");
+        model.addAttribute("activePage", "staff-inventory-history");
         model.addAttribute("pageTitle", "Chi tiết Phiếu Kiểm kê");
 
         return "staff/cycle-count/detail";

@@ -74,7 +74,7 @@
                         </div>
                     </div>
                     <div class="col-12 col-md-4">
-                        <div class="card kpi-card kpi-card-cc shadow-sm" style="opacity: 0.6;">
+                        <div class="card kpi-card kpi-card-cc shadow-sm">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="kpi-value text-warning" th:text="${pendingCheckCount}">0</div>
@@ -98,6 +98,12 @@
                         <a class="nav-link" th:classappend="${currentTab == 'so'} ? 'active'"
                            th:href="@{/staff/task-pool(tab='so')}" role="tab">
                             <i class="fa-solid fa-file-export me-2"></i>Xuất hàng (SO)
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" th:classappend="${currentTab == 'check'} ? 'active'"
+                           th:href="@{/staff/task-pool(tab='check')}" role="tab">
+                            <i class="fa-solid fa-clipboard-check me-2"></i>Kiểm kê kho (Check)
                         </a>
                     </li>
                 </ul>
@@ -284,6 +290,123 @@
                                             <button type="submit" class="btn btn-info text-white w-100 fw-700 py-2"
                                                     onclick="return confirm('Bạn nhận xử lý đơn xuất này?')">
                                                 <i class="bi bi-hand-index-thumb-fill me-2"></i> Nhận xử lý đơn hàng này
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Kiểm kê kho (Check) -->
+                    <div th:if="${currentTab == 'check'}" class="tab-pane fade show active" role="tabpanel">
+                        <div class="split-container animate__animated animate__fadeIn">
+                            <!-- Left: Check List -->
+                            <div class="sidebar-po-list">
+                                <div class="card p-3 shadow-sm po-sidebar-card">
+                                    <h6 class="fw-700 mb-1 text-warning-dark"><i class="bi bi-inbox me-2"></i>Đợt kiểm chờ nhận</h6>
+                                    <p class="text-muted mb-3 text-xs">Bấm chọn đợt để xem chi tiết và nhận việc.</p>
+                                    <div class="d-flex flex-column gap-2 po-list-scroll">
+                                        <th:block th:if="${#lists.isEmpty(checkPool)}">
+                                            <div class="text-center py-4 text-muted empty-list-text">
+                                                <i class="bi bi-check2-all d-block mb-2 empty-pool-icon"></i>
+                                                Không có đợt kiểm kê nào chờ nhận.
+                                            </div>
+                                        </th:block>
+                                        <th:block th:unless="${#lists.isEmpty(checkPool)}">
+                                            <a th:each="chk : ${checkPool}"
+                                               th:href="@{/staff/task-pool(tab='check',checkCode=${chk.code})}"
+                                               class="po-card-item"
+                                               th:classappend="${selectedCheck != null and selectedCheck.code == chk.code} ? 'active'">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="po-code" th:text="${chk.code}">ICK-001</span>
+                                                    <span class="badge-status badge-approved">Chờ nhận</span>
+                                                </div>
+                                                <div class="po-supplier">
+                                                    Hình thức: 
+                                                    <span th:switch="${chk.type?.name()}">
+                                                        <span th:case="'PERIODIC'" class="fw-bold">Định kỳ</span>
+                                                        <span th:case="'CATEGORY'" class="fw-bold">Theo nhóm</span>
+                                                        <span th:case="'AD_HOC'" class="fw-bold text-danger">Bất thường</span>
+                                                        <span th:case="*">—</span>
+                                                    </span>
+                                                </div>
+                                                <div class="po-meta">
+                                                    <span><i class="bi bi-box-seam me-1"></i>
+                                                        <strong th:text="${chk.itemCount}">0</strong> SKU
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </th:block>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Check Detail Preview -->
+                            <div class="main-form-area">
+                                <div th:if="${selectedCheck == null}" class="empty-state-card shadow-sm">
+                                    <div class="empty-state-icon"><i class="bi bi-clipboard-check text-warning"></i></div>
+                                    <h5 class="fw-700 text-warning-dark mb-2">Chưa chọn đợt kiểm kê</h5>
+                                    <p class="text-secondary mb-0 max-w-400">Chọn một phiếu kiểm kê bên trái để xem thông tin chi tiết trước khi nhận việc.</p>
+                                </div>
+                                <div th:if="${selectedCheck != null}" class="card shadow-sm po-detail-card">
+                                    <div class="card-header bg-white py-3 border-bottom">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <span class="h5 fw-700 text-dark" th:text="${selectedCheck.code}">ICK-001</span>
+                                                <span class="badge-status badge-approved ms-2">Chờ nhận</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3 text-secondary text-sm">
+                                            <div>Hình thức: 
+                                                <strong class="text-dark">
+                                                    <span th:switch="${selectedCheck.type?.name()}">
+                                                        <span th:case="'PERIODIC'">Kiểm kê Định kỳ</span>
+                                                        <span th:case="'CATEGORY'">Kiểm kê Theo nhóm sản phẩm</span>
+                                                        <span th:case="'AD_HOC'">Kiểm kê Bất thường</span>
+                                                        <span th:case="*">—</span>
+                                                    </span>
+                                                </strong>
+                                            </div>
+                                            <div>Người tạo đơn: <strong class="text-dark" th:text="${selectedCheck.createdBy != null ? (selectedCheck.createdBy.fullName != null ? selectedCheck.createdBy.fullName : selectedCheck.createdBy.email) : 'N/A'}">Manager</strong></div>
+                                            <div>Ngày tạo đơn: <strong class="text-dark" th:text="${#temporals.format(selectedCheck.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 00:00</strong></div>
+                                            <div th:if="${selectedCheck.notes != null and !selectedCheck.notes.isEmpty()}">Ghi chú: <strong class="text-dark" th:text="${selectedCheck.notes}">Ghi chú</strong></div>
+                                        </div>
+                                        <div class="table-responsive border rounded mb-3">
+                                            <table class="table table-hover mb-0">
+                                                <thead>
+                                                <tr>
+                                                    <th>Mã SKU</th>
+                                                    <th>Sản phẩm</th>
+                                                    <th>Biến thể</th>
+                                                    <th>Kệ kho</th>
+                                                    <th>Danh mục</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <tr th:each="item : ${selectedCheck.items}">
+                                                    <td class="fw-600 text-primary" th:text="${item.sku.code}">SKU-001</td>
+                                                    <td th:text="${item.sku.product?.name}">Product</td>
+                                                    <td th:text="${item.sku.color?.name} + ' / ' + ${item.sku.size?.name}">Color/Size</td>
+                                                    <td>
+                                                        <span th:if="${item.storageZone != null}" th:text="${item.storageZone.name}">Kệ A</span>
+                                                        <span th:unless="${item.storageZone != null}" class="text-muted fst-italic">—</span>
+                                                    </td>
+                                                    <td>
+                                                        <span th:if="${item.category != null}" th:text="${item.category.name}">Áo</span>
+                                                        <span th:unless="${item.category != null}" class="text-muted fst-italic">—</span>
+                                                    </td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <form th:action="@{/staff/inventory-checks/task-pool/claim}" method="POST">
+                                            <input type="hidden" name="checkCode" th:value="${selectedCheck.code}">
+                                            <button type="submit" class="btn btn-warning w-100 fw-700 py-2"
+                                                    onclick="return confirm('Bạn nhận xử lý đợt kiểm kê này?')">
+                                                <i class="bi bi-hand-index-thumb-fill me-2"></i> Nhận xử lý đợt kiểm kê này
                                             </button>
                                         </form>
                                     </div>
