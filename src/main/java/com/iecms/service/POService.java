@@ -123,27 +123,20 @@ public class POService {
                     .price(i.getPrice())
                     .note(i.getNote())
                     .build();
-        }).sorted((a, b) -> {
-            String zoneA = a.getStorageZoneName();
-            String zoneB = b.getStorageZoneName();
-            boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
-            boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
-            if (isAUnassigned && !isBUnassigned)
-                return 1;
-            if (!isAUnassigned && isBUnassigned)
-                return -1;
-            if (isAUnassigned && isBUnassigned)
-                return 0;
-            return zoneA.compareToIgnoreCase(zoneB);
         }).toList();
-
+        String receivedBy = po.getReceivedBy() != null
+                ? po.getReceivedBy().getFullName() + "(" + po.getReceivedBy().getEmail() + ")"
+                : null;
+        String createdBy = po.getCreatedBy() != null
+                ? po.getCreatedBy().getFullName() + "(" + po.getCreatedBy().getEmail() + ")"
+                : null;
         return PODetail.builder()
                 .code(po.getCode())
                 .supplierName(po.getSupplier().getName())
                 .supplierCode(po.getSupplier().getCode())
                 .createdAt(po.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
-                .createdBy(po.getCreatedBy().getEmail())
-                .receivedBy(po.getReceivedBy() != null ? po.getReceivedBy().getEmail() : "N/A")
+                .createdBy(createdBy)
+                .receivedBy(receivedBy)
                 .status(po.getStatus().name())
                 .rejectReason(po.getRejectReason())
                 .totalExpectedQty(totalExpectedQty)
@@ -219,6 +212,18 @@ public class POService {
                     .price(i.getPrice())
                     .note(i.getNote())
                     .build();
+        }).sorted((a, b) -> {
+            String zoneA = a.getStorageZoneName();
+            String zoneB = b.getStorageZoneName();
+            boolean isAUnassigned = "N/A".equals(zoneA);
+            boolean isBUnassigned = "N/A".equals(zoneB);
+            if (isAUnassigned && !isBUnassigned)
+                return 1;
+            if (!isAUnassigned && isBUnassigned)
+                return -1;
+            if (isAUnassigned && isBUnassigned)
+                return 0;
+            return zoneA.compareToIgnoreCase(zoneB);
         }).toList();
 
         int totalExpectedQty = items.stream().mapToInt(PurchaseOrderItem::getExpectedQty).sum();
