@@ -22,7 +22,7 @@ public class InventoryCheckService {
     public List<InventoryCheck> getActiveChecksForStaff(User currentUser) {
         return checkRepo.findActiveChecksForStaff(
                 currentUser.getId(),
-                List.of(InventoryCheck.CheckStatus.PENDING, InventoryCheck.CheckStatus.COUNTING));
+                List.of(InventoryCheck.CheckStatus.COUNTING));
     }
 
     @Transactional
