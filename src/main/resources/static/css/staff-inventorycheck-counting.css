@@ -295,15 +295,32 @@
         width: 100%;
     }
 
-    .main-form-area {
-        width: 100%;
-    }
+}
+
+.print-dotted-line {
+    display: none;
 }
 
 /* ==========================================================================
    Print Styles - Hides layout, displays only the detail card for clean print
    ========================================================================== */
 @media print {
+    .print-dotted-line {
+        display: inline-block !important;
+        border-bottom: 1px dotted #94a3b8 !important;
+        height: 20px;
+        vertical-align: bottom;
+    }
+
+    .print-qty-line {
+        width: 60px;
+    }
+
+    .print-reason-line {
+        width: 100%;
+        min-width: 120px;
+    }
+
     /* Hide layout elements */
     .app-wrapper .sidebar,
     .main-panel .header,
@@ -320,7 +337,13 @@
     }
 
     /* Expand main area to cover full width */
-    body, .app-wrapper, .main-panel, .content-area, .content-body, .split-container, .main-form-area {
+    body,
+    .app-wrapper,
+    .main-panel,
+    .content-area,
+    .content-body,
+    .split-container,
+    .main-form-area {
         width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -335,7 +358,8 @@
     }
 
     /* Style inputs as simple lines/text */
-    input[type="number"], input[type="text"] {
+    input[type="number"],
+    input[type="text"] {
         border: none !important;
         border-bottom: 1px dotted #94a3b8 !important;
         background: transparent !important;
@@ -355,7 +379,8 @@
         width: 100% !important;
     }
 
-    th, td {
+    th,
+    td {
         border: 1px solid #cbd5e1 !important;
         padding: 6px 10px !important;
         font-size: var(--font-size-sm) !important;
