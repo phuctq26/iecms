@@ -78,19 +78,19 @@ public interface PORepository extends JpaRepository<PurchaseOrder, Integer> {
         // Đếm số đơn theo trạng thái (chờ duyệt)
         long countByStatus(PurchaseOrder.PoStatus status);
 
-        // Truy vấn lấy danh sách PO dùng chung (cho Task Pool hoặc Staff List)
-        @Query("SELECT po.code, po.supplier.name, COALESCE(SUM(poi.expectedQty), 0), COUNT(poi.id), po.createdAt, u.fullName, po.status " +
-                        "FROM PurchaseOrder po " +
-                        "JOIN po.supplier s " +
-                        "JOIN po.createdBy u " +
-                        "LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder = po " +
-                        "WHERE (:staffId IS NULL AND po.receivedBy IS NULL OR po.receivedBy.id = :staffId) " +
-                        "AND po.status in :statuses " +
-                        "GROUP BY po.code, po.supplier.name, po.createdAt, u.fullName, po.status " +
-                        "ORDER BY po.createdAt ASC")
-        List<Object[]> findApprovedPOsWithStats(
-                        @Param("staffId") Integer staffId,
-                        @Param("statuses") List<PurchaseOrder.PoStatus> statuses);
+@Query("SELECT po.code, s.name, COALESCE(SUM(poi.expectedQty), 0), COUNT(poi.id), po.createdAt, u.fullName, po.status " +
+        "FROM PurchaseOrder po " +
+        "JOIN po.supplier s " +
+        "JOIN po.createdBy u " +
+        "LEFT JOIN po.receivedBy r " +
+        "LEFT JOIN PurchaseOrderItem poi ON poi.purchaseOrder = po " +
+        "WHERE ((:staffId IS NULL AND r IS NULL) OR r.id = :staffId) " +
+        "AND po.status in :statuses " +
+        "GROUP BY po.code, s.name, po.createdAt, u.fullName, po.status " +
+        "ORDER BY po.createdAt ASC")
+List<Object[]> findApprovedPOsWithStats(
+        @Param("staffId") Integer staffId,
+        @Param("statuses") List<PurchaseOrder.PoStatus> statuses);
 
         // Lay ra po tuong ung kem theo supplier va staff
         @Query("SELECT po FROM PurchaseOrder po " +

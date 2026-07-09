@@ -122,11 +122,11 @@ public class SkuService {
             }
         }
 
-        Map<Integer, Long> acceptedMap = new HashMap<>();
+        Map<Integer, Long> importedBatchesMap = new HashMap<>();
         Map<Integer, BigDecimal> priceMap = new HashMap<>();
 
         if (!supplierIds.isEmpty()) {
-            acceptedMap = purchaseOrderItemRepository.getSupplierAcceptedQtyWithTimeFilter(supplierIds, skuId, startDateTime, endDateTime)
+            importedBatchesMap = purchaseOrderItemRepository.getSupplierImportedPOCountWithTimeFilter(supplierIds, skuId, startDateTime, endDateTime)
                     .stream()
                     .collect(Collectors.toMap(
                             row -> (Integer) row[0],
@@ -141,13 +141,13 @@ public class SkuService {
                     ));
         }
 
-        final Map<Integer, Long> finalAcceptedMap = acceptedMap;
+        final Map<Integer, Long> finalImportedBatchesMap = importedBatchesMap;
         final Map<Integer, BigDecimal> finalPriceMap = priceMap;
 
         List<SkuDetailDTO.SupplierInfo> suppliers = skuSuppliers.stream()
                 .map(ss -> {
                     Supplier sup = ss.getSupplier();
-                    long accepted = finalAcceptedMap.getOrDefault(sup.getId(), 0L);
+                    long importedBatches = finalImportedBatchesMap.getOrDefault(sup.getId(), 0L);
                     BigDecimal latestPrice = finalPriceMap.get(sup.getId());
 
                     return SkuDetailDTO.SupplierInfo.builder()
@@ -157,14 +157,14 @@ public class SkuService {
                             .phone(sup.getPhone())
                             .email(sup.getEmail())
                             .address(sup.getAddress())
-                            .totalAccepted(accepted)
+                            .totalImportedBatches(importedBatches)
                             .latestImportPrice(latestPrice)
                             .build();
                 })
                 .collect(Collectors.toList());
 
-        // Sắp xếp nhà cung cấp giảm dần theo lượng nhập thành công
-        suppliers.sort((s1, s2) -> Long.compare(s2.getTotalAccepted(), s1.getTotalAccepted()));
+        // Sắp xếp nhà cung cấp giảm dần theo số lô nhập thành công
+        suppliers.sort((s1, s2) -> Long.compare(s2.getTotalImportedBatches(), s1.getTotalImportedBatches()));
 
         // 5. Build DTO chính
         StorageZone zone = sku.getStorageZone();

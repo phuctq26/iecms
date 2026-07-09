@@ -16,6 +16,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -100,8 +101,8 @@ public class StaffSOController {
 
         try {
             SODetail soDetail = soService.getSODetail(soCode.trim());
-
-            if (!currentUser.getEmail().equals(soDetail.getPickedByEmail())) {
+            String pickedBy = currentUser.getFullName()+"("+currentUser.getEmail()+")";
+            if (!pickedBy.equals(soDetail.getPickedByEmail())) {
                 model.addAttribute("errorMessage", "Bạn không có quyền xem đơn hàng này.");
                 model.addAttribute("activePage", "staff-so-picking");
                 model.addAttribute("pageTitle", "Lỗi truy cập");
@@ -109,7 +110,7 @@ public class StaffSOController {
             }
 
             model.addAttribute("soDetail", soDetail);
-            model.addAttribute("activePage", "staff-so-picking");
+            model.addAttribute("activePage", "staff-so-list");
             model.addAttribute("pageTitle", "Chi tiết đơn xuất kho: " + soCode);
 
         } catch (Exception e) {
@@ -188,6 +189,23 @@ public class StaffSOController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/staff/sale-orders/picking?soCode=" + soCode;
         }
+    }
+
+    @GetMapping("/print-delivery")
+    public String printDelivery(
+            @RequestParam("soCode") String soCode,
+            Authentication authentication,
+            Model model) {
+
+        SODetail selectedSO = soService.getSODetail(soCode.trim());
+
+        // Chỉ đơn hàng đã hoàn tất (COMPLETED) mới được in phiếu xuất kho chính thức
+        if (!SalesOrder.SoStatus.COMPLETED.name().equals(selectedSO.getStatus())) {
+            throw new IllegalStateException("Phiếu xuất kho chỉ có thể in khi đơn hàng đã hoàn thành.");
+        }
+
+        model.addAttribute("soDetail", selectedSO);
+        return "staff/so/print_delivery";
     }
 
 }

@@ -92,16 +92,18 @@
                                 </div>
                                 <div class="col-6 col-md-4">
                                     <div class="text-muted small">Người tạo phiếu</div>
-                                    <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${check.createdBy != null ? (check.createdBy.fullName != null ? check.createdBy.fullName : check.createdBy.email) : 'N/A'}">Nguyen</div>
+                                    <div class="fw-semibold text-secondary fs-6 mt-1" 
+                                         th:text="${check.createdBy != null ? (check.createdBy.fullName != null && !check.createdBy.fullName.isEmpty() ? check.createdBy.fullName + ' (' + check.createdBy.email + ')' : check.createdBy.email) : 'N/A'}">Nguyen</div>
                                 </div>
                                 <div class="col-6 col-md-4">
                                     <div class="text-muted small">Nhân viên được giao đếm</div>
-                                    <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${check.assignedStaff != null ? (check.assignedStaff.fullName != null ? check.assignedStaff.fullName : check.assignedStaff.email) : 'Chưa phân công'}">Nguyen</div>
+                                    <div class="fw-semibold text-secondary fs-6 mt-1" 
+                                         th:text="${check.assignedStaff != null ? (check.assignedStaff.fullName != null && !check.assignedStaff.fullName.isEmpty() ? check.assignedStaff.fullName + ' (' + check.assignedStaff.email + ')' : check.assignedStaff.email) : 'Chưa phân công'}">Nguyen</div>
                                 </div>
                                 <div class="col-6 col-md-4" th:if="${check.adjustedBy != null}">
                                     <div class="text-muted small">Người duyệt điều chỉnh</div>
                                     <div class="fw-semibold text-success fs-6 mt-1">
-                                        <i class="fa-solid fa-user-check me-1"></i> <span th:text="${check.adjustedBy.fullName != null ? check.adjustedBy.fullName : check.adjustedBy.email}">Nguyen</span>
+                                        <i class="fa-solid fa-user-check me-1"></i> <span th:text="${check.adjustedBy.fullName != null && !check.adjustedBy.fullName.isEmpty() ? check.adjustedBy.fullName + ' (' + check.adjustedBy.email + ')' : check.adjustedBy.email}">Nguyen</span>
                                     </div>
                                 </div>
                                 <div class="col-6 col-md-4" th:if="${check.adjustedAt != null}">

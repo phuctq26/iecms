@@ -108,14 +108,21 @@ public class SOService {
 
         int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
         int totalPickedQty = items.stream().mapToInt(SalesOrderItem::getPickedQty).sum();
+        String pickedBy = so.getPickedBy() != null
+                ? so.getPickedBy().getFullName() + "(" + so.getPickedBy().getEmail() + ")"
+                : null;
+
+        String createdBy = so.getCreatedBy() != null
+                ? so.getCreatedBy().getFullName() + "(" + so.getCreatedBy().getEmail() + ")"
+                : null;
 
         return SODetail.builder()
                 .code(so.getCode())
                 .partnerName(so.getPartner().getName())
                 .partnerCode(so.getPartner().getCode())
                 .createdDate(so.getCreatedAt())
-                .createdBy(so.getCreatedBy() != null ? so.getCreatedBy().getEmail() : "N/A")
-                .pickedByEmail(so.getPickedBy() != null ? so.getPickedBy().getEmail() : "N/A")
+                .createdBy(createdBy)
+                .pickedByEmail(pickedBy)
                 .status(so.getStatus().name())
                 .rejectReason(so.getCancelReason())
                 .totalOrderedQty(totalOrderedQty)
@@ -154,22 +161,18 @@ public class SOService {
                         i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
                 .skuActive(i.getSku().isActive())
                 .build()).sorted((a, b) -> {
-            if (!a.isSkuActive() && b.isSkuActive())
-                return 1;
-            if (a.isSkuActive() && !b.isSkuActive())
-                return -1;
-            String zoneA = a.getStorageZoneName();
-            String zoneB = b.getStorageZoneName();
-            boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
-            boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
-            if (isAUnassigned && !isBUnassigned)
-                return 1;
-            if (!isAUnassigned && isBUnassigned)
-                return -1;
-            if (isAUnassigned && isBUnassigned)
-                return 0;
-            return zoneA.compareToIgnoreCase(zoneB);
-        }).toList();
+                    String zoneA = a.getStorageZoneName();
+                    String zoneB = b.getStorageZoneName();
+                    boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
+                    boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
+                    if (isAUnassigned && !isBUnassigned)
+                        return 1;
+                    if (!isAUnassigned && isBUnassigned)
+                        return -1;
+                    if (isAUnassigned && isBUnassigned)
+                        return 0;
+                    return zoneA.compareToIgnoreCase(zoneB);
+                }).toList();
 
         int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
 
@@ -214,6 +217,13 @@ public class SOService {
                 throw new IllegalArgumentException("Số lượng không được âm");
             if (pickedQty > dbItem.getOrderedQty())
                 throw new IllegalArgumentException("Không được bốc nhiều hơn số lượng đặt");
+
+            // Kiểm tra tồn kho của SKU
+            Sku sku = dbItem.getSku();
+            if (sku.getStockQuantity() - pickedQty < 0) {
+                throw new IllegalArgumentException("Tồn kho hiện tại của SKU " + sku.getCode() 
+                        + " không đủ để bốc (Hiện tại: " + sku.getStockQuantity() + ", Yêu cầu: " + pickedQty + ")!");
+            }
 
             if (pickedQty < dbItem.getOrderedQty()) {
                 if (formItem.getNote() == null || formItem.getNote().trim().isEmpty()) {
@@ -396,7 +406,7 @@ public class SOService {
 
             item.setPickedQty(0);
 
-            soItemRepo.save(item);;
+            soItemRepo.save(item);
         }
     }
 

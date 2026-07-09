@@ -263,7 +263,7 @@
                                                     <th>Tên nhà cung cấp</th>
                                                     <th>Thông tin liên hệ</th>
                                                     <th class="text-end">Giá nhập gần nhất</th>
-                                                    <th class="text-end">SL Nhập</th>
+                                                    <th class="text-end">Số lô nhập</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -292,7 +292,7 @@
                                                     </td>
                                                     <td class="text-end">
                                                         <span class="fw-600 text-success"
-                                                            th:text="${#numbers.formatInteger(sup.totalAccepted, 1, 'COMMA')}">0</span>
+                                                            th:text="${#numbers.formatInteger(sup.totalImportedBatches, 1, 'COMMA')}">0</span>
                                                     </td>
                                                 </tr>
                                             </tbody>
