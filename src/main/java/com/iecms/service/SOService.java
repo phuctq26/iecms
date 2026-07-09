@@ -218,6 +218,13 @@ public class SOService {
             if (pickedQty > dbItem.getOrderedQty())
                 throw new IllegalArgumentException("Không được bốc nhiều hơn số lượng đặt");
 
+            // Kiểm tra tồn kho của SKU
+            Sku sku = dbItem.getSku();
+            if (sku.getStockQuantity() - pickedQty < 0) {
+                throw new IllegalArgumentException("Tồn kho hiện tại của SKU " + sku.getCode() 
+                        + " không đủ để bốc (Hiện tại: " + sku.getStockQuantity() + ", Yêu cầu: " + pickedQty + ")!");
+            }
+
             if (pickedQty < dbItem.getOrderedQty()) {
                 if (formItem.getNote() == null || formItem.getNote().trim().isEmpty()) {
                     throw new IllegalArgumentException("Vui lòng nhập lý do (Ghi chú) cho sản phẩm bốc thiếu (SKU: "

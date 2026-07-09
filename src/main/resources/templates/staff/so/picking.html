@@ -8,7 +8,7 @@
     <!-- IECMS Design System -->
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/css/admin-content.css}" rel="stylesheet">
-    <link th:href="@{/css/receiving.css}" rel="stylesheet">
+    <link th:href="@{/css/warehouse-ops.css}" rel="stylesheet">
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -224,7 +224,7 @@
                                             </table>
                                     </div>
                                     
-                                    <form th:if="${selectedSO.status == 'PICKED'}" th:action="@{/staff/sale-orders/picking/confirm-complete}" method="POST" class="text-end border-top pt-3 d-print-none">
+                                    <form th:if="${selectedSO.status == 'PICKED'}" th:action="@{/staff/sale-orders/picking/confirm-complete}" method="POST" class="text-end border-top pt-3 d-print-none" id="completeForm">
                                         <input type="hidden" name="soCode" th:value="${selectedSO.code}" />
                                         <button type="submit" class="btn btn-success px-5 py-2 fw-600" style="border-radius: var(--radius-md);">
                                             <i class="bi bi-truck me-1"></i> Xác nhận Đã xuất hàng
@@ -241,6 +241,6 @@
 </div>
 
 
-
+<script th:src="@{/js/warehouse-ops.js}"></script>
 </body>
 </html>
