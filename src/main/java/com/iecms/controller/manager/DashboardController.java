@@ -18,7 +18,6 @@ public class DashboardController {
     private final SkuRepository skuRepository;
     private final PORepository poRepository;
     private final InventoryLogRepository inventoryLogRepository;
-    private final com.iecms.repository.NotificationRepository notificationRepository;
     private final com.iecms.repository.SORepository soRepository;
 
     @GetMapping("dashboard")
@@ -90,14 +89,13 @@ public class DashboardController {
         );
         model.addAttribute("top5LowStock", top5LowStock);
 
-        java.util.List<String> pendingUrls = notificationRepository.findPendingReplenishmentUrls();
-        java.util.Set<String> pendingSkuCodes = new java.util.HashSet<>();
-        for (String url : pendingUrls) {
-            if (url != null && url.contains("skuCode=")) {
-                pendingSkuCodes.add(url.substring(url.indexOf("skuCode=") + 8));
-            }
-        }
-        model.addAttribute("pendingSkuCodes", pendingSkuCodes);
+//        java.util.Set<String> pendingSkuCodes = new java.util.HashSet<>();
+//        for (String url : pendingUrls) {
+//            if (url != null && url.contains("skuCode=")) {
+//                pendingSkuCodes.add(url.substring(url.indexOf("skuCode=") + 8));
+//            }
+//        }
+//        model.addAttribute("pendingSkuCodes", pendingSkuCodes);
 
         return "manager/manager_dashboard";
     }

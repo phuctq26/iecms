@@ -41,6 +41,6 @@ public class SkuListDTO {
     }
 
     public enum VelocityLabel {
-        FAST_MOVING, SLOW_MOVING, DEAD_STOCK, NOT_SOLD
+        FAST_MOVING, SLOW_MOVING, NON_MOVING, NOT_SOLD
     }
 }
