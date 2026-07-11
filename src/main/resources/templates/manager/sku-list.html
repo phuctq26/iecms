@@ -217,16 +217,11 @@
                                     <label for="velocityFilter" class="form-label">Tốc độ bán</label>
                                     <select class="form-select" id="velocityFilter" name="velocity">
                                         <option value=""
-                                            th:selected="${selectedVelocity == null or selectedVelocity == ''}">Tất cả
-                                            tốc độ</option>
-                                        <option value="FAST_MOVING" th:selected="${selectedVelocity == 'FAST_MOVING'}">
-                                            Bán nhanh</option>
-                                        <option value="SLOW_MOVING" th:selected="${selectedVelocity == 'SLOW_MOVING'}">
-                                            Bán chậm</option>
-                                        <option value="DEAD_STOCK" th:selected="${selectedVelocity == 'DEAD_STOCK'}">
-                                            Hàng tồn đọng</option>
-                                        <option value="NOT_SOLD" th:selected="${selectedVelocity == 'NOT_SOLD'}">Chưa
-                                            bán</option>
+                                            th:selected="${selectedVelocity == null or selectedVelocity == ''}">Tất cả tốc độ</option>
+                                        <option value="FAST_MOVING" th:selected="${selectedVelocity == 'FAST_MOVING'}">Bán nhanh</option>
+                                        <option value="SLOW_MOVING" th:selected="${selectedVelocity == 'SLOW_MOVING'}">Bán chậm</option>
+                                        <option value="NON_MOVING" th:selected="${selectedVelocity == 'NON_MOVING'}">Tồn đọng</option>
+                                        <option value="NOT_SOLD" th:selected="${selectedVelocity == 'NOT_SOLD'}">Chưa phân loại</option>
                                     </select>
                                 </div>
 
@@ -339,12 +334,11 @@
                                                 <span th:switch="${sku.velocityLabel?.name()}">
                                                     <span th:case="'FAST_MOVING'"
                                                         class="badge-status badge-completed">Bán nhanh</span>
-                                                    <span th:case="'SLOW_MOVING'" class="badge-status badge-picking">Bán
-                                                        chậm</span>
-                                                    <span th:case="'DEAD_STOCK'" class="badge-status badge-rejected">Tồn
-                                                        đọng</span>
-                                                    <span th:case="'NOT_SOLD'" class="badge-status badge-pending">Chưa
-                                                        bán</span>
+                                                    <span th:case="'SLOW_MOVING'"
+                                                        class="badge-status badge-picking">Bán chậm</span>
+                                                    <span th:case="'NON_MOVING'"
+                                                        class="badge-status badge-pending">Tồn đọng</span>
+                                                    <span th:case="'NOT_SOLD'" class="text-muted">—</span>
                                                     <span th:case="*" class="text-muted">—</span>
                                                 </span>
                                             </td>

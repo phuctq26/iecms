@@ -134,8 +134,7 @@
                                             <span th:if="${sku.velocityLabel != null}" th:switch="${sku.velocityLabel.name()}">
                                                 <span th:case="'FAST_MOVING'" class="badge-status badge-completed">Bán nhanh</span>
                                                 <span th:case="'SLOW_MOVING'" class="badge-status badge-picking">Bán chậm</span>
-                                                <span th:case="'DEAD_STOCK'" class="badge-status badge-cancelled">Hàng tồn đọng</span>
-                                                <span th:case="'NOT_SOLD'" class="badge-status badge-hold">Chưa bán</span>
+                                                <span th:case="'NON_MOVING'" class="badge-status badge-hold">Tồn đọng</span>
                                             </span>
                                         </div>
                                     </div>
