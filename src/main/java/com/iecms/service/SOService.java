@@ -31,7 +31,6 @@ public class SOService {
     private final SkuRepository skuRepository;
     private final InventoryCheckRepository inventoryCheckRepository;
     private final SystemLogRepository systemLogRepository; // Use SystemLogRepository if SoLog isn't available
-    private final NotificationService notificationService;
 
     public Page<SalesOrder> getAllSOPaged(int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));

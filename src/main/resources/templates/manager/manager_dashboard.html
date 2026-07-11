@@ -150,7 +150,6 @@
                                                     <th class="text-end">Tồn thực tế</th>
                                                     <th class="text-end">Ngưỡng tối thiểu</th>
                                                     <th class="text-center">Trạng thái</th>
-                                                    <th class="text-center">Hành động</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -175,19 +174,6 @@
                                                         <!-- Nếu chỉ thấp hơn ngưỡng tối thiểu -> Cảnh báo Sắp hết -->
                                                         <span th:if="${sku.stockQuantity > sku.minimumThreshold / 2}"
                                                             class="badge-status badge-rejected">Sắp hết hàng</span>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <button th:if="${!pendingSkuCodes.contains(sku.code)}"
-                                                            class="btn btn-outline-primary btn-sm py-1 px-2 btn-action-sm"
-                                                            th:id="'btn-request-' + ${sku.id}"
-                                                            th:onclick="|sendReplenishmentRequest(${sku.id})|">
-                                                            <i class="bi bi-send me-1"></i> Yêu cầu nhập
-                                                        </button>
-                                                        <button th:if="${pendingSkuCodes.contains(sku.code)}"
-                                                            class="btn btn-success btn-sm py-1 px-2 btn-action-sm"
-                                                            disabled>
-                                                            <i class="bi bi-check-circle-fill me-1"></i> Đã yêu cầu
-                                                        </button>
                                                     </td>
                                                 </tr>
                                             </tbody>
