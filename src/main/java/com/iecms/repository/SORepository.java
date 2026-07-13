@@ -50,55 +50,7 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
         @Query("SELECT so FROM SalesOrder so JOIN FETCH so.partner JOIN FETCH so.createdBy LEFT JOIN FETCH so.pickedBy WHERE so.code = :code")
         Optional<SalesOrder> findByCodeWithPartnerAndCreatorAndPicker(@Param("code") String code);
 
-        @Query(value = "SELECT so FROM SalesOrder so " +
-                        "JOIN FETCH so.partner " +
-                        "JOIN FETCH so.createdBy creator " +
-                        "LEFT JOIN FETCH so.approvedBy approver " +
-                        "LEFT JOIN FETCH so.pickedBy picker " +
-                        "WHERE (:startDate IS NULL OR so.createdAt >= :startDate) " +
-                        "AND (:endDate IS NULL OR so.createdAt <= :endDate) " +
-                        "AND (:ticketCode IS NULL OR :ticketCode = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :ticketCode, '%'))) " +
-                        "AND (:action IS NULL OR :action = '' OR " +
-                        "  (:action = 'created-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING) OR " +
-                        "  (:action = 'approved' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.APPROVED, com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED)) OR " +
-                        "  (:action = 'completed-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED)) OR " +
-                        "  (:action = 'pending' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING)) " +
-                        "AND (:actor IS NULL OR :actor = '' OR " +
-                        "  LOWER(creator.email) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(approver.email, '')) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(picker.email, '')) = LOWER(:actor))",
-                        countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
-                        "LEFT JOIN so.createdBy creator " +
-                        "LEFT JOIN so.approvedBy approver " +
-                        "LEFT JOIN so.pickedBy picker " +
-                        "WHERE (:startDate IS NULL OR so.createdAt >= :startDate) " +
-                        "AND (:endDate IS NULL OR so.createdAt <= :endDate) " +
-                        "AND (:ticketCode IS NULL OR :ticketCode = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :ticketCode, '%'))) " +
-                        "AND (:action IS NULL OR :action = '' OR " +
-                        "  (:action = 'created-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING) OR " +
-                        "  (:action = 'approved' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.APPROVED, com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED)) OR " +
-                        "  (:action = 'completed-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED)) OR " +
-                        "  (:action = 'pending' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING)) " +
-                        "AND (:actor IS NULL OR :actor = '' OR " +
-                        "  LOWER(creator.email) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(approver.email, '')) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(picker.email, '')) = LOWER(:actor))")
-        Page<SalesOrder> searchForOrderLog(
-                        @Param("startDate") LocalDateTime startDate,
-                        @Param("endDate") LocalDateTime endDate,
-                        @Param("ticketCode") String ticketCode,
-                        @Param("action") String action,
-                        @Param("actor") String actor,
-                        Pageable pageable);
 
-        @Query("SELECT so.status, COUNT(so) FROM SalesOrder so " +
-                        "WHERE so.createdAt >= :startDate AND so.createdAt <= :endDate " +
-                        "GROUP BY so.status")
-        List<Object[]> countByStatusInPeriod(
-                        @Param("startDate") LocalDateTime startDate,
-                        @Param("endDate") LocalDateTime endDate);
 
     @Query(value = "SELECT so FROM SalesOrder so " +
             "JOIN FETCH so.partner " +
