@@ -8,7 +8,7 @@
     <!-- IECMS Design System -->
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/css/admin-content.css}" rel="stylesheet">
-    <link th:href="@{/css/receiving.css}" rel="stylesheet">
+    <link th:href="@{/css/warehouse-ops.css}" rel="stylesheet">
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -37,13 +37,13 @@
 
             <div class="content-body">
                 <!-- Global Alert Messages -->
-                <div th:if="${successMessage != null and !successMessage.isEmpty()}" class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+                <div th:if="${successMessage != null and !successMessage.isEmpty()}" class="alert alert-success alert-dismissible fade show shadow-sm mb-4 d-print-none" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i>
                     <span th:text="${successMessage}">Thông báo</span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 
-                <div th:if="${errorMessage != null and !errorMessage.isEmpty()}" class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+                <div th:if="${errorMessage != null and !errorMessage.isEmpty()}" class="alert alert-danger alert-dismissible fade show shadow-sm mb-4 d-print-none" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${errorMessage}">Thông báo lỗi</span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -97,14 +97,20 @@
                         </div>
 
                         <!-- Case B: Form Display -->
-                        <div th:if="${selectedSO != null}" class="card shadow-sm animate__animated animate__fadeIn" style="border-radius: var(--radius-lg);">
+                        <div th:if="${selectedSO != null}" class="card shadow-sm animate__animated animate__fadeIn po-detail-card" style="border-radius: var(--radius-lg);">
+                            <!-- Print Title only visible during printing -->
+                            <div class="d-none d-print-block text-center mt-2 mb-3">
+                                <h3 class="fw-bold text-dark" >PHIẾU HƯỚNG DẪN BỐC HÀNG</h3>
+                            </div>
                             <div class="card-header d-flex justify-content-between align-items-center py-3 bg-white">
                                 <div>
                                     <div class="d-flex align-items-center gap-2 mb-1">
                                         <span class="h5 mb-0 fw-700 text-primary" th:text="${selectedSO.code}">SO-001</span>
-                                        <span class="badge-status badge-receiving" th:if="${selectedSO.status == 'PICKING'}">Đang bốc hàng</span>
-                                        <span class="badge-status bg-warning text-dark" th:if="${selectedSO.status == 'PICKED'}">Chờ vận chuyển</span>
-                                        <span class="badge-status bg-danger text-white" th:if="${selectedSO.status == 'EXCEPTION'}"><i class="bi bi-exclamation-triangle-fill me-1"></i>Thiếu hàng</span>
+                                        <span class="badge-status badge-receiving d-print-none" th:if="${selectedSO.status == 'PICKING'}">Đang bốc hàng</span>
+                                        <span class="badge-status bg-warning text-dark d-print-none" th:if="${selectedSO.status == 'PICKED'}">Chờ vận chuyển</span>
+                                        <button type="button" class="btn btn-sm btn-outline-primary ms-2 d-print-none" onclick="window.print()" th:if="${selectedSO.status == 'PICKING'}">
+                                            <i class="bi bi-printer me-1"></i> In hướng dẫn bốc hàng
+                                        </button>
                                     </div>
                                     <small class="text-secondary">Đối tác/Khách hàng: <strong class="text-primary" th:text="${selectedSO.partnerName}">Khách A</strong></small>
                                 </div>
@@ -154,26 +160,28 @@
                                                     <td class="text-center fw-600" th:text="${item.orderedQty}">0</td>
                                                     <td class="text-center">
                                                         <input th:if="${item.skuActive}" type="number"
-                                                               class="form-control input-qty mx-auto"
+                                                               class="form-control input-qty mx-auto d-print-none"
                                                                th:name="'items[' + ${stat.index} + '].pickedQty'"
                                                                th:value="${item.pickedQty}"
                                                                min="0"
                                                                th:max="${item.orderedQty}"
                                                                required />
+                                                        <span class="d-none d-print-inline-block print-line-placeholder" th:if="${item.skuActive}"></span>
                                                         <span th:unless="${item.skuActive}">SKU Đang khoá</span>
                                                     </td>
                                                     <td class="text-center">
                                                         <input th:if="${item.skuActive}" type="text"
-                                                               class="form-control form-control-sm mx-auto"
+                                                               class="form-control form-control-sm mx-auto d-print-none"
                                                                th:name="'items[' + ${stat.index} + '].note'"
                                                                placeholder="Nhập lý do" />
+                                                        <span class="d-none d-print-inline-block print-line-placeholder" th:if="${item.skuActive}"></span>
                                                     </td>
                                                 </tr>
                                                 </tbody>
                                             </table>
                                         </div>
 
-                                        <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                                        <div class="d-flex justify-content-between align-items-center border-top pt-3 d-print-none">
                                             <a th:href="@{/staff/sale-orders/picking}" class="btn btn-outline-secondary px-4 py-2" style="border-radius: var(--radius-md);">
                                                 <i class="bi bi-x-circle me-1"></i> Thoát
                                             </a>
@@ -216,7 +224,7 @@
                                             </table>
                                     </div>
                                     
-                                    <form th:if="${selectedSO.status == 'PICKED'}" th:action="@{/staff/sale-orders/picking/confirm-complete}" method="POST" class="text-end border-top pt-3">
+                                    <form th:if="${selectedSO.status == 'PICKED'}" th:action="@{/staff/sale-orders/picking/confirm-complete}" method="POST" class="text-end border-top pt-3 d-print-none" id="completeForm">
                                         <input type="hidden" name="soCode" th:value="${selectedSO.code}" />
                                         <button type="submit" class="btn btn-success px-5 py-2 fw-600" style="border-radius: var(--radius-md);">
                                             <i class="bi bi-truck me-1"></i> Xác nhận Đã xuất hàng
@@ -233,6 +241,6 @@
 </div>
 
 
-
+<script th:src="@{/js/warehouse-ops.js}"></script>
 </body>
 </html>

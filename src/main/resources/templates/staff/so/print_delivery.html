@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Xuất Kho - IECMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/warehouse-ops.css}">
+</head>
+<body class="print-body">
+
+<div class="print-container">
+    <div class="header-section">
+        <div class="header-left">
+            <div class="fw-bold text-uppercase">Đơn vị: IECMS Warehouse Management</div>
+            <div>Bộ phận: Vận hành kho</div>
+        </div>
+        <div class="header-right">
+            <div class="fw-bold">Mẫu số: 02 - VT</div>
+            <div class="fst-italic">(Kèm theo Thông tư số 99/2025/TT-BTC</div>
+            <div class="fst-italic">ngày 27 tháng 10 năm 2025 của Bộ trưởng Bộ Tài chính)</div>
+        </div>
+    </div>
+
+    <!-- Tiêu đề chính -->
+    <div class="title-area">
+        <h1 class="title-main">PHIẾU XUẤT KHO</h1>
+        <div class="fst-italic" id="receiptDate">Ngày...... tháng...... năm......</div>
+    </div>
+    
+    <div style="height: 25px;"></div>
+
+    <!-- Thông tin chung -->
+    <div class="info-section">
+        <div class="info-row">
+            <span class="info-label">- Tên đối tác:</span>
+            <span class="info-value-line fw-bold" th:text="${soDetail.partnerName}">Đối tác / Khách hàng</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">- Lý do xuất kho:</span>
+            <span class="info-value-line" th:text="'Xuất kho bán hàng theo đơn xuất kho số ' + ${soDetail.code}">Bốc hàng bán</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">- Xuất tại kho:</span>
+            <span class="info-value-line">Kho tổng IECMS &mdash; Địa điểm: Hà Nội</span>
+        </div>
+    </div>
+
+    <!-- Bảng sản phẩm -->
+    <table class="table table-bordered table-receipt w-100 mb-3">
+        <thead>
+            <tr>
+                <th rowspan="2" style="width: 30px;">STT</th>
+                <th rowspan="2" style="width: 30%;">Tên biến thể </th>
+                <th rowspan="2" style="width: 100px;">Mã (SKU)</th>
+                <th rowspan="2" style="width: 60px;">Đơn vị tính</th>
+                <th colspan="2">Số lượng</th>
+                <th rowspan="2" style="width: 85px;">Đơn giá (đ)</th>
+                <th rowspan="2" style="width: 100px;">Thành tiền (đ)</th>
+            </tr>
+            <tr>
+                <th style="width: 85px;">Yêu cầu</th>
+                <th style="width: 90px;">Thực xuất</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item, stat : ${soDetail.items}" class="item-row">
+                <td class="text-center" th:text="${stat.index + 1}">1</td>
+                <td>
+                    <div class="fw-bold" th:text="${item.productName}">Tên sản phẩm</div>
+                    <div class="text-xs text-muted" th:text="${item.colorName + ' / ' + item.sizeName}">Màu/Size</div>
+                </td>
+                <td class="text-center font-monospace" th:text="${item.skuCode}">SKUCode</td>
+                <td class="text-center">Cái</td>
+                <td class="text-center font-monospace" th:text="${item.orderedQty}">100</td>
+                <td class="text-center font-monospace fw-bold qty-actual-cell" th:text="${item.pickedQty}">100</td>
+                <td class="text-end font-monospace price-cell" th:data-price="${item.price}" 
+                    th:text="${item.price != null ? #numbers.formatDecimal(item.price, 0, 'POINT', 0, 'COMMA') : '0'}">0</td>
+                <td class="text-end font-monospace fw-bold amount-cell">0</td>
+            </tr>
+            <!-- Dòng tổng cộng -->
+            <tr class="fw-bold" style="background-color: #fafafa;">
+                <td colspan="4" class="text-center text-uppercase">Cộng</td>
+                <td class="text-center font-monospace" th:text="${soDetail.totalOrderedQty}">100</td>
+                <td class="text-center font-monospace" th:text="${soDetail.totalPickedQty}">100</td>
+                <td class="text-center text-muted">x</td>
+                <td class="text-end font-monospace" id="totalAmount">0</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Tổng số tiền bằng chữ -->
+    <div class="mb-4">
+        <span class="fst-italic">- Tổng số tiền (viết bằng chữ): </span>
+        <strong class="fst-italic text-decoration-underline" id="totalText">Không đồng.</strong>
+    </div>
+
+    <!-- Khối chữ ký bàn giao -->
+    <div class="text-end fst-italic pe-5 mb-2" id="signDate" style="font-size: 13px;">Ngày...... tháng...... năm......</div>
+    <div class="sign-area">
+        <div class="sign-box">
+            <div class="fw-bold">Người lập phiếu</div>
+            <div class="text-muted text-xs fst-italic">(Ký, ghi rõ họ tên)</div>
+            <div class="sign-space"></div>
+        </div>
+        <div class="sign-box">
+            <div class="fw-bold">Người nhận hàng</div>
+            <div class="text-muted text-xs fst-italic">(Ký, ghi rõ họ tên)</div>
+            <div class="sign-space"></div>
+        </div>
+        <div class="sign-box">
+            <div class="fw-bold">Thủ kho</div>
+            <div class="text-muted text-xs fst-italic">(Ký, ghi rõ họ tên)</div>
+            <div class="sign-space"></div>
+        </div>
+        <div class="sign-box">
+            <div class="fw-bold">Quản lý kho</div>
+            <div class="text-muted text-xs fst-italic">(Ký, ghi rõ họ tên)</div>
+            <div class="sign-space"></div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    // Parse ngày tạo đơn sang ngày tiếng Việt ở phần Tiêu đề và phần ký Giám đốc
+    const rawDateStr = /*[[${#temporals.format(soDetail.createdDate, 'dd/MM/yyyy HH:mm')}]]*/ '';
+    if (rawDateStr) {
+        const parts = rawDateStr.split(' ')[0].split('/');
+        if (parts.length === 3) {
+            const dateStr = `Ngày ${parts[0]} tháng ${parts[1]} năm ${parts[2]}`;
+            document.getElementById('receiptDate').innerText = dateStr;
+            document.getElementById('signDate').innerText = dateStr;
+        }
+    }
+</script>
+<script th:src="@{/js/warehouse-ops.js}"></script>
+</body>
+</html>

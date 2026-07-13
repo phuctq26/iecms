@@ -181,27 +181,35 @@
                     const li = document.createElement("li");
                     li.className = "custom-select-option";
 
+                    const stockQty = sku.stockQuantity ?? 0;
+
                     li.setAttribute("data-value", sku.id);
                     li.setAttribute("data-code", sku.code);
                     li.setAttribute("data-name", sku.productName);
                     li.setAttribute("data-variant", `${sku.colorName} / ${sku.sizeName}`);
+                    li.setAttribute("data-stock", stockQty);
                     li.setAttribute("data-search", `${sku.productName} ${sku.code}`.toLowerCase());
 
                     li.innerHTML = `
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex justify-content-between align-items-center w-100">
                             <div class="d-flex align-items-center">
                                 ${sku.imageUrl ? `<img src="${sku.imageUrl}" class="rounded me-2" style="width: 32px; height: 32px; object-fit: cover;">` : ''}
                                 <div>
-                                     ${sku.colorName}/${sku.sizeName}
+                                     ${sku.colorName} / ${sku.sizeName}
                                 </div>
                             </div>
+                            <span class="badge bg-secondary text-white small ms-2">
+                                Tồn kho: ${stockQty}
+                            </span>
                         </div>`;
 
                     li.addEventListener("click", function (e) {
                         e.stopPropagation();
 
                         skuHiddenInput.value = this.getAttribute("data-value");
-                        skuTrigger.querySelector(".selected-text").textContent = `${sku.colorName} / ${sku.sizeName}`;
+
+                        skuTrigger.querySelector(".selected-text").textContent =
+                            `${sku.colorName} / ${sku.sizeName} (Hiện có: ${stockQty})`;
                         skuTrigger.querySelector(".selected-text").classList.remove("text-muted");
 
                         if (skuSelectFeedback) skuSelectFeedback.classList.add("d-none");
@@ -210,7 +218,8 @@
                             id: this.getAttribute("data-value"),
                             code: this.getAttribute("data-code"),
                             name: this.getAttribute("data-name"),
-                            variant: this.getAttribute("data-variant")
+                            variant: this.getAttribute("data-variant"),
+                            stock: stockQty // Lưu lại trong object tạm thời
                         };
 
                         quantityInput.value = "1";

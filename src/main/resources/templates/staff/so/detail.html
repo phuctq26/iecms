@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
   <link th:href="@{/css/style.css}" rel="stylesheet">
   <link th:href="@{/css/admin-content.css}" rel="stylesheet">
-  <link th:href="@{/css/receiving.css}" rel="stylesheet">
+  <link th:href="@{/css/warehouse-ops.css}" rel="stylesheet">
 </head>
 
 <body>
@@ -41,9 +41,17 @@
               <i class="fa-solid fa-file-invoice text-primary me-2"></i> Chi tiết Đơn đặt hàng <span
                 class="text-primary" th:text="${soDetail.code}">SO-2026-0001</span>
             </h1>
-            <a th:href="@{/staff/sale-orders/picking}" class="btn btn-light border fw-semibold rounded-3">
-              <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
-            </a>
+            <div>
+              <a th:href="@{/staff/sale-orders/print-delivery(soCode=${soDetail.code})}"
+                 target="_blank"
+                 th:if="${soDetail.status == 'COMPLETED'}"
+                 class="btn btn-success text-white fw-semibold me-2 rounded-3">
+                <i class="fa-solid fa-print me-1"></i> In phiếu Xuất Kho
+              </a>
+              <a th:href="@{/staff/sale-orders/picking}" class="btn btn-light border fw-semibold rounded-3">
+                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
+              </a>
+            </div>
           </div>
         </div>
 
@@ -55,29 +63,29 @@
                 <i class="fa-solid fa-circle-info text-primary me-2"></i> Thông tin chung của đơn hàng
               </span>
               <div>
-                <span th:if="${soDetail.status == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
-                <span th:if="${soDetail.status == 'APPROVED'}" class="badge bg-primary">APPROVED</span>
-                <span th:if="${soDetail.status == 'PICKING'}" class="badge bg-info text-dark">PICKING</span>
-                <span th:if="${soDetail.status == 'PICKED'}" class="badge text-white badge-picked">PICKED</span>
-                <span th:if="${soDetail.status == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
-                <span th:if="${soDetail.status == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                <span th:if="${soDetail.status == 'PENDING'}" class="badge bg-warning text-dark p-2 fs-6">PENDING</span>
+                <span th:if="${soDetail.status == 'APPROVED'}" class="badge bg-primary p-2 fs-6">APPROVED</span>
+                <span th:if="${soDetail.status == 'PICKING'}" class="badge bg-info text-dark p-2 fs-6">PICKING</span>
+                <span th:if="${soDetail.status == 'PICKED'}" class="badge text-white badge-picked p-2 fs-6">PICKED</span>
+                <span th:if="${soDetail.status == 'COMPLETED'}" class="badge bg-success p-2 fs-6">COMPLETED</span>
+                <span th:if="${soDetail.status == 'REJECTED'}" class="badge bg-danger p-2 fs-6">REJECTED</span>
               </div>
             </div>
 
             <div class="card-body p-4">
               <div class="row g-4 mb-4">
-                <div class="col-12 col-md-6">
+                <div class="col-12 col-md-4">
                   <div class="text-muted small">Bên nhận hàng</div>
                   <div class="fw-bold text-dark fs-5 mt-1" th:text="${soDetail.partnerName}"></div>
                   <span class="badge bg-light text-secondary border font-monospace mt-2"
                     th:text="${soDetail.partnerCode}"></span>
                 </div>
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-md-4">
                   <div class="text-muted small">Ngày tạo đơn hệ thống</div>
                   <div class="fw-semibold text-dark fs-6 mt-1"
                     th:text="${#temporals.format(soDetail.createdDate, 'dd/MM/yyyy HH:mm')}">08/06/2026 14:32</div>
                 </div>
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-md-4">
                   <div class="text-muted small">Người tạo đơn</div>
                   <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${soDetail.createdBy}">Nguyen</div>
                 </div>
@@ -133,7 +141,7 @@
                       <td class="text-center fw-bold text-dark fs-6" th:text="${item.orderedQty}">0</td>
  
                       <td class="text-end fw-semibold text-muted text-nowrap"
-                        th:text="${#numbers.formatInteger(item.price == null ? 0 : item.price, 3, 'POINT')} + ' đ'">0 đ
+                          th:text="${#numbers.formatInteger((item.price == null ? 0 : item.price), 3, 'POINT')} + ' đ'">
                       </td>
                       <td class="text-end fw-bold text-dark text-nowrap"
                         th:text="${#numbers.formatInteger(item.orderedQty * (item.price == null ? 0 : item.price), 3, 'POINT')} + ' đ'">
@@ -154,8 +162,15 @@
                         Tổng tiền đơn hàng:
                       </td>
                       <td class="text-end fw-bold text-primary py-3 text-nowrap fs-5"
-                        th:with="grandTotal=${#aggregates.sum(soDetail.items.![orderedQty * (price == null ? 0 : price)])}"
-                        th:text="${#numbers.formatInteger(grandTotal, 3, 'POINT')} + ' đ'">
+                          th:with="grandTotalPicked=${#aggregates.sum(soDetail.items.![pickedQty * (price == null ? 0 : price)])}"
+                          th:if="${soDetail.status == 'COMPLETED'}"
+                        th:text="${#numbers.formatInteger(grandTotalPicked, 3, 'POINT')} + ' đ'">
+                        0 đ
+                      </td>
+                      <td class="text-end fw-bold text-primary py-3 text-nowrap fs-5"
+                          th:with="grandTotalOrdered=${#aggregates.sum(soDetail.items.![orderedQty * (price == null ? 0 : price)])}"
+                          th:if="${soDetail.status != 'COMPLETED'}"
+                          th:text="${#numbers.formatInteger(grandTotalOrdered, 3, 'POINT')} + ' đ'">
                         0 đ
                       </td>
                       <td class="bg-light"></td>

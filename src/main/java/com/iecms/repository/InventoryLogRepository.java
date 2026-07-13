@@ -10,23 +10,6 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface InventoryLogRepository extends JpaRepository<InventoryLog, Integer> {
-        @Query("SELECT il FROM InventoryLog il " +
-                        "JOIN FETCH il.performedBy u " +
-                        "WHERE il.sku.id = :skuId " +
-                        "ORDER BY il.createdAt DESC " +
-                        "LIMIT 5")
-        List<InventoryLog> findTop5BySkuId(@Param("skuId") int skuId);
-
-        @Query(value = """
-                        SELECT il.sku_id, SUM(il.stock_before - il.stock_after)
-                        FROM inventory_logs il
-                        INNER JOIN skus s ON s.id = il.sku_id AND s.is_active = 1
-                        WHERE il.adjust_src = 'SO'
-                          AND il.change_type = 'DECREASE'
-                          AND il.created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY)
-                        GROUP BY il.sku_id
-                        """, nativeQuery = true)
-        List<Object[]> findSoldQtyForAllActiveSkusLast90Days();
 
         @Query(value = "SELECT MONTH(created_at) AS month, YEAR(created_at) AS year, change_type AS changeType, SUM(ABS(stock_after - stock_before)) AS totalQuantity "
                         +
@@ -86,4 +69,21 @@ public interface InventoryLogRepository extends JpaRepository<InventoryLog, Inte
         @Query("SELECT MAX(il.createdAt) FROM InventoryLog il WHERE il.referenceCode = :code")
         java.time.LocalDateTime findLatestLogDateByRefCode(@Param("code") String code);
 
+        // Lấy tồn kho tại một mốc thời gian cụ thể (30, 60, 90 ngày trước)
+        @Query(value = "SELECT il.stock_after FROM inventory_logs il " +
+                       "WHERE il.sku_id = :skuId AND il.created_at <= :targetDate " +
+                       "ORDER BY il.created_at DESC, il.id DESC LIMIT 1", nativeQuery = true)
+        Integer findStockAtDate(@Param("skuId") int skuId, @Param("targetDate") java.time.LocalDateTime targetDate);
+
+        // Lấy tồn kho trước giao dịch đầu tiên (fallback khi chưa có giao dịch tính đến thời điểm yêu cầu)
+        @Query(value = "SELECT il.stock_before FROM inventory_logs il " +
+                       "WHERE il.sku_id = :skuId " +
+                       "ORDER BY il.created_at ASC, il.id ASC LIMIT 1", nativeQuery = true)
+        Integer findFirstStockBefore(@Param("skuId") int skuId);
+
+        // Lấy tổng số lượng xuất bán (DECREASE) trong 90 ngày qua
+        @Query(value = "SELECT SUM(il.stock_before - il.stock_after) FROM inventory_logs il " +
+                       "WHERE il.sku_id = :skuId AND il.change_type = 'DECREASE' AND il.created_at >= :sinceDate", nativeQuery = true)
+        Long findTotalOutQtyLast90Days(@Param("skuId") int skuId, @Param("sinceDate") java.time.LocalDateTime sinceDate);
 }
+

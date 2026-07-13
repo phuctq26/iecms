@@ -67,37 +67,63 @@
                                 class="row g-3 align-items-end">
 
                                 <!-- Tìm kiếm theo mã phiếu -->
-                                <div class="col-12 col-md-6 col-lg-6">
-                                    <label for="keywordInput" class="form-label">Tìm kiếm</label>
+                                <div class="col-12 col-md-4 col-lg-3">
+                                    <label for="keywordInput" class="form-label fw-semibold text-secondary">Mã phiếu</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-transparent border-end-0 text-muted">
                                             <i class="bi bi-search"></i>
                                         </span>
                                         <input type="text" class="form-control border-start-0" id="keywordInput"
-                                            name="keyword" placeholder="Mã phiếu, hình thức..." th:value="${keyword}">
+                                            name="keyword" placeholder="Nhập mã phiếu..." th:value="${keyword}">
                                     </div>
                                 </div>
 
                                 <!-- Lọc theo trạng thái phiếu -->
-                                <div class="col-12 col-sm-8 col-md-4 col-lg-4">
-                                    <label for="statusFilter" class="form-label">Trạng thái</label>
+                                <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label for="statusFilter" class="form-label fw-semibold text-secondary">Trạng thái</label>
                                     <select class="form-select" id="statusFilter" name="status">
                                         <option value=""
                                             th:selected="${selectedStatus == null or selectedStatus == ''}">Tất cả trạng thái
                                         </option>
-                                        <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Chờ kiểm đếm</option>
-                                        <option value="COUNTING" th:selected="${selectedStatus == 'COUNTING'}">Đang đếm</option>
                                         <option value="REVIEWING" th:selected="${selectedStatus == 'REVIEWING'}">Chờ duyệt</option>
                                         <option value="COMPLETED" th:selected="${selectedStatus == 'COMPLETED'}">Đã hoàn thành</option>
                                         <option value="CANCELED" th:selected="${selectedStatus == 'CANCELED'}">Đã hủy</option>
                                     </select>
                                 </div>
 
+                                <!-- Lọc theo hình thức kiểm kê -->
+                                <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label for="typeFilter" class="form-label fw-semibold text-secondary">Hình thức</label>
+                                    <select class="form-select" id="typeFilter" name="type">
+                                        <option value=""
+                                            th:selected="${selectedType == null or selectedType == ''}">Tất cả hình thức
+                                        </option>
+                                        <option value="PERIODIC" th:selected="${selectedType == 'PERIODIC'}">Định kỳ (Khu vực)</option>
+                                        <option value="CATEGORY" th:selected="${selectedType == 'CATEGORY'}">Theo nhóm hàng</option>
+                                        <option value="AD_HOC" th:selected="${selectedType == 'AD_HOC'}">Bất thường (SKU)</option>
+                                    </select>
+                                </div>
+
+                                <!-- Từ ngày -->
+                                <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label for="startDateInput" class="form-label fw-semibold text-secondary">Từ ngày</label>
+                                    <input type="date" class="form-control" id="startDateInput" name="startDate" th:value="${startDate}">
+                                </div>
+
+                                <!-- Đến ngày -->
+                                <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label for="endDateInput" class="form-label fw-semibold text-secondary">Đến ngày</label>
+                                    <input type="date" class="form-control" id="endDateInput" name="endDate" th:value="${endDate}">
+                                </div>
+
                                 <!-- Nút Lọc & Xoá lọc -->
-                                <div class="col-12 col-md-2 col-lg-2 d-flex gap-2">
-                                    <button type="submit" class="btn btn-light text-primary border-primary flex-fill">
-                                        <i class="bi bi-funnel-fill"></i> Lọc
+                                <div class="col-12 col-md-4 col-lg-1 d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary w-100" title="Lọc">
+                                        <i class="bi bi-funnel-fill"></i>
                                     </button>
+                                    <a th:href="@{/staff/cycle-counts/history}" class="btn btn-light border text-secondary" title="Xóa lọc">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                    </a>
                                 </div>
                             </form>
                         </div>
@@ -165,12 +191,6 @@
                                             <!-- Trạng thái -->
                                             <td class="text-nowrap">
                                                 <span th:switch="${ic.status?.name()}">
-                                                    <span th:case="'PENDING'" class="badge bg-warning bg-opacity-10 text-warning px-2.5 py-1.5 rounded">
-                                                        <i class="bi bi-hourglass-split"></i> Chờ kiểm
-                                                    </span>
-                                                    <span th:case="'COUNTING'" class="badge bg-primary bg-opacity-10 text-primary px-2.5 py-1.5 rounded">
-                                                        <i class="bi bi-pencil-square"></i> Đang đếm
-                                                    </span>
                                                     <span th:case="'REVIEWING'" class="badge bg-info bg-opacity-10 text-info px-2.5 py-1.5 rounded">
                                                         <i class="bi bi-eye"></i> Chờ duyệt
                                                     </span>
@@ -214,19 +234,19 @@
                             <ul class="pagination pagination-sm mb-0">
                                 <!-- Nút Trước -->
                                 <li class="page-item" th:classappend="${checkPage.first} ? 'disabled'">
-                                    <a class="page-link" th:href="@{/staff/cycle-counts/history(keyword=${keyword},status=${selectedStatus},page=${checkPage.number - 1})}" aria-label="Previous">
+                                    <a class="page-link" th:href="@{/staff/cycle-counts/history(keyword=${keyword},status=${selectedStatus},type=${selectedType},startDate=${startDate},endDate=${endDate},page=${checkPage.number - 1})}" aria-label="Previous">
                                         <span aria-hidden="true">&laquo;</span>
                                     </a>
                                 </li>
 
                                 <!-- Số trang -->
                                 <li class="page-item" th:each="i : ${#numbers.sequence(0, checkPage.totalPages - 1)}" th:classappend="${i == checkPage.number} ? 'active'">
-                                    <a class="page-link" th:href="@{/staff/cycle-counts/history(keyword=${keyword},status=${selectedStatus},page=${i})}" th:text="${i + 1}">1</a>
+                                    <a class="page-link" th:href="@{/staff/cycle-counts/history(keyword=${keyword},status=${selectedStatus},type=${selectedType},startDate=${startDate},endDate=${endDate},page=${i})}" th:text="${i + 1}">1</a>
                                 </li>
 
                                 <!-- Nút Sau -->
                                 <li class="page-item" th:classappend="${checkPage.last} ? 'disabled'">
-                                    <a class="page-link" th:href="@{/staff/cycle-counts/history(keyword=${keyword},status=${selectedStatus},page=${checkPage.number + 1})}" aria-label="Next">
+                                    <a class="page-link" th:href="@{/staff/cycle-counts/history(keyword=${keyword},status=${selectedStatus},type=${selectedType},startDate=${startDate},endDate=${endDate},page=${checkPage.number + 1})}" aria-label="Next">
                                         <span aria-hidden="true">&raquo;</span>
                                     </a>
                                 </li>
