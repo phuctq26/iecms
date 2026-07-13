@@ -64,6 +64,19 @@ public class SkuService {
             return dto;
         });
     }
+
+    public Map<Integer, Integer> getCommittedQty(List<Integer> skuIds){
+        Map<Integer, Integer> committedMap = new HashMap<>();
+        if (!skuIds.isEmpty()) {
+            committedMap = salesOrderItemRepository.findCommittedQuantitiesBySkuIds(skuIds)
+                    .stream().collect(Collectors.toMap(
+                            row -> (Integer) row[0],
+                            row -> ((Number) row[1]).intValue()));
+        }
+
+        return committedMap;
+    }
+
     public List<Long> countNumColorAndSize(String keyword, Integer zoneId, String stockStatus, Boolean active,
                                            String velocity, Integer brandId, Integer seasonId, Integer categoryId){
         String normalizedKeyword = (keyword != null && keyword.isBlank()) ? null : keyword;
