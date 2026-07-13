@@ -99,63 +99,7 @@ List<Object[]> findApprovedPOsWithStats(
                         "WHERE po.code = :code")
         Optional<PurchaseOrder> findByCodeWithSupplierAndReceiver(@Param("code") String code);
 
-        // ── ORDER LOG QUERIES ─────────────────────────────────────────────────────
 
-        /**
-         * Search POs for the Order Log with optional filters.
-         * Action categories: "created-in" → PENDING; "approved" → APPROVED/RECEIVING;
-         * "completed-in" → COMPLETED; "cancelled" → REJECTED; "pending" → PENDING.
-         */
-        @Query(value = "SELECT po FROM PurchaseOrder po " +
-                        "JOIN FETCH po.supplier " +
-                        "JOIN FETCH po.createdBy creator " +
-                        "LEFT JOIN FETCH po.approvedBy approver " +
-                        "LEFT JOIN FETCH po.receivedBy receiver " +
-                        "WHERE (:startDate IS NULL OR po.createdAt >= :startDate) " +
-                        "AND (:endDate IS NULL OR po.createdAt <= :endDate) " +
-                        "AND (:ticketCode IS NULL OR :ticketCode = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :ticketCode, '%'))) " +
-                        "AND (:action IS NULL OR :action = '' OR " +
-                        "  (:action = 'created-in' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING) OR " +
-                        "  (:action = 'approved' AND po.status IN (com.iecms.entity.PurchaseOrder.PoStatus.APPROVED, com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING)) OR " +
-                        "  (:action = 'completed-in' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.REJECTED) OR " +
-                        "  (:action = 'pending' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING)) " +
-                        "AND (:actor IS NULL OR :actor = '' OR " +
-                        "  LOWER(creator.email) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(approver.email, '')) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(receiver.email, '')) = LOWER(:actor))",
-                        countQuery = "SELECT COUNT(po) FROM PurchaseOrder po " +
-                        "LEFT JOIN po.createdBy creator " +
-                        "LEFT JOIN po.approvedBy approver " +
-                        "LEFT JOIN po.receivedBy receiver " +
-                        "WHERE (:startDate IS NULL OR po.createdAt >= :startDate) " +
-                        "AND (:endDate IS NULL OR po.createdAt <= :endDate) " +
-                        "AND (:ticketCode IS NULL OR :ticketCode = '' OR LOWER(po.code) LIKE LOWER(CONCAT('%', :ticketCode, '%'))) " +
-                        "AND (:action IS NULL OR :action = '' OR " +
-                        "  (:action = 'created-in' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING) OR " +
-                        "  (:action = 'approved' AND po.status IN (com.iecms.entity.PurchaseOrder.PoStatus.APPROVED, com.iecms.entity.PurchaseOrder.PoStatus.RECEIVING)) OR " +
-                        "  (:action = 'completed-in' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.REJECTED) OR " +
-                        "  (:action = 'pending' AND po.status = com.iecms.entity.PurchaseOrder.PoStatus.PENDING)) " +
-                        "AND (:actor IS NULL OR :actor = '' OR " +
-                        "  LOWER(creator.email) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(approver.email, '')) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(receiver.email, '')) = LOWER(:actor))")
-        Page<PurchaseOrder> searchForOrderLog(
-                        @Param("startDate") java.time.LocalDateTime startDate,
-                        @Param("endDate") java.time.LocalDateTime endDate,
-                        @Param("ticketCode") String ticketCode,
-                        @Param("action") String action,
-                        @Param("actor") String actor,
-                        Pageable pageable);
-
-        /** Count POs by status for KPI cards on Order Log page */
-        @Query("SELECT po.status, COUNT(po) FROM PurchaseOrder po " +
-                        "WHERE po.createdAt >= :startDate AND po.createdAt <= :endDate " +
-                        "GROUP BY po.status")
-        List<Object[]> countByStatusInPeriod(
-                        @Param("startDate") java.time.LocalDateTime startDate,
-                        @Param("endDate") java.time.LocalDateTime endDate);
 
         // Đếm số lượng đơn nhập (PO) thành công trong ngày hôm nay
         @Query(value = "SELECT COUNT(*) FROM purchase_orders WHERE status = 'COMPLETED' AND DATE(created_at) = CURDATE()", nativeQuery = true)

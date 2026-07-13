@@ -152,8 +152,8 @@
                                             <span class="badge-status badge-receiving"
                                                 th:text="${selectedCheck.status?.name() == 'PENDING'} ? 'Mới khởi tạo' : 'Đang thực hiện kiểm đếm'">Status</span>
                                             <!-- Nút in phiếu kiểm kê (Chỉ in được sau khi nhận phiếu) -->
-                                            <button th:if="${selectedCheck.assignedStaff != null}"
-                                                type="button" class="btn btn-sm btn-outline-primary ms-2 rounded-pill shadow-sm d-print-none"
+                                            <button th:if="${selectedCheck.assignedStaff != null}" type="button"
+                                                class="btn btn-sm btn-outline-primary ms-2 rounded-pill shadow-sm d-print-none"
                                                 onclick="window.print()">
                                                 <i class="bi bi-printer-fill me-1"></i> In phiếu
                                             </button>
@@ -238,26 +238,29 @@
                                                     <!-- Thực đếm -->
                                                     <td class="text-center">
                                                         <input type="number" th:id="'actual-qty-input-' + ${item.id}"
-                                                            class="form-control form-control-sm text-center input-qty font-monospace fw-bold actual-qty-input"
+                                                            class="form-control form-control-sm text-center input-qty font-monospace fw-bold actual-qty-input d-print-none"
                                                             th:value="${item.actualQty}" placeholder="Chưa đếm"
                                                             th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}"
                                                             min="0" />
+                                                        <span class="print-dotted-line print-qty-line"></span>
                                                     </td>
 
                                                     <!-- Số lượng hàng lỗi -->
                                                     <td class="text-center">
                                                         <input type="number" th:id="'defective-qty-input-' + ${item.id}"
-                                                            class="form-control form-control-sm text-center input-qty font-monospace text-danger fw-bold defective-qty-input"
+                                                            class="form-control form-control-sm text-center input-qty font-monospace text-danger fw-bold defective-qty-input d-print-none"
                                                             th:value="${item.defectiveQty}" placeholder="0" min="0"
                                                             th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}" />
+                                                        <span class="print-dotted-line print-qty-line"></span>
                                                     </td>
 
                                                     <!-- Nguyên nhân -->
                                                     <td>
                                                         <input type="text" th:id="'reason-input-' + ${item.id}"
-                                                            class="form-control form-control-sm text-xs reason-input"
+                                                            class="form-control form-control-sm text-xs reason-input d-print-none"
                                                             th:value="${item.reason}" placeholder="Lý do lệch..."
                                                             th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}" />
+                                                        <span class="print-dotted-line print-reason-line"></span>
                                                     </td>
                                                 </tr>
                                             </tbody>
