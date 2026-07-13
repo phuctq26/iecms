@@ -15,6 +15,7 @@ import java.security.Principal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 @Controller("coordinator_create_so")
 @RequestMapping("/coordinator/sales-orders/create")
@@ -52,13 +53,6 @@ public class CreateSOController {
 
     @PostMapping("/submit")
     public String submitSO(@ModelAttribute SOCreateForm form, RedirectAttributes redirectAttributes) {
-        // Log kiểm tra dữ liệu từ Frontend gửi lên
-        form.getItems().forEach(item -> {
-            System.out.println("SKU ID: " + item.getSkuId());
-            System.out.println("Số lượng xuất: " + item.getQuantity());
-            System.out.println("Đơn giá bán từ Frontend: " + item.getPrice());
-        });
-
         String code = form.getSoCode();
         Integer partnerId = form.getPartnerId();
         String creatorEmail = form.getCreatedBy();
@@ -104,6 +98,8 @@ public class CreateSOController {
         List<Sku> skus = skuService.getSkusByProductId(productId);
         if (skus == null) return List.of();
 
+        Map<Integer, Integer> committedQtyMap = skuService.getCommittedQty(skus.stream().map(Sku::getId).toList());
+
         return skus.stream().map(sku -> SkuListDTO.builder()
                 .id(sku.getId())
                 .code(sku.getCode())
@@ -112,6 +108,8 @@ public class CreateSOController {
                 .productCode(sku.getProduct() != null ? sku.getProduct().getCode() : "N/A")
                 .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
                 .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
+                .stockQuantity(sku.getStockQuantity())
+                .committedQty(committedQtyMap.getOrDefault(sku.getId(), 0))
                 .build()
         ).toList();
     }

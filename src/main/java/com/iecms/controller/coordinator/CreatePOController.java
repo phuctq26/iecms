@@ -100,7 +100,7 @@ public class CreatePOController {
     public List<SkuListDTO> getSkusByProduct(@RequestParam("productId") int productId) {
         List<Sku> skus = skuService.getSkusByProductId(productId);
         if (skus == null) return List.of();
-
+        
         return skus.stream().map(sku -> SkuListDTO.builder()
                 .id(sku.getId())
                 .code(sku.getCode())
@@ -109,6 +109,7 @@ public class CreatePOController {
                 .productCode(sku.getProduct() != null ? sku.getProduct().getCode() : "N/A")
                 .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
                 .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
+                .stockQuantity(sku.getStockQuantity())
                 .build()
         ).toList();
     }
