@@ -318,21 +318,18 @@
                                                 </td>
                                                 <td>
                                                     <a th:if="${log.adjustSrc.name() == 'PO'}" class="ref-chip ref-po"
-                                                        th:data-ref="${log.referenceCode}" data-type="PO"
-                                                        onclick="event.stopPropagation(); showRefModal(this.getAttribute('data-ref'), this.getAttribute('data-type'))">
+                                                       th:href="@{/manager/purchase-orders/detail(poCode=${log.referenceCode})}">
                                                         <i class="bi bi-file-earmark-text"></i><span
                                                             th:text="${log.referenceCode}">PO-2026-0038</span>
                                                     </a>
                                                     <a th:if="${log.adjustSrc.name() == 'SO'}" class="ref-chip ref-so"
-                                                        th:data-ref="${log.referenceCode}" data-type="SO"
-                                                        onclick="event.stopPropagation(); showRefModal(this.getAttribute('data-ref'), this.getAttribute('data-type'))">
+                                                       th:href="@{/manager/sales-orders/detail(soCode=${log.referenceCode})}">
                                                         <i class="bi bi-file-earmark-text"></i><span
                                                             th:text="${log.referenceCode}">SO-2026-0092</span>
                                                     </a>
                                                     <a th:if="${log.adjustSrc.name() == 'INVENTORY_CHECK' || log.adjustSrc.name() == 'MANUAL'}"
-                                                        class="ref-chip ref-adj" th:data-ref="${log.referenceCode}"
-                                                        data-type="ADJ"
-                                                        onclick="event.stopPropagation(); showRefModal(this.getAttribute('data-ref'), this.getAttribute('data-type'))">
+                                                        class="ref-chip ref-adj"
+                                                        th:href="@{/manager/inventorycheck/detail(code=${log.referenceCode})}">
                                                         <i class="bi bi-sliders"></i><span
                                                             th:text="${log.referenceCode}">ADJ-2026-0012</span>
                                                     </a>
@@ -421,62 +418,7 @@
     <!-- ══════════════════════════════════════════
      REFERENCE MODAL
 ══════════════════════════════════════════ -->
-    <div class="modal fade" id="refDocModal" tabindex="-1" aria-labelledby="refDocModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content"
-                style="border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
-                <div class="modal-header modal-ref-header py-3 px-4">
-                    <h5 class="modal-title fw-600 fs-5" id="refDocModalLabel">Chi tiết Chứng từ gốc</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="text-center mb-3">
-                        <span id="modalRefBadge" class="ref-modal-badge bg-success bg-opacity-10 text-success">
-                            <i class="bi bi-file-earmark-text"></i> PO
-                        </span>
-                        <h4 class="fw-700 text-dark mt-2" id="modalRefCode">PO-2026-0038</h4>
-                    </div>
-                    <div class="ref-modal-grid">
-                        <div class="ref-mfield" id="fieldContainer1">
-                            <div class="ref-mfield-lbl" id="modalFieldLabel1">Trường 1</div>
-                            <div class="ref-mfield-val" id="modalFieldValue1">-</div>
-                        </div>
-                        <div class="ref-mfield" id="fieldContainer2">
-                            <div class="ref-mfield-lbl" id="modalFieldLabel2">Trường 2</div>
-                            <div class="ref-mfield-val" id="modalFieldValue2">-</div>
-                        </div>
-                        <div class="ref-mfield" id="fieldContainer3">
-                            <div class="ref-mfield-lbl" id="modalFieldLabel3">Trường 3</div>
-                            <div class="ref-mfield-val" id="modalFieldValue3">-</div>
-                        </div>
-                        <div class="ref-mfield" id="fieldContainer4">
-                            <div class="ref-mfield-lbl" id="modalFieldLabel4">Trường 4</div>
-                            <div class="ref-mfield-val" id="modalFieldValue4">-</div>
-                        </div>
-                        <div class="ref-mfield" id="fieldContainer5">
-                            <div class="ref-mfield-lbl" id="modalFieldLabel5">Trường 5</div>
-                            <div class="ref-mfield-val" id="modalFieldValue5">-</div>
-                        </div>
-                        <div class="ref-mfield" id="fieldContainer6">
-                            <div class="ref-mfield-lbl" id="modalFieldLabel6">Trường 6</div>
-                            <div class="ref-mfield-val" id="modalFieldValue6">-</div>
-                        </div>
-                    </div>
-                    <div class="mt-3 p-3 bg-light rounded" style="font-size: 0.82rem;">
-                        <div class="fw-600 text-secondary mb-1">Ghi chú bổ sung:</div>
-                        <div class="text-dark" id="modalRefNotes">Đang tải...</div>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 p-3 bg-light d-flex justify-content-between align-items-center">
-                    <a href="#" id="modalRefDetailLink" class="btn btn-primary px-4 py-2" style="border-radius: 8px;">
-                        <i class="bi bi-eye me-1"></i> Xem chi tiết
-                    </a>
-                    <button type="button" class="btn btn-secondary px-4 py-2" data-bs-dismiss="modal"
-                        style="border-radius: 8px;">Đóng</button>
-                </div>
-            </div>
-        </div>
-    </div>
+
 
     <script th:src="@{/js/manager_log_inventory.js}"></script>
 

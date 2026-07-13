@@ -25,6 +25,7 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
                         "LEFT JOIN FETCH ic.assignedStaff " +
                         "WHERE ic.code = :code")
         Optional<InventoryCheck> findByCodeWithStaff(@Param("code") String code);
+        InventoryCheck findByCode(String code);
 
         /**
          * Tìm kiếm + lọc phân trang danh sách phiếu kiểm kê (Header-Item architecture).
