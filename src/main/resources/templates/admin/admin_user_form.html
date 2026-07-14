@@ -78,10 +78,10 @@
                             <div class="card-body">
                                 <form id="userForm" method="POST" th:action="${editId != null ? '/admin/users/' + editId + '/update' : '/admin/users/create'}" th:object="${userDTO}" autocomplete="off">
 
-                                    <!-- Đoạn MỒI để đánh lừa Chrome Autofill -->
+                                    <!-- Đoạn lừa Chrome Autofill -->
                                     <input type="text" name="fake_email_dummy" id="fake_email_dummy" tabindex="-1" class="dummy-inputs">
                                     <input type="password" name="fake_password_dummy" id="fake_password_dummy" tabindex="-1" class="dummy-inputs">
-                                    <!-- Hết đoạn mồi -->
+                                    <!-- Hết -->
 
                                     <div class="row g-3">
                                         <div class="col-12 col-md-6">
@@ -118,9 +118,7 @@
                                                 <option value="">-- Chọn vai trò --</option>
                                                 <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.name}"></option>
                                             </select>
-
                                             <input type="hidden" th:field="*{roleId}" th:if="${editId != null}">
-
                                             <small class="text-muted d-block mt-1" th:if="${editId != null}">Vai trò không được thay đổi sau khi tạo.</small>
                                             <div class="text-danger" th:if="${#fields.hasErrors('roleId')}" th:errors="*{roleId}"></div>
                                         </div>

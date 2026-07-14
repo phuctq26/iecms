@@ -29,7 +29,7 @@ public class CreateSOController {
     private final ProductService productService;
 
     @RequestMapping
-    public String showCreateForm(Model model, Principal principal) {
+    public String showCreateForm(@RequestParam(value = "partnerId", required = false) Integer partnerId, Model model, Principal principal) {
         if (principal == null)
             throw new RuntimeException("Chưa đăng nhập hệ thống");
 
@@ -47,6 +47,8 @@ public class CreateSOController {
         model.addAttribute("partners", partnerService.getAllPartners()); 
         model.addAttribute("currentUserEmail", principal.getName());
         model.addAttribute("products", products);
+
+        model.addAttribute("selectedPartnerId", partnerId);
 
         return "coordinator/coordinator_so_create"; 
     }
