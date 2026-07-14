@@ -47,38 +47,3 @@ document.addEventListener("DOMContentLoaded", function () {
         new Chart(exportCtx.getContext('2d'), { type: 'bar', data: { labels: labelsData, datasets: [{ label: 'Xuất kho', data: exportData, backgroundColor: '#38BDF8', borderRadius: 6, barPercentage: 0.6, categoryPercentage: 0.6 }] }, options: commonOptions });
     }
 });
-
-// 5. Hàm API Gửi yêu cầu nhập hàng
-function sendReplenishmentRequest(skuId) {
-    const btn = document.getElementById('btn-request-' + skuId);
-    if (!btn) return;
-
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang gửi...';
-
-    const csrfHeader = window.dashboardData.csrfHeader || 'X-CSRF-TOKEN';
-    const csrfToken = window.dashboardData.csrfToken || '';
-
-    fetch('/api/manager/notifications/request-replenishment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', [csrfHeader]: csrfToken },
-        body: JSON.stringify({skuId: skuId})
-    })
-        .then(async response => {
-            const data = await response.json().catch(() => null);
-            if (!response.ok) throw new Error(data && data.message ? data.message : 'Lỗi Server');
-            return data;
-        })
-        .then(data => {
-            btn.innerHTML = '<i class="bi bi-check2"></i> Đã gửi';
-            btn.classList.remove('btn-outline-primary');
-            btn.classList.add('btn-success', 'text-white');
-            alert(data.message);
-        })
-        .catch(error => {
-            console.error('Lỗi chi tiết:', error);
-            btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-send me-1"></i> Yêu cầu nhập';
-            alert('LỖI: ' + error.message);
-        });
-}

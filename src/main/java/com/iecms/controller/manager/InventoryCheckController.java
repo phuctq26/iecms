@@ -1,10 +1,10 @@
 package com.iecms.controller.manager;
 
-import com.iecms.entity.InventoryCheck;
-import com.iecms.entity.StorageZone;
-import com.iecms.entity.User;
+import com.iecms.entity.*;
 import com.iecms.repository.CategoryRepository;
 import com.iecms.repository.InventoryCheckRepository;
+import com.iecms.repository.InventoryItemRepository;
+import com.iecms.repository.InventoryLogRepository;
 import com.iecms.repository.ProductRepository;
 import com.iecms.repository.SeasonRepository;
 import com.iecms.repository.SkuRepository;
@@ -27,9 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Controller
@@ -44,6 +42,8 @@ public class InventoryCheckController {
     private final CategoryRepository categoryRepository;
     private final SeasonRepository seasonRepository;
     private final ProductRepository productRepository;
+    private final InventoryItemRepository itemRepo;
+    private final InventoryLogRepository inventoryLogRepository;
 
     /**
      * API: Load danh sách SKU kèm số lượng tồn thuộc 1 kệ kho
@@ -51,40 +51,53 @@ public class InventoryCheckController {
     @GetMapping("/get-skus-by-zone")
     @ResponseBody
     public ResponseEntity<?> getSkusByZone(@RequestParam("zoneId") Integer zoneId) {
-        List<com.iecms.entity.Sku> skus = skuRepo.findActiveByStorageZoneId(zoneId);
-        List<Map<String, Object>> result = skus.stream().map(sku -> Map.<String, Object>of(
-                "code", sku.getCode(),
-                "name", sku.getProduct().getName() + " - " + sku.getColor().getName() + " / " + sku.getSize().getName(),
-                "systemQty", sku.getStockQuantity())).collect(Collectors.toList());
+        List<Sku> skus = skuRepo.findActiveByStorageZoneId(zoneId);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Sku sku : skus) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("code", sku.getCode());
+            item.put("name",
+                    sku.getProduct().getName() + " - " + sku.getColor().getName() + " / " + sku.getSize().getName());
+            item.put("systemQty", sku.getStockQuantity());
+            result.add(item);
+        }
         return ResponseEntity.ok(result);
     }
 
     @GetMapping("/api/products")
     @ResponseBody
     public ResponseEntity<?> getActiveProducts() {
-        List<com.iecms.entity.Product> products = productRepository.findAllActiveProducts();
-        List<Map<String, Object>> result = products.stream().map(p -> Map.<String, Object>of(
-                "id", p.getId(),
-                "name", p.getName(),
-                "categoryId", p.getCategory() != null ? p.getCategory().getId() : null,
-                "categoryName", p.getCategory() != null ? p.getCategory().getName() : "",
-                "seasonId", p.getSeason() != null ? p.getSeason().getId() : null,
-                "seasonName", p.getSeason() != null ? p.getSeason().getName() : "")).collect(Collectors.toList());
+        List<Product> products = productRepository.findAllActiveProducts();
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Product p : products) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("id", p.getId());
+            item.put("name", p.getName());
+            item.put("categoryId", p.getCategory() != null ? p.getCategory().getId() : null);
+            item.put("categoryName", p.getCategory() != null ? p.getCategory().getName() : "");
+            item.put("seasonId", p.getSeason() != null ? p.getSeason().getId() : null);
+            item.put("seasonName", p.getSeason() != null ? p.getSeason().getName() : "");
+            result.add(item);
+        }
         return ResponseEntity.ok(result);
     }
 
     @GetMapping("/api/skus-by-product")
     @ResponseBody
     public ResponseEntity<?> getSkusByProduct(@RequestParam("productId") Integer productId) {
-        List<com.iecms.entity.Sku> skus = skuRepo.findActiveByProductId(productId);
-        List<Map<String, Object>> result = skus.stream().map(s -> Map.<String, Object>of(
-                "id", s.getId(),
-                "code", s.getCode(),
-                "productName", s.getProduct() != null ? s.getProduct().getName() : "",
-                "colorName", s.getColor() != null ? s.getColor().getName() : "",
-                "sizeName", s.getSize() != null ? s.getSize().getName() : "",
-                "zoneName", s.getStorageZone() != null ? s.getStorageZone().getName() : "—",
-                "stockQuantity", s.getStockQuantity())).collect(Collectors.toList());
+        List<Sku> skus = skuRepo.findActiveByProductId(productId);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Sku s : skus) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("id", s.getId());
+            item.put("code", s.getCode());
+            item.put("productName", s.getProduct() != null ? s.getProduct().getName() : "");
+            item.put("colorName", s.getColor() != null ? s.getColor().getName() : "");
+            item.put("sizeName", s.getSize() != null ? s.getSize().getName() : "");
+            item.put("zoneName", s.getStorageZone() != null ? s.getStorageZone().getName() : "—");
+            item.put("stockQuantity", s.getStockQuantity());
+            result.add(item);
+        }
         return ResponseEntity.ok(result);
     }
 
@@ -115,6 +128,29 @@ public class InventoryCheckController {
         model.addAttribute("selectedStatus", status);
         model.addAttribute("warehouseZones", warehouseZones);
         model.addAttribute("activePage", "manager-inventorycheck-list");
+        model.addAttribute("isPendingPage", false);
+        return "manager/manager_inventorychecklist";
+    }
+
+    @GetMapping("/list/pending")
+    public String checkListPendingPage(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            Model model) {
+
+        int pageSize = 15;
+        Pageable pageable = PageRequest.of(page, pageSize);
+        Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, InventoryCheck.CheckStatus.REVIEWING,
+                pageable);
+
+        List<StorageZone> warehouseZones = storageZoneRepository.findAll();
+
+        model.addAttribute("checkPage", checkPage);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("selectedStatus", "REVIEWING");
+        model.addAttribute("warehouseZones", warehouseZones);
+        model.addAttribute("activePage", "manager-inventorycheck-list");
+        model.addAttribute("isPendingPage", true);
         return "manager/manager_inventorychecklist";
     }
 
@@ -123,6 +159,7 @@ public class InventoryCheckController {
         model.addAttribute("warehouseZones", storageZoneRepository.findAll());
         model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
         model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
+
         if (authentication != null) {
             model.addAttribute("managerEmail", authentication.getName());
             userRepo.findByEmail(authentication.getName())
@@ -178,6 +215,7 @@ public class InventoryCheckController {
                     .code(checkCode)
                     .type(checkType)
                     .createdBy(manager)
+                    .assignedStaff(null)
                     .status(InventoryCheck.CheckStatus.PENDING)
                     .notes(notes)
                     .build();
@@ -188,14 +226,14 @@ public class InventoryCheckController {
                     redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng chọn ít nhất 1 khu vực kệ kho.");
                     return "redirect:/manager/inventorycheck/create";
                 }
-                List<com.iecms.entity.InventoryItem> items = new java.util.ArrayList<>();
+                List<InventoryItem> items = new java.util.ArrayList<>();
                 for (Integer zoneId : zoneIds) {
                     StorageZone zone = storageZoneRepository.findById(zoneId).orElse(null);
                     if (zone == null)
                         continue;
-                    List<com.iecms.entity.Sku> skusInZone = skuRepo.findActiveByStorageZoneId(zoneId);
-                    for (com.iecms.entity.Sku sku : skusInZone) {
-                        items.add(com.iecms.entity.InventoryItem.builder()
+                    List<Sku> skusInZone = skuRepo.findActiveByStorageZoneId(zoneId);
+                    for (Sku sku : skusInZone) {
+                        items.add(InventoryItem.builder()
                                 .inventoryCheck(header)
                                 .sku(sku)
                                 .systemQty(sku.getStockQuantity())
@@ -217,14 +255,14 @@ public class InventoryCheckController {
                     redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng chọn ít nhất 1 sản phẩm.");
                     return "redirect:/manager/inventorycheck/create";
                 }
-                List<com.iecms.entity.InventoryItem> items = new java.util.ArrayList<>();
+                List<InventoryItem> items = new java.util.ArrayList<>();
                 for (Integer productId : productIds) {
-                    com.iecms.entity.Product product = productRepository.findById(productId).orElse(null);
+                    Product product = productRepository.findById(productId).orElse(null);
                     if (product == null)
                         continue;
-                    List<com.iecms.entity.Sku> skus = skuRepo.findActiveByProductId(productId);
-                    for (com.iecms.entity.Sku sku : skus) {
-                        items.add(com.iecms.entity.InventoryItem.builder()
+                    List<Sku> skus = skuRepo.findActiveByProductId(productId);
+                    for (Sku sku : skus) {
+                        items.add(InventoryItem.builder()
                                 .inventoryCheck(header)
                                 .sku(sku)
                                 .systemQty(sku.getStockQuantity())
@@ -247,12 +285,12 @@ public class InventoryCheckController {
                     redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng chọn ít nhất 1 SKU.");
                     return "redirect:/manager/inventorycheck/create";
                 }
-                List<com.iecms.entity.InventoryItem> items = new java.util.ArrayList<>();
+                List<InventoryItem> items = new java.util.ArrayList<>();
                 for (Integer skuId : skuIds) {
-                    com.iecms.entity.Sku sku = skuRepo.findById(skuId).orElse(null);
+                    Sku sku = skuRepo.findById(skuId).orElse(null);
                     if (sku == null)
                         continue;
-                    items.add(com.iecms.entity.InventoryItem.builder()
+                    items.add(InventoryItem.builder()
                             .inventoryCheck(header)
                             .sku(sku)
                             .systemQty(sku.getStockQuantity())
@@ -288,22 +326,45 @@ public class InventoryCheckController {
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public String showDetail(@RequestParam("code") String code, Model model, RedirectAttributes redirectAttributes) {
         // Tìm phiếu kiểm kê bằng code
-        InventoryCheck ic = inventoryCheckRepo.findAll().stream()
-                .filter(x -> x.getCode().equals(code))
-                .findFirst()
-                .orElse(null);
+        InventoryCheck ic = null;
+        for (InventoryCheck x : inventoryCheckRepo.findAll()) {
+            if (x.getCode().equals(code)) {
+                ic = x;
+                break;
+            }
+        }
 
         if (ic == null) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy phiếu kiểm kê: " + code);
             return "redirect:/manager/inventorycheck/list";
         }
 
+        // Tải trước các quan hệ lazy của InventoryCheck
+        if (ic.getCreatedBy() != null) {
+            ic.getCreatedBy().getFullName();
+            ic.getCreatedBy().getEmail();
+        }
+        if (ic.getAssignedStaff() != null) {
+            ic.getAssignedStaff().getFullName();
+            ic.getAssignedStaff().getEmail();
+        }
+        if (ic.getAdjustedBy() != null) {
+            ic.getAdjustedBy().getFullName();
+            ic.getAdjustedBy().getEmail();
+        }
+
         // Tải trước tập hợp items và các quan hệ lazy của item
-        ic.getItems().forEach(item -> {
+        for (InventoryItem item : ic.getItems()) {
             if (item.getSku() != null) {
                 item.getSku().getCode();
                 if (item.getSku().getProduct() != null) {
                     item.getSku().getProduct().getName();
+                }
+                if (item.getSku().getColor() != null) {
+                    item.getSku().getColor().getName();
+                }
+                if (item.getSku().getSize() != null) {
+                    item.getSku().getSize().getName();
                 }
             }
             if (item.getStorageZone() != null) {
@@ -312,9 +373,167 @@ public class InventoryCheckController {
             if (item.getCategory() != null) {
                 item.getCategory().getName();
             }
-        });
+        }
 
         model.addAttribute("check", ic);
         return "manager/manager_inventorycheckdetail";
+    }
+
+    @PostMapping("/cancel")
+    public String cancelCheckFromList(
+            @RequestParam("code") String checkCode,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            if (authentication == null) {
+                return "redirect:/login";
+            }
+
+            InventoryCheck check = null;
+            for (InventoryCheck c : inventoryCheckRepo.findAll()) {
+                if (c.getCode().equals(checkCode)) {
+                    check = c;
+                    break;
+                }
+            }
+            if (check == null) {
+                throw new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode);
+            }
+
+            if (check.getStatus() != InventoryCheck.CheckStatus.PENDING) {
+                throw new IllegalStateException("Chỉ có thể hủy phiếu kiểm kê ở trạng thái Chờ kiểm.");
+            }
+
+            check.setStatus(InventoryCheck.CheckStatus.CANCELED);
+            inventoryCheckRepo.save(check);
+
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Hủy bỏ phiếu kiểm kê thành công: " + check.getCode());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy phiếu: " + e.getMessage());
+        }
+
+        return "redirect:/manager/inventorycheck/list";
+    }
+
+    @PostMapping("/detail/cancel")
+    public String cancelCheck(
+            @RequestParam("code") String checkCode,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            if (authentication == null) {
+                return "redirect:/login";
+            }
+            User currentUser = userRepo.findByEmail(authentication.getName()).orElseThrow();
+
+            InventoryCheck check = null;
+            for (InventoryCheck c : inventoryCheckRepo.findAll()) {
+                if (c.getCode().equals(checkCode)) {
+                    check = c;
+                    break;
+                }
+            }
+            if (check == null) {
+                throw new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode);
+            }
+
+            if (check.getStatus() == InventoryCheck.CheckStatus.COMPLETED
+                    || check.getStatus() == InventoryCheck.CheckStatus.CANCELED) {
+                throw new IllegalStateException("Không thể hủy phiếu kiểm kê đã hoàn thành hoặc đã hủy.");
+            }
+
+            check.setStatus(InventoryCheck.CheckStatus.CANCELED);
+            inventoryCheckRepo.save(check);
+
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Hủy bỏ phiếu kiểm kê thành công: " + check.getCode());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy phiếu: " + e.getMessage());
+        }
+
+        return "redirect:/manager/inventorycheck/detail?code=" + checkCode;
+    }
+
+    @PostMapping("/detail/approve-adjustments")
+    @org.springframework.transaction.annotation.Transactional
+    public String approveAdjustments(
+            @RequestParam("code") String checkCode,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            if (authentication == null) {
+                return "redirect:/login";
+            }
+            User currentUser = userRepo.findByEmail(authentication.getName()).orElseThrow();
+
+            InventoryCheck check = inventoryCheckRepo.findByCode(checkCode);
+            if (check == null) {
+                throw new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode);
+            }
+
+            if (check.getStatus() != InventoryCheck.CheckStatus.REVIEWING) {
+                throw new IllegalStateException("Phiếu kiểm kê phải ở trạng thái Chờ duyệt.");
+            }
+
+            List<InventoryItem> items = itemRepo.findByInventoryCheckIdWithDetails(check.getId());
+
+            // 1. Kiểm tra xem tất cả các dòng hàng đã đếm xong chưa
+            for (var item : items) {
+                // Nếu phát hiện dòng hàng nào chưa được kiểm đếm (ActualQty bằng null)
+                if (item.getActualQty() == null) {
+                    throw new IllegalStateException("Vẫn còn dòng hàng chưa hoàn thành kiểm đếm.");
+                }
+            }
+
+            // 2. Thực hiện điều chỉnh tồn kho và ghi nhật ký log
+            for (InventoryItem item : items) {
+                Sku sku = item.getSku();
+                int stockBefore = sku.getStockQuantity();
+                int stockAfter = item.getActualQty(); // Con số thực tế đếm được
+
+                // Nếu có chênh lệch tồn kho
+                if (stockBefore != stockAfter) {
+                    sku.setStockQuantity(stockAfter);
+                    skuRepo.save(sku);
+
+                    // Ghi log thay đổi kho
+                    InventoryLog.ChangeType changeType = (stockAfter > stockBefore)
+                            ? InventoryLog.ChangeType.INCREASE
+                            : InventoryLog.ChangeType.DECREASE;
+
+                    inventoryLogRepository.save(InventoryLog.builder()
+                            .sku(sku)
+                            .adjustSrc(InventoryLog.AdjustSrc.INVENTORY_CHECK)
+                            .changeType(changeType)
+                            .stockBefore(stockBefore)
+                            .stockAfter(stockAfter)
+                            .reason("Cân tồn sau kiểm kê phiếu " + check.getCode() + ". Lý do kiểm đếm: "
+                                    + item.getReason())
+                            .referenceCode(check.getCode())
+                            .performedBy(currentUser)
+                            .build());
+                }
+                item.setAdjusted(true);
+                itemRepo.save(item);
+            }
+
+            // 3. Cập nhật trạng thái phiếu tổng thành COMPLETED
+            check.setStatus(InventoryCheck.CheckStatus.COMPLETED);
+            check.setAdjustedAt(LocalDateTime.now());
+            check.setAdjustedBy(currentUser);
+            inventoryCheckRepo.save(check);
+
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Duyệt điều chỉnh và cân tồn thành công cho phiếu: " + check.getCode());
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể duyệt điều chỉnh: " + e.getMessage());
+        }
+
+        return "redirect:/manager/inventorycheck/detail?code=" + checkCode;
     }
 }

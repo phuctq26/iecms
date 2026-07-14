@@ -64,7 +64,7 @@ public class SkuDetailDTO {
 
         // Thống kê chất lượng nhập hàng từ PO
         private java.math.BigDecimal latestImportPrice;
-        private long totalAccepted;
+        private long totalImportedBatches;
     }
 }
 

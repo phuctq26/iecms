@@ -16,7 +16,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.security.Principal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -104,15 +103,16 @@ public class StaffPOController {
 
         try {
             PODetail poDetail = poService.getPurchaseOrderDetail(poCode.trim());
-            if (!currentUser.getEmail().equals(poDetail.getReceivedBy())) {
+            String receivedBy = currentUser.getFullName()+"("+currentUser.getEmail()+")";
+            if (!receivedBy.equals(poDetail.getReceivedBy())) {
                 model.addAttribute("errorMessage", "Bạn không có quyền xem đơn hàng này.");
-                model.addAttribute("activePage", "staff-so-list");
+                model.addAttribute("activePage", "staff-po-list");
                 model.addAttribute("pageTitle", "Lỗi truy cập");
                 return "staff/po/detail";
             }
 
             model.addAttribute("poDetail", poDetail);
-            model.addAttribute("activePage", "staff-po-receiving");
+            model.addAttribute("activePage", "staff-po-list");
             model.addAttribute("pageTitle", "Chi tiết đơn nhập kho: " + poCode);
 
         } catch (Exception e) {
@@ -188,6 +188,24 @@ public class StaffPOController {
             redirectAttributes.addFlashAttribute("errorMessage", "Đã xảy ra lỗi không xác định: " + e.getMessage());
             return "redirect:/staff/purchase-orders/receiving?poCode=" + form.getPoCode();
         }
+    }
+
+
+    @GetMapping("/print-receipt")
+    public String printReceipt(
+            @RequestParam("poCode") String poCode,
+            Authentication authentication,
+            Model model) {
+
+        PODetail selectedPO = poService.getPurchaseOrderDetail(poCode.trim());
+
+        // Chỉ đơn hàng đã hoàn tất (COMPLETED) mới được in phiếu nhập kho chính thức
+        if (!PurchaseOrder.PoStatus.COMPLETED.name().equals(selectedPO.getStatus())) {
+            throw new IllegalStateException("Phiếu nhập kho chỉ có thể in khi đơn hàng đã hoàn thành.");
+        }
+
+        model.addAttribute("poDetail", selectedPO);
+        return "staff/po/print_receipt";
     }
 
 }

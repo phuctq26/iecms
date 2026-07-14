@@ -159,7 +159,6 @@
         });
     }
 
-    // Gọi API lấy danh sách SKU tương ứng của SO
     function fetchSkusByProduct(productId) {
         skuTrigger.querySelector(".selected-text").textContent = "Đang tải danh sách biến thể...";
 
@@ -177,33 +176,48 @@
                     return;
                 }
 
+                const activeSkus = skuList.filter(sku => (sku.availableStock ?? 0) > 0);
+
+                if (activeSkus.length === 0) {
+                    skuOptionsUl.innerHTML = `<li class="text-danger text-center p-3 small">Tất cả biến thể của sản phẩm này đã hết hàng.</li>`;
+                    skuTrigger.querySelector(".selected-text").textContent = "-- Hết hàng khả dụng --";
+                    return;
+                }
+
                 skuTrigger.querySelector(".selected-text").textContent = "-- Chọn kích cỡ, màu sắc (Mã SKU) --";
 
-                skuList.forEach(sku => {
+                activeSkus.forEach(sku => {
                     const li = document.createElement("li");
                     li.className = "custom-select-option";
+
+                    const availableQty = sku.availableStock ?? 0;
 
                     li.setAttribute("data-value", sku.id);
                     li.setAttribute("data-code", sku.code);
                     li.setAttribute("data-name", sku.productName);
                     li.setAttribute("data-variant", `${sku.colorName} / ${sku.sizeName}`);
+                    li.setAttribute("data-available", availableQty);
                     li.setAttribute("data-search", `${sku.productName} ${sku.code}`.toLowerCase());
 
                     li.innerHTML = `
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center">
-                                ${sku.imageUrl ? `<img src="${sku.imageUrl}" class="rounded me-2" style="width: 32px; height: 32px; object-fit: cover;">` : ''}
-                                <div>
-                                     ${sku.colorName}/${sku.sizeName}
-                                </div>
+                    <div class="d-flex justify-content-between align-items-center w-100">
+                        <div class="d-flex align-items-center">
+                            ${sku.imageUrl ? `<img src="${sku.imageUrl}" class="rounded me-2" style="width: 32px; height: 32px; object-fit: cover;">` : ''}
+                            <div>
+                                 ${sku.colorName} / ${sku.sizeName}
                             </div>
-                        </div>`;
+                        </div>
+                        <span class="badge bg-success text-white small ms-2">
+                            Khả dụng: ${availableQty}
+                        </span>
+                    </div>`;
 
                     li.addEventListener("click", function (e) {
                         e.stopPropagation();
 
                         skuHiddenInput.value = this.getAttribute("data-value");
-                        skuTrigger.querySelector(".selected-text").textContent = `${sku.colorName} / ${sku.sizeName}`;
+                        skuTrigger.querySelector(".selected-text").textContent =
+                            `${sku.colorName} / ${sku.sizeName} (Sẵn có: ${availableQty})`;
                         skuTrigger.querySelector(".selected-text").classList.remove("text-muted");
 
                         if (skuSelectFeedback) skuSelectFeedback.classList.add("d-none");
@@ -212,7 +226,8 @@
                             id: this.getAttribute("data-value"),
                             code: this.getAttribute("data-code"),
                             name: this.getAttribute("data-name"),
-                            variant: this.getAttribute("data-variant")
+                            variant: this.getAttribute("data-variant"),
+                            available: parseInt(availableQty)
                         };
 
                         quantityInput.value = "1";
@@ -237,8 +252,16 @@
     if (quantityInput) {
         quantityInput.addEventListener("input", function() {
             const val = parseInt(this.value);
-            if (!isNaN(val) && val > 0 && quantityFeedback) {
-                quantityFeedback.classList.add("d-none");
+            const exceededFeedback = document.getElementById("quantityExceededFeedback");
+
+            if (!isNaN(val) && val > 0) {
+                if (quantityFeedback) quantityFeedback.classList.add("d-none");
+
+                if (currentSelectedSku && val > currentSelectedSku.available) {
+                    if (exceededFeedback) exceededFeedback.classList.remove("d-none");
+                } else {
+                    if (exceededFeedback) exceededFeedback.classList.add("d-none");
+                }
             }
         });
     }
@@ -270,6 +293,14 @@
             if (quantityFeedback) quantityFeedback.classList.remove("d-none");
             quantityInput.focus();
             hasError = true;
+        }
+
+        if (!hasError && currentSelectedSku && qty > currentSelectedSku.available) {
+            if (exceededFeedback) exceededFeedback.classList.remove("d-none");
+            quantityInput.focus();
+            hasError = true;
+        } else {
+            if (exceededFeedback) exceededFeedback.classList.add("d-none");
         }
 
         const price = parseInt(priceInput.value);

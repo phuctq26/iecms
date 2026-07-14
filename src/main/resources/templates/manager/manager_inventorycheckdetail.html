@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <title>Chi tiết Phiếu Kiểm Kê | IECMS WMS</title>
@@ -7,160 +8,341 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/manager-inventorycheck-detail.css}" rel="stylesheet">
 </head>
+
 <body>
-<div class="app-wrapper" id="appWrapper">
-    <div th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
+    <div class="app-wrapper" id="appWrapper">
+        <div class="d-print-none" th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></div>
 
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+        <div class="sidebar-backdrop d-print-none" id="sidebarBackdrop"></div>
 
-    <div class="main-panel">
-        <div th:replace="~{fragments/header-manager :: header-manager}"></div>
+        <div class="main-panel">
+            <div class="d-print-none" th:replace="~{fragments/header-manager :: header-manager}"></div>
 
-        <main class="content-area p-4">
+            <main class="content-area p-4">
 
-            <div class="page-breadcrumb animate__animated animate__fadeIn mb-4">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}" style="text-decoration:none;"><i class="fa-solid fa-house me-1"></i> Tổng quan</a></li>
-                        <li class="breadcrumb-item">Kiểm kê kho</li>
-                        <li class="breadcrumb-item"><a th:href="@{/manager/inventorycheck/list}" style="text-decoration:none;">Danh sách phiếu</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Chi tiết phiếu</li>
-                    </ol>
-                </nav>
-                <div class="d-flex justify-content-between align-items-center">
-                    <h1 class="page-title fs-3 fw-bold m-0">
-                        <i class="bi bi-file-earmark-spreadsheet text-primary me-2"></i> Chi tiết Phiếu kiểm kê <span class="text-primary" th:text="${check.code}">ICK-20250101-0001</span>
-                    </h1>
-                    <a th:href="@{/manager/inventorycheck/list}" class="btn btn-light border fw-semibold" style="border-radius: 8px;">
-                        <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
-                    </a>
+                <div class="page-breadcrumb animate__animated animate__fadeIn mb-4 d-print-none">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}"
+                                    style="text-decoration:none;"><i class="fa-solid fa-house me-1"></i> Tổng quan</a>
+                            </li>
+                            <li class="breadcrumb-item">Kiểm kê kho</li>
+                            <li class="breadcrumb-item"><a th:href="@{/manager/inventorycheck/list}"
+                                    style="text-decoration:none;">Danh sách phiếu</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Chi tiết phiếu</li>
+                        </ol>
+                    </nav>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="page-title fs-3 fw-bold m-0">
+                            <i class="bi bi-file-earmark-spreadsheet text-primary me-2"></i> Chi tiết Phiếu kiểm kê
+                            <span class="text-primary" th:text="${check.code}">ICK-20250101-0001</span>
+                        </h1>
+                        <a th:href="@{/manager/inventorycheck/list}" class="btn btn-light border fw-semibold"
+                            style="border-radius: 8px;">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
+                        </a>
+                    </div>
                 </div>
-            </div>
 
-            <div class="content-body">
-                <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
+                <div class="content-body">
+                    <!-- Flash messages -->
+                    <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-check toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thành công</h6>
+                                    <p class="toast-message" th:text="${successMessage}"></p>
+                                </div>
+                            </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-success-toast-close"
+                                    onclick="closeToast('successToast')">Đóng</button>
+                            </div>
+                        </div>
+                    </div>
 
-                    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-                        <span class="fw-bold text-dark m-0" style="font-size: 1.1rem;">
-                            <i class="fa-solid fa-circle-info text-primary me-2"></i> Thông tin chung của phiếu kiểm
-                        </span>
-                        <div>
-                            <span th:switch="${check.status?.name()}">
-                                <span th:case="'PENDING'" class="badge bg-warning text-dark p-2 fs-6">Chờ kiểm</span>
-                                <span th:case="'COUNTING'" class="badge bg-primary p-2 fs-6">Đang đếm</span>
-                                <span th:case="'REVIEWING'" class="badge bg-info text-dark p-2 fs-6">Chờ duyệt</span>
-                                <span th:case="'COMPLETED'" class="badge bg-success p-2 fs-6">Đã hoàn thành</span>
-                                <span th:case="'CANCELED'" class="badge bg-secondary p-2 fs-6">Đã hủy</span>
-                                <span th:case="*" class="badge bg-light text-dark p-2 fs-6">—</span>
+                    <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thất bại</h6>
+                                    <p class="toast-message" th:text="${errorMessage}"></p>
+                                </div>
+                            </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-error-toast-close"
+                                    onclick="closeToast('errorToast')">Đóng</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
+
+                        <div
+                            class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between d-print-none">
+                            <span class="fw-bold text-dark m-0" style="font-size: 1.1rem;">
+                                <i class="fa-solid fa-circle-info text-primary me-2"></i> Thông tin chung của phiếu kiểm
                             </span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span th:switch="${check.status?.name()}">
+                                    <span th:case="'PENDING'" class="badge bg-warning text-dark p-2 fs-6">Chờ
+                                        kiểm</span>
+                                    <span th:case="'COUNTING'" class="badge bg-primary p-2 fs-6">Đang đếm</span>
+                                    <span th:case="'REVIEWING'" class="badge bg-info text-dark p-2 fs-6">Chờ
+                                        duyệt</span>
+                                    <span th:case="'COMPLETED'" class="badge bg-success p-2 fs-6">Đã hoàn thành</span>
+                                    <span th:case="'CANCELED'" class="badge bg-secondary p-2 fs-6">Đã hủy</span>
+                                    <span th:case="*" class="badge bg-light text-dark p-2 fs-6">—</span>
+                                </span>
+                                <!-- Nút in phiếu kiểm kê (Chỉ in được sau khi hoàn thành) -->
+                                <button th:if="${check.status?.name() == 'COMPLETED'}" type="button"
+                                    class="btn btn-sm btn-outline-primary rounded-pill shadow-sm d-print-none"
+                                    onclick="window.print()">
+                                    <i class="bi bi-printer-fill me-1"></i> In phiếu
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="card-body p-4">
-                        <div class="row g-4 mb-4">
-                            <div class="col-12 col-md-4">
-                                <div class="text-muted small">Hình thức kiểm kho</div>
-                                <div class="fw-bold text-dark fs-5 mt-1">
-                                    <span th:switch="${check.type?.name()}">
-                                        <span th:case="'PERIODIC'" class="text-primary">Kiểm kê Định kỳ</span>
-                                        <span th:case="'CATEGORY'" class="text-warning">Kiểm kê Theo nhóm sản phẩm</span>
-                                        <span th:case="'AD_HOC'" class="text-danger">Kiểm kê Bất thường</span>
-                                        <span th:case="*">—</span>
-                                    </span>
+                        <div class="card-body p-4">
+                            <!-- Form in chuẩn -->
+                            <div class="d-none d-print-block mb-4">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="text-dark">
+                                        <div class="fw-bold">Đơn vị: ..............................</div>
+                                        <div class="fw-bold mt-1">Bộ phận: .............................</div>
+                                    </div>
+                                    <div class="text-center text-dark" style="font-size: 0.9rem; line-height: 1.3;">
+                                        <div class="fw-bold">Mẫu số 05 - VT</div>
+                                        <div class="fst-italic text-secondary"
+                                            style="font-size: 0.8rem; max-width: 250px;">
+                                            (Ban hành theo Thông tư số 133/2014/TT-BTC ngày 26/8/2016 của Bộ Tài chính)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-center my-4 text-dark">
+                                    <h3 class="fw-bold text-uppercase mb-1"
+                                        style="font-size: 1.4rem; letter-spacing: 0.5px;">
+                                        Biên bản kiểm kê vật tư, công cụ, sản phẩm, hàng hoá
+                                    </h3>
+                                    <div class="fst-italic text-sm">
+                                        - Thời điểm kiểm kê: ...... giờ ...... ngày ...... tháng ...... năm ......
+                                    </div>
+                                </div>
+
+                                <div class="text-dark text-sm mb-3">
+                                    <div class="fw-bold mb-2">- Ban kiểm kê:</div>
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            Ông/ Bà: ....................................... Chức vụ:
+                                            ....................................... Đại diện:
+                                            ....................................... Trưởng ban
+                                        </div>
+                                        <div class="col-12">
+                                            Ông/ Bà: ....................................... Chức vụ:
+                                            ....................................... Đại diện:
+                                            ....................................... Ủy viên
+                                        </div>
+                                        <div class="col-12">
+                                            Ông/ Bà: ....................................... Chức vụ:
+                                            ....................................... Đại diện:
+                                            ....................................... Ủy viên
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-dark text-sm mb-2">
+                                    <span>- Đã kiểm kê kho có những mặt hàng dưới đây:</span>
                                 </div>
                             </div>
-                            <div class="col-6 col-md-4">
-                                <div class="text-muted small">Ngày tạo phiếu</div>
-                                <div class="fw-semibold text-dark fs-6 mt-1" th:text="${#temporals.format(check.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2025 08:00</div>
-                            </div>
-                            <div class="col-6 col-md-4">
-                                <div class="text-muted small">Người tạo phiếu</div>
-                                <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${check.createdBy != null ? (check.createdBy.fullName != null ? check.createdBy.fullName : check.createdBy.email) : 'N/A'}">Nguyen</div>
-                            </div>
-                            <div class="col-6 col-md-4">
-                                <div class="text-muted small">Nhân viên được giao đếm</div>
-                                <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${check.assignedStaff != null ? (check.assignedStaff.fullName != null ? check.assignedStaff.fullName : check.assignedStaff.email) : 'Chưa phân công'}">Nguyen</div>
-                            </div>
-                            <div class="col-6 col-md-4" th:if="${check.adjustedBy != null}">
-                                <div class="text-muted small">Người duyệt điều chỉnh</div>
-                                <div class="fw-semibold text-success fs-6 mt-1">
-                                    <i class="fa-solid fa-user-check me-1"></i> <span th:text="${check.adjustedBy.fullName != null ? check.adjustedBy.fullName : check.adjustedBy.email}">Nguyen</span>
+
+                            <div class="row g-4 mb-4 d-print-none">
+                                <div class="col-12 col-md-4">
+                                    <div class="text-muted small">Hình thức kiểm kho</div>
+                                    <div class="fw-bold text-dark fs-5 mt-1">
+                                        <span th:switch="${check.type?.name()}">
+                                            <span th:case="'PERIODIC'" class="text-primary">Kiểm kê Định kỳ</span>
+                                            <span th:case="'CATEGORY'" class="text-warning">Kiểm kê Theo nhóm sản
+                                                phẩm</span>
+                                            <span th:case="'AD_HOC'" class="text-danger">Kiểm kê Bất thường</span>
+                                            <span th:case="*">—</span>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="text-muted small">Ngày tạo phiếu</div>
+                                    <div class="fw-semibold text-dark fs-6 mt-1"
+                                        th:text="${#temporals.format(check.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2025
+                                        08:00</div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="text-muted small">Người tạo phiếu</div>
+                                    <div class="fw-semibold text-secondary fs-6 mt-1"
+                                        th:text="${check.createdBy != null ? (check.createdBy.fullName != null ? check.createdBy.fullName : check.createdBy.email) : 'N/A'}">
+                                        Nguyen</div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="text-muted small">Nhân viên được giao đếm</div>
+                                    <div class="fw-semibold text-secondary fs-6 mt-1"
+                                        th:text="${check.assignedStaff != null ? (check.assignedStaff.fullName != null ? check.assignedStaff.fullName : check.assignedStaff.email) : 'Chưa phân công'}">
+                                        Nguyen</div>
+                                </div>
+                                <div class="col-6 col-md-4" th:if="${check.adjustedBy != null}">
+                                    <div class="text-muted small">Người duyệt điều chỉnh</div>
+                                    <div class="fw-semibold text-success fs-6 mt-1">
+                                        <i class="fa-solid fa-user-check me-1"></i> <span
+                                            th:text="${check.adjustedBy.fullName != null ? check.adjustedBy.fullName : check.adjustedBy.email}">Nguyen</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4" th:if="${check.adjustedAt != null}">
+                                    <div class="text-muted small">Ngày duyệt điều chỉnh</div>
+                                    <div class="fw-semibold text-success fs-6 mt-1"
+                                        th:text="${#temporals.format(check.adjustedAt, 'dd/MM/yyyy HH:mm')}">01/01/2025
+                                        12:00</div>
+                                </div>
+                                <div class="col-12" th:if="${check.notes != null && !check.notes.isEmpty()}">
+                                    <div class="text-muted small">Ghi chú phiếu kiểm</div>
+                                    <div class="fw-semibold text-secondary fs-6 mt-1 text-break"
+                                        th:text="${check.notes}">Ghi chú</div>
                                 </div>
                             </div>
-                            <div class="col-6 col-md-4" th:if="${check.adjustedAt != null}">
-                                <div class="text-muted small">Ngày duyệt điều chỉnh</div>
-                                <div class="fw-semibold text-dark fs-6 mt-1" th:text="${#temporals.format(check.adjustedAt, 'dd/MM/yyyy HH:mm')}">01/01/2025 09:00</div>
+
+                            <h5 class="fw-bold text-dark mb-3 mt-4 d-print-none">
+                                <i class="fa-solid fa-boxes-stacked me-2 text-primary"></i> Chi tiết các dòng hàng kiểm
+                                kê (<span th:text="${check.itemCount}">0</span> SKU)
+                            </h5>
+
+                            <div class="table-responsive border rounded mb-4"
+                                style="border-radius: 8px; overflow: hidden;">
+                                <table class="table align-middle mb-0 table-hover">
+                                    <thead class="table-light text-secondary small text-uppercase">
+                                        <tr>
+                                            <th>Mã SKU</th>
+                                            <th>Sản phẩm / Biến thể</th>
+                                            <th>Kệ kho</th>
+                                            <th>Danh mục</th>
+                                            <th class="text-end">Tồn hệ thống</th>
+                                            <th class="text-end">Tồn thực tế</th>
+                                            <th class="text-end">Lệch chênh</th>
+                                            <th class="text-end">Hàng lỗi</th>
+                                            <th>Lý do chênh lệch</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="item : ${check.items}">
+                                            <td class="font-monospace fw-bold" th:text="${item.sku.code}">SKU-001</td>
+                                            <td>
+                                                <div class="fw-semibold text-dark" th:text="${item.sku.product?.name}">
+                                                    Tên sản phẩm</div>
+                                                <small class="text-muted"
+                                                    th:text="${(item.sku.color != null ? item.sku.color.name : '—') + ' / ' + (item.sku.size != null ? item.sku.size.name : '—')}">Đỏ
+                                                    /
+                                                    M</small>
+                                            </td>
+                                            <td>
+                                                <span th:if="${item.storageZone != null}"
+                                                    th:text="${item.storageZone.name}">Kệ A</span>
+                                                <span th:unless="${item.storageZone != null}"
+                                                    class="text-muted fst-italic">—</span>
+                                            </td>
+                                            <td>
+                                                <span th:if="${item.category != null}"
+                                                    th:text="${item.category.name}">Áo</span>
+                                                <span th:unless="${item.category != null}"
+                                                    class="text-muted fst-italic">—</span>
+                                            </td>
+                                            <td class="text-end font-monospace" th:text="${item.systemQty}">0</td>
+                                            <td class="text-end font-monospace">
+                                                <span th:if="${item.actualQty != null}"
+                                                    th:text="${item.actualQty}">—</span>
+                                                <span th:unless="${item.actualQty != null}"
+                                                    class="text-muted fst-italic">Chưa đếm</span>
+                                            </td>
+                                            <td class="text-end font-monospace fw-bold">
+                                                <span th:if="${item.actualQty != null}"
+                                                    th:with="diff=${item.actualQty - item.systemQty}"
+                                                    th:class="${diff == 0} ? 'text-success' : 'text-danger'"
+                                                    th:text="${(diff > 0 ? '+' : '') + diff}">0</span>
+                                                <span th:unless="${item.actualQty != null}"
+                                                    class="text-muted fst-italic">—</span>
+                                            </td>
+                                            <td class="text-end font-monospace text-danger"
+                                                th:text="${item.defectiveQty}">0</td>
+                                            <td>
+                                                <span th:if="${item.reason != null && !item.reason.isEmpty()}"
+                                                    th:text="${item.reason}">Lý do</span>
+                                                <span th:unless="${item.reason != null && !item.reason.isEmpty()}"
+                                                    class="text-muted fst-italic">—</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Cụm nút Duyệt / Hủy Phiếu ở chân trang (Chỉ hiển thị khi Chờ duyệt REVIEWING) -->
+                            <div class="d-flex justify-content-end gap-3 mt-4 border-top pt-3 d-print-none"
+                                th:if="${check.status?.name() == 'REVIEWING'}">
+                                <!-- Nút Hủy phiếu -->
+                                <form th:action="@{/manager/inventorycheck/detail/cancel}" method="POST">
+                                    <input type="hidden" name="code" th:value="${check.code}" />
+                                    <button type="submit"
+                                        class="btn btn-outline-danger px-4 py-2.5 fw-bold rounded-pill shadow-sm"
+                                        onclick="return confirm('Bạn có chắc chắn muốn hủy phiếu kiểm kê này?')">
+                                        <i class="bi bi-x-circle-fill me-2"></i>Hủy phiếu kiểm kê
+                                    </button>
+                                </form>
+
+                                <!-- Nút Duyệt tất cả -->
+                                <form th:action="@{/manager/inventorycheck/detail/approve-adjustments}" method="POST">
+                                    <input type="hidden" name="code" th:value="${check.code}" />
+                                    <button type="submit"
+                                        class="btn btn-success px-5 py-2.5 fw-bold rounded-pill shadow-sm text-white">
+                                        <i class="bi bi-check-circle-fill me-2"></i>Duyệt tất cả & Cân tồn kho
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Phần ký tên theo mẫu (Chỉ hiển thị khi in) -->
+                            <div class="d-none d-print-block mt-5 pt-4">
+                                <div class="text-end fst-italic text-dark mb-4 text-sm" style="font-size: 0.9rem;">
+                                    Ngày ...... tháng ...... năm ......
+                                </div>
+                                <div class="row text-center text-dark text-sm" style="font-size: 0.9rem;">
+                                    <div class="col-3">
+                                        <div class="fw-bold">Giám đốc</div>
+                                        <div class="text-secondary" style="font-size: 0.75rem; line-height: 1.2;">(Ý
+                                            kiến giải quyết số chênh lệch)</div>
+                                        <small class="text-secondary d-block mb-5">(Ký, họ tên)</small>
+                                        <div class="mt-4">........................................</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="fw-bold">Kế toán trưởng</div>
+                                        <small class="text-secondary d-block mb-5">(Ký, họ tên)</small>
+                                        <div class="mt-4">........................................</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="fw-bold">Thủ kho</div>
+                                        <small class="text-secondary d-block mb-5">(Ký, họ tên)</small>
+                                        <div class="mt-4">........................................</div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="fw-bold">Trưởng ban kiểm kê</div>
+                                        <small class="text-secondary d-block mb-5">(Ký, họ tên)</small>
+                                        <div class="mt-4">........................................</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="mb-4" th:if="${check.notes != null && !check.notes.isEmpty()}">
-                            <div class="text-muted small">Ghi chú / Mô tả</div>
-                            <div class="p-3 bg-light rounded mt-1 text-secondary text-wrap" style="line-height: 1.5; font-size: 0.95rem;" th:text="${check.notes}">
-                            </div>
-                        </div>
-
-                        <h5 class="fw-bold text-dark mb-3 mt-4">
-                            <i class="fa-solid fa-boxes-stacked me-2 text-primary"></i> Chi tiết các dòng hàng kiểm kê (<span th:text="${check.itemCount}">0</span> SKU)
-                        </h5>
-
-                        <div class="table-responsive border rounded mb-4" style="border-radius: 8px; overflow: hidden;">
-                            <table class="table align-middle mb-0 table-hover">
-                                <thead class="table-light text-secondary small text-uppercase">
-                                    <tr>
-                                        <th>Mã SKU</th>
-                                        <th>Sản phẩm / Biến thể</th>
-                                        <th>Kệ kho</th>
-                                        <th>Danh mục</th>
-                                        <th class="text-end">Tồn hệ thống</th>
-                                        <th class="text-end">Tồn thực tế</th>
-                                        <th class="text-end">Lệch chênh</th>
-                                        <th class="text-end">Hàng lỗi</th>
-                                        <th>Lý do chênh lệch</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr th:each="item : ${check.items}">
-                                        <td class="font-monospace fw-bold" th:text="${item.sku.code}">SKU-001</td>
-                                        <td>
-                                            <div class="fw-semibold text-dark" th:text="${item.sku.product?.name}">Tên sản phẩm</div>
-                                            <small class="text-muted" th:text="${item.sku.color?.name + ' / ' + item.sku.size?.name}">Đỏ / M</small>
-                                        </td>
-                                        <td>
-                                            <span th:if="${item.storageZone != null}" th:text="${item.storageZone.name}">Kệ A</span>
-                                            <span th:unless="${item.storageZone != null}" class="text-muted fst-italic">—</span>
-                                        </td>
-                                        <td>
-                                            <span th:if="${item.category != null}" th:text="${item.category.name}">Áo</span>
-                                            <span th:unless="${item.category != null}" class="text-muted fst-italic">—</span>
-                                        </td>
-                                        <td class="text-end font-monospace" th:text="${item.systemQty}">0</td>
-                                        <td class="text-end font-monospace">
-                                            <span th:if="${item.actualQty != null}" th:text="${item.actualQty}">—</span>
-                                            <span th:unless="${item.actualQty != null}" class="text-muted fst-italic">Chưa đếm</span>
-                                        </td>
-                                        <td class="text-end font-monospace fw-bold">
-                                            <span th:if="${item.actualQty != null}"
-                                                  th:with="diff=${item.actualQty - item.systemQty}"
-                                                  th:class="${diff == 0} ? 'text-success' : 'text-danger'"
-                                                  th:text="${(diff > 0 ? '+' : '') + diff}">0</span>
-                                            <span th:unless="${item.actualQty != null}" class="text-muted fst-italic">—</span>
-                                        </td>
-                                        <td class="text-end font-monospace text-danger" th:text="${item.defectiveQty}">0</td>
-                                        <td>
-                                            <span th:if="${item.reason != null && !item.reason.isEmpty()}" th:text="${item.reason}">Lý do</span>
-                                            <span th:unless="${item.reason != null && !item.reason.isEmpty()}" class="text-muted fst-italic">—</span>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
                     </div>
-                </div>
-            </div>
-        </main>
+            </main>
+        </div>
     </div>
-</div>
+    <script th:src="@{/js/manager-inventorycheck-detail.js}"></script>
 </body>
+
 </html>

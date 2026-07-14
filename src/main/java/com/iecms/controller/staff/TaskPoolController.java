@@ -6,6 +6,10 @@ import com.iecms.dto.SODetail;
 import com.iecms.dto.SOTaskPoolDTO;
 import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.SalesOrder;
+import com.iecms.entity.InventoryCheck;
+import com.iecms.repository.InventoryCheckRepository;
+import com.iecms.repository.UserRepository;
+import com.iecms.service.InventoryCheckService;
 import com.iecms.service.POService;
 import com.iecms.service.SOService;
 import lombok.RequiredArgsConstructor;
@@ -27,11 +31,15 @@ public class TaskPoolController {
 
     private final POService poService;
     private final SOService soService;
+    private final InventoryCheckRepository inventoryCheckRepo;
+    private final UserRepository userRepository;
+    private final InventoryCheckService staffCheckService;
 
     @GetMapping("/task-pool")
     public String staffPage(
             @RequestParam(value = "poCode", required = false) String poCode,
             @RequestParam(value = "soCode", required = false) String soCode,
+            @RequestParam(value = "checkCode", required = false) String checkCode,
             @RequestParam(value = "tab", required = false, defaultValue = "po") String tab,
             Authentication authentication,
             Model model) {
@@ -44,14 +52,16 @@ public class TaskPoolController {
         // Load pools & counts
         List<POTaskPoolDTO> poPool = poService.getUnclaimedApprovedPOs();
         List<SOTaskPoolDTO> soPool = soService.getUnclaimedApprovedSOs();
+        List<InventoryCheck> checkPool = inventoryCheckRepo.findAllPendingChecks(List.of(InventoryCheck.CheckStatus.PENDING));
 
         model.addAttribute("poPool", poPool);
         model.addAttribute("soPool", soPool);
+        model.addAttribute("checkPool", checkPool);
 
         // KPI Counts
         model.addAttribute("pendingPoCount", poPool.size());
         model.addAttribute("pendingSoCount", soPool.size());
-        model.addAttribute("pendingCheckCount", 0); 
+        model.addAttribute("pendingCheckCount", checkPool.size()); 
 
         //  PO Detail preview
         if (poCode != null && !poCode.trim().isEmpty()) {
@@ -83,6 +93,21 @@ public class TaskPoolController {
             }
         }
 
+        // Inventory Check Detail preview
+        if (checkCode != null && !checkCode.trim().isEmpty()) {
+            try {
+                InventoryCheck checkDetail = inventoryCheckRepo.findByCodeWithDetails(checkCode.trim()).orElse(null);
+                if (checkDetail != null && InventoryCheck.CheckStatus.PENDING.equals(checkDetail.getStatus())
+                        && checkDetail.getAssignedStaff() == null) {
+                    model.addAttribute("selectedCheck", checkDetail);
+                } else {
+                    model.addAttribute("errorMessage", "Đợt kiểm kê này không còn ở trạng thái chờ nhận.");
+                }
+            } catch (Exception e) {
+                model.addAttribute("errorMessage", "Không tìm thấy đợt kiểm kê: " + checkCode);
+            }
+        }
+
         return "staff/staff_task_pool";
     }
 
@@ -108,7 +133,7 @@ public class TaskPoolController {
         }
     }
 
-    // Claim SO fromtask Pool
+    // Claim SO from task Pool
     @PostMapping("/sale-orders/task-pool/claim")
     public String claimSO(
             @RequestParam("soCode") String soCode,
@@ -127,6 +152,28 @@ public class TaskPoolController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Đã xảy ra lỗi: " + e.getMessage());
             return "redirect:/staff/task-pool?tab=so";
+        }
+    }
+
+    @PostMapping("/inventory-checks/task-pool/claim")
+    public String claimCheck(
+            @RequestParam("checkCode") String checkCode,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        String username = authentication.getName();
+        try {
+            com.iecms.entity.User user = userRepository.findByEmail(username).orElseThrow();
+            staffCheckService.claimCheck(checkCode, user);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Bạn đã nhận đợt kiểm kê " + checkCode + " thành công! Vui lòng tiến hành kiểm đếm số lượng.");
+            return "redirect:/staff/inventorycheck/counting?code=" + checkCode;
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/staff/task-pool?tab=check";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Đã xảy ra lỗi: " + e.getMessage());
+            return "redirect:/staff/task-pool?tab=check";
         }
     }
 }

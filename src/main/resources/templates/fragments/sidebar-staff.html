@@ -106,26 +106,26 @@
             <!-- 4. Kiểm kê kho -->
             <li class="nav-item">
                 <a class="nav-link"
-                   th:classappend="${activePage != null and activePage.startsWith('staff-check')} ? 'active'"
+                   th:classappend="${activePage != null and activePage.startsWith('staff-inventory')} ? 'active'"
                    data-bs-toggle="collapse" href="#submenu-staff-check" role="button"
-                   th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-check')}"
+                   th:attr="aria-expanded=${activePage != null and activePage.startsWith('staff-inventory')}"
                    aria-controls="submenu-staff-check">
                     <i class="fa-solid fa-clipboard-check nav-icon"></i>
                     <span class="nav-text">Kiểm kê kho</span>
                     <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                 </a>
                 <div class="collapse sidebar-submenu"
-                     th:classappend="${activePage != null and activePage.startsWith('staff-check')} ? 'show'"
+                     th:classappend="${activePage != null and activePage.startsWith('staff-inventory')} ? 'show'"
                      id="submenu-staff-check">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-check-counting'} ? 'active'" th:href="@{/staff/cycle-counts/counting}">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-inventory-counting'} ? 'active'" th:href="@{/staff/inventorycheck/counting}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Phiếu đang thực hiện</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'staff-check-history'} ? 'active'" th:href="@{/staff/cycle-counts/history}">
+                            <a class="nav-link" th:classappend="${activePage == 'staff-inventory-history'} ? 'active'" th:href="@{/staff/cycle-counts/history}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Lịch sử kiểm kê</span>
                             </a>
@@ -134,15 +134,7 @@
                 </div>
             </li>
 
-            <hr class="sidebar-divider">
 
-            <!-- 5. Thông báo -->
-            <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'" th:href="@{/staff/notifications}">
-                    <i class="fa-solid fa-bell nav-icon"></i>
-                    <span class="nav-text">Thông báo</span>
-                </a>
-            </li>
 
         </ul>
     </div>

@@ -433,7 +433,7 @@ document.getElementById('btnSaveCheck')?.addEventListener('click', () => {
     // Sử dụng form ẩn có sẵn trong HTML (đã được Thymeleaf tự động render kèm thẻ CSRF)
     const form = document.getElementById('submissionForm');
     if (!form) {
-        showToast('Lỗi hệ thống: Không tìm thấy form gửi dữ liệu.', 'danger');
+        showToast('Lỗi hệ thống: Không tìm thấy form gửi dữ liệu.', 'error');
         return;
     }
 
@@ -470,7 +470,80 @@ function escHtml(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function showToast(message, type = 'info') {
-    // Fallback đơn giản nếu chưa có toast system
-    alert(message);
+// Định nghĩa closeToast ở global scope để các nút HTML onclick="closeToast(...)" gọi được
+function closeToast(toastId) {
+    const toast = document.getElementById(toastId);
+    if (toast) {
+        toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-20px)";
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 300);
+    }
 }
+
+function showToast(message, type = 'success') {
+    // Generate a unique ID for the toast
+    const toastId = "toast-" + Date.now();
+
+    // Determine icon and title based on type
+    let iconClass = "fa-solid fa-circle-check";
+    let title = "Thành công";
+    let toastClass = "toast-success";
+
+    if (type === "danger" || type === "error") {
+        iconClass = "fa-solid fa-circle-exclamation";
+        title = "Thất bại";
+        toastClass = "toast-error";
+    } else if (type === "warning") {
+        iconClass = "fa-solid fa-triangle-exclamation";
+        title = "Cảnh báo";
+        toastClass = "toast-error";
+    } else if (type === "info") {
+        iconClass = "fa-solid fa-circle-info";
+        title = "Thông báo";
+        toastClass = "toast-success";
+    }
+
+    // Create toast container
+    const toast = document.createElement("div");
+    toast.id = toastId;
+    toast.className = `toast-custom ${toastClass}`;
+
+    // HTML structure exactly matching manager toasts
+    toast.innerHTML = `
+        <div class="toast-body">
+            <div class="toast-content-wrapper">
+                <i class="${iconClass} toast-icon"></i>
+                <div class="toast-text">
+                    <h6 class="toast-title">${title}</h6>
+                    <p class="toast-message">${message}</p>
+                </div>
+            </div>
+            <div class="toast-action-bar">
+                <button type="button" class="btn-success-toast-close" onclick="closeToast('${toastId}')">Đóng</button>
+            </div>
+        </div>
+    `;
+
+    // Append to body
+    document.body.appendChild(toast);
+
+    // Auto dismiss after 4 seconds
+    setTimeout(() => {
+        closeToast(toastId);
+    }, 4000);
+}
+
+// Auto dismiss Thymeleaf toast messages on load
+document.addEventListener("DOMContentLoaded", function () {
+    const toasts = document.querySelectorAll(".toast-custom");
+    toasts.forEach(function (toast) {
+        setTimeout(function () {
+            closeToast(toast.id);
+        }, 4000);
+    });
+});

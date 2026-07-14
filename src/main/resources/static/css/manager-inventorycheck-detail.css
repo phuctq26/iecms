@@ -1,0 +1,140 @@
+@media print {
+
+    /* Đặt nền của toàn bộ trang web và thẻ card về "none" (không màu) và chữ đen */
+    body,
+    .app-wrapper,
+    .main-panel,
+    .content-area,
+    .card {
+        background: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    body, body * {
+        color: #000000 !important;
+    }
+
+    /* Vẽ đường kẻ viền (border) màu xám đậm #cbd5e1 xung quanh các ô bảng */
+    th,
+    td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 8px !important;
+    }
+
+    @page {
+        size: landscape;
+        /* Chuyển sang khổ ngang để bảng 9 cột không bị tràn/mất cột */
+        margin: 0;
+    }
+
+    body {
+        margin: 1.2cm;
+    }
+
+    /* Ẩn các thành phần giao diện không cần thiết khi in */
+    .sidebar,
+    .sidebar-backdrop,
+    .header,
+    .page-breadcrumb,
+    .btn,
+    .d-print-none,
+    a,
+    .toast-custom {
+        display: none !important;
+    }
+
+    /* Căn chỉnh card chính */
+    body,
+    .app-wrapper,
+    .main-panel,
+    .content-area,
+    .card {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: none !important;
+    }
+
+    /* Định dạng bảng: cho phép ngắt dòng và chỉnh cỡ chữ nhỏ gọn */
+    .table-responsive {
+        overflow: visible !important;
+        border: none !important;
+    }
+
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+        /* Dùng fixed layout để kiểm soát độ rộng chính xác */
+    }
+
+    th,
+    td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+        /* Thu nhỏ cỡ chữ xuống 11px để vừa khít cột */
+        word-wrap: break-word !important;
+        white-space: normal !important;
+        /* Ép text dài xuống dòng thay vì tràn hàng ngang */
+    }
+
+    /* Tối ưu hóa độ rộng các cột để tránh mất chữ cột Lý do */
+    th:nth-child(1),
+    td:nth-child(1) {
+        width: 8% !important;
+    }
+
+    /* Mã SKU */
+    th:nth-child(2),
+    td:nth-child(2) {
+        width: 22% !important;
+    }
+
+    /* Tên sản phẩm */
+    th:nth-child(3),
+    td:nth-child(3) {
+        width: 10% !important;
+    }
+
+    /* Kệ */
+    th:nth-child(4),
+    td:nth-child(4) {
+        width: 10% !important;
+    }
+
+    /* Danh mục */
+    th:nth-child(5),
+    td:nth-child(5) {
+        width: 10% !important;
+    }
+
+    /* Tồn hệ thống */
+    th:nth-child(6),
+    td:nth-child(6) {
+        width: 10% !important;
+    }
+
+    /* Tồn thực tế */
+    th:nth-child(7),
+    td:nth-child(7) {
+        width: 8% !important;
+    }
+
+    /* Lệch */
+    th:nth-child(8),
+    td:nth-child(8) {
+        width: 8% !important;
+    }
+
+    /* Lỗi */
+    th:nth-child(9),
+    td:nth-child(9) {
+        width: 14% !important;
+    }
+
+    /* Lý do */
+}

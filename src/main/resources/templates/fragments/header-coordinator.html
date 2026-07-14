@@ -22,37 +22,7 @@
     <!-- Header Right -->
     <div class="header-right">
 
-        <!-- Notification Dropdown -->
-        <div class="header-notification dropdown">
-            <button class="btn-icon" id="notificationDropdown"
-                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
-                    aria-expanded="false" aria-label="Thông báo">
-                <i class="fa-solid fa-bell"></i>
-                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
-            </button>
 
-            <div class="dropdown-menu dropdown-menu-end notification-dropdown"
-                 aria-labelledby="notificationDropdown">
-                <div class="dropdown-header-custom">
-                    <h6>Thông báo</h6>
-                </div>
-
-                <ul class="notification-list" id="notificationList">
-                    <!-- Notifications will be loaded here via AJAX -->
-                    <li class="text-center py-4 text-muted" style="font-size: 0.85rem; list-style: none;">
-                        <div class="spinner-border spinner-border-sm text-primary" role="status">
-                          <span class="visually-hidden">Loading...</span>
-                        </div>
-                    </li>
-                </ul>
-
-                <div class="dropdown-footer-custom">
-                    <a th:href="@{/coordinator/notifications}">Xem tất cả thông báo →</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="vr mx-1 opacity-25 d-none d-sm-block" style="height: 28px;"></div>
 
         <!-- User Dropdown -->
         <div class="dropdown">
@@ -101,7 +71,7 @@
 
     </div>
     
-    <script src="/js/notifications.js" defer></script>
+
 </header>
 
 </body>

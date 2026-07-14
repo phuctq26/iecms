@@ -193,6 +193,13 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" th:classappend="${activePage == 'manager-check-list'} ? 'active'"
+                                   th:href="@{/manager/inventorycheck/list/pending}">
+                                    <span class="sub-dot"></span>
+                                    <span class="nav-text">Kiểm Kê Chờ Duyệt</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:classappend="${activePage == 'manager-check-list'} ? 'active'"
                                     th:href="@{/manager/inventorycheck/list}">
                                     <span class="sub-dot"></span>
                                     <span class="nav-text">Danh sách Đợt Kiểm Kê</span>
@@ -228,29 +235,11 @@
                                     <span class="nav-text">Inventory Log</span>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" th:classappend="${activePage == 'manager-log-orders'} ? 'active'"
-                                    th:href="@{/manager/logs/orders}">
-                                    <span class="sub-dot"></span>
-                                    <span class="nav-text">Order Log</span>
-                                </a>
-                            </li>
                         </ul>
                     </div>
                 </li>
 
-                <li>
-                    <hr class="sidebar-divider">
-                </li>
 
-                <!-- Thông báo -->
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'"
-                        th:href="@{/manager/notifications}">
-                        <i class="fa-solid fa-bell nav-icon"></i>
-                        <span class="nav-text">Thông báo</span>
-                    </a>
-                </li>
 
             </ul>
         </div>
