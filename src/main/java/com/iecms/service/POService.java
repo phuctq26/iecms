@@ -128,7 +128,7 @@ public class POService {
                 ? po.getReceivedBy().getFullName() + "(" + po.getReceivedBy().getEmail() + ")"
                 : null;
         String createdBy = po.getCreatedBy() != null
-                ? po.getCreatedBy().getFullName() + "(" + po.getCreatedBy().getEmail() + ")"
+                ? po.getCreatedBy().getFullName() + "\n(" + po.getCreatedBy().getEmail() + ")"
                 : null;
         return PODetail.builder()
                 .code(po.getCode())
