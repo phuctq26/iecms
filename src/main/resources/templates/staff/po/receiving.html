@@ -58,12 +58,12 @@
                     <!-- Left Column: PO List -->
                     <div class="sidebar-po-list">
                         <div class="card p-3 shadow-sm po-sidebar-card">
-                            <h6 class="fw-700 text-primary mb-3"><i class="bi bi-folder2-open me-2"></i>PO Sẵn sàng nhận</h6>
+                            <h6 class="fw-700 text-primary mb-3"><i class="bi bi-folder2-open me-2"></i>Đơn nhập kho cần xử lí của tôi</h6>
                             <div class="d-flex flex-column gap-2 po-list-scroll">
                                 <th:block th:if="${#lists.isEmpty(purchaseOrders)}">
                                     <div class="text-center py-4 text-muted empty-list-text">
                                         <i class="bi bi-inbox mb-2 d-block empty-list-icon"></i>
-                                        Không có đơn PO nào được gán cho bạn.
+                                        Không có đơn nhập kho nào được gán cho bạn.
                                     </div>
                                 </th:block>
                                 <th:block th:unless="${#lists.isEmpty(purchaseOrders)}">
@@ -98,7 +98,7 @@
                                 <i class="fa-solid fa-file-import text-primary"></i>
                             </div>
                             <h5 class="fw-700 text-primary mb-2">Chưa chọn đơn hàng</h5>
-                            <p class="text-secondary mb-0 max-w-400">Vui lòng chọn một Purchase Order (PO) từ danh sách bên trái để tiến hành kiểm đếm số lượng và hoàn thành quy trình nhập kho.</p>
+                            <p class="text-secondary mb-0 max-w-400">Vui lòng chọn một đơn nhập kho từ danh sách bên trái để tiến hành kiểm đếm số lượng và hoàn thành quy trình nhập kho.</p>
                         </div>
 
                         <!-- Case B: Form Display -->
@@ -200,7 +200,7 @@
                                         <a th:href="@{/staff/purchase-orders/receiving}" class="btn btn-outline-secondary px-4 py-2 btn-rounded-md">
                                             <i class="bi bi-x-circle me-1"></i> Hủy bỏ
                                         </a>
-                                        <button type="submit" class="btn btn-primary px-5 py-2 fw-600 btn-rounded-md">
+                                        <button type="submit" class="btn btn-primary px-5 py-2 fw-600 btn-rounded-md" onclick="return confirm('Xác nhận nhập kho')">
                                             <i class="bi bi-check-circle-fill me-1"></i> Xác nhận Nhập Kho
                                         </button>
                                     </div>

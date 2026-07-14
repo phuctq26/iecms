@@ -184,13 +184,6 @@ public class POService {
         if (PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())) {
             po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
             poRepo.save(po);
-            poLogRepo.save(PoLog.builder()
-                    .purchaseOrder(po)
-                    .performBy(user)
-                    .statusFrom(PurchaseOrder.PoStatus.APPROVED)
-                    .statusTo(PurchaseOrder.PoStatus.RECEIVING)
-                    .reason("Nhân viên bắt đầu tiếp nhận kiểm đếm hàng")
-                    .build());
         }
 
         // 4. Lấy danh sách sản phẩm của PO kèm thông tin SKU đầy đủ
@@ -345,13 +338,6 @@ public class POService {
         po.setStatus(PurchaseOrder.PoStatus.COMPLETED);
         poRepo.save(po);
 
-        poLogRepo.save(PoLog.builder()
-                .purchaseOrder(po)
-                .performBy(user)
-                .statusFrom(PurchaseOrder.PoStatus.RECEIVING)
-                .statusTo(PurchaseOrder.PoStatus.COMPLETED)
-                .reason("Nhân viên xác nhận hoàn thành nhập kho")
-                .build());
         // 7. Gọi lại hàm có sẵn để trả về thông tin chi tiết PO dưới dạng PODetail
         return getPurchaseOrderDetail(po.getCode());
     }
