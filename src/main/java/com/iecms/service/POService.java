@@ -210,12 +210,9 @@ public class POService {
             String zoneB = b.getStorageZoneName();
             boolean isAUnassigned = "N/A".equals(zoneA);
             boolean isBUnassigned = "N/A".equals(zoneB);
-            if (isAUnassigned && !isBUnassigned)
-                return 1;
-            if (!isAUnassigned && isBUnassigned)
-                return -1;
-            if (isAUnassigned && isBUnassigned)
-                return 0;
+            if (isAUnassigned || isBUnassigned) {
+                return Boolean.compare(isAUnassigned, isBUnassigned);
+            }
             return zoneA.compareToIgnoreCase(zoneB);
         }).toList();
 
@@ -430,14 +427,6 @@ public class POService {
         po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
         poRepo.save(po);
 
-        // Lưu log chuyển trạng thái
-        poLogRepo.save(PoLog.builder()
-                .purchaseOrder(po)
-                .performBy(staff)
-                .statusFrom(PurchaseOrder.PoStatus.APPROVED)
-                .statusTo(PurchaseOrder.PoStatus.RECEIVING)
-                .reason("Nhân viên nhận việc từ Task Pool, chuyển sang RECEIVING")
-                .build());
     }
 
     public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {

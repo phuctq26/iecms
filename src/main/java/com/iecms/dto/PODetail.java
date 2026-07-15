@@ -2,6 +2,7 @@ package com.iecms.dto;
 
 import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,6 +24,7 @@ public class PODetail {
     private List<Item> items;
 
     @Getter
+    @Setter
     @Builder
     public static class Item {
         private String productName;
