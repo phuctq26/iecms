@@ -19,6 +19,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/staff/purchase-orders")
@@ -143,6 +145,24 @@ public class StaffPOController {
         if (poCode != null && !poCode.trim().isEmpty()) {
             try {
                 PODetail selectedPO = poService.openReceivingForm(poCode.trim(), username);
+                
+                // Override with submitted form values on validation failure
+                if (model.containsAttribute("submittedForm")) {
+                    POReceivingForm submittedForm = (POReceivingForm) model.asMap().get("submittedForm");
+                    if (submittedForm != null && submittedForm.getItems() != null) {
+                        Map<String, POReceivingForm.ReceivingItem> submittedItemMap = submittedForm.getItems().stream()
+                                .collect(Collectors.toMap(POReceivingForm.ReceivingItem::getSkuCode, i -> i));
+                        for (PODetail.Item item : selectedPO.getItems()) {
+                            POReceivingForm.ReceivingItem subItem = submittedItemMap.get(item.getSkuCode());
+                            if (subItem != null) {
+                                item.setAcceptedQty(subItem.getActualQty());
+                                item.setDefectiveQty(subItem.getDefectiveQty());
+                                item.setNote(subItem.getNote());
+                            }
+                        }
+                    }
+                }
+                
                 model.addAttribute("selectedPO", selectedPO);
 
                 // Prepare the form backing object for Thymeleaf
@@ -180,12 +200,15 @@ public class StaffPOController {
         } catch (ObjectOptimisticLockingFailureException e) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Tồn kho vừa bị thay đổi bởi giao dịch khác. Vui lòng xác nhận lại.");
+            redirectAttributes.addFlashAttribute("submittedForm", form);
             return "redirect:/staff/purchase-orders/receiving?poCode=" + form.getPoCode();
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("submittedForm", form);
             return "redirect:/staff/purchase-orders/receiving?poCode=" + form.getPoCode();
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Đã xảy ra lỗi không xác định: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("submittedForm", form);
             return "redirect:/staff/purchase-orders/receiving?poCode=" + form.getPoCode();
         }
     }

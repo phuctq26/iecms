@@ -56,7 +56,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="kpi-value text-primary" th:text="${pendingPoCount}">0</div>
-                                    <div class="kpi-label fw-bold text-muted">Đơn nhập kho (PO) chờ nhận</div>
+                                    <div class="kpi-label fw-bold text-muted">Đơn nhập kho chờ nhận</div>
                                 </div>
                                 <div class="kpi-icon text-primary"><i class="fa-solid fa-file-import"></i></div>
                             </div>
@@ -67,7 +67,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="kpi-value text-info" th:text="${pendingSoCount}">0</div>
-                                    <div class="kpi-label fw-bold text-muted">Đơn xuất kho (SO) chờ bốc</div>
+                                    <div class="kpi-label fw-bold text-muted">Đơn xuất kho chờ nhận</div>
                                 </div>
                                 <div class="kpi-icon text-info"><i class="fa-solid fa-file-export"></i></div>
                             </div>
@@ -78,7 +78,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="kpi-value text-warning" th:text="${pendingCheckCount}">0</div>
-                                    <div class="kpi-label fw-bold text-muted">Kiểm kê kho chờ thực hiện</div>
+                                    <div class="kpi-label fw-bold text-muted">Đợt kiểm kê kho chờ nhận</div>
                                 </div>
                                 <div class="kpi-icon text-warning"><i class="fa-solid fa-clipboard-check"></i></div>
                             </div>
@@ -91,19 +91,19 @@
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" th:classappend="${currentTab == 'po'} ? 'active'"
                            th:href="@{/staff/task-pool(tab='po')}" role="tab">
-                            <i class="fa-solid fa-file-import me-2"></i>Nhập hàng (PO)
+                            <i class="fa-solid fa-file-import me-2"></i>Đơn nhập kho
                         </a>
                     </li>
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" th:classappend="${currentTab == 'so'} ? 'active'"
                            th:href="@{/staff/task-pool(tab='so')}" role="tab">
-                            <i class="fa-solid fa-file-export me-2"></i>Xuất hàng (SO)
+                            <i class="fa-solid fa-file-export me-2"></i>Đơn xuất kho
                         </a>
                     </li>
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" th:classappend="${currentTab == 'check'} ? 'active'"
                            th:href="@{/staff/task-pool(tab='check')}" role="tab">
-                            <i class="fa-solid fa-clipboard-check me-2"></i>Kiểm kê kho (Check)
+                            <i class="fa-solid fa-clipboard-check me-2"></i>Kiểm kê kho
                         </a>
                     </li>
                 </ul>
@@ -152,7 +152,7 @@
                                 <div th:if="${selectedPO == null}" class="empty-state-card shadow-sm">
                                     <div class="empty-state-icon"><i class="bi bi-box-arrow-in-down text-warning"></i></div>
                                     <h5 class="fw-700 text-warning-dark mb-2">Chưa chọn đơn nhập</h5>
-                                    <p class="text-secondary mb-0 max-w-400">Chọn một Purchase Order bên trái để xem thông tin trước khi nhận việc.</p>
+                                    <p class="text-secondary mb-0 max-w-400">Chọn một đơn nhập kho bên trái để xem thông tin trước khi nhận việc.</p>
                                 </div>
                                 <div th:if="${selectedPO != null}" class="card shadow-sm po-detail-card">
                                     <div class="card-header bg-white py-3 border-bottom">
@@ -166,10 +166,9 @@
                                     <div class="card-body">
                                         <div class="mb-3 text-secondary text-sm">
                                             <div>Nhà cung cấp: <strong class="text-dark" th:text="${selectedPO.supplierName}">Supplier</strong></div>
-                                            <div>Người tạo đơn: <strong class="text-dark" th:text="${selectedPO.createdBy}">Coordinator</strong></div>
                                             <div>Ngày tạo đơn: <strong class="text-dark" th:text="${selectedPO.createdAt}">01/01/2026 00:00</strong></div>
                                         </div>
-                                        <div class="table-responsive border rounded mb-3">
+                                        <div class="table-responsive border rounded mb-3 task-pool-table-scroll">
                                             <table class="table table-hover mb-0">
                                                 <thead>
                                                 <tr>
@@ -210,7 +209,7 @@
                             <!-- Left: SO List -->
                             <div class="sidebar-po-list">
                                 <div class="card p-3 shadow-sm po-sidebar-card">
-                                    <h6 class="fw-700 mb-1 text-info-dark"><i class="bi bi-inbox me-2"></i>Đơn xuất chờ nhận</h6>
+                                    <h6 class="fw-700 mb-1 text-warning-dark"><i class="bi bi-inbox me-2"></i>Đơn xuất chờ nhận</h6>
                                     <p class="text-muted mb-3 text-xs">Bấm chọn đơn để xem chi tiết và nhận việc.</p>
                                     <div class="d-flex flex-column gap-2 po-list-scroll">
                                         <th:block th:if="${#lists.isEmpty(soPool)}">
@@ -246,7 +245,7 @@
                                 <div th:if="${selectedSO == null}" class="empty-state-card shadow-sm">
                                     <div class="empty-state-icon"><i class="bi bi-box-arrow-up text-info"></i></div>
                                     <h5 class="fw-700 text-info-dark mb-2">Chưa chọn đơn xuất</h5>
-                                    <p class="text-secondary mb-0 max-w-400">Chọn một Sales Order bên trái để xem thông tin chi tiết trước khi nhận việc.</p>
+                                    <p class="text-secondary mb-0 max-w-400">Chọn một đơn xuất kho bên trái để xem thông tin chi tiết trước khi nhận việc.</p>
                                 </div>
                                 <div th:if="${selectedSO != null}" class="card shadow-sm po-detail-card">
                                     <div class="card-header bg-white py-3 border-bottom">
@@ -260,10 +259,9 @@
                                     <div class="card-body">
                                         <div class="mb-3 text-secondary text-sm">
                                             <div>Khách hàng: <strong class="text-dark" th:text="${selectedSO.partnerName}">Customer</strong></div>
-                                            <div>Người tạo đơn: <strong class="text-dark" th:text="${selectedSO.createdBy}">Coordinator</strong></div>
                                             <div>Ngày tạo đơn: <strong class="text-dark" th:text="${#temporals.format(selectedSO.createdDate, 'dd/MM/yyyy HH:mm')}">01/01/2026 00:00</strong></div>
                                         </div>
-                                        <div class="table-responsive border rounded mb-3">
+                                        <div class="table-responsive border rounded mb-3 task-pool-table-scroll">
                                             <table class="table table-hover mb-0">
                                                 <thead>
                                                 <tr>
@@ -287,7 +285,7 @@
                                         </div>
                                         <form th:action="@{/staff/sale-orders/task-pool/claim}" method="POST">
                                             <input type="hidden" name="soCode" th:value="${selectedSO.code}">
-                                            <button type="submit" class="btn btn-info text-white w-100 fw-700 py-2"
+                                            <button type="submit" class="btn btn-warning w-100 fw-700 py-2"
                                                     onclick="return confirm('Bạn nhận xử lý đơn xuất này?')">
                                                 <i class="bi bi-hand-index-thumb-fill me-2"></i> Nhận xử lý đơn hàng này
                                             </button>
@@ -370,11 +368,10 @@
                                                     </span>
                                                 </strong>
                                             </div>
-                                            <div>Người tạo đơn: <strong class="text-dark" th:text="${selectedCheck.createdBy != null ? (selectedCheck.createdBy.fullName != null ? selectedCheck.createdBy.fullName : selectedCheck.createdBy.email) : 'N/A'}">Manager</strong></div>
                                             <div>Ngày tạo đơn: <strong class="text-dark" th:text="${#temporals.format(selectedCheck.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 00:00</strong></div>
                                             <div th:if="${selectedCheck.notes != null and !selectedCheck.notes.isEmpty()}">Ghi chú: <strong class="text-dark" th:text="${selectedCheck.notes}">Ghi chú</strong></div>
                                         </div>
-                                        <div class="table-responsive border rounded mb-3">
+                                        <div class="table-responsive border rounded mb-3 task-pool-table-scroll">
                                             <table class="table table-hover mb-0">
                                                 <thead>
                                                 <tr>

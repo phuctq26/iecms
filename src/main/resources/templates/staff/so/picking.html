@@ -53,7 +53,7 @@
                     <!-- Left Column: SO List -->
                     <div class="sidebar-po-list">
                         <div class="card p-3 shadow-sm" style="border-radius: var(--radius-lg);">
-                            <h6 class="fw-700 text-primary mb-3"><i class="bi bi-folder2-open me-2"></i>SO Sẵn sàng xuất</h6>
+                            <h6 class="fw-700 text-primary mb-3"><i class="bi bi-folder2-open me-2"></i>Đơn xuất kho cần xử lí của tôi</h6>
                             <div class="d-flex flex-column gap-2" style="max-height: 60vh; overflow-y: auto; padding-right: 2px;">
                                 <th:block th:if="${#lists.isEmpty(saleOrders)}">
                                     <div class="text-center py-4 text-muted" style="font-size: var(--font-size-sm);">
@@ -93,7 +93,7 @@
                                 <i class="fa-solid fa-file-export text-primary"></i>
                             </div>
                             <h5 class="fw-700 text-primary mb-2">Chưa chọn đơn hàng</h5>
-                            <p class="text-secondary mb-0 max-w-400">Vui lòng chọn một Sales Order (SO) từ danh sách bên trái để tiến hành đi bốc hàng.</p>
+                            <p class="text-secondary mb-0 max-w-400">Vui lòng chọn một đơn xuất kho từ danh sách bên trái để tiến hành đi bốc hàng.</p>
                         </div>
 
                         <!-- Case B: Form Display -->
@@ -127,7 +127,7 @@
                                         <!-- Hidden Field for SO Code -->
                                         <input type="hidden" th:field="*{soCode}" />
 
-                                        <div class="table-responsive border rounded mb-4 shadow-sm">
+                                        <div class="table-responsive border rounded mb-4 shadow-sm task-pool-table-scroll">
                                             <table class="table table-hover table-receiving mb-0" style="min-width: 800px;">
                                                 <thead>
                                                 <tr>
@@ -185,24 +185,20 @@
                                             <a th:href="@{/staff/sale-orders/picking}" class="btn btn-outline-secondary px-4 py-2" style="border-radius: var(--radius-md);">
                                                 <i class="bi bi-x-circle me-1"></i> Thoát
                                             </a>
-                                            <button type="submit" class="btn btn-primary px-5 py-2 fw-600" style="border-radius: var(--radius-md);">
+                                            <button type="submit" class="btn btn-primary px-5 py-2 fw-600" style="border-radius: var(--radius-md);" onclick="return confirm('Xác nhận hoàn thành đóng gói')">
                                                 <i class="bi bi-box-seam me-1"></i> Hoàn thành đóng gói
                                             </button>
                                         </div>
                                     </form>
                                 </th:block>
 
-                                <!-- Trạng thái Đã bốc (PICKED) hoặc Ngoại lệ (EXCEPTION) -->
-                                <th:block th:if="${selectedSO.status == 'PICKED' or selectedSO.status == 'EXCEPTION'}">
+                                <!-- Trạng thái Đã bốc (PICKED) -->
+                                <th:block th:if="${selectedSO.status == 'PICKED'}">
                                     <div class="alert alert-warning" th:if="${selectedSO.status == 'PICKED'}">
                                         <i class="bi bi-info-circle-fill me-2"></i>
                                         Đơn hàng đã được bốc xong và đang chờ đơn vị vận chuyển đến lấy.
                                     </div>
-                                    <div class="alert alert-danger" th:if="${selectedSO.status == 'EXCEPTION'}">
-                                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                        Đơn hàng đang bị <strong>Tạm ngưng (Ngoại lệ)</strong> do báo cáo thiếu hàng. Vui lòng chờ Quản lý xử lý!
-                                    </div>
-                                    <div class="table-responsive border rounded mb-4 shadow-sm">
+                                    <div class="table-responsive border rounded mb-4 shadow-sm task-pool-table-scroll">
                                             <table class="table table-hover table-receiving mb-0">
                                                 <thead>
                                                 <tr>
@@ -218,7 +214,7 @@
                                                         <div class="font-monospace text-secondary" style="font-size: var(--font-size-xs);" th:text="${item.skuCode}">SKU-123</div>
                                                     </td>
                                                     <td class="text-center fw-600" th:text="${item.orderedQty}">0</td>
-                                                    <td class="text-center fw-600" th:classappend="${selectedSO.status == 'EXCEPTION' and item.pickedQty < item.orderedQty} ? 'text-danger' : 'text-success'" th:text="${item.pickedQty}">0</td>
+                                                    <td class="text-center fw-600" th:text="${item.pickedQty}">0</td>
                                                 </tr>
                                                 </tbody>
                                             </table>
@@ -226,7 +222,7 @@
                                     
                                     <form th:if="${selectedSO.status == 'PICKED'}" th:action="@{/staff/sale-orders/picking/confirm-complete}" method="POST" class="text-end border-top pt-3 d-print-none" id="completeForm">
                                         <input type="hidden" name="soCode" th:value="${selectedSO.code}" />
-                                        <button type="submit" class="btn btn-success px-5 py-2 fw-600" style="border-radius: var(--radius-md);">
+                                        <button type="submit" class="btn btn-success px-5 py-2 fw-600" style="border-radius: var(--radius-md);" onclick="return confirm('Xác nhận xuất hàng thành công')">
                                             <i class="bi bi-truck me-1"></i> Xác nhận Đã xuất hàng
                                         </button>
                                     </form>

@@ -20,6 +20,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/staff/sale-orders")
@@ -135,6 +137,23 @@ public class StaffSOController {
         if (soCode != null && !soCode.trim().isEmpty()) {
             try {
                 SODetail selectedSO = soService.openPickingForm(soCode.trim(), username);
+                
+                // Override with submitted form values on validation failure
+                if (model.containsAttribute("submittedForm")) {
+                    SOPickingForm submittedForm = (SOPickingForm) model.asMap().get("submittedForm");
+                    if (submittedForm != null && submittedForm.getItems() != null) {
+                        Map<String, SOPickingForm.PickingItem> submittedItemMap = submittedForm.getItems().stream()
+                                .collect(Collectors.toMap(SOPickingForm.PickingItem::getSkuCode, i -> i));
+                        for (SODetail.Item item : selectedSO.getItems()) {
+                            SOPickingForm.PickingItem subItem = submittedItemMap.get(item.getSkuCode());
+                            if (subItem != null) {
+                                item.setPickedQty(subItem.getPickedQty());
+                                item.setNote(subItem.getNote());
+                            }
+                        }
+                    }
+                }
+                
                 model.addAttribute("selectedSO", selectedSO);
 
                 SOPickingForm form = new SOPickingForm();
@@ -166,6 +185,7 @@ public class StaffSOController {
             return "redirect:/staff/sale-orders/picking?soCode=" + form.getSoCode();
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("submittedForm", form);
             return "redirect:/staff/sale-orders/picking?soCode=" + form.getSoCode();
         }
     }

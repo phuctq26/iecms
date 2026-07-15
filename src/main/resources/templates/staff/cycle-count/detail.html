@@ -53,6 +53,18 @@
                 </div>
 
                 <div class="content-body">
+                    <!-- ── Flash Messages (Toasts) ── -->
+                    <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-check toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thành công</h6>
+                                    <p class="toast-message" th:text="${successMessage}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
 
                         <!-- Header Card -->

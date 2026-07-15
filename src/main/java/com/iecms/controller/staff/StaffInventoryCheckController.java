@@ -140,6 +140,6 @@ public class StaffInventoryCheckController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể gửi báo cáo: " + e.getMessage());
         }
-        return "redirect:/staff/inventorycheck/counting";
+        return "redirect:/staff/cycle-counts/detail?code="+code;
     }
 }
