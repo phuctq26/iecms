@@ -518,4 +518,13 @@
         productContainer.classList.remove("show");
         skuDropdownContainer.classList.remove("show");
     });
+
+    // TỰ ĐỘNG CHỌN PARTNER NẾU CÓ TRUYỀN ID TỪ CONTROLLER (TỪ TRANG DANH MỤC SANG)
+    const preSelectedPartnerId = partnerHiddenInput.value;
+    if (preSelectedPartnerId) {
+        const optionToSelect = document.querySelector(`#partnerSelectOptions .custom-select-option[data-value='${preSelectedPartnerId}']`);
+        if (optionToSelect) {
+            optionToSelect.click();
+        }
+    }
 });

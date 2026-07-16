@@ -77,7 +77,8 @@
                                                 <span class="selected-text text-muted">-- Chọn khách hàng từ danh sách --</span>
                                                 <i class="fa-solid fa-chevron-down text-secondary"></i>
                                             </div>
-                                            <input type="hidden" name="partnerId" id="partnerSelect" required>
+
+                                            <input type="hidden" name="partnerId" id="partnerSelect" th:value="${selectedPartnerId}" required>
 
                                             <div class="custom-select-dropdown" id="partnerSelectDropdown">
                                                 <div class="custom-select-search-wrapper">
