@@ -11,6 +11,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/css/inventorycheck-list.css}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+    <script th:src="@{/js/date_filter.js}"></script>
 </head>
 
 <body>
@@ -91,7 +95,7 @@
                                 class="row g-3 align-items-end">
 
                                 <!-- Tìm kiếm theo mã phiếu / mã SKU -->
-                                <div th:class="${isPendingPage} ? 'col-12 col-md-9 col-lg-9' : 'col-12 col-md-6 col-lg-6'">
+                                <div th:class="${isPendingPage} ? 'col-12 col-md-5 col-lg-5' : 'col-12 col-md-4 col-lg-4'">
                                     <label for="keywordInput" class="form-label">Tìm kiếm</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-transparent border-end-0 text-muted">
@@ -99,6 +103,20 @@
                                         </span>
                                         <input type="text" class="form-control border-start-0" id="keywordInput"
                                             name="keyword" placeholder="Mã phiếu, mã SKU..." th:value="${keyword}">
+                                    </div>
+                                </div>
+
+                                <!-- Lọc theo ngày tạo đơn -->
+                                <div th:class="${isPendingPage} ? 'col-12 col-md-4 col-lg-4' : 'col-12 col-md-3 col-lg-3'">
+                                    <label for="dateRange" class="form-label fw-600">Ngày tạo đơn</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                            <i class="fa-solid fa-calendar-days"></i>
+                                        </span>
+                                        <input type="text" name="dateRange" th:value="${dateRange}"
+                                               class="form-control border-start-0" id="dateRange"
+                                               placeholder="Chọn khoảng ngày..."
+                                               style="border-radius: 0 8px 8px 0; background-color: #fff;" readonly>
                                     </div>
                                 </div>
 
@@ -118,7 +136,7 @@
                                 </div>
 
                                 <!-- Nút Lọc & Xoá lọc -->
-                                <div class="col-12 col-md-3 col-lg-3 d-flex gap-2">
+                                <div th:class="${isPendingPage} ? 'col-12 col-md-3 col-lg-3 d-flex gap-2' : 'col-12 col-md-2 col-lg-2 d-flex gap-2'">
                                     <button type="submit" class="btn btn-light text-primary border-primary flex-fill">
                                         <i class="bi bi-funnel-fill"></i> Lọc
                                     </button>
@@ -265,7 +283,7 @@
                                 <!-- Trang đầu -->
                                 <li class="page-item" th:classappend="${checkPage.first} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=0)}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=0)} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=0)}"
                                         aria-label="Trang đầu">
                                         <i class="bi bi-chevron-double-left"></i>
                                     </a>
@@ -274,7 +292,7 @@
                                 <!-- Trang trước -->
                                 <li class="page-item" th:classappend="${checkPage.first} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=${checkPage.number - 1})}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=${checkPage.number - 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=${checkPage.number - 1})}"
                                         aria-label="Trang trước">
                                         <i class="bi bi-chevron-left"></i>
                                     </a>
@@ -284,14 +302,14 @@
                                 <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
                                     th:classappend="${i == checkPage.number} ? 'active'">
                                     <a class="page-link"
-                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=${i})}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=${i})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=${i})}"
                                         th:text="${i + 1}">1</a>
                                 </li>
 
                                 <!-- Trang sau -->
                                 <li class="page-item" th:classappend="${checkPage.last} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=${checkPage.number + 1})}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=${checkPage.number + 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=${checkPage.number + 1})}"
                                         aria-label="Trang sau">
                                         <i class="bi bi-chevron-right"></i>
                                     </a>
@@ -300,7 +318,7 @@
                                 <!-- Trang cuối -->
                                 <li class="page-item" th:classappend="${checkPage.last} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="@{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, zoneId=${selectedZoneId}, page=${checkPage.totalPages - 1})}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=${checkPage.totalPages - 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=${checkPage.totalPages - 1})}"
                                         aria-label="Trang cuối">
                                         <i class="bi bi-chevron-double-right"></i>
                                     </a>
