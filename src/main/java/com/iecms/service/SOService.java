@@ -157,19 +157,15 @@ public class SOService {
                 .orderedQty(i.getOrderedQty())
                 .pickedQty(i.getPickedQty())
                 .storageZoneName(
-                        i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
+                        i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "N/A")
                 .skuActive(i.getSku().isActive())
                 .build()).sorted((a, b) -> {
                     String zoneA = a.getStorageZoneName();
                     String zoneB = b.getStorageZoneName();
-                    boolean isAUnassigned = "Chưa cấu hình".equals(zoneA);
-                    boolean isBUnassigned = "Chưa cấu hình".equals(zoneB);
-                    if (isAUnassigned && !isBUnassigned)
-                        return 1;
-                    if (!isAUnassigned && isBUnassigned)
-                        return -1;
-                    if (isAUnassigned && isBUnassigned)
-                        return 0;
+                    boolean isAUnassigned = "N/A".equals(zoneA);
+                    boolean isBUnassigned = "N/A".equals(zoneB);
+                    if (isAUnassigned || isBUnassigned)
+                        return Boolean.compare(isAUnassigned,isBUnassigned);
                     return zoneA.compareToIgnoreCase(zoneB);
                 }).toList();
 

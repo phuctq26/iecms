@@ -194,7 +194,7 @@ public class StaffPOController {
             PODetail result = poService.completePOReceiving(form, username);
             // Redirect về trang chi tiết PO của Staff, kèm flash message thành công
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Xác nhận nhập kho thành công! Vui lòng xếp hàng theo hướng dẫn bên dưới.");
+                    "Xác nhận nhập kho thành công");
             return "redirect:/staff/purchase-orders/detail?poCode=" + result.getCode();
 
         } catch (ObjectOptimisticLockingFailureException e) {
