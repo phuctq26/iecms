@@ -43,9 +43,9 @@ btnBackToStep1.addEventListener('click', () => {
 
 function getTypeName(type) {
     const map = {
-        PERIODIC: 'Kiểm kê Định kỳ',
-        CATEGORY: 'Kiểm kê theo Nhóm hàng',
-        AD_HOC: 'Kiểm tra Bất thường'
+        PERIODIC: 'Kiểm kê theo khu vực',
+        CATEGORY: 'Kiểm kê theo nhóm sản phẩm',
+        AD_HOC: 'Kiểm kê theo SKU'
     };
     return map[type] || type;
 }

@@ -185,15 +185,12 @@
                                             <!-- Hình thức -->
                                             <td class="text-nowrap">
                                                 <span th:switch="${ic.type?.name()}">
-                                                    <span th:case="'PERIODIC'"
-                                                        class="badge bg-primary bg-opacity-10 text-primary">Định
-                                                        kỳ</span>
-                                                    <span th:case="'CATEGORY'"
-                                                        class="badge bg-warning bg-opacity-10 text-warning">Theo
-                                                        nhóm</span>
-                                                    <span th:case="'AD_HOC'"
-                                                        class="badge bg-danger bg-opacity-10 text-danger">Bất
-                                                        thường</span>
+                                                     <span th:case="'PERIODIC'"
+                                                         class="badge bg-primary bg-opacity-10 text-primary">Theo khu vực</span>
+                                                     <span th:case="'CATEGORY'"
+                                                         class="badge bg-warning bg-opacity-10 text-warning">Theo nhóm sản phẩm</span>
+                                                     <span th:case="'AD_HOC'"
+                                                         class="badge bg-danger bg-opacity-10 text-danger">Theo SKU</span>
                                                     <span th:case="*">—</span>
                                                 </span>
                                             </td>

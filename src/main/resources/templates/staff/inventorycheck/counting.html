@@ -161,9 +161,9 @@
                                         <small class="text-secondary">Hình thức kiểm:
                                             <strong class="text-primary">
                                                 <span th:switch="${selectedCheck.type?.name()}">
-                                                    <span th:case="'PERIODIC'">Định kỳ</span>
-                                                    <span th:case="'CATEGORY'">Theo nhóm</span>
-                                                    <span th:case="'AD_HOC'">Bất thường</span>
+                                                     <span th:case="'PERIODIC'">Theo khu vực</span>
+                                                     <span th:case="'CATEGORY'">Theo nhóm sản phẩm</span>
+                                                     <span th:case="'AD_HOC'">Theo SKU</span>
                                                 </span>
                                             </strong>
                                         </small>

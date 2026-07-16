@@ -90,7 +90,7 @@
                             <label class="check-type-card" for="typePeriodicOpt">
                                 <input type="radio" name="checkTypeSelect" id="typePeriodicOpt" value="PERIODIC" hidden>
                                 <div class="type-card-body">
-                                    <span class="type-card-title">Kiểm kê Định kỳ</span>
+                                    <span class="type-card-title">Kiểm kê theo khu vực</span>
                                 </div>
                                 <div class="type-card-check">
                                     <i class="bi bi-check-circle-fill"></i>
@@ -101,7 +101,7 @@
                             <label class="check-type-card" for="typeCategoryOpt">
                                 <input type="radio" name="checkTypeSelect" id="typeCategoryOpt" value="CATEGORY" hidden>
                                 <div class="type-card-body">
-                                    <span class="type-card-title">Kiểm kê theo Nhóm hàng</span>
+                                    <span class="type-card-title">Kiểm kê theo nhóm sản phẩm</span>
                                 </div>
                                 <div class="type-card-check">
                                     <i class="bi bi-check-circle-fill"></i>
@@ -112,7 +112,7 @@
                             <label class="check-type-card" for="typeAdhocOpt">
                                 <input type="radio" name="checkTypeSelect" id="typeAdhocOpt" value="AD_HOC" hidden>
                                 <div class="type-card-body">
-                                    <span class="type-card-title">Kiểm tra Bất thường</span>
+                                    <span class="type-card-title">Kiểm kê theo SKU</span>
                                 </div>
                                 <div class="type-card-check">
                                     <i class="bi bi-check-circle-fill"></i>
@@ -377,7 +377,7 @@
     <span id="managerEmail" th:text="${managerEmail}" class="d-none"></span>
 
     <!-- Scripts -->
-<!--    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>-->
+    <!--    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>-->
     <script th:src="@{/js/manager-check-create.js?v=3}"></script>
 
 </body>
