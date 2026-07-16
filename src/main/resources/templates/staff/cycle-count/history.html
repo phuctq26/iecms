@@ -98,9 +98,9 @@
                                         <option value=""
                                             th:selected="${selectedType == null or selectedType == ''}">Tất cả hình thức
                                         </option>
-                                        <option value="PERIODIC" th:selected="${selectedType == 'PERIODIC'}">Định kỳ (Khu vực)</option>
-                                        <option value="CATEGORY" th:selected="${selectedType == 'CATEGORY'}">Theo nhóm hàng</option>
-                                        <option value="AD_HOC" th:selected="${selectedType == 'AD_HOC'}">Bất thường (SKU)</option>
+                                         <option value="PERIODIC" th:selected="${selectedType == 'PERIODIC'}">Theo khu vực</option>
+                                         <option value="CATEGORY" th:selected="${selectedType == 'CATEGORY'}">Theo nhóm sản phẩm</option>
+                                         <option value="AD_HOC" th:selected="${selectedType == 'AD_HOC'}">Theo SKU</option>
                                     </select>
                                 </div>
 
@@ -164,12 +164,12 @@
                                             <!-- Hình thức -->
                                             <td class="text-nowrap">
                                                 <span th:switch="${ic.type?.name()}">
-                                                    <span th:case="'PERIODIC'"
-                                                        class="badge bg-primary bg-opacity-10 text-primary">Định kỳ</span>
-                                                    <span th:case="'CATEGORY'"
-                                                        class="badge bg-warning bg-opacity-10 text-warning">Theo nhóm</span>
-                                                    <span th:case="'AD_HOC'"
-                                                        class="badge bg-danger bg-opacity-10 text-danger">Bất thường</span>
+                                                     <span th:case="'PERIODIC'"
+                                                         class="badge bg-primary bg-opacity-10 text-primary">Theo khu vực</span>
+                                                     <span th:case="'CATEGORY'"
+                                                         class="badge bg-warning bg-opacity-10 text-warning">Theo nhóm sản phẩm</span>
+                                                     <span th:case="'AD_HOC'"
+                                                         class="badge bg-danger bg-opacity-10 text-danger">Theo SKU</span>
                                                     <span th:case="*">—</span>
                                                 </span>
                                             </td>

@@ -166,10 +166,9 @@
                                     <div class="text-muted small">Hình thức kiểm kho</div>
                                     <div class="fw-bold text-dark fs-5 mt-1">
                                         <span th:switch="${check.type?.name()}">
-                                            <span th:case="'PERIODIC'" class="text-primary">Kiểm kê Định kỳ</span>
-                                            <span th:case="'CATEGORY'" class="text-warning">Kiểm kê Theo nhóm sản
-                                                phẩm</span>
-                                            <span th:case="'AD_HOC'" class="text-danger">Kiểm kê Bất thường</span>
+                                             <span th:case="'PERIODIC'" class="text-primary">Kiểm kê theo khu vực</span>
+                                             <span th:case="'CATEGORY'" class="text-warning">Kiểm kê theo nhóm sản phẩm</span>
+                                             <span th:case="'AD_HOC'" class="text-danger">Kiểm kê theo SKU</span>
                                             <span th:case="*">—</span>
                                         </span>
                                     </div>

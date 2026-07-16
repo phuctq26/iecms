@@ -361,9 +361,9 @@
                                             <div>Hình thức: 
                                                 <strong class="text-dark">
                                                     <span th:switch="${selectedCheck.type?.name()}">
-                                                        <span th:case="'PERIODIC'">Kiểm kê Định kỳ</span>
-                                                        <span th:case="'CATEGORY'">Kiểm kê Theo nhóm sản phẩm</span>
-                                                        <span th:case="'AD_HOC'">Kiểm kê Bất thường</span>
+                                                         <span th:case="'PERIODIC'">Kiểm kê theo khu vực</span>
+                                                         <span th:case="'CATEGORY'">Kiểm kê theo nhóm sản phẩm</span>
+                                                         <span th:case="'AD_HOC'">Kiểm kê theo SKU</span>
                                                         <span th:case="*">—</span>
                                                     </span>
                                                 </strong>
