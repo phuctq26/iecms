@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,13 +38,26 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
                         "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
                         "   OR LOWER(CAST(ic.type AS string)) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
                         "AND (:status IS NULL OR ic.status = :status) " +
-                        "ORDER BY ic.createdAt DESC", countQuery = "SELECT COUNT(ic) FROM InventoryCheck ic " +
+                        "AND (:startDate IS NULL OR ic.createdAt >= :startDate) " +
+                        "AND (:endDate IS NULL OR ic.createdAt <= :endDate) " +
+                        "ORDER BY CASE ic.status " +
+                        "  WHEN com.iecms.entity.InventoryCheck.CheckStatus.REVIEWING THEN 1 " +
+                        "  WHEN com.iecms.entity.InventoryCheck.CheckStatus.PENDING THEN 2 " +
+                        "  WHEN com.iecms.entity.InventoryCheck.CheckStatus.COUNTING THEN 3 " +
+                        "  WHEN com.iecms.entity.InventoryCheck.CheckStatus.COMPLETED THEN 4 " +
+                        "  WHEN com.iecms.entity.InventoryCheck.CheckStatus.CANCELED THEN 5 " +
+                        "  ELSE 6 END ASC, ic.createdAt DESC", 
+               countQuery = "SELECT COUNT(ic) FROM InventoryCheck ic " +
                                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                                         "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                                        "AND (:status IS NULL OR ic.status = :status)")
+                                        "AND (:status IS NULL OR ic.status = :status) " +
+                                        "AND (:startDate IS NULL OR ic.createdAt >= :startDate) " +
+                                        "AND (:endDate IS NULL OR ic.createdAt <= :endDate)")
         Page<InventoryCheck> searchChecks(
                         @Param("keyword") String keyword,
                         @Param("status") InventoryCheck.CheckStatus status,
+                        @Param("startDate") LocalDateTime startDate,
+                        @Param("endDate") LocalDateTime endDate,
                         Pageable pageable);
 
 //        @Query("SELECT ic FROM InventoryCheck ic " +

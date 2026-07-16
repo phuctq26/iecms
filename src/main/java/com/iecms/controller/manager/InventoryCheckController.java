@@ -25,7 +25,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -105,6 +107,7 @@ public class InventoryCheckController {
     public String checkListPage(
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "dateRange", required = false) String dateRange,
             @RequestParam(value = "page", defaultValue = "0") int page,
             Model model) {
 
@@ -119,13 +122,31 @@ public class InventoryCheckController {
             }
         }
 
-        Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, checkStatus, pageable);
+        LocalDateTime startDate = null;
+        LocalDateTime endDate = null;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
+        if (dateRange != null && !dateRange.trim().isEmpty()) {
+            try {
+                if (dateRange.contains(" đến ")) {
+                    String[] dates = dateRange.split(" đến ");
+                    startDate = LocalDate.parse(dates[0].trim(), formatter).atStartOfDay();
+                    endDate = LocalDate.parse(dates[1].trim(), formatter).atTime(LocalTime.MAX);
+                } else {
+                    startDate = LocalDate.parse(dateRange.trim(), formatter).atStartOfDay();
+                    endDate = startDate.toLocalDate().atTime(LocalTime.MAX);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, checkStatus, startDate, endDate, pageable);
 
         List<StorageZone> warehouseZones = storageZoneRepository.findAll();
 
         model.addAttribute("checkPage", checkPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedStatus", status);
+        model.addAttribute("dateRange", dateRange);
         model.addAttribute("warehouseZones", warehouseZones);
         model.addAttribute("activePage", "manager-inventorycheck-list");
         model.addAttribute("isPendingPage", false);
@@ -135,19 +156,39 @@ public class InventoryCheckController {
     @GetMapping("/list/pending")
     public String checkListPendingPage(
             @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "dateRange", required = false) String dateRange,
             @RequestParam(value = "page", defaultValue = "0") int page,
             Model model) {
 
         int pageSize = 15;
         Pageable pageable = PageRequest.of(page, pageSize);
+
+        LocalDateTime startDate = null;
+        LocalDateTime endDate = null;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
+        if (dateRange != null && !dateRange.trim().isEmpty()) {
+            try {
+                if (dateRange.contains(" đến ")) {
+                    String[] dates = dateRange.split(" đến ");
+                    startDate = LocalDate.parse(dates[0].trim(), formatter).atStartOfDay();
+                    endDate = LocalDate.parse(dates[1].trim(), formatter).atTime(LocalTime.MAX);
+                } else {
+                    startDate = LocalDate.parse(dateRange.trim(), formatter).atStartOfDay();
+                    endDate = startDate.toLocalDate().atTime(LocalTime.MAX);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
         Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, InventoryCheck.CheckStatus.REVIEWING,
-                pageable);
+                startDate, endDate, pageable);
 
         List<StorageZone> warehouseZones = storageZoneRepository.findAll();
 
         model.addAttribute("checkPage", checkPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedStatus", "REVIEWING");
+        model.addAttribute("dateRange", dateRange);
         model.addAttribute("warehouseZones", warehouseZones);
         model.addAttribute("activePage", "manager-inventorycheck-list");
         model.addAttribute("isPendingPage", true);
