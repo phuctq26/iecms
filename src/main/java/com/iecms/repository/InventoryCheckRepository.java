@@ -79,10 +79,7 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
 
 
    
-    /**
-     * Tải toàn bộ chi tiết phiếu kiểm kê và các mối quan hệ lazy-loaded liên quan (Sku, Product, Color, Size, StorageZone, Category).
-     * Giải pháp này loại bỏ lỗi N+1 queries và ngăn ngừa LazyInitializationException.
-     */
+
     @Query("SELECT ic FROM InventoryCheck ic " +
             "LEFT JOIN FETCH ic.createdBy " +
             "LEFT JOIN FETCH ic.assignedStaff " +

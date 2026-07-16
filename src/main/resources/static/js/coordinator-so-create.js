@@ -37,6 +37,7 @@
     const quantityFeedback = document.getElementById("quantityFeedback");
     const priceFeedback = document.getElementById("priceFeedback");
     const tableValidationFeedback = document.getElementById("tableValidationFeedback");
+    const exceededFeedback = document.getElementById("quantityExceededFeedback");
 
     let currentSelectedSku = null;
 

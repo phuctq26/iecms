@@ -128,7 +128,7 @@ public class POService {
                 ? po.getReceivedBy().getFullName() + "(" + po.getReceivedBy().getEmail() + ")"
                 : null;
         String createdBy = po.getCreatedBy() != null
-                ? po.getCreatedBy().getFullName() + "(" + po.getCreatedBy().getEmail() + ")"
+                ? po.getCreatedBy().getFullName() + "\n(" + po.getCreatedBy().getEmail() + ")"
                 : null;
         return PODetail.builder()
                 .code(po.getCode())
@@ -184,13 +184,6 @@ public class POService {
         if (PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())) {
             po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
             poRepo.save(po);
-            poLogRepo.save(PoLog.builder()
-                    .purchaseOrder(po)
-                    .performBy(user)
-                    .statusFrom(PurchaseOrder.PoStatus.APPROVED)
-                    .statusTo(PurchaseOrder.PoStatus.RECEIVING)
-                    .reason("Nhân viên bắt đầu tiếp nhận kiểm đếm hàng")
-                    .build());
         }
 
         // 4. Lấy danh sách sản phẩm của PO kèm thông tin SKU đầy đủ
@@ -217,12 +210,9 @@ public class POService {
             String zoneB = b.getStorageZoneName();
             boolean isAUnassigned = "N/A".equals(zoneA);
             boolean isBUnassigned = "N/A".equals(zoneB);
-            if (isAUnassigned && !isBUnassigned)
-                return 1;
-            if (!isAUnassigned && isBUnassigned)
-                return -1;
-            if (isAUnassigned && isBUnassigned)
-                return 0;
+            if (isAUnassigned || isBUnassigned) {
+                return Boolean.compare(isAUnassigned, isBUnassigned);
+            }
             return zoneA.compareToIgnoreCase(zoneB);
         }).toList();
 
@@ -345,13 +335,6 @@ public class POService {
         po.setStatus(PurchaseOrder.PoStatus.COMPLETED);
         poRepo.save(po);
 
-        poLogRepo.save(PoLog.builder()
-                .purchaseOrder(po)
-                .performBy(user)
-                .statusFrom(PurchaseOrder.PoStatus.RECEIVING)
-                .statusTo(PurchaseOrder.PoStatus.COMPLETED)
-                .reason("Nhân viên xác nhận hoàn thành nhập kho")
-                .build());
         // 7. Gọi lại hàm có sẵn để trả về thông tin chi tiết PO dưới dạng PODetail
         return getPurchaseOrderDetail(po.getCode());
     }
@@ -444,14 +427,6 @@ public class POService {
         po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
         poRepo.save(po);
 
-        // Lưu log chuyển trạng thái
-        poLogRepo.save(PoLog.builder()
-                .purchaseOrder(po)
-                .performBy(staff)
-                .statusFrom(PurchaseOrder.PoStatus.APPROVED)
-                .statusTo(PurchaseOrder.PoStatus.RECEIVING)
-                .reason("Nhân viên nhận việc từ Task Pool, chuyển sang RECEIVING")
-                .build());
     }
 
     public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {
