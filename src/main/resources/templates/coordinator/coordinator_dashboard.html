@@ -74,6 +74,7 @@
                                 </div>
                                 <div class="kpi-value text-success" th:text="${totalTransaction}"></div>
                                 <div class="kpi-label">Giá trị giao dịch tháng này (VND)</div>
+                                <div class="kpi-trend text-muted" style="opacity: 0;">&nbsp;</div>
                             </div>
                         </div>
                     </div>
@@ -187,14 +188,10 @@
                                         <div class="card-header d-flex align-items-center justify-content-between">
                                             <div class="d-flex align-items-center gap-2">
                                                 <i class="bi bi-shield-check text-success-custom"></i>
-                                                <span>Tồn kho khả dụng</span>
+                                                <span>Lượng hàng ở các khu vực</span>
                                             </div>
-                                            <span class="text-success fw-600 text-xs">Ổn định</span>
                                         </div>
                                         <div class="card-body">
-                                            <p class="text-secondary mb-3 text-sm">
-                                                Tỷ lệ lấp đầy kho đang ở mức an toàn. Dưới đây là năng lực chứa hiện tại của các phân khu:
-                                            </p>
                                             <div th:each="zone : ${zoneCapacities}" class="mb-3 border-bottom pb-2">
                                                 <div class="d-flex justify-content-between align-items-center text-sm">
                                                     <span class="fw-500" th:text="${zone.name}">Tên phân khu</span>
@@ -213,7 +210,7 @@
                                 <div class="card-header d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="bi bi-graph-down-arrow text-danger-custom"></i>
-                                        <span>Danh sách sản phẩm cần nhập gấp</span>
+                                        <span>Danh sách sản phẩm hết hàng</span>
                                     </div>
                                 </div>
                                 <div class="card-body p-0">
