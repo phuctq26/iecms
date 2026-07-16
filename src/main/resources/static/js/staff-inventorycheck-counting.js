@@ -104,8 +104,8 @@ function showAlert(message, type = "success") {
     }, 4000);
 }
 
-// ── Bulk Save Draft ──
-function saveDraft(code) {
+// Helper: Thu thập và validate số liệu từ giao diện bảng kiểm kho
+function collectAndValidateCounts() {
     const rows = document.querySelectorAll("#skuTable tbody tr");
     const counts = [];
 
@@ -120,14 +120,14 @@ function saveDraft(code) {
         const reasonVal = reasonInput.value.trim();
 
         if (actualQtyVal !== null && (isNaN(actualQtyVal) || actualQtyVal < 0)) {
-            showAlert("Số lượng thực đếm không hợp lệ.", "warning");
+            showAlert("Số lượng thực đếm không được phép nhỏ hơn 0.", "warning");
             actualQtyInput.focus();
-            return;
+            return null;
         }
         if (isNaN(defectiveQtyVal) || defectiveQtyVal < 0) {
-            showAlert("Số lượng hàng lỗi không hợp lệ.", "warning");
+            showAlert("Số lượng hàng lỗi không được phép nhỏ hơn 0.", "warning");
             defectiveQtyInput.focus();
-            return;
+            return null;
         }
 
         counts.push({
@@ -137,6 +137,13 @@ function saveDraft(code) {
             reason: reasonVal
         });
     }
+    return counts;
+}
+
+// ── Bulk Save Draft ──
+function saveDraft(code) {
+    const counts = collectAndValidateCounts();
+    if (counts === null) return; // Validation thất bại
 
     const csrfToken = document.querySelector('input[name="_csrf"]')?.value;
 
@@ -180,25 +187,9 @@ function submitReportCheck() {
     if (confirm("Bạn có chắc chắn muốn gửi báo cáo đợt kiểm kê này lên Quản lý duyệt?")) {
         const saveDraftBtn = document.getElementById("saveDraftBtn");
         const code = saveDraftBtn.getAttribute("data-code");
-        const counts = [];
 
-        for (const row of rows) {
-            const itemId = parseInt(row.id.replace("row-", ""));
-            const actualQtyInput = row.querySelector(".actual-qty-input");
-            const defectiveQtyInput = row.querySelector(".defective-qty-input");
-            const reasonInput = row.querySelector(".reason-input");
-
-            const actualQtyVal = actualQtyInput.value.trim() !== "" ? parseInt(actualQtyInput.value) : null;
-            const defectiveQtyVal = defectiveQtyInput.value.trim() !== "" ? parseInt(defectiveQtyInput.value) : 0;
-            const reasonVal = reasonInput.value.trim();
-
-            counts.push({
-                itemId: itemId,
-                actualQty: actualQtyVal,
-                defectiveQty: defectiveQtyVal,
-                reason: reasonVal
-            });
-        }
+        const counts = collectAndValidateCounts();
+        if (counts === null) return; // Validation thất bại
 
         const csrfToken = document.querySelector('input[name="_csrf"]')?.value;
         showAlert("Đang lưu số liệu và gửi báo cáo...", "info");
@@ -260,7 +251,7 @@ function claimCheck(code) {
     if (confirm("Bạn có chắc chắn muốn nhận thực hiện đợt kiểm kê này?")) {
         const csrfToken = document.querySelector('input[name="_csrf"]')?.value;
         showAlert("Đang nhận đơn kiểm kê...", "info");
-        
+
         fetch("/staff/inventorycheck/api/claim-check", {
             method: "POST",
             headers: {
@@ -271,20 +262,20 @@ function claimCheck(code) {
                 code: code
             })
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showAlert("Nhận đơn kiểm kê thành công!", "success");
-                setTimeout(() => {
-                    window.location.reload();
-                }, 1000);
-            } else {
-                showAlert("Không thể nhận đơn: " + data.message, "danger");
-            }
-        })
-        .catch(error => {
-            console.error("Error:", error);
-            showAlert("Lỗi kết nối hệ thống.", "danger");
-        });
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert("Nhận đơn kiểm kê thành công!", "success");
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showAlert("Không thể nhận đơn: " + data.message, "danger");
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                showAlert("Lỗi kết nối hệ thống.", "danger");
+            });
     }
 }
