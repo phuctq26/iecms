@@ -90,12 +90,13 @@
                     <!-- ── Bộ lọc tìm kiếm ── -->
                     <div class="card mb-4 slide-up">
                         <div class="card-body">
-                            <form id="checkFilterForm" method="GET" 
+                            <form id="checkFilterForm" method="GET"
                                 th:action="${isPendingPage} ? @{/manager/inventorycheck/list/pending} : @{/manager/inventorycheck/list}"
                                 class="row g-3 align-items-end">
 
                                 <!-- Tìm kiếm theo mã phiếu / mã SKU -->
-                                <div th:class="${isPendingPage} ? 'col-12 col-md-5 col-lg-5' : 'col-12 col-md-4 col-lg-4'">
+                                <div
+                                    th:class="${isPendingPage} ? 'col-12 col-md-3 col-lg-3' : 'col-12 col-md-3 col-lg-3'">
                                     <label for="keywordInput" class="form-label">Tìm kiếm</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-transparent border-end-0 text-muted">
@@ -107,36 +108,60 @@
                                 </div>
 
                                 <!-- Lọc theo ngày tạo đơn -->
-                                <div th:class="${isPendingPage} ? 'col-12 col-md-4 col-lg-4' : 'col-12 col-md-3 col-lg-3'">
+                                <div
+                                    th:class="${isPendingPage} ? 'col-12 col-md-3 col-lg-3' : 'col-12 col-md-2 col-lg-2'">
                                     <label for="dateRange" class="form-label fw-600">Ngày tạo đơn</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-transparent border-end-0 text-muted">
                                             <i class="fa-solid fa-calendar-days"></i>
                                         </span>
                                         <input type="text" name="dateRange" th:value="${dateRange}"
-                                               class="form-control border-start-0" id="dateRange"
-                                               placeholder="Chọn khoảng ngày..."
-                                               style="border-radius: 0 8px 8px 0; background-color: #fff;" readonly>
+                                            class="form-control border-start-0" id="dateRange"
+                                            placeholder="Chọn khoảng ngày..."
+                                            style="border-radius: 0 8px 8px 0; background-color: #fff;" readonly>
                                     </div>
                                 </div>
 
+                                <!-- Lọc theo hình thức kiểm kê -->
+                                <div class="col-12 col-md-3 col-lg-3">
+                                    <label for="typeFilter" class="form-label">Hình thức</label>
+                                    <select class="form-select" id="typeFilter" name="type">
+                                        <option value="" th:selected="${selectedType == null or selectedType == ''}">Tất
+                                            cả
+                                        </option>
+                                        <option value="PERIODIC" th:selected="${selectedType == 'PERIODIC'}">Theo khu
+                                            vực</option>
+                                        <option value="CATEGORY" th:selected="${selectedType == 'CATEGORY'}">Theo nhóm
+                                            sản phẩm</option>
+                                        <option value="AD_HOC" th:selected="${selectedType == 'AD_HOC'}">Theo SKU
+                                        </option>
+                                    </select>
+                                </div>
+
                                 <!-- Lọc theo trạng thái phiếu -->
-                                <div class="col-12 col-md-3 col-lg-3" th:if="${isPendingPage == null or !isPendingPage}">
+                                <div class="col-12 col-md-2 col-lg-2"
+                                    th:if="${isPendingPage == null or !isPendingPage}">
                                     <label for="statusFilter" class="form-label">Trạng thái</label>
                                     <select class="form-select" id="statusFilter" name="status">
                                         <option value=""
                                             th:selected="${selectedStatus == null or selectedStatus == ''}">Tất cả
                                         </option>
-                                        <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Chờ kiểm</option>
-                                        <option value="COUNTING" th:selected="${selectedStatus == 'COUNTING'}">Đang đếm</option>
-                                        <option value="REVIEWING" th:selected="${selectedStatus == 'REVIEWING'}">Chờ duyệt</option>
-                                        <option value="COMPLETED" th:selected="${selectedStatus == 'COMPLETED'}">Đã hoàn thành</option>
-                                        <option value="CANCELED" th:selected="${selectedStatus == 'CANCELED'}">Đã hủy</option>
+                                        <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Chờ kiểm
+                                        </option>
+                                        <option value="COUNTING" th:selected="${selectedStatus == 'COUNTING'}">Đang đếm
+                                        </option>
+                                        <option value="REVIEWING" th:selected="${selectedStatus == 'REVIEWING'}">Chờ
+                                            duyệt</option>
+                                        <option value="COMPLETED" th:selected="${selectedStatus == 'COMPLETED'}">Đã hoàn
+                                            thành</option>
+                                        <option value="CANCELED" th:selected="${selectedStatus == 'CANCELED'}">Đã hủy
+                                        </option>
                                     </select>
                                 </div>
 
                                 <!-- Nút Lọc & Xoá lọc -->
-                                <div th:class="${isPendingPage} ? 'col-12 col-md-3 col-lg-3 d-flex gap-2' : 'col-12 col-md-2 col-lg-2 d-flex gap-2'">
+                                <div
+                                    th:class="${isPendingPage} ? 'col-12 col-md-3 col-lg-3 d-flex gap-2' : 'col-12 col-md-2 col-lg-2 d-flex gap-2'">
                                     <button type="submit" class="btn btn-light text-primary border-primary flex-fill">
                                         <i class="bi bi-funnel-fill"></i> Lọc
                                     </button>
@@ -185,12 +210,15 @@
                                             <!-- Hình thức -->
                                             <td class="text-nowrap">
                                                 <span th:switch="${ic.type?.name()}">
-                                                     <span th:case="'PERIODIC'"
-                                                         class="badge bg-primary bg-opacity-10 text-primary">Theo khu vực</span>
-                                                     <span th:case="'CATEGORY'"
-                                                         class="badge bg-warning bg-opacity-10 text-warning">Theo nhóm sản phẩm</span>
-                                                     <span th:case="'AD_HOC'"
-                                                         class="badge bg-danger bg-opacity-10 text-danger">Theo SKU</span>
+                                                    <span th:case="'PERIODIC'"
+                                                        class="badge bg-primary bg-opacity-10 text-primary">Theo khu
+                                                        vực</span>
+                                                    <span th:case="'CATEGORY'"
+                                                        class="badge bg-warning bg-opacity-10 text-warning">Theo nhóm
+                                                        sản phẩm</span>
+                                                    <span th:case="'AD_HOC'"
+                                                        class="badge bg-danger bg-opacity-10 text-danger">Theo
+                                                        SKU</span>
                                                     <span th:case="*">—</span>
                                                 </span>
                                             </td>
@@ -238,13 +266,12 @@
                                                     <i class="bi bi-eye"></i><span>Chi tiết</span>
                                                 </a>
                                                 <form th:if="${ic.status?.name() == 'PENDING'}"
-                                                      th:action="@{/manager/inventorycheck/cancel}"
-                                                      method="POST"
-                                                      style="display: inline-block; margin-left: 5px;">
+                                                    th:action="@{/manager/inventorycheck/cancel}" method="POST"
+                                                    style="display: inline-block; margin-left: 5px;">
                                                     <input type="hidden" name="code" th:value="${ic.code}" />
                                                     <button type="submit"
-                                                            class="btn btn-xs btn-outline-danger px-2.5 rounded-pill shadow-xs d-inline-flex align-items-center gap-1 transition-all"
-                                                            onclick="return confirm('Bạn có chắc chắn muốn hủy phiếu kiểm kê này?')">
+                                                        class="btn btn-xs btn-outline-danger px-2.5 rounded-pill shadow-xs d-inline-flex align-items-center gap-1 transition-all"
+                                                        onclick="return confirm('Bạn có chắc chắn muốn hủy phiếu kiểm kê này?')">
                                                         <i class="bi bi-x-circle"></i><span>Hủy</span>
                                                     </button>
                                                 </form>
@@ -280,7 +307,7 @@
                                 <!-- Trang đầu -->
                                 <li class="page-item" th:classappend="${checkPage.first} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=0)} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=0)}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, type=${selectedType}, dateRange=${dateRange}, page=0)} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, type=${selectedType}, dateRange=${dateRange}, page=0)}"
                                         aria-label="Trang đầu">
                                         <i class="bi bi-chevron-double-left"></i>
                                     </a>
@@ -289,7 +316,7 @@
                                 <!-- Trang trước -->
                                 <li class="page-item" th:classappend="${checkPage.first} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=${checkPage.number - 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=${checkPage.number - 1})}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, type=${selectedType}, dateRange=${dateRange}, page=${checkPage.number - 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, type=${selectedType}, dateRange=${dateRange}, page=${checkPage.number - 1})}"
                                         aria-label="Trang trước">
                                         <i class="bi bi-chevron-left"></i>
                                     </a>
@@ -299,14 +326,14 @@
                                 <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
                                     th:classappend="${i == checkPage.number} ? 'active'">
                                     <a class="page-link"
-                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=${i})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=${i})}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, type=${selectedType}, dateRange=${dateRange}, page=${i})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, type=${selectedType}, dateRange=${dateRange}, page=${i})}"
                                         th:text="${i + 1}">1</a>
                                 </li>
 
                                 <!-- Trang sau -->
                                 <li class="page-item" th:classappend="${checkPage.last} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=${checkPage.number + 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=${checkPage.number + 1})}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, type=${selectedType}, dateRange=${dateRange}, page=${checkPage.number + 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, type=${selectedType}, dateRange=${dateRange}, page=${checkPage.number + 1})}"
                                         aria-label="Trang sau">
                                         <i class="bi bi-chevron-right"></i>
                                     </a>
@@ -315,7 +342,7 @@
                                 <!-- Trang cuối -->
                                 <li class="page-item" th:classappend="${checkPage.last} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, dateRange=${dateRange}, page=${checkPage.totalPages - 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, dateRange=${dateRange}, page=${checkPage.totalPages - 1})}"
+                                        th:href="${isPendingPage} ? @{/manager/inventorycheck/list/pending(keyword=${keyword}, type=${selectedType}, dateRange=${dateRange}, page=${checkPage.totalPages - 1})} : @{/manager/inventorycheck/list(keyword=${keyword}, status=${selectedStatus}, type=${selectedType}, dateRange=${dateRange}, page=${checkPage.totalPages - 1})}"
                                         aria-label="Trang cuối">
                                         <i class="bi bi-chevron-double-right"></i>
                                     </a>

@@ -107,6 +107,7 @@ public class InventoryCheckController {
     public String checkListPage(
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "type", required = false) String type,
             @RequestParam(value = "dateRange", required = false) String dateRange,
             @RequestParam(value = "page", defaultValue = "0") int page,
             Model model) {
@@ -122,6 +123,14 @@ public class InventoryCheckController {
             }
         }
 
+        InventoryCheck.CheckType checkType = null;
+        if (type != null && !type.isBlank()) {
+            try {
+                checkType = InventoryCheck.CheckType.valueOf(type);
+            } catch (Exception ignored) {
+            }
+        }
+
         LocalDateTime startDate = null;
         LocalDateTime endDate = null;
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
@@ -139,13 +148,14 @@ public class InventoryCheckController {
             }
         }
 
-        Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, checkStatus, startDate, endDate, pageable);
+        Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, checkStatus, checkType, startDate, endDate, pageable);
 
         List<StorageZone> warehouseZones = storageZoneRepository.findAll();
 
         model.addAttribute("checkPage", checkPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedStatus", status);
+        model.addAttribute("selectedType", type);
         model.addAttribute("dateRange", dateRange);
         model.addAttribute("warehouseZones", warehouseZones);
         model.addAttribute("activePage", "manager-inventorycheck-list");
@@ -156,12 +166,21 @@ public class InventoryCheckController {
     @GetMapping("/list/pending")
     public String checkListPendingPage(
             @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "type", required = false) String type,
             @RequestParam(value = "dateRange", required = false) String dateRange,
             @RequestParam(value = "page", defaultValue = "0") int page,
             Model model) {
 
         int pageSize = 15;
         Pageable pageable = PageRequest.of(page, pageSize);
+
+        InventoryCheck.CheckType checkType = null;
+        if (type != null && !type.isBlank()) {
+            try {
+                checkType = InventoryCheck.CheckType.valueOf(type);
+            } catch (Exception ignored) {
+            }
+        }
 
         LocalDateTime startDate = null;
         LocalDateTime endDate = null;
@@ -180,7 +199,7 @@ public class InventoryCheckController {
             }
         }
 
-        Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, InventoryCheck.CheckStatus.REVIEWING,
+        Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, InventoryCheck.CheckStatus.REVIEWING, checkType,
                 startDate, endDate, pageable);
 
         List<StorageZone> warehouseZones = storageZoneRepository.findAll();
@@ -188,6 +207,7 @@ public class InventoryCheckController {
         model.addAttribute("checkPage", checkPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedStatus", "REVIEWING");
+        model.addAttribute("selectedType", type);
         model.addAttribute("dateRange", dateRange);
         model.addAttribute("warehouseZones", warehouseZones);
         model.addAttribute("activePage", "manager-inventorycheck-list");
