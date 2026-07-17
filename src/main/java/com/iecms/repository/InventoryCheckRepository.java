@@ -35,9 +35,9 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
         @Query(value = "SELECT ic FROM InventoryCheck ic " +
                         "LEFT JOIN FETCH ic.createdBy u " +
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
-                        "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-                        "   OR LOWER(CAST(ic.type AS string)) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+                        "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
                         "AND (:status IS NULL OR ic.status = :status) " +
+                        "AND (:type IS NULL OR ic.type = :type) " +
                         "AND (:startDate IS NULL OR ic.createdAt >= :startDate) " +
                         "AND (:endDate IS NULL OR ic.createdAt <= :endDate) " +
                         "ORDER BY CASE ic.status " +
@@ -51,11 +51,13 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
                                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                                         "   OR LOWER(ic.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
                                         "AND (:status IS NULL OR ic.status = :status) " +
+                                        "AND (:type IS NULL OR ic.type = :type) " +
                                         "AND (:startDate IS NULL OR ic.createdAt >= :startDate) " +
                                         "AND (:endDate IS NULL OR ic.createdAt <= :endDate)")
         Page<InventoryCheck> searchChecks(
                         @Param("keyword") String keyword,
                         @Param("status") InventoryCheck.CheckStatus status,
+                        @Param("type") InventoryCheck.CheckType type,
                         @Param("startDate") LocalDateTime startDate,
                         @Param("endDate") LocalDateTime endDate,
                         Pageable pageable);

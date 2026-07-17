@@ -166,9 +166,10 @@
                                     <div class="text-muted small">Hình thức kiểm kho</div>
                                     <div class="fw-bold text-dark fs-5 mt-1">
                                         <span th:switch="${check.type?.name()}">
-                                             <span th:case="'PERIODIC'" class="text-primary">Kiểm kê theo khu vực</span>
-                                             <span th:case="'CATEGORY'" class="text-warning">Kiểm kê theo nhóm sản phẩm</span>
-                                             <span th:case="'AD_HOC'" class="text-danger">Kiểm kê theo SKU</span>
+                                            <span th:case="'PERIODIC'" class="text-primary">Kiểm kê theo khu vực</span>
+                                            <span th:case="'CATEGORY'" class="text-warning">Kiểm kê theo nhóm sản
+                                                phẩm</span>
+                                            <span th:case="'AD_HOC'" class="text-danger">Kiểm kê theo SKU</span>
                                             <span th:case="*">—</span>
                                         </span>
                                     </div>
@@ -227,7 +228,7 @@
                                             <th>Danh mục</th>
                                             <th class="text-end">Tồn hệ thống</th>
                                             <th class="text-end">Tồn thực tế</th>
-                                            <th class="text-end">Lệch chênh</th>
+                                            <th class="text-end">Chênh lệch</th>
                                             <th class="text-end">Hàng lỗi</th>
                                             <th>Lý do chênh lệch</th>
                                         </tr>

@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const filterForm = document.getElementById("checkFilterForm");
     const statusSelect = document.getElementById("statusFilter");
     const zoneSelect = document.getElementById("zoneFilter");
+    const typeSelect = document.getElementById("typeFilter");
 
     if (statusSelect) {
         statusSelect.addEventListener("change", function () {
@@ -32,6 +33,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (zoneSelect) {
         zoneSelect.addEventListener("change", function () {
+            if (filterForm) filterForm.submit();
+        });
+    }
+
+    if (typeSelect) {
+        typeSelect.addEventListener("change", function () {
             if (filterForm) filterForm.submit();
         });
     }

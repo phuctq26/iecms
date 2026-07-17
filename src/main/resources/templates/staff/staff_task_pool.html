@@ -323,9 +323,9 @@
                                                 <div class="po-supplier">
                                                     Hình thức: 
                                                     <span th:switch="${chk.type?.name()}">
-                                                        <span th:case="'PERIODIC'" class="fw-bold">Định kỳ</span>
-                                                        <span th:case="'CATEGORY'" class="fw-bold">Theo nhóm</span>
-                                                        <span th:case="'AD_HOC'" class="fw-bold text-danger">Bất thường</span>
+                                                         <span th:case="'PERIODIC'" class="fw-bold">Theo khu vực</span>
+                                                         <span th:case="'CATEGORY'" class="fw-bold">Theo nhóm sản phẩm</span>
+                                                         <span th:case="'AD_HOC'" class="fw-bold text-danger">Theo SKU</span>
                                                         <span th:case="*">—</span>
                                                     </span>
                                                 </div>
