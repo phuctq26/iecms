@@ -349,8 +349,27 @@ public class SkuController {
             redirectAttrs.addFlashAttribute("errorMessage", "Không tìm thấy SKU!");
             return "redirect:/manager/skus";
         }
+
+        Location currentZone = null;
+        Location currentWarehouse = null;
+        if (sku.getLocations() != null && !sku.getLocations().isEmpty()) {
+            Location loc = sku.getLocations().iterator().next();
+            if (loc.getLevelType() == Location.LevelType.ZONE) {
+                currentZone = loc;
+                currentWarehouse = loc.getParent();
+            }
+        }
+
+        List<Location> zones = List.of();
+        if (currentWarehouse != null) {
+            zones = locationRepository.findByParentIdOrderByNameAsc(currentWarehouse.getId());
+        }
+
         model.addAttribute("sku", sku);
-        model.addAttribute("warehouseZones", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE));
+        model.addAttribute("currentZone", currentZone);
+        model.addAttribute("currentWarehouse", currentWarehouse);
+        model.addAttribute("warehouses", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.WAREHOUSE));
+        model.addAttribute("zones", zones);
         model.addAttribute("activePage", "manager-skus-list");
         model.addAttribute("pageTitle", "Chỉnh sửa SKU — " + sku.getCode());
         return "manager/manager_sku_update";

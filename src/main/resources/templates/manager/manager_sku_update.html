@@ -158,27 +158,33 @@
                                         <div class="form-text">Định dạng: JPG, PNG, WEBP. Tối đa 5MB.</div>
                                     </div>
 
-                                    <!-- Kệ kho -->
+                                    <!-- Chọn Kho -->
                                     <div class="mb-4">
-                                        <label for="zoneSearchInput" class="form-label fw-semibold">
-                                            Kệ kho <span class="text-danger">*</span>
+                                        <label for="warehouse" class="form-label fw-semibold">
+                                            Kho <span class="text-danger">*</span>
                                         </label>
-                                        <div class="searchable-select-wrapper">
-                                            <input type="text" class="form-control searchable-select-input"
-                                                id="zoneSearchInput"
-                                                placeholder="Tìm kiếm kệ kho..." autocomplete="off"
-                                                th:value="${sku.storageZone != null ? sku.storageZone.name : ''}">
-                                            <input type="hidden" id="zoneCode" name="zoneCode" required
-                                                th:value="${sku.storageZone != null ? sku.storageZone.name : ''}">
-                                            <div class="invalid-feedback">Vui lòng chọn kệ kho.</div>
-                                            <div class="searchable-select-dropdown d-none">
-                                                <div th:each="zone : ${warehouseZones}" th:data-value="${zone.name}"
-                                                    th:text="${zone.name}"
-                                                    class="searchable-select-option"
-                                                    th:classappend="${sku.storageZone != null and sku.storageZone.name == zone.name} ? 'is-selected' : ''">
-                                                </div>
-                                            </div>
-                                        </div>
+                                        <select id="warehouse" class="form-select" required>
+                                            <option value="">-- Chọn Kho --</option>
+                                            <option th:each="wh : ${warehouses}"
+                                                    th:value="${wh.id}"
+                                                    th:text="${wh.name}"
+                                                    th:selected="${currentWarehouse != null and currentWarehouse.id == wh.id}"></option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Chọn Khu vực -->
+                                    <div class="mb-4">
+                                        <label for="locationId" class="form-label fw-semibold">
+                                            Khu vực kệ kho <span class="text-danger">*</span>
+                                        </label>
+                                        <select id="locationId" name="locationId" class="form-select" required>
+                                            <option value="">-- Chọn Khu vực --</option>
+                                            <option th:each="z : ${zones}"
+                                                    th:value="${z.id}"
+                                                    th:text="${z.name}"
+                                                    th:selected="${currentZone != null and currentZone.id == z.id}"></option>
+                                        </select>
+                                        <div class="invalid-feedback">Vui lòng chọn Khu vực kệ kho.</div>
                                     </div>
 
                                     <!-- Ngưỡng tồn kho tối thiểu -->
