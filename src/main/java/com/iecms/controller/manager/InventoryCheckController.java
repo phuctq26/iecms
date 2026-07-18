@@ -85,7 +85,7 @@ public class InventoryCheckController {
             item.put("name", loc.getName());
             item.put("code", loc.getCode());
             item.put("levelType", loc.getLevelType().name());
-            item.put("hasChildren", loc.getChildren() != null && !loc.getChildren().isEmpty());
+            item.put("hasChildren", locationRepository.existsByParentId(loc.getId()));
             result.add(item);
         }
         return ResponseEntity.ok(result);

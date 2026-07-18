@@ -18,6 +18,9 @@ public interface LocationRepository extends JpaRepository<Location, Integer> {
     /** Lấy các Location con trực tiếp của một Location cha */
     List<Location> findByParentIdOrderByNameAsc(int parentId);
 
+    /** Kiểm tra xem Location có con trực tiếp hay không */
+    boolean existsByParentId(int parentId);
+
     /** Lấy tất cả Location con trực tiếp của parent (nullable — lấy root nếu null) */
     @Query("SELECT l FROM Location l WHERE l.parent IS NULL ORDER BY l.name ASC")
     List<Location> findRootLocations();
