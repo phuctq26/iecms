@@ -106,6 +106,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
 
         @Query("SELECT s FROM Sku s " +
                        "JOIN FETCH s.product p " +
+                       "LEFT JOIN FETCH p.category " +
                        "LEFT JOIN FETCH p.brand " +
                        "LEFT JOIN FETCH p.season " +
                        "JOIN FETCH s.size sz " +
