@@ -147,6 +147,16 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
         @Query("SELECT COUNT(s) FROM Sku s WHERE s.stockQuantity < s.minimumThreshold")
         long countLowStockSkus();
 
+        // Lấy danh sách tất cả các SKU có số lượng tồn kho cụ thể
+        @Query("SELECT s FROM Sku s " +
+                "JOIN FETCH s.product p " +
+                "JOIN FETCH p.category " +
+                "JOIN FETCH s.color c " +
+                "JOIN FETCH s.size sz " +
+                "WHERE s.stockQuantity = :qty " +
+                "ORDER BY s.stockQuantity ASC")
+        java.util.List<Sku> findByStockQuantity(@org.springframework.data.repository.query.Param("qty") Integer qty);
+
         // Lấy danh sách SKU có tồn kho dưới ngưỡng tối thiểu, sắp xếp từ thấp đến cao
         @Query("SELECT s FROM Sku s " +
                 "JOIN FETCH s.product p " +

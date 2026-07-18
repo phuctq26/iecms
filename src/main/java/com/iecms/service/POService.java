@@ -31,7 +31,6 @@ public class POService {
     private final SkuRepository skuRepo;
     private final InventoryLogRepository inventoryLogRepository;
     private final SkuSupplierRepository skuSupplierRepo;
-    private final PoLogRepository poLogRepo;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 

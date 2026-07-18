@@ -93,8 +93,9 @@
                                                     </div>
 
                                                     <div class="mb-3">
-                                                        <label for="address" class="form-label">Địa chỉ</label>
-                                                        <input type="text" class="form-control" id="address" th:field="*{address}" placeholder="Nhập địa chỉ nhà cung cấp...">
+                                                        <label for="address" class="form-label">Địa chỉ <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" id="address" th:field="*{address}" placeholder="Nhập địa chỉ nhà cung cấp..." required>
+                                                        <div class="invalid-feedback">Vui lòng nhập địa chỉ của nhà cung cấp.</div>
                                                     </div>
 
                                                     <div id="externalContactFields">
