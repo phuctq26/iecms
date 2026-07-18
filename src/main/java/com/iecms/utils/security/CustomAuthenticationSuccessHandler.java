@@ -29,7 +29,7 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
     public void onAuthenticationSuccess(HttpServletRequest request,
             HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
-
+        request.getSession().removeAttribute("resetEmail");
         String email = authentication.getName();
         Set<String> roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
 
@@ -59,7 +59,7 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
         else if (roles.contains("MANAGER"))
             response.sendRedirect("/manager/dashboard");
         else if (roles.contains("STAFF"))
-            response.sendRedirect("/staff/dashboard");
+            response.sendRedirect("/staff/task-pool");
         else if (roles.contains("COORDINATOR"))
             response.sendRedirect("/coordinator/dashboard");
         else

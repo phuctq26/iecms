@@ -22,7 +22,7 @@ public class InventoryCheckService {
     public List<InventoryCheck> getActiveChecksForStaff(User currentUser) {
         return checkRepo.findActiveChecksForStaff(
                 currentUser.getId(),
-                List.of(InventoryCheck.CheckStatus.PENDING, InventoryCheck.CheckStatus.COUNTING));
+                List.of(InventoryCheck.CheckStatus.COUNTING));
     }
 
     @Transactional
@@ -48,6 +48,12 @@ public class InventoryCheckService {
         for (InventoryItem item : items) {
             com.iecms.dto.SaveDraftRequest.ItemCountDTO dto = countMap.get(item.getId());
             if (dto != null) {
+                if (dto.getActualQty() != null && dto.getActualQty() < 0) {
+                    throw new IllegalArgumentException("Số lượng thực đếm không được phép nhỏ hơn 0.");
+                }
+                if (dto.getDefectiveQty() != null && dto.getDefectiveQty() < 0) {
+                    throw new IllegalArgumentException("Số lượng hàng lỗi không được phép nhỏ hơn 0.");
+                }
                 item.setActualQty(dto.getActualQty());
                 item.setDefectiveQty(dto.getDefectiveQty() != null ? dto.getDefectiveQty() : 0);
                 item.setReason(dto.getReason());

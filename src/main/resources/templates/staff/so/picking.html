@@ -8,7 +8,7 @@
     <!-- IECMS Design System -->
     <link th:href="@{/css/style.css}" rel="stylesheet">
     <link th:href="@{/css/admin-content.css}" rel="stylesheet">
-    <link th:href="@{/css/receiving.css}" rel="stylesheet">
+    <link th:href="@{/css/warehouse-ops.css}" rel="stylesheet">
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -28,7 +28,7 @@
             <div class="page-breadcrumb animate__animated animate__fadeIn">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/staff/dashboard}"><i class="bi bi-house-door me-1"></i> Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/staff/task-pool}"><i class="bi bi-house-door me-1"></i> Kho việc chung</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Xuất hàng (SO)</li>
                     </ol>
                 </nav>
@@ -37,13 +37,13 @@
 
             <div class="content-body">
                 <!-- Global Alert Messages -->
-                <div th:if="${successMessage != null and !successMessage.isEmpty()}" class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+                <div th:if="${successMessage != null and !successMessage.isEmpty()}" class="alert alert-success alert-dismissible fade show shadow-sm mb-4 d-print-none" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i>
                     <span th:text="${successMessage}">Thông báo</span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 
-                <div th:if="${errorMessage != null and !errorMessage.isEmpty()}" class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+                <div th:if="${errorMessage != null and !errorMessage.isEmpty()}" class="alert alert-danger alert-dismissible fade show shadow-sm mb-4 d-print-none" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${errorMessage}">Thông báo lỗi</span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -52,12 +52,12 @@
                 <div class="split-container">
                     <!-- Left Column: SO List -->
                     <div class="sidebar-po-list">
-                        <div class="card p-3 shadow-sm" style="border-radius: var(--radius-lg);">
-                            <h6 class="fw-700 text-primary mb-3"><i class="bi bi-folder2-open me-2"></i>SO Sẵn sàng xuất</h6>
-                            <div class="d-flex flex-column gap-2" style="max-height: 60vh; overflow-y: auto; padding-right: 2px;">
+                        <div class="card p-3 shadow-sm po-sidebar-card">
+                            <h6 class="fw-700 text-primary mb-3"><i class="bi bi-folder2-open me-2"></i>Đơn xuất kho cần xử lí của tôi</h6>
+                            <div class="d-flex flex-column gap-2 po-list-scroll">
                                 <th:block th:if="${#lists.isEmpty(saleOrders)}">
-                                    <div class="text-center py-4 text-muted" style="font-size: var(--font-size-sm);">
-                                        <i class="bi bi-inbox mb-2 d-block" style="font-size: 1.5rem;"></i>
+                                    <div class="text-center py-4 text-muted empty-list-text">
+                                        <i class="bi bi-inbox mb-2 d-block empty-list-icon"></i>
                                         Không có đơn SO nào được gán cho bạn.
                                     </div>
                                 </th:block>
@@ -74,8 +74,10 @@
                                         </div>
                                         <div class="po-supplier" th:text="${so.partnerName}">Đối tác A</div>
                                         <div class="po-meta">
-                                            <span>SL Xuất: <strong th:text="${so.totalOrderedQty}">0</strong></span>
-                                            <span th:text="${#temporals.format(so.createdDate, 'dd/MM/yyyy')}">01/01/2026</span>
+                                            <span><i class="bi bi-box-seam me-1"></i>
+                                                <strong th:text="${so.totalSkuCount}">0</strong> SKU &mdash;
+                                                <strong th:text="${so.totalOrderedQty}">0</strong> sản phẩm
+                                            </span>
                                         </div>
                                     </a>
                                 </th:block>
@@ -91,18 +93,24 @@
                                 <i class="fa-solid fa-file-export text-primary"></i>
                             </div>
                             <h5 class="fw-700 text-primary mb-2">Chưa chọn đơn hàng</h5>
-                            <p class="text-secondary mb-0 max-w-400">Vui lòng chọn một Sales Order (SO) từ danh sách bên trái để tiến hành đi bốc hàng.</p>
+                            <p class="text-secondary mb-0 max-w-400">Vui lòng chọn một đơn xuất kho từ danh sách bên trái để tiến hành đi bốc hàng.</p>
                         </div>
 
                         <!-- Case B: Form Display -->
-                        <div th:if="${selectedSO != null}" class="card shadow-sm animate__animated animate__fadeIn" style="border-radius: var(--radius-lg);">
+                        <div th:if="${selectedSO != null}" class="card shadow-sm animate__animated animate__fadeIn po-detail-card">
+                            <!-- Print Title only visible during printing -->
+                            <div class="d-none d-print-block text-center mt-2 mb-3">
+                                <h3 class="fw-bold text-dark" >PHIẾU HƯỚNG DẪN BỐC HÀNG</h3>
+                            </div>
                             <div class="card-header d-flex justify-content-between align-items-center py-3 bg-white">
                                 <div>
                                     <div class="d-flex align-items-center gap-2 mb-1">
                                         <span class="h5 mb-0 fw-700 text-primary" th:text="${selectedSO.code}">SO-001</span>
-                                        <span class="badge-status badge-receiving" th:if="${selectedSO.status == 'PICKING'}">Đang bốc hàng</span>
-                                        <span class="badge-status bg-warning text-dark" th:if="${selectedSO.status == 'PICKED'}">Chờ vận chuyển</span>
-                                        <span class="badge-status bg-danger text-white" th:if="${selectedSO.status == 'EXCEPTION'}"><i class="bi bi-exclamation-triangle-fill me-1"></i>Thiếu hàng</span>
+                                        <span class="badge-status badge-receiving d-print-none" th:if="${selectedSO.status == 'PICKING'}">Đang bốc hàng</span>
+                                        <span class="badge-status bg-warning text-dark d-print-none" th:if="${selectedSO.status == 'PICKED'}">Chờ vận chuyển</span>
+                                        <button type="button" class="btn btn-sm btn-outline-primary ms-2 d-print-none" onclick="window.print()" th:if="${selectedSO.status == 'PICKING'}" style="border-radius: 20px;">
+                                            <i class="fa-solid fa-print me-1"></i> In hướng dẫn bốc hàng
+                                        </button>
                                     </div>
                                     <small class="text-secondary">Đối tác/Khách hàng: <strong class="text-primary" th:text="${selectedSO.partnerName}">Khách A</strong></small>
                                 </div>
@@ -119,8 +127,8 @@
                                         <!-- Hidden Field for SO Code -->
                                         <input type="hidden" th:field="*{soCode}" />
 
-                                        <div class="table-responsive border rounded mb-4 shadow-sm">
-                                            <table class="table table-hover table-receiving mb-0" style="min-width: 800px;">
+                                        <div class="table-responsive border rounded mb-4 shadow-sm task-pool-table-scroll">
+                                            <table class="table table-hover table-receiving mb-0">
                                                 <thead>
                                                 <tr>
                                                     <th>Sản phẩm</th>
@@ -128,7 +136,6 @@
                                                     <th class="text-center" style="width: 80px;">SL Yêu cầu</th>
                                                     <th class="text-center" style="width: 90px;">Thực bốc</th>
                                                     <th class="text-center" style="min-width: 120px;">Ghi chú</th>
-                                                    <th class="text-center" style="width: 80px;">Báo lỗi</th>
                                                 </tr>
                                                 </thead>
                                                 <tbody>
@@ -153,56 +160,45 @@
                                                     <td class="text-center fw-600" th:text="${item.orderedQty}">0</td>
                                                     <td class="text-center">
                                                         <input th:if="${item.skuActive}" type="number"
-                                                               class="form-control input-qty mx-auto"
+                                                               class="form-control input-qty mx-auto d-print-none"
                                                                th:name="'items[' + ${stat.index} + '].pickedQty'"
                                                                th:value="${item.pickedQty}"
                                                                min="0"
                                                                th:max="${item.orderedQty}"
                                                                required />
+                                                        <span class="d-none d-print-inline-block print-line-placeholder" th:if="${item.skuActive}"></span>
                                                         <span th:unless="${item.skuActive}">SKU Đang khoá</span>
                                                     </td>
                                                     <td class="text-center">
                                                         <input th:if="${item.skuActive}" type="text"
-                                                               class="form-control form-control-sm mx-auto"
+                                                               class="form-control form-control-sm mx-auto d-print-none"
                                                                th:name="'items[' + ${stat.index} + '].note'"
                                                                placeholder="Nhập lý do" />
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <button th:if="${item.skuActive}" type="button" class="btn btn-sm btn-outline-danger px-2 py-1" 
-                                                                data-bs-toggle="modal" data-bs-target="#shortPickModal"
-                                                                th:data-sku="${item.skuCode}" th:data-name="${item.productName}" th:data-req="${item.orderedQty}"
-                                                                title="Báo thiếu hàng"
-                                                                onclick="openShortPickModal(this)">
-                                                            <i class="bi bi-exclamation-triangle"></i>
-                                                        </button>
+                                                        <span class="d-none d-print-inline-block print-line-placeholder" th:if="${item.skuActive}"></span>
                                                     </td>
                                                 </tr>
                                                 </tbody>
                                             </table>
                                         </div>
 
-                                        <div class="d-flex justify-content-between align-items-center border-top pt-3">
-                                            <a th:href="@{/staff/sale-orders/picking}" class="btn btn-outline-secondary px-4 py-2" style="border-radius: var(--radius-md);">
+                                        <div class="d-flex justify-content-between align-items-center border-top pt-3 d-print-none">
+                                            <a th:href="@{/staff/sale-orders/picking}" class="btn btn-outline-secondary px-4 py-2 btn-rounded-md">
                                                 <i class="bi bi-x-circle me-1"></i> Thoát
                                             </a>
-                                            <button type="submit" class="btn btn-primary px-5 py-2 fw-600" style="border-radius: var(--radius-md);">
+                                            <button type="submit" class="btn btn-primary px-5 py-2 fw-600 btn-rounded-md" onclick="return confirm('Xác nhận hoàn thành đóng gói')">
                                                 <i class="bi bi-box-seam me-1"></i> Hoàn thành đóng gói
                                             </button>
                                         </div>
                                     </form>
                                 </th:block>
 
-                                <!-- Trạng thái Đã bốc (PICKED) hoặc Ngoại lệ (EXCEPTION) -->
-                                <th:block th:if="${selectedSO.status == 'PICKED' or selectedSO.status == 'EXCEPTION'}">
+                                <!-- Trạng thái Đã bốc (PICKED) -->
+                                <th:block th:if="${selectedSO.status == 'PICKED'}">
                                     <div class="alert alert-warning" th:if="${selectedSO.status == 'PICKED'}">
                                         <i class="bi bi-info-circle-fill me-2"></i>
                                         Đơn hàng đã được bốc xong và đang chờ đơn vị vận chuyển đến lấy.
                                     </div>
-                                    <div class="alert alert-danger" th:if="${selectedSO.status == 'EXCEPTION'}">
-                                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                        Đơn hàng đang bị <strong>Tạm ngưng (Ngoại lệ)</strong> do báo cáo thiếu hàng. Vui lòng chờ Quản lý xử lý!
-                                    </div>
-                                    <div class="table-responsive border rounded mb-4 shadow-sm">
+                                    <div class="table-responsive border rounded mb-4 shadow-sm task-pool-table-scroll">
                                             <table class="table table-hover table-receiving mb-0">
                                                 <thead>
                                                 <tr>
@@ -214,21 +210,34 @@
                                                 <tbody>
                                                 <tr th:each="item : ${selectedSO.items}">
                                                     <td>
-                                                        <div class="fw-600" th:text="${item.productName}">Tên sản phẩm</div>
-                                                        <div class="font-monospace text-secondary" style="font-size: var(--font-size-xs);" th:text="${item.skuCode}">SKU-123</div>
+                                                        <div class="fw-600 text-primary mb-1" th:text="${item.productName}">Tên sản phẩm</div>
+                                                        <div class="font-monospace text-secondary mb-1" style="font-size: var(--font-size-xs);" th:text="${item.skuCode}">SKU-123</div>
+                                                        <div class="mb-1">
+                                                            <span class="product-meta-badge d-inline-block" th:text="'Màu: ' + ${item.colorName}">Màu</span>
+                                                        </div>
+                                                        <div>
+                                                            <span class="product-meta-badge d-inline-block" th:text="'Size: ' + ${item.sizeName}">Size</span>
+                                                        </div>
                                                     </td>
                                                     <td class="text-center fw-600" th:text="${item.orderedQty}">0</td>
-                                                    <td class="text-center fw-600" th:classappend="${selectedSO.status == 'EXCEPTION' and item.pickedQty < item.orderedQty} ? 'text-danger' : 'text-success'" th:text="${item.pickedQty}">0</td>
+                                                    <td class="text-center fw-600" th:text="${item.pickedQty}">0</td>
                                                 </tr>
                                                 </tbody>
                                             </table>
                                     </div>
                                     
-                                    <form th:if="${selectedSO.status == 'PICKED'}" th:action="@{/staff/sale-orders/picking/confirm-complete}" method="POST" class="text-end border-top pt-3">
+                                    <form th:if="${selectedSO.status == 'PICKED'}" th:action="@{/staff/sale-orders/picking/confirm-complete}" method="POST" class="text-end border-top pt-3 d-print-none" id="completeForm">
                                         <input type="hidden" name="soCode" th:value="${selectedSO.code}" />
-                                        <button type="submit" class="btn btn-success px-5 py-2 fw-600" style="border-radius: var(--radius-md);">
-                                            <i class="bi bi-truck me-1"></i> Xác nhận Đã xuất hàng
-                                        </button>
+                                        <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                                            <a th:href="@{/staff/sale-orders/picking}" class="btn btn-outline-secondary px-4 py-2 btn-rounded-md">
+                                                <i class="bi bi-x-circle me-1"></i> Thoát
+                                            </a>
+
+                                                <button type="submit" class="btn btn-success px-5 py-2 fw-600 btn-rounded-md" onclick="return confirm('Xác nhận xuất hàng thành công')">
+                                                    <i class="bi bi-truck me-1"></i> Xác nhận Đã xuất hàng
+                                                </button>
+                                        </div>
+
                                     </form>
                                 </th:block>
                             </div>
@@ -240,61 +249,7 @@
     </div>
 </div>
 
-<!-- Modal Báo thiếu hàng (Short Pick) -->
-<th:block th:if="${selectedSO != null}">
-<div class="modal fade" id="shortPickModal" tabindex="-1" aria-labelledby="shortPickModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <form th:action="@{/staff/sale-orders/picking/short-pick}" method="POST" th:object="${shortPickForm}">
-          <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title" id="shortPickModalLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i> Báo cáo thiếu hàng</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <p>Sản phẩm: <strong id="spProductName">Tên SP</strong> (<span id="spSkuCode">SKU</span>)</p>
-            <p>Yêu cầu: <strong id="spOrderedQty">0</strong></p>
-            
-            <input type="hidden" th:field="*{soCode}" />
-            <input type="hidden" id="modalSkuCode" th:field="*{skuCode}" />
-            
-            <div class="mb-3">
-                <label class="form-label">Số lượng thực tế còn dùng được <span class="text-danger">*</span></label>
-                <input type="number" class="form-control" th:field="*{actualQty}" min="0" required>
-            </div>
-            
-            <div class="mb-3">
-                <label class="form-label">Số lượng hỏng hóc (nếu có)</label>
-                <input type="number" class="form-control" th:field="*{defectiveQty}" min="0" value="0">
-                <div class="form-text">Điền số lượng hàng bị hỏng, móp méo, rách vỡ... tại vị trí lấy hàng.</div>
-            </div>
-            
-            <div class="mb-3">
-                <label class="form-label">Ghi chú (Lý do) <span class="text-danger">*</span></label>
-                <textarea class="form-control" th:field="*{note}" rows="3" placeholder="Ví dụ: Hàng trên kệ A3 đã hết, hoặc có 2 áo bị rách chỉ..." required></textarea>
-            </div>
-            
-            <div class="alert alert-warning" style="font-size: 0.85rem;">
-                <strong>Lưu ý:</strong> Khi gửi báo cáo, mã SKU này sẽ bị tạm khoá để Manager kiểm tra. Đơn hàng sẽ bị chuyển sang trạng thái Ngoại lệ (Exception).
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-            <button type="submit" class="btn btn-danger">Gửi báo cáo</button>
-          </div>
-      </form>
-    </div>
-  </div>
-</div>
-</th:block>
 
-<script>
-    function openShortPickModal(button) {
-        document.getElementById('spProductName').innerText = button.getAttribute('data-name');
-        document.getElementById('spSkuCode').innerText = button.getAttribute('data-sku');
-        document.getElementById('spOrderedQty').innerText = button.getAttribute('data-req');
-        document.getElementById('modalSkuCode').value = button.getAttribute('data-sku');
-    }
-</script>
-
+<script th:src="@{/js/warehouse-ops.js}"></script>
 </body>
 </html>

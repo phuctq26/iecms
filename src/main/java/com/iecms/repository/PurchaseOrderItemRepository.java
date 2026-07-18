@@ -17,7 +17,7 @@ public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrder
 
 
     @Query("SELECT poi.purchaseOrder.supplier.id, " +
-            "SUM(poi.acceptedQty) " +
+            "COUNT(DISTINCT poi.purchaseOrder.id) " +
             "FROM PurchaseOrderItem poi " +
             "WHERE poi.sku.id = :skuId " +
             "AND poi.purchaseOrder.supplier.id IN :supplierIds " +
@@ -25,7 +25,7 @@ public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrder
             "AND (:startDate IS NULL OR poi.purchaseOrder.createdAt >= :startDate) " +
             "AND (:endDate IS NULL OR poi.purchaseOrder.createdAt <= :endDate) " +
             "GROUP BY poi.purchaseOrder.supplier.id")
-    List<Object[]> getSupplierAcceptedQtyWithTimeFilter(
+    List<Object[]> getSupplierImportedPOCountWithTimeFilter(
             @Param("supplierIds") List<Integer> supplierIds,
             @Param("skuId") Integer skuId,
             @Param("startDate") java.time.LocalDateTime startDate,

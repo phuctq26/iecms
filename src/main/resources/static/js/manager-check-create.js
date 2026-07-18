@@ -43,9 +43,9 @@ btnBackToStep1.addEventListener('click', () => {
 
 function getTypeName(type) {
     const map = {
-        PERIODIC: 'Kiểm kê Định kỳ',
-        CATEGORY: 'Kiểm kê theo Nhóm hàng',
-        AD_HOC: 'Kiểm tra Bất thường'
+        PERIODIC: 'Kiểm kê theo khu vực',
+        CATEGORY: 'Kiểm kê theo nhóm sản phẩm',
+        AD_HOC: 'Kiểm kê theo SKU'
     };
     return map[type] || type;
 }
@@ -408,7 +408,12 @@ if (btnClearAllSkus) {
 // ─────────────────────────────────────────────
 // 4. NÚT LƯU — Gửi form lên Backend
 // ─────────────────────────────────────────────
-document.getElementById('btnSaveCheck')?.addEventListener('click', () => {
+let isSavingInventoryCheck = false;
+const btnSaveCheck = document.getElementById('btnSaveCheck');
+
+btnSaveCheck?.addEventListener('click', () => {
+    if (isSavingInventoryCheck) return;
+
     const notes = document.getElementById('notesInput')?.value || '';
 
     // Validate
@@ -436,6 +441,11 @@ document.getElementById('btnSaveCheck')?.addEventListener('click', () => {
         showToast('Lỗi hệ thống: Không tìm thấy form gửi dữ liệu.', 'error');
         return;
     }
+
+    // Khóa nút để tránh click nhiều lần
+    isSavingInventoryCheck = true;
+    btnSaveCheck.disabled = true;
+    btnSaveCheck.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Đang lưu...';
 
     // Xóa các input cũ (ngoại trừ token CSRF tự sinh của Spring)
     const oldInputs = form.querySelectorAll('input:not([name="_csrf"])');

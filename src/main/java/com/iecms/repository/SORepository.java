@@ -23,18 +23,23 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
                         "JOIN FETCH so.createdBy", countQuery = "SELECT COUNT(so) FROM SalesOrder so")
         Page<SalesOrder> findAllPaged(Pageable pageable);
 
-        @Query(value = "SELECT so FROM SalesOrder so " +
-                        "JOIN FETCH so.partner " +
-                        "JOIN FETCH so.createdBy " +
-                        "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
-                        +
-                        "AND (:status IS NULL OR so.status = :status)", countQuery = "SELECT COUNT(so) FROM SalesOrder so "
-                                        +
-                                        "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) "
-                                        +
-                                        "AND (:status IS NULL OR so.status = :status)")
-        Page<SalesOrder> findByFilters(@Param("query") String searchQuery, @Param("status") SalesOrder.SoStatus status,
-                        Pageable pageable);
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner " +
+            "JOIN FETCH so.createdBy " +
+            "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+            "AND (:status IS NULL OR so.status = :status) " +
+            "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR so.createdAt <= :endDate)",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
+                    "WHERE (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                    "AND (:status IS NULL OR so.status = :status) " +
+                    "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR so.createdAt <= :endDate)")
+    Page<SalesOrder> findByFilters(@Param("query") String searchQuery,
+                                   @Param("status") SalesOrder.SoStatus status,
+                                   @Param("startDate") LocalDateTime startDate,
+                                   @Param("endDate") LocalDateTime endDate,
+                                   Pageable pageable);
 
         java.util.List<SalesOrder> findByPickedByIdAndStatusIn(int pickedById,
                         java.util.List<SalesOrder.SoStatus> statuses);
@@ -45,55 +50,7 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
         @Query("SELECT so FROM SalesOrder so JOIN FETCH so.partner JOIN FETCH so.createdBy LEFT JOIN FETCH so.pickedBy WHERE so.code = :code")
         Optional<SalesOrder> findByCodeWithPartnerAndCreatorAndPicker(@Param("code") String code);
 
-        @Query(value = "SELECT so FROM SalesOrder so " +
-                        "JOIN FETCH so.partner " +
-                        "JOIN FETCH so.createdBy creator " +
-                        "LEFT JOIN FETCH so.approvedBy approver " +
-                        "LEFT JOIN FETCH so.pickedBy picker " +
-                        "WHERE (:startDate IS NULL OR so.createdAt >= :startDate) " +
-                        "AND (:endDate IS NULL OR so.createdAt <= :endDate) " +
-                        "AND (:ticketCode IS NULL OR :ticketCode = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :ticketCode, '%'))) " +
-                        "AND (:action IS NULL OR :action = '' OR " +
-                        "  (:action = 'created-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING) OR " +
-                        "  (:action = 'approved' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.APPROVED, com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED)) OR " +
-                        "  (:action = 'completed-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED, com.iecms.entity.SalesOrder.SoStatus.CANCELED)) OR " +
-                        "  (:action = 'pending' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING)) " +
-                        "AND (:actor IS NULL OR :actor = '' OR " +
-                        "  LOWER(creator.email) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(approver.email, '')) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(picker.email, '')) = LOWER(:actor))",
-                        countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
-                        "LEFT JOIN so.createdBy creator " +
-                        "LEFT JOIN so.approvedBy approver " +
-                        "LEFT JOIN so.pickedBy picker " +
-                        "WHERE (:startDate IS NULL OR so.createdAt >= :startDate) " +
-                        "AND (:endDate IS NULL OR so.createdAt <= :endDate) " +
-                        "AND (:ticketCode IS NULL OR :ticketCode = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :ticketCode, '%'))) " +
-                        "AND (:action IS NULL OR :action = '' OR " +
-                        "  (:action = 'created-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING) OR " +
-                        "  (:action = 'approved' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.APPROVED, com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED)) OR " +
-                        "  (:action = 'completed-out' AND so.status = com.iecms.entity.SalesOrder.SoStatus.COMPLETED) OR " +
-                        "  (:action = 'cancelled' AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED, com.iecms.entity.SalesOrder.SoStatus.CANCELED)) OR " +
-                        "  (:action = 'pending' AND so.status = com.iecms.entity.SalesOrder.SoStatus.PENDING)) " +
-                        "AND (:actor IS NULL OR :actor = '' OR " +
-                        "  LOWER(creator.email) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(approver.email, '')) = LOWER(:actor) OR " +
-                        "  LOWER(COALESCE(picker.email, '')) = LOWER(:actor))")
-        Page<SalesOrder> searchForOrderLog(
-                        @Param("startDate") LocalDateTime startDate,
-                        @Param("endDate") LocalDateTime endDate,
-                        @Param("ticketCode") String ticketCode,
-                        @Param("action") String action,
-                        @Param("actor") String actor,
-                        Pageable pageable);
 
-        @Query("SELECT so.status, COUNT(so) FROM SalesOrder so " +
-                        "WHERE so.createdAt >= :startDate AND so.createdAt <= :endDate " +
-                        "GROUP BY so.status")
-        List<Object[]> countByStatusInPeriod(
-                        @Param("startDate") LocalDateTime startDate,
-                        @Param("endDate") LocalDateTime endDate);
 
     @Query(value = "SELECT so FROM SalesOrder so " +
             "JOIN FETCH so.partner " +
@@ -107,13 +64,19 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
             "JOIN FETCH so.createdBy u " +
             "WHERE u.id = :userId " +
             "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-            "AND (:status IS NULL OR so.status = :status)",
+            "AND (:status IS NULL OR so.status = :status) " +
+            "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR so.createdAt <= :endDate)",
             countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
                     "WHERE so.createdBy.id = :userId " +
                     "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                    "AND (:status IS NULL OR so.status = :status)")
+                    "AND (:status IS NULL OR so.status = :status) " +
+                    "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR so.createdAt <= :endDate)")
     Page<SalesOrder> findByFiltersAndCreatedById(@Param("query") String query,
                                                  @Param("status") SalesOrder.SoStatus status,
+                                                 @Param("startDate") LocalDateTime startDate,
+                                                 @Param("endDate") LocalDateTime endDate,
                                                  @Param("userId") int userId,
                                                  Pageable pageable);
 
@@ -135,4 +98,50 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     @org.springframework.transaction.annotation.Transactional
     @Query(value = "UPDATE sales_orders SET status = 'REJECTED' WHERE status = 'EXCEPTION'", nativeQuery = true)
     int fixExceptionStatuses();
+
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner " +
+            "JOIN FETCH so.pickedBy u " +
+            "LEFT JOIN FETCH so.createdBy " +
+            "LEFT JOIN FETCH so.approvedBy " +
+            "WHERE u.id = :userId",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so WHERE so.pickedBy.id = :userId")
+    Page<SalesOrder> findAllByPickedByIdPaged(@Param("userId") int id, Pageable pageable);
+
+    @Query(value = "SELECT so FROM SalesOrder so " +
+            "JOIN FETCH so.partner p " +
+            "JOIN FETCH so.pickedBy u " +
+            "LEFT JOIN FETCH so.createdBy " +
+            "LEFT JOIN FETCH so.approvedBy " +
+            "WHERE u.id = :userId " +
+            "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+            "AND (:status IS NULL OR so.status = :status) " +
+            "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+            "AND (:endDate IS NULL OR so.createdAt <= :endDate)",
+            countQuery = "SELECT COUNT(so) FROM SalesOrder so " +
+                    "WHERE so.pickedBy.id = :userId " +
+                    "AND (:query IS NULL OR :query = '' OR LOWER(so.code) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(so.partner.name) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+                    "AND (:status IS NULL OR so.status = :status) " +
+                    "AND (:startDate IS NULL OR so.createdAt >= :startDate) " +
+                    "AND (:endDate IS NULL OR so.createdAt <= :endDate)")
+    Page<SalesOrder> findByFiltersAndPickedById(@Param("query") String searchQuery,
+                                                @Param("status") SalesOrder.SoStatus status,
+                                                @Param("startDate") LocalDateTime startDate,
+                                                @Param("endDate") LocalDateTime endDate,
+                                                @Param("userId") int id,
+                                                Pageable pageable);
+
+    // Truy vấn lấy danh sách SO dùng chung (cho Task Pool hoặc Staff List)
+    @Query("SELECT so.code, so.partner.name, COALESCE(SUM(soi.orderedQty), 0), COUNT(soi.id), so.createdAt, u.fullName, so.status " +
+            "FROM SalesOrder so " +
+            "JOIN so.partner p " +
+            "JOIN so.createdBy u " +
+            "LEFT JOIN SalesOrderItem soi ON soi.salesOrder = so " +
+            "WHERE (:staffId IS NULL AND so.pickedBy IS NULL OR so.pickedBy.id = :staffId) " +
+            "AND so.status in :statuses " +
+            "GROUP BY so.code, so.partner.name, so.createdAt, u.fullName, so.status " +
+            "ORDER BY so.createdAt ASC")
+    List<Object[]> findApprovedSOsWithStats(
+            @Param("staffId") Integer staffId,
+            @Param("statuses") List<SalesOrder.SoStatus> statuses);
 }

@@ -1,0 +1,97 @@
+﻿/* Container quản lý tương đối để dropdown con bám theo */
+.custom-select-container {
+    position: relative;
+    cursor: pointer;
+}
+
+/* Khung bọc nút hiển thị kết quả */
+.custom-select-trigger {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+/* Menu Dropdown chứa ô tìm kiếm và danh sách */
+.custom-select-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: none; /* Mặc định ẩn hoàn toàn */
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    margin-top: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Class kích hoạt khi bấm vào trigger giúp hiển thị dropdown */
+.custom-select-container.show .custom-select-dropdown {
+    display: block;
+}
+
+/* Xoay mũi tên khi dropdown mở */
+.custom-select-container.show .fa-chevron-down {
+    transform: rotate(180deg);
+}
+.fa-chevron-down {
+    transition: transform 0.2s ease;
+}
+
+/* Vùng search input nội bộ */
+.custom-select-search-wrapper {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+}
+
+/* Định dạng danh sách lựa chọn */
+.custom-select-options {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.custom-select-option {
+    padding: 10px 15px;
+    transition: background 0.2s ease;
+}
+
+.custom-select-option:hover {
+    background-color: #f8f9fa;
+}
+
+/* Giới hạn kích thước hiển thị của toàn bộ bảng */
+.table-responsive-scroll {
+    max-height: 380px;
+    overflow-y: auto;
+    position: relative;
+}
+
+/* Giữ cố định Header */
+.table-responsive-scroll table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #f8f9fa;
+    box-shadow: inset 0 -1px 0 rgba(0,0,0,0.1);
+}
+
+/* Khống chế hiển thị của cột Ghi chú dài */
+.item-note-cell {
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}

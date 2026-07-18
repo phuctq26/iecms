@@ -94,7 +94,7 @@
                      id="submenu-coord-so">
                     <ul class="sidebar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activePage == 'coordinator-so-create'} ? 'active'" th:href="@{/coordinator/sale-orders/create}">
+                            <a class="nav-link" th:classappend="${activePage == 'coordinator-so-create'} ? 'active'" th:href="@{/coordinator/sales-orders/create}">
                                 <span class="sub-dot"></span>
                                 <span class="nav-text">Tạo SO mới</span>
                             </a>
@@ -123,15 +123,7 @@
                 </a>
             </li>
 
-            <hr class="sidebar-divider">
 
-            <!-- Thông báo -->
-            <li class="nav-item">
-                <a class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'" th:href="@{/coordinator/notifications}">
-                    <i class="fa-solid fa-bell nav-icon"></i>
-                    <span class="nav-text">Thông báo</span>
-                </a>
-            </li>
 
         </ul>
     </div>

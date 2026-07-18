@@ -221,7 +221,7 @@
                         th:attr="aria-expanded=${activePage != null and activePage.startsWith('manager-log')}"
                         aria-controls="submenu-mgr-logs">
                         <i class="fa-solid fa-clock-rotate-left nav-icon"></i>
-                        <span class="nav-text">Nhật ký Hệ thống</span>
+                        <span class="nav-text">Nhật ký Kho</span>
                         <i class="fa-solid fa-chevron-right submenu-arrow"></i>
                     </a>
                     <div class="collapse sidebar-submenu"
@@ -235,30 +235,9 @@
                                     <span class="nav-text">Inventory Log</span>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" th:classappend="${activePage == 'manager-log-orders'} ? 'active'"
-                                    th:href="@{/manager/logs/orders}">
-                                    <span class="sub-dot"></span>
-                                    <span class="nav-text">Order Log</span>
-                                </a>
-                            </li>
                         </ul>
                     </div>
                 </li>
-
-                <li>
-                    <hr class="sidebar-divider">
-                </li>
-
-                <!-- Thông báo -->
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'"
-                        th:href="@{/manager/notifications}">
-                        <i class="fa-solid fa-bell nav-icon"></i>
-                        <span class="nav-text">Thông báo</span>
-                    </a>
-                </li>
-
             </ul>
         </div>
     </nav>

@@ -135,7 +135,7 @@
                                 <div class="card-header d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="bi bi-graph-down-arrow text-danger"></i>
-                                        <span>Top 5 sản phẩm tồn kho thấp nhất (Cần nhập gấp)</span>
+                                        <span>Danh sách sản phẩm hết hàng</span>
                                     </div>
 
                                 </div>
@@ -150,11 +150,10 @@
                                                     <th class="text-end">Tồn thực tế</th>
                                                     <th class="text-end">Ngưỡng tối thiểu</th>
                                                     <th class="text-center">Trạng thái</th>
-                                                    <th class="text-center">Hành động</th>
                                                 </tr>
                                             </thead>
-                                            <tbody>
-                                                <tr th:each="sku : ${top5LowStock}">
+                                            <tbody id="lowStockBody">
+                                            <tr th:each="sku : ${top5LowStock}" class="low-stock-row">
                                                     <td class="fw-600 text-primary" th:text="${sku.code}">SKU-TSH-WHT-L
                                                     </td>
                                                     <td class="fw-500"
@@ -176,22 +175,16 @@
                                                         <span th:if="${sku.stockQuantity > sku.minimumThreshold / 2}"
                                                             class="badge-status badge-rejected">Sắp hết hàng</span>
                                                     </td>
-                                                    <td class="text-center">
-                                                        <button th:if="${!pendingSkuCodes.contains(sku.code)}"
-                                                            class="btn btn-outline-primary btn-sm py-1 px-2 btn-action-sm"
-                                                            th:id="'btn-request-' + ${sku.id}"
-                                                            th:onclick="|sendReplenishmentRequest(${sku.id})|">
-                                                            <i class="bi bi-send me-1"></i> Yêu cầu nhập
-                                                        </button>
-                                                        <button th:if="${pendingSkuCodes.contains(sku.code)}"
-                                                            class="btn btn-success btn-sm py-1 px-2 btn-action-sm"
-                                                            disabled>
-                                                            <i class="bi bi-check-circle-fill me-1"></i> Đã yêu cầu
-                                                        </button>
-                                                    </td>
                                                 </tr>
                                             </tbody>
                                         </table>
+                                    </div>
+                                    <!-- thanh phân trang -->
+                                    <div class="d-flex justify-content-end p-3 border-top bg-white">
+                                        <nav aria-label="Page navigation">
+                                            <ul class="pagination pagination-sm mb-0 shadow-sm" id="low-stock-pagination">
+                                            </ul>
+                                        </nav>
                                     </div>
                                 </div>
                             </div>

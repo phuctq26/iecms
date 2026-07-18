@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kho việc chung | IECMS WMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/admin-content.css}" rel="stylesheet">
+    <link th:href="@{/css/warehouse-ops.css}" rel="stylesheet">
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar-staff :: sidebar-staff}"></div>
+
+    <!-- Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-panel">
+        <!-- Header -->
+        <div th:replace="~{fragments/header-staff :: header-staff}"></div>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            <!-- Breadcrumb -->
+            <div class="page-breadcrumb animate__animated animate__fadeIn">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/staff/task-pool}"><i class="bi bi-house-door me-1"></i> Tổng quan</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Kho việc chung</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title">Kho việc chung</h1>
+            </div>
+
+            <div class="content-body">
+                <!-- Flash Messages -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="card kpi-card kpi-card-po shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="kpi-value text-primary" th:text="${pendingPoCount}">0</div>
+                                    <div class="kpi-label fw-bold text-muted">Đơn nhập kho chờ nhận</div>
+                                </div>
+                                <div class="kpi-icon text-primary"><i class="fa-solid fa-file-import"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card kpi-card kpi-card-so shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="kpi-value text-info" th:text="${pendingSoCount}">0</div>
+                                    <div class="kpi-label fw-bold text-muted">Đơn xuất kho chờ nhận</div>
+                                </div>
+                                <div class="kpi-icon text-info"><i class="fa-solid fa-file-export"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card kpi-card kpi-card-cc shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="kpi-value text-warning" th:text="${pendingCheckCount}">0</div>
+                                    <div class="kpi-label fw-bold text-muted">Đợt kiểm kê kho chờ nhận</div>
+                                </div>
+                                <div class="kpi-icon text-warning"><i class="fa-solid fa-clipboard-check"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <ul class="nav nav-tabs nav-tabs-custom" id="taskPoolTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" th:classappend="${currentTab == 'po'} ? 'active'"
+                           th:href="@{/staff/task-pool(tab='po')}" role="tab">
+                            <i class="fa-solid fa-file-import me-2"></i>Đơn nhập kho
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" th:classappend="${currentTab == 'so'} ? 'active'"
+                           th:href="@{/staff/task-pool(tab='so')}" role="tab">
+                            <i class="fa-solid fa-file-export me-2"></i>Đơn xuất kho
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" th:classappend="${currentTab == 'check'} ? 'active'"
+                           th:href="@{/staff/task-pool(tab='check')}" role="tab">
+                            <i class="fa-solid fa-clipboard-check me-2"></i>Kiểm kê kho
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Tab Contents -->
+                <div class="tab-content">
+                    <!-- Tab 1: Nhập hàng (PO) -->
+                    <div th:if="${currentTab == 'po'}" class="tab-pane fade show active" role="tabpanel">
+                        <div class="split-container animate__animated animate__fadeIn">
+                            <!-- Left: PO List -->
+                            <div class="sidebar-po-list">
+                                <div class="card p-3 shadow-sm po-sidebar-card">
+                                    <h6 class="fw-700 mb-1 text-warning-dark"><i class="bi bi-inbox me-2"></i>Đơn nhập chờ nhận</h6>
+                                    <p class="text-muted mb-3 text-xs">Bấm chọn đơn để xem chi tiết và nhận việc.</p>
+                                    <div class="d-flex flex-column gap-2 po-list-scroll">
+                                        <th:block th:if="${#lists.isEmpty(poPool)}">
+                                            <div class="text-center py-4 text-muted empty-list-text">
+                                                <i class="bi bi-check2-all d-block mb-2 empty-pool-icon"></i>
+                                                Không có đơn nhập nào chờ nhận.
+                                            </div>
+                                        </th:block>
+                                        <th:block th:unless="${#lists.isEmpty(poPool)}">
+                                            <a th:each="po : ${poPool}"
+                                               th:href="@{/staff/task-pool(tab='po',poCode=${po.code})}"
+                                               class="po-card-item"
+                                               th:classappend="${selectedPO != null and selectedPO.code == po.code} ? 'active'">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="po-code" th:text="${po.code}">PO-001</span>
+                                                    <span class="badge-status badge-approved">Chờ nhận</span>
+                                                </div>
+                                                <div class="po-supplier" th:text="${po.supplierName}">Nhà cung cấp</div>
+                                                <div class="po-meta">
+                                                    <span><i class="bi bi-box-seam me-1"></i>
+                                                        <strong th:text="${po.totalSkuCount}">0</strong> SKU &mdash;
+                                                        <strong th:text="${po.totalOrderedQty}">0</strong> sản phẩm
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </th:block>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: PO Detail Preview -->
+                            <div class="main-form-area">
+                                <div th:if="${selectedPO == null}" class="empty-state-card shadow-sm">
+                                    <div class="empty-state-icon"><i class="bi bi-box-arrow-in-down text-warning"></i></div>
+                                    <h5 class="fw-700 text-warning-dark mb-2">Chưa chọn đơn nhập</h5>
+                                    <p class="text-secondary mb-0 max-w-400">Chọn một đơn nhập kho bên trái để xem thông tin trước khi nhận việc.</p>
+                                </div>
+                                <div th:if="${selectedPO != null}" class="card shadow-sm po-detail-card">
+                                    <div class="card-header bg-white py-3 border-bottom">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <span class="h5 fw-700 text-dark" th:text="${selectedPO.code}">PO-001</span>
+                                                <span class="badge-status badge-approved ms-2">Chờ nhận</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3 text-secondary text-sm">
+                                            <div>Nhà cung cấp: <strong class="text-dark" th:text="${selectedPO.supplierName}">Supplier</strong></div>
+                                            <div>Ngày tạo đơn: <strong class="text-dark" th:text="${selectedPO.createdAt}">01/01/2026 00:00</strong></div>
+                                        </div>
+                                        <div class="table-responsive border rounded mb-3 task-pool-table-scroll">
+                                            <table class="table table-hover mb-0">
+                                                <thead>
+                                                <tr>
+                                                    <th>Mã SKU</th>
+                                                    <th>Sản phẩm</th>
+                                                    <th>Biến thể</th>
+                                                    <th>Kệ/Vị trí</th>
+                                                    <th class="text-center">Số lượng</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <tr th:each="item : ${selectedPO.items}">
+                                                    <td class="fw-600 text-primary" th:text="${item.skuCode}">SKU-001</td>
+                                                    <td th:text="${item.productName}">Product</td>
+                                                    <td th:text="${item.colorName} + ' / ' + ${item.sizeName}">Color/Size</td>
+                                                    <td th:text="${item.storageZoneName}">Zone</td>
+                                                    <td class="text-center fw-600" th:text="${item.expectedQty}">0</td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <form th:action="@{/staff/purchase-orders/task-pool/claim}" method="POST">
+                                            <input type="hidden" name="poCode" th:value="${selectedPO.code}">
+                                            <button type="submit" class="btn btn-warning w-100 fw-700 py-2"
+                                                    onclick="return confirm('Bạn nhận xử lý đơn nhập này?')">
+                                                <i class="bi bi-hand-index-thumb-fill me-2"></i> Nhận xử lý đơn hàng này
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Xuất hàng (SO) -->
+                    <div th:if="${currentTab == 'so'}" class="tab-pane fade show active" role="tabpanel">
+                        <div class="split-container animate__animated animate__fadeIn">
+                            <!-- Left: SO List -->
+                            <div class="sidebar-po-list">
+                                <div class="card p-3 shadow-sm po-sidebar-card">
+                                    <h6 class="fw-700 mb-1 text-warning-dark"><i class="bi bi-inbox me-2"></i>Đơn xuất chờ nhận</h6>
+                                    <p class="text-muted mb-3 text-xs">Bấm chọn đơn để xem chi tiết và nhận việc.</p>
+                                    <div class="d-flex flex-column gap-2 po-list-scroll">
+                                        <th:block th:if="${#lists.isEmpty(soPool)}">
+                                            <div class="text-center py-4 text-muted empty-list-text">
+                                                <i class="bi bi-check2-all d-block mb-2 empty-pool-icon"></i>
+                                                Không có đơn xuất nào đang chờ nhận.
+                                            </div>
+                                        </th:block>
+                                        <th:block th:unless="${#lists.isEmpty(soPool)}">
+                                            <a th:each="so : ${soPool}"
+                                               th:href="@{/staff/task-pool(tab='so',soCode=${so.code})}"
+                                               class="po-card-item"
+                                               th:classappend="${selectedSO != null and selectedSO.code == so.code} ? 'active'">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="po-code" th:text="${so.code}">SO-001</span>
+                                                    <span class="badge-status badge-approved">Chờ nhận</span>
+                                                </div>
+                                                <div class="po-supplier" th:text="${so.partnerName}">Đối tác</div>
+                                                <div class="po-meta">
+                                                    <span><i class="bi bi-box-seam me-1"></i>
+                                                        <strong th:text="${so.totalSkuCount}">0</strong> SKU &mdash;
+                                                        <strong th:text="${so.totalOrderedQty}">0</strong> sản phẩm
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </th:block>
+                                    </div>
+                                </div>
+                            </div>
+ 
+                            <!-- Right: SO Detail Preview -->
+                            <div class="main-form-area">
+                                <div th:if="${selectedSO == null}" class="empty-state-card shadow-sm">
+                                    <div class="empty-state-icon"><i class="bi bi-box-arrow-up text-info"></i></div>
+                                    <h5 class="fw-700 text-info-dark mb-2">Chưa chọn đơn xuất</h5>
+                                    <p class="text-secondary mb-0 max-w-400">Chọn một đơn xuất kho bên trái để xem thông tin chi tiết trước khi nhận việc.</p>
+                                </div>
+                                <div th:if="${selectedSO != null}" class="card shadow-sm po-detail-card">
+                                    <div class="card-header bg-white py-3 border-bottom">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <span class="h5 fw-700 text-dark" th:text="${selectedSO.code}">SO-001</span>
+                                                <span class="badge-status badge-approved ms-2">Chờ nhận</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3 text-secondary text-sm">
+                                            <div>Khách hàng: <strong class="text-dark" th:text="${selectedSO.partnerName}">Customer</strong></div>
+                                            <div>Ngày tạo đơn: <strong class="text-dark" th:text="${#temporals.format(selectedSO.createdDate, 'dd/MM/yyyy HH:mm')}">01/01/2026 00:00</strong></div>
+                                        </div>
+                                        <div class="table-responsive border rounded mb-3 task-pool-table-scroll">
+                                            <table class="table table-hover mb-0">
+                                                <thead>
+                                                <tr>
+                                                    <th>Mã SKU</th>
+                                                    <th>Sản phẩm</th>
+                                                    <th>Biến thể</th>
+                                                    <th>Kệ/Vị trí</th>
+                                                    <th class="text-center">Số lượng</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <tr th:each="item : ${selectedSO.items}">
+                                                    <td class="fw-600 text-primary" th:text="${item.skuCode}">SKU-001</td>
+                                                    <td th:text="${item.productName}">Product</td>
+                                                    <td th:text="${item.colorName} + ' / ' + ${item.sizeName}">Color/Size</td>
+                                                    <td th:text="${item.storageZoneName}">Zone</td>
+                                                    <td class="text-center fw-600" th:text="${item.orderedQty}">0</td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <form th:action="@{/staff/sale-orders/task-pool/claim}" method="POST">
+                                            <input type="hidden" name="soCode" th:value="${selectedSO.code}">
+                                            <button type="submit" class="btn btn-warning w-100 fw-700 py-2"
+                                                    onclick="return confirm('Bạn nhận xử lý đơn xuất này?')">
+                                                <i class="bi bi-hand-index-thumb-fill me-2"></i> Nhận xử lý đơn hàng này
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Kiểm kê kho (Check) -->
+                    <div th:if="${currentTab == 'check'}" class="tab-pane fade show active" role="tabpanel">
+                        <div class="split-container animate__animated animate__fadeIn">
+                            <!-- Left: Check List -->
+                            <div class="sidebar-po-list">
+                                <div class="card p-3 shadow-sm po-sidebar-card">
+                                    <h6 class="fw-700 mb-1 text-warning-dark"><i class="bi bi-inbox me-2"></i>Đợt kiểm chờ nhận</h6>
+                                    <p class="text-muted mb-3 text-xs">Bấm chọn đợt để xem chi tiết và nhận việc.</p>
+                                    <div class="d-flex flex-column gap-2 po-list-scroll">
+                                        <th:block th:if="${#lists.isEmpty(checkPool)}">
+                                            <div class="text-center py-4 text-muted empty-list-text">
+                                                <i class="bi bi-check2-all d-block mb-2 empty-pool-icon"></i>
+                                                Không có đợt kiểm kê nào chờ nhận.
+                                            </div>
+                                        </th:block>
+                                        <th:block th:unless="${#lists.isEmpty(checkPool)}">
+                                            <a th:each="chk : ${checkPool}"
+                                               th:href="@{/staff/task-pool(tab='check',checkCode=${chk.code})}"
+                                               class="po-card-item"
+                                               th:classappend="${selectedCheck != null and selectedCheck.code == chk.code} ? 'active'">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="po-code" th:text="${chk.code}">ICK-001</span>
+                                                    <span class="badge-status badge-approved">Chờ nhận</span>
+                                                </div>
+                                                <div class="po-supplier">
+                                                    Hình thức: 
+                                                    <span th:switch="${chk.type?.name()}">
+                                                         <span th:case="'PERIODIC'" class="fw-bold">Theo khu vực</span>
+                                                         <span th:case="'CATEGORY'" class="fw-bold">Theo nhóm sản phẩm</span>
+                                                         <span th:case="'AD_HOC'" class="fw-bold text-danger">Theo SKU</span>
+                                                        <span th:case="*">—</span>
+                                                    </span>
+                                                </div>
+                                                <div class="po-meta">
+                                                    <span><i class="bi bi-box-seam me-1"></i>
+                                                        <strong th:text="${chk.itemCount}">0</strong> SKU
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </th:block>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Check Detail Preview -->
+                            <div class="main-form-area">
+                                <div th:if="${selectedCheck == null}" class="empty-state-card shadow-sm">
+                                    <div class="empty-state-icon"><i class="bi bi-clipboard-check text-warning"></i></div>
+                                    <h5 class="fw-700 text-warning-dark mb-2">Chưa chọn đợt kiểm kê</h5>
+                                    <p class="text-secondary mb-0 max-w-400">Chọn một phiếu kiểm kê bên trái để xem thông tin chi tiết trước khi nhận việc.</p>
+                                </div>
+                                <div th:if="${selectedCheck != null}" class="card shadow-sm po-detail-card">
+                                    <div class="card-header bg-white py-3 border-bottom">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <span class="h5 fw-700 text-dark" th:text="${selectedCheck.code}">ICK-001</span>
+                                                <span class="badge-status badge-approved ms-2">Chờ nhận</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3 text-secondary text-sm">
+                                            <div>Hình thức: 
+                                                <strong class="text-dark">
+                                                    <span th:switch="${selectedCheck.type?.name()}">
+                                                         <span th:case="'PERIODIC'">Kiểm kê theo khu vực</span>
+                                                         <span th:case="'CATEGORY'">Kiểm kê theo nhóm sản phẩm</span>
+                                                         <span th:case="'AD_HOC'">Kiểm kê theo SKU</span>
+                                                        <span th:case="*">—</span>
+                                                    </span>
+                                                </strong>
+                                            </div>
+                                            <div>Ngày tạo đơn: <strong class="text-dark" th:text="${#temporals.format(selectedCheck.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 00:00</strong></div>
+                                            <div th:if="${selectedCheck.notes != null and !selectedCheck.notes.isEmpty()}">Ghi chú: <strong class="text-dark" th:text="${selectedCheck.notes}">Ghi chú</strong></div>
+                                        </div>
+                                        <div class="table-responsive border rounded mb-3 task-pool-table-scroll">
+                                            <table class="table table-hover mb-0">
+                                                <thead>
+                                                <tr>
+                                                    <th>Mã SKU</th>
+                                                    <th>Sản phẩm</th>
+                                                    <th>Biến thể</th>
+                                                    <th>Kệ kho</th>
+                                                    <th>Danh mục</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <tr th:each="item : ${selectedCheck.items}">
+                                                    <td class="fw-600 text-primary" th:text="${item.sku.code}">SKU-001</td>
+                                                    <td th:text="${item.sku.product?.name}">Product</td>
+                                                    <td th:text="${item.sku.color?.name} + ' / ' + ${item.sku.size?.name}">Color/Size</td>
+                                                    <td>
+                                                        <span th:if="${item.storageZone != null}" th:text="${item.storageZone.name}">Kệ A</span>
+                                                        <span th:unless="${item.storageZone != null}" class="text-muted fst-italic">—</span>
+                                                    </td>
+                                                    <td>
+                                                        <span th:if="${item.category != null}" th:text="${item.category.name}">Áo</span>
+                                                        <span th:unless="${item.category != null}" class="text-muted fst-italic">—</span>
+                                                    </td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <form th:action="@{/staff/inventory-checks/task-pool/claim}" method="POST">
+                                            <input type="hidden" name="checkCode" th:value="${selectedCheck.code}">
+                                            <button type="submit" class="btn btn-warning w-100 fw-700 py-2"
+                                                    onclick="return confirm('Bạn nhận xử lý đợt kiểm kê này?')">
+                                                <i class="bi bi-hand-index-thumb-fill me-2"></i> Nhận xử lý đợt kiểm kê này
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

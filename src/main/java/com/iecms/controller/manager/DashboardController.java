@@ -18,7 +18,6 @@ public class DashboardController {
     private final SkuRepository skuRepository;
     private final PORepository poRepository;
     private final InventoryLogRepository inventoryLogRepository;
-    private final com.iecms.repository.NotificationRepository notificationRepository;
     private final com.iecms.repository.SORepository soRepository;
 
     @GetMapping("dashboard")
@@ -84,20 +83,19 @@ public class DashboardController {
         model.addAttribute("chartImportData", importData);
         model.addAttribute("chartExportData", exportData);
 
-        // Dùng PageRequest.of(0, 5) để nó tự động chỉ lấy đúng 5 sản phẩm đầu tiên (Top 5)
-        java.util.List<com.iecms.entity.Sku> top5LowStock = skuRepository.findLowStockSkus(
-                org.springframework.data.domain.PageRequest.of(0, 5)
-        );
-        model.addAttribute("top5LowStock", top5LowStock);
+        // Lấy TẤT CẢ các sản phẩm đã HẾT HÀNG (Tồn kho = 0)
+        java.util.List<com.iecms.entity.Sku> outOfStockSkus = skuRepository.findByStockQuantity(0);
 
-        java.util.List<String> pendingUrls = notificationRepository.findPendingReplenishmentUrls();
-        java.util.Set<String> pendingSkuCodes = new java.util.HashSet<>();
-        for (String url : pendingUrls) {
-            if (url != null && url.contains("skuCode=")) {
-                pendingSkuCodes.add(url.substring(url.indexOf("skuCode=") + 8));
-            }
-        }
-        model.addAttribute("pendingSkuCodes", pendingSkuCodes);
+        // Vẫn gán vào biến "top5LowStock" để HTML cũ không bị lỗi
+        model.addAttribute("top5LowStock", outOfStockSkus);
+
+//        java.util.Set<String> pendingSkuCodes = new java.util.HashSet<>();
+//        for (String url : pendingUrls) {
+//            if (url != null && url.contains("skuCode=")) {
+//                pendingSkuCodes.add(url.substring(url.indexOf("skuCode=") + 8));
+//            }
+//        }
+//        model.addAttribute("pendingSkuCodes", pendingSkuCodes);
 
         return "manager/manager_dashboard";
     }

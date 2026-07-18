@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>IECMS WMS - Danh mục Đối tác</title>
+    <meta name="description" content="Hệ thống Quản lý Kho Nội bộ IECMS">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0066B3">
+
+
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/coordinator_so_partners.css}" rel="stylesheet">
+
+    <th:block></th:block>
+</head>
+<body>
+
+<div class="app-wrapper" id="appWrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar-coordinator :: sidebar-coordinator}"></div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-panel">
+
+        <!-- Header -->
+        <div th:replace="~{fragments/header-coordinator :: header-coordinator}"></div>
+
+        <main class="content-area fade-in">
+            <!-- Đã xóa đoạn breadcrumb bị lặp thừa ở đây -->
+            <div class="page-breadcrumb animate__animated animate__fadeIn">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a th:href="@{/coordinator/dashboard}"><i class="fa-solid fa-house me-1"></i> Tổng quan</a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">Danh mục Đối tác</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title">Danh mục Đối tác (Partner)</h1>
+            </div>
+
+            <div class="content-body">
+
+                <!-- Form tìm kiếm -->
+                <div class="card mb-4 shadow-sm slide-up partner-search-card">
+                    <div class="card-body p-4">
+                        <form id="partnerSearchForm" class="row g-3 align-items-end">
+                            <div class="col-12 col-md-9">
+                                <label for="searchQuery" class="form-label fw-600">Tìm kiếm đối tác</label>
+                                <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                        </span>
+                                    <input type="text" class="form-control border-start-0 partner-search-input" id="searchQuery" placeholder="Nhập mã đối tác, tên đối tác hoặc người đại diện...">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3 d-flex gap-2">
+                                <button type="button" class="btn btn-primary btn-filter-partner flex-grow-1" id="btnFilter">
+                                    <i class="fa-solid fa-filter me-1"></i> Tìm kiếm
+                                </button>
+                                <button type="button" class="btn btn-light border btn-reset-partner" id="btnResetFilter">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Bảng dữ liệu -->
+                <div class="card table-card slide-up mb-4 partner-table-card">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <span class="fw-700 text-dark"><i class="fa-solid fa-handshake text-primary me-2"></i>Danh sách Đối tác hoạt động</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="partnersTable">
+                                <thead>
+                                <tr>
+                                    <th>Mã Đối tác</th>
+                                    <th>Tên đối tác / Kênh bán</th>
+                                    <th>Phân loại</th>
+                                    <th>Người đại diện</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-center action-col-partner">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <!-- Vòng lặp Thymeleaf: duyệt qua từng 'partner' trong danh sách 'partners' -->
+                                <tr th:each="partner : ${partners}"
+                                    th:data-search="${partner.code + ' ' + partner.name + ' ' + (partner.contactName != null ? partner.contactName : '')}"
+                                    class="partner-row">
+
+                                    <td class="fw-700 text-primary" th:text="${partner.code}">PAR-000</td>
+                                    <td>
+                                        <div class="fw-600 text-dark" th:text="${partner.name}">Tên đối tác</div>
+                                        <small class="text-muted" th:text="${partner.address != null ? partner.address : 'Chưa cập nhật địa chỉ'}">Địa chỉ</small>
+                                    </td>
+                                    <td>
+                                                <span th:if="${partner.type != null and partner.type.name() == 'COMPANY'}"
+                                                      class="badge bg-primary text-white">Công ty hoặc cửa hàng</span>
+                                        <span th:if="${partner.type != null and partner.type.name() == 'INDIVIDUAL'}"
+                                              class="badge bg-info text-dark">Khách lẻ</span>
+                                    </td>
+
+                                    <td th:text="${partner.contactName != null ? partner.contactName : 'N/A'}">Người đại diện</td>
+
+                                    <td>
+                                        <span th:if="${partner.isActive}" class="badge bg-success-light text-success fw-600">Hoạt động</span>
+                                        <span th:unless="${partner.isActive}" class="badge bg-danger-light text-danger fw-600">Ngừng hoạt động</span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a th:href="@{/coordinator/sales-orders/create(partnerId=${partner.id})}"
+                                           class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-partner">
+                                            <i class="fa-solid fa-cart-plus me-1"></i> Tạo SO
+                                        </a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/coordinator_so_partners.js}"></script>
+
+</body>
+</html>

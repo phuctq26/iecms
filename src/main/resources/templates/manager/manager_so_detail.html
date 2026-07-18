@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="/js/manager-so-detail.js"></script>
+  <script src="/js/flash-notification.js"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -57,9 +58,9 @@
 
               <span th:if="${soDetail.getStatus() == 'COMPLETED'}" class="badge bg-success">COMPLETED</span>
 
-              <span th:if="${soDetail.getStatus() == 'EXCEPTION'}" class="badge text-white" style="background-color: #fd7e14;">EXCEPTION</span>
-
               <span th:if="${soDetail.getStatus() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+
+              <span th:if="${soDetail.getStatus() == 'CANCELED'}" class="badge bg-secondary">CANCELED</span>
             </div>
           </div>
 
@@ -78,7 +79,7 @@
                 <div class="text-muted small">Người tạo đơn</div>
                 <div class="fw-semibold text-secondary fs-6 mt-1" th:text="${soDetail.createdBy}">Nguyen</div>
               </div>
-              <div class="col-6 col-md-3" th:if="${soDetail.status == 'APPROVED' || soDetail.status == 'PICKING'  || soDetail.status == 'PICKED' || soDetail.status == 'EXCEPTION' || soDetail.status == 'COMPLETED'}">
+              <div class="col-6 col-md-3" th:if="${soDetail.status == 'APPROVED' || soDetail.status == 'PICKING'  || soDetail.status == 'PICKED' || soDetail.status == 'COMPLETED'}">
                 <div class="text-muted small">Người chịu trách nhiệm đơn</div>
                 <div class="fw-semibold text-success fs-6 mt-1">
                   <i class="fa-solid fa-user-check me-1"></i> <span th:text="${soDetail.pickedByEmail}">Hoang</span>
@@ -116,7 +117,9 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="item : ${soDetail.items}">
+                <tr th:each="item : ${soDetail.items}" class="clickable-row"
+                    th:data-href="@{/manager/skus/{id}(id=${item.skuId})}"
+                    style="cursor: pointer;">
                   <td style="padding-left: 15px;">
                     <div class="fw-semibold text-dark" th:text="${item.productName}">Tên sản phẩm mặc định</div>
                   </td>
@@ -170,31 +173,6 @@
               </div>
             </div>
 
-            <div th:if="${soDetail.status == 'EXCEPTION'}" class="card border-0 p-4 mt-3 animate__animated animate__fadeIn"
-                 style="border-radius: 12px; background-color: #fff3cd; border-left: 5px solid #fd7e14 !important;">
-
-              <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-                <div>
-                  <h6 class="fw-bold text-warning-dark mb-2" style="font-size: 1.05rem; color: #b25300;">
-                    <i class="fa-solid fa-triangle-exclamation me-2 text-warning"></i> Đơn hàng gặp sự cố trong quá trình lấy hàng (Short Pick)
-                  </h6>
-                  <p class="text-muted small mb-0" style="max-width: 700px; line-height: 1.5;">
-                    Có sự chênh lệch giữa số lượng tồn kho trên hệ thống và thực tế khi nhân viên tiến hành nhặt hàng.
-                    Một phiếu kiểm kê kho đột xuất đã được tự động khởi tạo để rà soát lại biến thể sản phẩm này.
-                  </p>
-                </div>
-
-<!--                <div th:if="${soDetail.inventoryCheckId != null}">-->
-                <div>
-                  <a th:href="@{/manager/inventory-checks}"
-                     class="btn btn-warning text-dark fw-bold border-warning shadow-sm"
-                     style="border-radius: 8px; font-size: 0.9rem; background-color: #ffca28;">
-                    <i class="fa-solid fa-clipboard-check me-1"></i> Xem phiếu kiểm kê liên kết
-                  </a>
-                </div>
-              </div>
-            </div>
-
             <div th:if="${soDetail.status == 'PENDING'}" class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top animate__animated animate__fadeIn">
 
               <form id="soActionForm" th:action="@{/manager/sales-orders/approve}" method="POST" style="display: none;">
@@ -218,6 +196,11 @@
 
     </main>
   </div>
+</div>
+<div id="notification-data"
+     th:data-error="${errorMessage}"
+     th:data-success="${successMessage}"
+     style="display: none;">
 </div>
 </body>
 

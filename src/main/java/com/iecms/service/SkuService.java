@@ -30,7 +30,7 @@ public class SkuService {
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
 
     public Page<SkuListDTO> findSkusFiltered(String keyword, Integer zoneId, String stockStatus, Boolean active,
-                                             String velocity, Integer brandId, Integer seasonId, Integer categoryId, Pageable pageable) {
+            String velocity, Integer brandId, Integer seasonId, Integer categoryId, Pageable pageable) {
 
         String normalizedKeyword = (keyword != null && keyword.isBlank()) ? null : keyword;
         String normalizedStock = (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus;
@@ -42,7 +42,8 @@ public class SkuService {
                 log.warn("Giá trị velocity filter gửi lên không hợp lệ: '{}'", velocity);
             }
         }
-        Page<Sku> skuPage = skuRepository.findSkusFiltered(normalizedKeyword, zoneId, normalizedStock, active, velocityEnum, brandId, seasonId, categoryId, pageable);
+        Page<Sku> skuPage = skuRepository.findSkusFiltered(normalizedKeyword, zoneId, normalizedStock, active,
+                velocityEnum, brandId, seasonId, categoryId, pageable);
         List<Integer> skuIds = skuPage.getContent().stream()
                 .map(Sku::getId)
                 .collect(Collectors.toList());
@@ -64,8 +65,21 @@ public class SkuService {
             return dto;
         });
     }
+
+    public Map<Integer, Integer> getCommittedQty(List<Integer> skuIds) {
+        Map<Integer, Integer> committedMap = new HashMap<>();
+        if (!skuIds.isEmpty()) {
+            committedMap = salesOrderItemRepository.findCommittedQuantitiesBySkuIds(skuIds)
+                    .stream().collect(Collectors.toMap(
+                            row -> (Integer) row[0],
+                            row -> ((Number) row[1]).intValue()));
+        }
+
+        return committedMap;
+    }
+
     public List<Long> countNumColorAndSize(String keyword, Integer zoneId, String stockStatus, Boolean active,
-                                           String velocity, Integer brandId, Integer seasonId, Integer categoryId){
+            String velocity, Integer brandId, Integer seasonId, Integer categoryId) {
         String normalizedKeyword = (keyword != null && keyword.isBlank()) ? null : keyword;
         String normalizedStock = (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus;
         SkuListDTO.VelocityLabel velocityEnum = null;
@@ -76,7 +90,8 @@ public class SkuService {
                 log.warn("Giá trị velocity filter gửi lên không hợp lệ: '{}'", velocity);
             }
         }
-        List<Integer> SkusId = skuRepository.findSkusIdFiltered(normalizedKeyword, zoneId, normalizedStock, active, velocityEnum, brandId, seasonId, categoryId);
+        List<Integer> SkusId = skuRepository.findSkusIdFiltered(normalizedKeyword, zoneId, normalizedStock, active,
+                velocityEnum, brandId, seasonId, categoryId);
         long numOfColor = skuRepository.findNumberOfColor(SkusId);
         long numOfSize = skuRepository.findNumberOfSize(SkusId);
         return List.of(numOfColor, numOfSize);
@@ -122,32 +137,32 @@ public class SkuService {
             }
         }
 
-        Map<Integer, Long> acceptedMap = new HashMap<>();
+        Map<Integer, Long> importedBatchesMap = new HashMap<>();
         Map<Integer, BigDecimal> priceMap = new HashMap<>();
 
         if (!supplierIds.isEmpty()) {
-            acceptedMap = purchaseOrderItemRepository.getSupplierAcceptedQtyWithTimeFilter(supplierIds, skuId, startDateTime, endDateTime)
+            importedBatchesMap = purchaseOrderItemRepository
+                    .getSupplierImportedPOCountWithTimeFilter(supplierIds, skuId, startDateTime, endDateTime)
                     .stream()
                     .collect(Collectors.toMap(
                             row -> (Integer) row[0],
-                            row -> (Long) row[1]
-                    ));
+                            row -> (Long) row[1]));
 
-            priceMap = purchaseOrderItemRepository.findLatestImportPriceWithTimeFilter(supplierIds, skuId, startDateTime, endDateTime)
+            priceMap = purchaseOrderItemRepository
+                    .findLatestImportPriceWithTimeFilter(supplierIds, skuId, startDateTime, endDateTime)
                     .stream()
                     .collect(Collectors.toMap(
                             row -> (Integer) row[0],
-                            row -> (BigDecimal) row[1]
-                    ));
+                            row -> (BigDecimal) row[1]));
         }
 
-        final Map<Integer, Long> finalAcceptedMap = acceptedMap;
+        final Map<Integer, Long> finalImportedBatchesMap = importedBatchesMap;
         final Map<Integer, BigDecimal> finalPriceMap = priceMap;
 
         List<SkuDetailDTO.SupplierInfo> suppliers = skuSuppliers.stream()
                 .map(ss -> {
                     Supplier sup = ss.getSupplier();
-                    long accepted = finalAcceptedMap.getOrDefault(sup.getId(), 0L);
+                    long importedBatches = finalImportedBatchesMap.getOrDefault(sup.getId(), 0L);
                     BigDecimal latestPrice = finalPriceMap.get(sup.getId());
 
                     return SkuDetailDTO.SupplierInfo.builder()
@@ -157,14 +172,24 @@ public class SkuService {
                             .phone(sup.getPhone())
                             .email(sup.getEmail())
                             .address(sup.getAddress())
-                            .totalAccepted(accepted)
+                            .totalImportedBatches(importedBatches)
                             .latestImportPrice(latestPrice)
                             .build();
                 })
                 .collect(Collectors.toList());
 
-        // Sắp xếp nhà cung cấp giảm dần theo lượng nhập thành công
-        suppliers.sort((s1, s2) -> Long.compare(s2.getTotalAccepted(), s1.getTotalAccepted()));
+        // Sắp xếp nhà cung cấp tăng dần theo giá nhập mới nhất
+        suppliers.sort((s1, s2) -> {
+            BigDecimal p1 = s1.getLatestImportPrice();
+            BigDecimal p2 = s2.getLatestImportPrice();
+            if (p1 == null && p2 == null)
+                return 0;
+            if (p1 == null)
+                return 1;
+            if (p2 == null)
+                return -1;
+            return p1.compareTo(p2);
+        });
 
         // 5. Build DTO chính
         StorageZone zone = sku.getStorageZone();
@@ -196,7 +221,6 @@ public class SkuService {
         skuRepository.saveAll(skus);
     }
 
-
     private SkuListDTO mapToListDTO(Sku sku) {
         String status = sku.getStockQuantity() >= sku.getMinimumThreshold() ? "SAFE" : "LOW";
         StorageZone zone = sku.getStorageZone();
@@ -219,7 +243,7 @@ public class SkuService {
                 .build();
     }
 
-    public List<Sku> getSkusByProductId(int id){
+    public List<Sku> getSkusByProductId(int id) {
         return skuRepository.findByProductId(id);
     }
 

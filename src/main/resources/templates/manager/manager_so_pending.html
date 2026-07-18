@@ -5,6 +5,7 @@
     <title>IECMS WMS</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="/js/manager-so-pending.js"></script>
+    <script src="/js/flash-notification.js"></script>
 </head>
 <body>
 <div class="app-wrapper" id="appWrapper">
@@ -115,6 +116,13 @@
                                         </div>
                                     </td>
                                 </tr>
+
+                                <tr th:if="${#lists.isEmpty(salesOrders)}">
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox"></i>
+                                        <span>Không có đơn tồn tại</span>
+                                    </td>
+                                </tr>
                                 </tbody>
                             </table>
                             <form id="globalSoActionForm" th:action="@{/manager/sales-orders/approve}" method="POST" style="display: none;">
@@ -128,6 +136,11 @@
             </div>
         </main>
     </div>
+</div>
+<div id="notification-data"
+     th:data-error="${errorMessage}"
+     th:data-success="${successMessage}"
+     style="display: none;">
 </div>
 </body>
 </html>
