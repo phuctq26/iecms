@@ -22,18 +22,18 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "product.season",
                 "size",
                 "color",
-                "storageZone"
+                "locations"
         })
         @Query("SELECT s FROM Sku s " +
                         "LEFT JOIN s.product p " +
                         "LEFT JOIN p.brand b " +
                         "LEFT JOIN p.season se " +
                         "LEFT JOIN p.category c " +
-                        "LEFT JOIN s.storageZone z " +
+                        "LEFT JOIN s.locations loc " +
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                         "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
                         "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                        "AND (:zoneId IS NULL OR z.id = :zoneId) " +
+                        "AND (:zoneId IS NULL OR loc.id = :zoneId) " +
                         "AND (:active IS NULL OR s.isActive = :active) " +
                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
@@ -57,11 +57,11 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "LEFT JOIN p.brand b " +
                 "LEFT JOIN p.season se " +
                 "LEFT JOIN p.category c " +
-                "LEFT JOIN s.storageZone z " +
+                "LEFT JOIN s.locations loc " +
                 "WHERE (:keyword IS NULL OR :keyword = '' " +
                 "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
                 "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                "AND (:zoneId IS NULL OR z.id = :zoneId) " +
+                "AND (:zoneId IS NULL OR loc.id = :zoneId) " +
                 "AND (:active IS NULL OR s.isActive = :active) " +
                 "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                 "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
@@ -100,7 +100,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "LEFT JOIN FETCH p.season " +
                         "JOIN FETCH s.size sz " +
                         "JOIN FETCH s.color c " +
-                        "LEFT JOIN FETCH s.storageZone z " +
+                        "LEFT JOIN FETCH s.locations " +
                         "WHERE s.id = :id")
         Optional<Sku> findByIdWithRelations(@Param("id") int id);
 
@@ -120,7 +120,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "LEFT JOIN FETCH p.season " +
                         "JOIN FETCH s.color c " +
                         "JOIN FETCH s.size sz " +
-                        "LEFT JOIN FETCH s.storageZone z " +
+                        "LEFT JOIN FETCH s.locations " +
                         "WHERE p.id = :productId")
         List<Sku> findByProductId(@Param("productId") int productId);
 
@@ -130,7 +130,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "LEFT JOIN FETCH p.season " +
                 "JOIN FETCH s.color c " +
                 "JOIN FETCH s.size sz " +
-                "LEFT JOIN FETCH s.storageZone z " +
+                "LEFT JOIN FETCH s.locations " +
                 "WHERE p.id = :productId AND s.isActive = true")
         List<Sku> findActiveByProductId(@Param("productId") int productId);
 
@@ -146,16 +146,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
         // Đếm số SKU có tồn kho dưới ngưỡng tối thiểu
         @Query("SELECT COUNT(s) FROM Sku s WHERE s.stockQuantity < s.minimumThreshold")
         long countLowStockSkus();
-
-        // Lấy danh sách tất cả các SKU có số lượng tồn kho cụ thể
-        @Query("SELECT s FROM Sku s " +
-                "JOIN FETCH s.product p " +
-                "JOIN FETCH p.category " +
-                "JOIN FETCH s.color c " +
-                "JOIN FETCH s.size sz " +
-                "WHERE s.stockQuantity = :qty " +
-                "ORDER BY s.stockQuantity ASC")
-        java.util.List<Sku> findByStockQuantity(@org.springframework.data.repository.query.Param("qty") Integer qty);
 
         // Lấy danh sách SKU có tồn kho dưới ngưỡng tối thiểu, sắp xếp từ thấp đến cao
         @Query("SELECT s FROM Sku s " +
@@ -173,17 +163,32 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                 "LEFT JOIN FETCH ss.sku.color " +
                 "WHERE ss.supplier.id = :supplierId AND ss.sku.isActive = true")
         List<Sku> findAllActiveSkuBySupplierId(@Param("supplierId") int supplierId);
+
         java.util.List<Sku> findByCodeIn(java.util.Collection<String> codes);
 
         Optional<Sku> findByCode(String code);
 
-        @Query("SELECT s FROM Sku s " +
+        /**
+         * Lấy các SKU active thuộc một Location cụ thể (bất kỳ cấp nào).
+         * Dùng cho phiếu kiểm kê theo khu vực.
+         */
+        @Query("SELECT DISTINCT s FROM Sku s " +
                "JOIN FETCH s.product p " +
                "JOIN FETCH s.size sz " +
                "JOIN FETCH s.color c " +
-               "JOIN FETCH s.storageZone z " +
-               "WHERE z.id = :zoneId AND s.isActive = true")
-        List<Sku> findActiveByStorageZoneId(@Param("zoneId") int zoneId);
+               "LEFT JOIN FETCH s.locations loc " +
+               "WHERE loc.id = :locationId AND s.isActive = true")
+        List<Sku> findActiveByLocationId(@Param("locationId") int locationId);
+
+        /**
+         * Lấy các SKU active thuộc một Location cụ thể hoặc bất kỳ Location con nào của nó.
+         * Dùng khi muốn lấy toàn bộ SKU thuộc một khu vực (bao gồm cả cấp con).
+         */
+        @Query("SELECT DISTINCT s FROM Sku s " +
+               "JOIN FETCH s.product p " +
+               "JOIN FETCH s.size sz " +
+               "JOIN FETCH s.color c " +
+               "JOIN s.locations loc " +
+               "WHERE loc.id IN :locationIds AND s.isActive = true")
+        List<Sku> findActiveByLocationIds(@Param("locationIds") List<Integer> locationIds);
 }
-
-

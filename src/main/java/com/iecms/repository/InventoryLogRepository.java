@@ -24,7 +24,6 @@ public interface InventoryLogRepository extends JpaRepository<InventoryLog, Inte
                         "JOIN FETCH s.product p " +
                         "JOIN FETCH s.color c " +
                         "JOIN FETCH s.size sz " +
-                        "LEFT JOIN FETCH s.storageZone zone " +
                         "JOIN FETCH il.performedBy u " +
                         "WHERE (:skuQuery IS NULL OR :skuQuery = '' OR LOWER(s.code) LIKE LOWER(CONCAT('%', :skuQuery, '%')) OR LOWER(p.name) LIKE LOWER(CONCAT('%', :skuQuery, '%'))) "
                         +

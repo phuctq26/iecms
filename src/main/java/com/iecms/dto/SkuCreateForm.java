@@ -15,7 +15,8 @@ import java.util.List;
 public class SkuCreateForm {
 
     private Integer productId;
-    private String defaultZone;
+    /** ID của Location (cấp ZONE) mặc định cho tất cả SKU thuộc sản phẩm này. */
+    private Integer defaultLocationId;
     private Integer defaultMinThreshold;
     private boolean active;
     private List<SkuSubForm> skus;

@@ -16,7 +16,7 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, In
             "LEFT JOIN FETCH s.product " +
             "LEFT JOIN FETCH s.color " +
             "LEFT JOIN FETCH s.size " +
-            "LEFT JOIN FETCH ii.storageZone " +
+            "LEFT JOIN FETCH ii.location " +
             "WHERE ii.inventoryCheck.id = :checkId")
     List<InventoryItem> findByInventoryCheckIdWithDetails(@Param("checkId") int checkId);
 }

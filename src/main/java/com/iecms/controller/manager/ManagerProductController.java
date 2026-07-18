@@ -4,6 +4,7 @@ import com.iecms.dto.ProductCreateForm;
 import com.iecms.dto.SkuSubForm;
 import com.iecms.entity.*;
 import com.iecms.repository.*;
+import com.iecms.repository.LocationRepository;
 import com.iecms.service.CloudinaryService;
 import com.iecms.service.ProductService;
 
@@ -36,7 +37,8 @@ public class ManagerProductController {
     private final ProductService productService;
     private final CategoryRepository categoryRepository;
     private final ColorRepository colorRepository;
-    private final StorageZoneRepository storageZoneRepository;
+    private final StorageZoneRepository storageZoneRepository; // @Deprecated - maps to LocationRepository
+    private final LocationRepository locationRepository;
     private final SizeRepository sizeRepository;
     private final SkuRepository skuRepository;
     private final CloudinaryService cloudinaryService;
@@ -143,7 +145,7 @@ public class ManagerProductController {
         model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
-        model.addAttribute("warehouseZones", storageZoneRepository.findAll());
+        model.addAttribute("warehouseZones", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE));
         model.addAttribute("brands", brandRepository.findAllByOrderByNameAsc());
         model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
         model.addAttribute("nextProductCode", productService.getNextProductCode());
@@ -156,9 +158,9 @@ public class ManagerProductController {
     public String showCreateForm(Model model) {
         loadFormData(model);
         ProductCreateForm form = new ProductCreateForm();
-        List<StorageZone> zones = storageZoneRepository.findAll();
+        List<Location> zones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
         if (zones != null && !zones.isEmpty()) {
-            form.setDefaultZone(zones.get(0).getName());
+            form.setDefaultLocationId(zones.get(0).getId());
         }
         model.addAttribute("productCreateForm", form);
         return "manager/manager_product_form";
@@ -237,7 +239,7 @@ public class ManagerProductController {
                         () -> new IllegalArgumentException("Không tìm thấy danh mục với ID: " + form.getCategoryId()));
         Map<Integer, Color> colorMap = new HashMap<>();
         Map<Integer, Size> sizeMap = new HashMap<>();
-        Map<String, StorageZone> zoneMap = new HashMap<>();
+        Map<Integer, Location> locationMap = new HashMap<>();
         // Lấy các liên kết Brand, Season từ database
         Brand brand = brandRepository.findById(form.getBrand())
                 .orElseThrow(
@@ -251,8 +253,6 @@ public class ManagerProductController {
                     .collect(Collectors.toSet());
             Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull)
                     .collect(Collectors.toSet());
-            Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode)
-                    .filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
             if (!colorIds.isEmpty()) {
                 colorMap = colorRepository.findAllById(colorIds).stream()
                         .collect(Collectors.toMap(Color::getId, java.util.function.Function.identity()));
@@ -261,9 +261,15 @@ public class ManagerProductController {
                 sizeMap = sizeRepository.findAllById(sizeIds).stream()
                         .collect(Collectors.toMap(Size::getId, java.util.function.Function.identity()));
             }
-            if (!zoneNames.isEmpty()) {
-                zoneMap = storageZoneRepository.findAllByNameIn(zoneNames).stream()
-                        .collect(Collectors.toMap(StorageZone::getName, java.util.function.Function.identity()));
+            // Nạp Location theo ID (defaultLocationId hoặc locationId từng SKU)
+            Set<Integer> locationIds = new java.util.HashSet<>();
+            if (form.getDefaultLocationId() != null) locationIds.add(form.getDefaultLocationId());
+            form.getSkus().stream()
+                .map(SkuSubForm::getLocationId).filter(Objects::nonNull)
+                .forEach(locationIds::add);
+            if (!locationIds.isEmpty()) {
+                locationMap = locationRepository.findAllById(locationIds).stream()
+                        .collect(Collectors.toMap(Location::getId, java.util.function.Function.identity()));
             }
         }
 
@@ -293,14 +299,19 @@ public class ManagerProductController {
                             "Màu sắc hoặc Kích cỡ được chọn cho SKU không hợp lệ!");
                     return "redirect:/manager/products/create";
                 }
-                StorageZone zone = zoneMap.get(subForm.getZoneCode());
+                Location location = subForm.getLocationId() != null
+                        ? locationMap.get(subForm.getLocationId())
+                        : (form.getDefaultLocationId() != null ? locationMap.get(form.getDefaultLocationId()) : null);
+                Set<Location> locationSet = new java.util.HashSet<>();
+                if (location != null) locationSet.add(location);
+
                 String skuImageUrl = skuImagesMap.get(i);
                 String generatedSkuCode = nextProductCode + "-SKU" + String.format("%03d", skuIndex++);
                 Sku sku = Sku.builder()
                         .code(generatedSkuCode)
                         .color(color)
                         .size(size)
-                        .storageZone(zone)
+                        .locations(locationSet)
                         .stockQuantity(0)
                         .minimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10)
                         .imageUrl(skuImageUrl)
@@ -505,17 +516,21 @@ public class ManagerProductController {
     @org.springframework.web.bind.annotation.ResponseBody
     public org.springframework.http.ResponseEntity<?> addZone(
             @RequestParam("name") String name,
-            @RequestParam("dis") String dis) {
-        boolean exists = storageZoneRepository.findAll().stream()
+            @RequestParam(value = "dis", required = false, defaultValue = "") String dis) {
+        boolean exists = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE).stream()
                 .anyMatch(c -> c.getName().equalsIgnoreCase(name.trim()));
         if (exists) {
-            return org.springframework.http.ResponseEntity.badRequest().body("Kệ kho này đã tồn tại!");
+            return org.springframework.http.ResponseEntity.badRequest().body("Khu vực này đã tồn tại!");
         }
-        StorageZone newZone = StorageZone.builder()
+        // Sinh mã code tự động: "ZONE-<NAME>"
+        String code = "ZONE-" + name.trim().toUpperCase().replaceAll("\\s+", "-");
+        Location newZone = Location.builder()
+                .code(code)
                 .name(name.trim())
-                .description(dis.trim())
+                .levelType(Location.LevelType.ZONE)
+                .parent(null)
                 .build();
-        StorageZone saveZone = storageZoneRepository.save(newZone);
+        Location saveZone = locationRepository.save(newZone);
         return org.springframework.http.ResponseEntity.ok(saveZone);
     }
 

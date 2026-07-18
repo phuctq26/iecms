@@ -191,8 +191,8 @@ public class SkuService {
             return p1.compareTo(p2);
         });
 
-        // 5. Build DTO chính
-        StorageZone zone = sku.getStorageZone();
+        // 5. Build DTO chính — lấy tên vị trí từ locations (Many-to-Many)
+        String locationName = buildLocationDisplayName(sku.getLocations());
         return SkuDetailDTO.builder()
                 .id(sku.getId())
                 .code(sku.getCode())
@@ -202,7 +202,7 @@ public class SkuService {
                 .productId(sku.getProduct().getId())
                 .sizeName(sku.getSize().getName())
                 .colorName(sku.getColor().getName())
-                .zoneName(zone != null ? zone.getName() : "Chưa phân khu")
+                .zoneName(locationName)
                 .minimumThreshold(sku.getMinimumThreshold())
                 .active(sku.isActive())
                 .brandName(sku.getProduct().getBrand() != null ? sku.getProduct().getBrand().getName() : null)
@@ -223,7 +223,7 @@ public class SkuService {
 
     private SkuListDTO mapToListDTO(Sku sku) {
         String status = sku.getStockQuantity() >= sku.getMinimumThreshold() ? "SAFE" : "LOW";
-        StorageZone zone = sku.getStorageZone();
+        String locationName = buildLocationDisplayName(sku.getLocations());
         return SkuListDTO.builder()
                 .id(sku.getId())
                 .code(sku.getCode())
@@ -237,7 +237,7 @@ public class SkuService {
                 .colorName(sku.getColor().getName())
                 .stockQuantity(sku.getStockQuantity())
                 .minimumThreshold(sku.getMinimumThreshold())
-                .zoneName(zone != null ? zone.getName() : "Chưa phân khu")
+                .zoneName(locationName)
                 .stockStatus(status)
                 .active(sku.isActive())
                 .build();
@@ -249,5 +249,21 @@ public class SkuService {
 
     public Sku getSkuById(int skuId) {
         return skuRepository.findById(skuId).orElseThrow();
+    }
+
+    /**
+     * Hàm tiện ích: Chuyển Set<Location> sang chuỗi tên hiển thị.
+     * Ưu tiên hiển thị Location cấp ZONE, nếu không có thì dùng tên đầu tiên.
+     * Trả về "Chưa phân khu" nếu locations rỗng.
+     */
+    public static String buildLocationDisplayName(Set<Location> locations) {
+        if (locations == null || locations.isEmpty()) {
+            return "Chưa phân khu";
+        }
+        // Ưu tiên lấy Location cấp ZONE để hiển thị
+        return locations.stream()
+                .sorted(Comparator.comparing(l -> l.getLevelType().ordinal()))
+                .map(Location::getName)
+                .collect(Collectors.joining("; "));
     }
 }

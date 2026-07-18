@@ -8,7 +8,7 @@ import com.iecms.repository.InventoryLogRepository;
 import com.iecms.repository.ProductRepository;
 import com.iecms.repository.SeasonRepository;
 import com.iecms.repository.SkuRepository;
-import com.iecms.repository.StorageZoneRepository;
+import com.iecms.repository.LocationRepository;
 import com.iecms.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -40,7 +40,7 @@ public class InventoryCheckController {
     private final SkuRepository skuRepo;
     private final UserRepository userRepo;
     private final InventoryCheckRepository inventoryCheckRepo;
-    private final StorageZoneRepository storageZoneRepository;
+    private final LocationRepository locationRepository;
     private final CategoryRepository categoryRepository;
     private final SeasonRepository seasonRepository;
     private final ProductRepository productRepository;
@@ -52,8 +52,12 @@ public class InventoryCheckController {
      */
     @GetMapping("/get-skus-by-zone")
     @ResponseBody
-    public ResponseEntity<?> getSkusByZone(@RequestParam("zoneId") Integer zoneId) {
-        List<Sku> skus = skuRepo.findActiveByStorageZoneId(zoneId);
+    public ResponseEntity<?> getSkusByZone(@RequestParam("locationId") Integer locationId) {
+        // Lấy tất cả Location con (bao gồm chính nó) rồi tìm SKU
+        List<Location> allDescendants = locationRepository.findAllDescendants(locationId);
+        List<Integer> locationIds = allDescendants.stream().map(Location::getId).collect(java.util.stream.Collectors.toList());
+        if (locationIds.isEmpty()) locationIds = List.of(locationId);
+        List<Sku> skus = skuRepo.findActiveByLocationIds(locationIds);
         List<Map<String, Object>> result = new ArrayList<>();
         for (Sku sku : skus) {
             Map<String, Object> item = new HashMap<>();
@@ -61,6 +65,27 @@ public class InventoryCheckController {
             item.put("name",
                     sku.getProduct().getName() + " - " + sku.getColor().getName() + " / " + sku.getSize().getName());
             item.put("systemQty", sku.getStockQuantity());
+            result.add(item);
+        }
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * API: Lấy danh sách Location con trực tiếp theo parent ID.
+     * Dùng cho bộ lọc phân tầng 6 cấp trong form tạo phiếu kiểm kê.
+     */
+    @GetMapping("/api/locations/children")
+    @ResponseBody
+    public ResponseEntity<?> getChildLocations(@RequestParam("parentId") Integer parentId) {
+        List<Location> children = locationRepository.findByParentIdOrderByNameAsc(parentId);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Location loc : children) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("id", loc.getId());
+            item.put("name", loc.getName());
+            item.put("code", loc.getCode());
+            item.put("levelType", loc.getLevelType().name());
+            item.put("hasChildren", loc.getChildren() != null && !loc.getChildren().isEmpty());
             result.add(item);
         }
         return ResponseEntity.ok(result);
@@ -96,7 +121,7 @@ public class InventoryCheckController {
             item.put("productName", s.getProduct() != null ? s.getProduct().getName() : "");
             item.put("colorName", s.getColor() != null ? s.getColor().getName() : "");
             item.put("sizeName", s.getSize() != null ? s.getSize().getName() : "");
-            item.put("zoneName", s.getStorageZone() != null ? s.getStorageZone().getName() : "—");
+            item.put("locationName", com.iecms.service.SkuService.buildLocationDisplayName(s.getLocations()));
             item.put("stockQuantity", s.getStockQuantity());
             result.add(item);
         }
@@ -150,7 +175,8 @@ public class InventoryCheckController {
 
         Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, checkStatus, checkType, startDate, endDate, pageable);
 
-        List<StorageZone> warehouseZones = storageZoneRepository.findAll();
+        // Lấy danh sách Location cấp ZONE cho dropdown lọc
+        List<Location> warehouseZones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
 
         model.addAttribute("checkPage", checkPage);
         model.addAttribute("keyword", keyword);
@@ -202,7 +228,8 @@ public class InventoryCheckController {
         Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecks(keyword, InventoryCheck.CheckStatus.REVIEWING, checkType,
                 startDate, endDate, pageable);
 
-        List<StorageZone> warehouseZones = storageZoneRepository.findAll();
+        // Lấy danh sách Location cấp ZONE cho dropdown lọc
+        List<Location> warehouseZones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
 
         model.addAttribute("checkPage", checkPage);
         model.addAttribute("keyword", keyword);
@@ -217,7 +244,8 @@ public class InventoryCheckController {
 
     @GetMapping("/create")
     public String checkCreatePage(Authentication authentication, Model model) {
-        model.addAttribute("warehouseZones", storageZoneRepository.findAll());
+        // Lấy danh sách Zone (cấp ZONE) cho form tạo phiếu
+        model.addAttribute("warehouseZones", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE));
         model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
         model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
 
@@ -288,21 +316,28 @@ public class InventoryCheckController {
                     return "redirect:/manager/inventorycheck/create";
                 }
                 List<InventoryItem> items = new java.util.ArrayList<>();
-                for (Integer zoneId : zoneIds) {
-                    StorageZone zone = storageZoneRepository.findById(zoneId).orElse(null);
-                    if (zone == null)
-                        continue;
-                    List<Sku> skusInZone = skuRepo.findActiveByStorageZoneId(zoneId);
-                    for (Sku sku : skusInZone) {
-                        items.add(InventoryItem.builder()
-                                .inventoryCheck(header)
-                                .sku(sku)
-                                .systemQty(sku.getStockQuantity())
-                                .defectiveQty(0)
-                                .isAdjusted(false)
-                                .storageZone(sku.getStorageZone())
-                                .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
-                                .build());
+                for (Integer locationId : zoneIds) {
+                    // Lấy tất cả Location con (bao gồm chính nó) rồi tìm SKU
+                    List<Location> descendants = locationRepository.findAllDescendants(locationId);
+                    List<Integer> locationIds = descendants.stream()
+                            .map(Location::getId).collect(Collectors.toList());
+                    if (locationIds.isEmpty()) locationIds = List.of(locationId);
+                    List<Sku> skusInLocation = skuRepo.findActiveByLocationIds(locationIds);
+                    Location location = locationRepository.findById(locationId).orElse(null);
+                    for (Sku sku : skusInLocation) {
+                        // Tránh trùng SKU
+                        boolean alreadyAdded = items.stream().anyMatch(it -> it.getSku().getId() == sku.getId());
+                        if (!alreadyAdded) {
+                            items.add(InventoryItem.builder()
+                                    .inventoryCheck(header)
+                                    .sku(sku)
+                                    .systemQty(sku.getStockQuantity())
+                                    .defectiveQty(0)
+                                    .isAdjusted(false)
+                                    .location(location)
+                                    .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
+                                    .build());
+                        }
                     }
                 }
                 if (items.isEmpty()) {
@@ -329,7 +364,7 @@ public class InventoryCheckController {
                                 .systemQty(sku.getStockQuantity())
                                 .defectiveQty(0)
                                 .isAdjusted(false)
-                                .storageZone(sku.getStorageZone())
+                                .location(null)
                                 .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
                                 .build());
                     }
@@ -357,7 +392,7 @@ public class InventoryCheckController {
                             .systemQty(sku.getStockQuantity())
                             .defectiveQty(0)
                             .isAdjusted(false)
-                            .storageZone(sku.getStorageZone())
+                            .location(null)
                             .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
                             .build());
                 }
@@ -428,8 +463,8 @@ public class InventoryCheckController {
                     item.getSku().getSize().getName();
                 }
             }
-            if (item.getStorageZone() != null) {
-                item.getStorageZone().getName();
+            if (item.getLocation() != null) {
+                item.getLocation().getName();
             }
             if (item.getCategory() != null) {
                 item.getCategory().getName();

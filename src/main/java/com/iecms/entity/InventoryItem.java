@@ -40,9 +40,14 @@ public class InventoryItem {
     @Column(name = "is_adjusted", nullable = false)
     private boolean isAdjusted; // Đã xử lý điều chỉnh tồn kho vật lý và ghi log chưa
 
+    /**
+     * Vị trí Location (theo cấu trúc phân tầng WAREHOUSE→ZONE→AISLE→SHELF→LEVEL→BIN).
+     * Snapshot khu vực kiểm kê lúc tạo phiếu kiểm kê.
+     * Cột: zone_id (tên cũ giữ nguyên để không cần migration DB).
+     */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "location_id")
-    private Location location;
+    @JoinColumn(name = "zone_id")
+    private Location location; // Snapshot khu vực lúc kiểm kê
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")

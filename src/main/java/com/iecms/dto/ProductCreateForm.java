@@ -37,8 +37,8 @@ public class ProductCreateForm {
     private MultipartFile imageFile;
 
     // ── Thiết lập mặc định cho SKU ────────────────────
-    /** Code của kệ kho mặc định (ví dụ: "A1") */
-    private String defaultZone;
+    /** ID của Location (cấp ZONE) mặc định cho tất cả SKU thuộc sản phẩm này */
+    private Integer defaultLocationId;
 
     /** Ngưỡng tồn kho tối thiểu mặc định */
     private Integer defaultMinThreshold;

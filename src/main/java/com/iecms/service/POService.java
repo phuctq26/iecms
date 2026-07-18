@@ -5,6 +5,7 @@ import com.iecms.dto.POReceivingForm;
 import com.iecms.dto.POTaskPoolDTO;
 import com.iecms.entity.*;
 import com.iecms.repository.*;
+import com.iecms.service.SkuService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -115,7 +116,7 @@ public class POService {
                     .skuCode(i.getSku().getCode())
                     .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
                     .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
-                    .storageZoneName(sku.getStorageZone() != null ? sku.getStorageZone().getName() : "Chưa cấu hình")
+                    .storageZoneName(SkuService.buildLocationDisplayName(sku.getLocations()))
                     .expectedQty(i.getExpectedQty())
                     .acceptedQty(i.getAcceptedQty())
                     .defectiveQty(i.getDefectiveQty())
@@ -197,7 +198,7 @@ public class POService {
                     .skuCode(sku.getCode())
                     .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
                     .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
-                    .storageZoneName(sku.getStorageZone() != null ? sku.getStorageZone().getName() : "N/A")
+                    .storageZoneName(SkuService.buildLocationDisplayName(sku.getLocations()))
                     .expectedQty(i.getExpectedQty())
                     .acceptedQty(i.getAcceptedQty())
                     .defectiveQty(i.getDefectiveQty())

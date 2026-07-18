@@ -90,7 +90,7 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
             "LEFT JOIN FETCH sku.product " +
             "LEFT JOIN FETCH sku.color " +
             "LEFT JOIN FETCH sku.size " +
-            "LEFT JOIN FETCH items.storageZone " +
+            "LEFT JOIN FETCH items.location " +
             "LEFT JOIN FETCH items.category " +
             "WHERE ic.code = :code")
     Optional<InventoryCheck> findByCodeWithDetails(@Param("code") String code);

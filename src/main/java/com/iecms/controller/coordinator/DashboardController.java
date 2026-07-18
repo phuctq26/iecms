@@ -2,6 +2,7 @@ package com.iecms.controller.coordinator;
 
 import com.iecms.entity.PurchaseOrder;
 import com.iecms.entity.SalesOrder;
+import com.iecms.repository.LocationRepository;
 import com.iecms.repository.PORepository;
 import com.iecms.repository.SORepository;
 import com.iecms.repository.SalesOrderItemRepository;
@@ -27,6 +28,7 @@ public class DashboardController {
     private final SORepository soRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final com.iecms.repository.SkuRepository skuRepository;
+    private final LocationRepository locationRepository;
 
     @GetMapping("/dashboard")
     public String coordinatorPage(Model model, Principal principal) {
@@ -81,8 +83,8 @@ public class DashboardController {
         }
         model.addAttribute("recentOrders", recentOrders);
 
-        // 5. TỒN KHO THEO KHU VỰC A, B, C
-        List<Object[]> zoneStocks = storageZoneRepository.getZoneStockQuantities();
+        // 5. TồN KHO THEO KHU VỰC (lấy theo Location cấp ZONE)
+        List<Object[]> zoneStocks = locationRepository.getZoneStockQuantities();
         long stockA = 0, stockB = 0, stockC = 0;
 
         for (Object[] row : zoneStocks) {

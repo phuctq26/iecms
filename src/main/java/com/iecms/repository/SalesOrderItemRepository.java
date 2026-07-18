@@ -20,7 +20,7 @@ public interface SalesOrderItemRepository extends JpaRepository<SalesOrderItem, 
             "GROUP BY soi.sku.id")
     List<Object[]> findCommittedQuantitiesBySkuIds(@Param("skuIds") List<Integer> skuIds);
 
-    @Query("SELECT soi FROM SalesOrderItem soi JOIN FETCH soi.sku s LEFT JOIN FETCH s.product LEFT JOIN FETCH s.size LEFT JOIN FETCH s.color LEFT JOIN FETCH s.storageZone WHERE soi.salesOrder.code = :soCode")
+    @Query("SELECT soi FROM SalesOrderItem soi JOIN FETCH soi.sku s LEFT JOIN FETCH s.product LEFT JOIN FETCH s.size LEFT JOIN FETCH s.color WHERE soi.salesOrder.code = :soCode")
     List<SalesOrderItem> findBySOCodeWithFullSku(@Param("soCode") String soCode);
 
     // Tính tổng tiền giao dịch (của các đơn SO đã hoàn thành) trong tháng hiện tại
