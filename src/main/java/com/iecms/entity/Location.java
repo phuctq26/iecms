@@ -48,9 +48,7 @@ public class Location {
     @Column(name = "level_type", nullable = false, length = 20)
     private LevelType levelType;
 
-    /** Mô tả tuỳ chọn */
-    @Column(name = "description", length = 500)
-    private String description;
+
 
     /** Location cha (null nếu là cấp WAREHOUSE — gốc) */
     @ManyToOne(fetch = FetchType.LAZY)
