@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Cấu trúc vị trí lưu kho phân tầng đệ quy:
  * WAREHOUSE → ZONE → AISLE → SHELF → LEVEL → BIN
- * (Kho)      (Khu)  (Dãy)   (Kệ)   (Tầng)  (Ngăn)
+ * (Kho) (Khu) (Dãy) (Kệ) (Tầng) (Ngăn)
  *
  * Bảng: locations
  */
@@ -23,12 +23,12 @@ import java.util.List;
 public class Location {
 
     public enum LevelType {
-        WAREHOUSE,  // Kho tổng
-        ZONE,       // Khu vực (A, B, C)
-        AISLE,      // Dãy
-        SHELF,      // Kệ
-        LEVEL,      // Tầng
-        BIN         // Ngăn (cấp lá)
+        WAREHOUSE, // Kho tổng
+        ZONE, // Khu vực (A, B, C)
+        AISLE, // Dãy
+        SHELF, // Kệ
+        LEVEL, // Tầng
+        BIN // Ngăn (cấp lá)
     }
 
     @Id
@@ -48,9 +48,6 @@ public class Location {
     @Column(name = "level_type", nullable = false, length = 20)
     private LevelType levelType;
 
-
-
-    /** Location cha (null nếu là cấp WAREHOUSE — gốc) */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private Location parent;
