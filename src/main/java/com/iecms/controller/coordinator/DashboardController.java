@@ -5,7 +5,6 @@ import com.iecms.entity.SalesOrder;
 import com.iecms.repository.PORepository;
 import com.iecms.repository.SORepository;
 import com.iecms.repository.SalesOrderItemRepository;
-import com.iecms.repository.StorageZoneRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,7 +26,6 @@ public class DashboardController {
     private final PORepository poRepository;
     private final SORepository soRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
-    private final StorageZoneRepository storageZoneRepository;
     private final com.iecms.repository.SkuRepository skuRepository;
 
     @GetMapping("/dashboard")

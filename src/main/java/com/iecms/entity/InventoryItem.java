@@ -41,8 +41,8 @@ public class InventoryItem {
     private boolean isAdjusted; // Đã xử lý điều chỉnh tồn kho vật lý và ghi log chưa
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "zone_id")
-    private StorageZone storageZone; // Snapshot kệ kho lúc kiểm kê
+    @JoinColumn(name = "location_id")
+    private Location location;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")

@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @Table(name = "skus")
@@ -40,9 +41,13 @@ public class Sku {
     @Column(name = "minimum_threshold", nullable = false)
     private int minimumThreshold;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "storage_zone_id")
-    private StorageZone storageZone;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "sku_locations",
+            joinColumns = @JoinColumn(name = "sku_id"),
+            inverseJoinColumns = @JoinColumn(name = "location_id")
+    )
+    private Set<Location> locations = new java.util.HashSet<>();
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;
