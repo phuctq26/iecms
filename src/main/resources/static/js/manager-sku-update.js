@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
         warehouseSelect.addEventListener("change", function () {
             const whId = this.value;
             // Clear existing options
-            locationSelect.innerHTML = '<option value="">-- Chọn Khu vực --</option>';
+            locationSelect.innerHTML = '<option value=""> Chọn Khu vực </option>';
 
             if (!whId) {
                 return;
