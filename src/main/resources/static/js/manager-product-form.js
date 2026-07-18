@@ -131,7 +131,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const btnClearAll = document.getElementById("btn-clear-all");
 
     // Defaults
-    const defaultZone = document.getElementById("defaultZone");
+    const defaultWarehouse = document.getElementById("defaultWarehouse");
+    const defaultLocationId = document.getElementById("defaultLocationId");
     const defaultMin = document.getElementById("defaultMinThreshold");
     const defaultInitialStock = document.getElementById("defaultInitialStock");
 
@@ -442,7 +443,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (skuInput) skuInput.name = `skus[${index}].code`;
             if (colorInput) colorInput.name = `skus[${index}].colorId`;
             if (sizeInput) sizeInput.name = `skus[${index}].sizeId`;
-            if (zoneInput) zoneInput.name = `skus[${index}].zoneCode`;
+            if (zoneInput) zoneInput.name = `skus[${index}].locationId`;
             if (imageInput) imageInput.name = `skus[${index}].imageFile`;
             if (initialInput) initialInput.name = `skus[${index}].initialStock`;
             if (minInput) minInput.name = `skus[${index}].minThreshold`;
@@ -469,23 +470,17 @@ document.addEventListener("DOMContentLoaded", function () {
         emptyState.classList.add("d-none");
         if (btnClearAll) btnClearAll.classList.remove("d-none");
 
-        const zoneVal = defaultZone ? defaultZone.value : "";
+        const zoneVal = defaultLocationId ? defaultLocationId.value : "";
         const minVal = defaultMin ? defaultMin.value : "10";
         const initialVal = defaultInitialStock ? defaultInitialStock.value : "0";
 
-        let zoneOptionsHtml = "";
-        if (typeof rawZones !== "undefined" && Array.isArray(rawZones)) {
-            rawZones.forEach(z => {
-                zoneOptionsHtml += `<div class="searchable-select-option" data-value="${z.name}">${z.name}</div>`;
+        // Generate select options for SKU's location dropdown using currently loaded zones
+        let zoneOptionsHtml = '<option value="">-- Chọn Khu vực --</option>';
+        if (typeof currentZones !== 'undefined' && Array.isArray(currentZones)) {
+            currentZones.forEach(z => {
+                const selectedAttr = String(z.id) === String(zoneVal) ? 'selected' : '';
+                zoneOptionsHtml += `<option value="${z.id}" ${selectedAttr}>${z.name}</option>`;
             });
-        }
-
-        let zoneText = zoneVal;
-        if (typeof rawZones !== "undefined" && Array.isArray(rawZones)) {
-            const foundZone = rawZones.find(z => z.name === zoneVal);
-            if (foundZone) {
-                zoneText = foundZone.name;
-            }
         }
 
         let prefix = "PROD";
@@ -522,14 +517,9 @@ document.addEventListener("DOMContentLoaded", function () {
                                placeholder="Mã SKU..." required readonly>
                     </td>
                     <td>
-                        <div class="searchable-select-wrapper" style="min-width: 140px;">
-                            <input type="text" class="form-control searchable-select-input sku-zone-text-input"
-                                   value="${zoneText}" placeholder="Kệ..." autocomplete="off">
-                            <input type="hidden" class="sku-zone-input" value="${zoneVal}">
-                            <div class="searchable-select-dropdown d-none">
-                                ${zoneOptionsHtml}
-                            </div>
-                        </div>
+                        <select class="form-select sku-zone-input" style="min-width: 140px;">
+                            ${zoneOptionsHtml}
+                        </select>
                     </td>
                     <td>
                         <input type="file" class="form-control sku-image-input"
@@ -683,38 +673,62 @@ document.addEventListener("DOMContentLoaded", function () {
     /* ============================================================
        8. CẬP NHẬT DEFAULT KHI THAY ĐỔI
        ============================================================ */
+    let currentZones = []; // To cache the zones of the currently selected warehouse
+
+    if (defaultWarehouse && defaultLocationId) {
+        defaultWarehouse.addEventListener("change", function () {
+            const whId = this.value;
+            // Clear existing options
+            defaultLocationId.innerHTML = '<option value="">-- Chọn Khu vực --</option>';
+            currentZones = [];
+
+            if (!whId) {
+                syncDefaultsToTable();
+                triggerGeneration();
+                return;
+            }
+
+            // Fetch zones for this warehouse using existing children API
+            fetch(`/manager/inventorycheck/api/locations/children?parentId=${whId}`)
+                .then(res => res.json())
+                .then(data => {
+                    currentZones = data; // Cache current zones
+                    data.forEach(zone => {
+                        const opt = document.createElement("option");
+                        opt.value = zone.id;
+                        opt.textContent = zone.name;
+                        defaultLocationId.appendChild(opt);
+                    });
+
+                    // Set default if available
+                    if (data.length > 0) {
+                        defaultLocationId.selectedIndex = 1;
+                    }
+                    syncDefaultsToTable();
+                    triggerGeneration();
+                })
+                .catch(err => {
+                    console.error("Lỗi tải khu vực:", err);
+                });
+        });
+
+        defaultLocationId.addEventListener("change", function () {
+            syncDefaultsToTable();
+            triggerGeneration(); // Re-render table rows to use correct default selected option
+        });
+    }
+
     function syncDefaultsToTable() {
         const minInputs = variantsTbody.querySelectorAll("tr.new-sku-row .sku-min-input");
         const initialInputs = variantsTbody.querySelectorAll("tr.new-sku-row .sku-initial-input");
 
-        if (defaultZone) {
-            const defaultZoneVal = defaultZone.value;
-            let defaultZoneText = "";
-            const defaultZoneWrapper = defaultZone.closest(".searchable-select-wrapper");
-            if (defaultZoneWrapper) {
-                const defaultZoneInput = defaultZoneWrapper.querySelector(".searchable-select-input");
-                if (defaultZoneInput) {
-                    defaultZoneText = defaultZoneInput.value;
-                }
-            }
-
+        if (defaultLocationId) {
+            const defaultLocationVal = defaultLocationId.value;
             const rows = variantsTbody.querySelectorAll("tr.new-sku-row");
             rows.forEach(tr => {
-                const hiddenInput = tr.querySelector(".sku-zone-input");
-                const textInput = tr.querySelector(".sku-zone-text-input");
-                const wrapper = tr.querySelector(".searchable-select-wrapper");
-                if (hiddenInput && textInput && wrapper) {
-                    hiddenInput.value = defaultZoneVal;
-                    textInput.value = defaultZoneText;
-
-                    const options = wrapper.querySelectorAll(".searchable-select-option");
-                    options.forEach(opt => {
-                        if (opt.dataset.value === defaultZoneVal) {
-                            opt.classList.add("is-selected");
-                        } else {
-                            opt.classList.remove("is-selected");
-                        }
-                    });
+                const zoneSelect = tr.querySelector(".sku-zone-input");
+                if (zoneSelect) {
+                    zoneSelect.value = defaultLocationVal;
                 }
             });
         }
@@ -726,7 +740,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    if (defaultZone) defaultZone.addEventListener("change", syncDefaultsToTable);
     if (defaultMin) defaultMin.addEventListener("input", syncDefaultsToTable);
     if (defaultInitialStock) defaultInitialStock.addEventListener("input", syncDefaultsToTable);
 

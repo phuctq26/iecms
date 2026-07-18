@@ -145,6 +145,7 @@ public class ManagerProductController {
         model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
+        model.addAttribute("warehouses", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.WAREHOUSE));
         model.addAttribute("warehouseZones", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE));
         model.addAttribute("brands", brandRepository.findAllByOrderByNameAsc());
         model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
