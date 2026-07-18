@@ -47,7 +47,7 @@ public class Sku {
      * Bảng trung gian: sku_locations (sku_id, location_id).
      * Thường gán ở cấp ZONE (khu vực mặc định cho sản phẩm).
      */
-    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "sku_locations",
         joinColumns = @JoinColumn(name = "sku_id"),

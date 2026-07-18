@@ -475,7 +475,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const initialVal = defaultInitialStock ? defaultInitialStock.value : "0";
 
         // Generate select options for SKU's location dropdown using currently loaded zones
-        let zoneOptionsHtml = '<option value="">-- Chọn Khu vực --</option>';
+        let zoneOptionsHtml = '<option value=""> Chọn Khu vực </option>';
         if (typeof currentZones !== 'undefined' && Array.isArray(currentZones)) {
             currentZones.forEach(z => {
                 const selectedAttr = String(z.id) === String(zoneVal) ? 'selected' : '';
@@ -679,7 +679,7 @@ document.addEventListener("DOMContentLoaded", function () {
         defaultWarehouse.addEventListener("change", function () {
             const whId = this.value;
             // Clear existing options
-            defaultLocationId.innerHTML = '<option value="">-- Chọn Khu vực --</option>';
+            defaultLocationId.innerHTML = '<option value=""> Chọn Khu vực </option>';
             currentZones = [];
 
             if (!whId) {

@@ -367,7 +367,7 @@
                                                 Kho mặc định
                                             </label>
                                             <select id="defaultWarehouse" class="form-select">
-                                                <option value="">-- Chọn Kho --</option>
+                                                <option value=""> Chọn Kho </option>
                                                 <option th:each="wh : ${warehouses}" 
                                                         th:value="${wh.id}" 
                                                         th:text="${wh.name}"></option>
@@ -380,7 +380,7 @@
                                                 Khu vực mặc định
                                             </label>
                                             <select id="defaultLocationId" th:field="*{defaultLocationId}" class="form-select">
-                                                <option value="">-- Chọn Khu vực --</option>
+                                                <option value=""> Chọn Khu vực </option>
                                             </select>
                                         </div>
 
