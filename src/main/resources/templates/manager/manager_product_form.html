@@ -497,12 +497,11 @@
         </div>
     </div>
 
-    <!-- Inline script to pass DB colors, sizes and warehouse zones lists to JS -->
+    <!-- Inline script to pass DB colors, sizes lists to JS -->
     <script th:inline="javascript">
         /*<![CDATA[*/
         const rawColors = /*[[${colors}]]*/[];
         const rawSizes = /*[[${sizes}]]*/[];
-        const rawZones = /*[[${warehouseZones}]]*/[];
         const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
         /*]]>*/
     </script>

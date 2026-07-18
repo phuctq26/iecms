@@ -146,7 +146,6 @@ public class ManagerProductController {
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
         model.addAttribute("warehouses", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.WAREHOUSE));
-        model.addAttribute("warehouseZones", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE));
         model.addAttribute("brands", brandRepository.findAllByOrderByNameAsc());
         model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
         model.addAttribute("nextProductCode", productService.getNextProductCode());
@@ -159,10 +158,6 @@ public class ManagerProductController {
     public String showCreateForm(Model model) {
         loadFormData(model);
         ProductCreateForm form = new ProductCreateForm();
-        List<Location> zones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
-        if (zones != null && !zones.isEmpty()) {
-            form.setDefaultLocationId(zones.get(0).getId());
-        }
         model.addAttribute("productCreateForm", form);
         return "manager/manager_product_form";
     }
