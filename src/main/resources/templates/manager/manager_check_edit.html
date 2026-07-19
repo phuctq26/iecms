@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh Sửa Đợt Kiểm Kê - IECMS WMS</title>
+    <meta name="description" content="Chỉnh sửa đợt kiểm kê kho hàng">
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/manager-check-create.css?v=4}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-wrapper" id="appWrapper">
+
+        <nav th:replace="~{fragments/sidebar-manager :: sidebar-manager}"></nav>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-panel">
+            <header th:replace="~{fragments/header-manager :: header-manager}"></header>
+
+            <main class="content-area fade-in">
+
+                <div class="page-breadcrumb animate__animated animate__fadeIn">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/manager/dashboard}">Trang chủ</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/manager/inventorycheck/list}">Danh sách kiểm
+                                     kê</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/manager/inventorycheck/detail(code=${check.code})}" th:text="${check.code}">Mã phiếu</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title" th:text="'Chỉnh Sửa Đợt Kiểm Kê - ' + ${check.code}">Chỉnh Sửa Đợt Kiểm Kê</h1>
+                </div>
+
+                <div class="content-body">
+
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="toast-custom toast-success" id="successToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-check toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thành công</h6>
+                                    <p class="toast-message" th:text="${successMessage}"></p>
+                                </div>
+                            </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-success-toast-close"
+                                    onclick="closeToast('successToast')">Đóng</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="toast-custom toast-error" id="errorToast">
+                        <div class="toast-body">
+                            <div class="toast-content-wrapper">
+                                <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+                                <div class="toast-text">
+                                    <h6 class="toast-title">Thất bại</h6>
+                                    <p class="toast-message" th:text="${errorMessage}"></p>
+                                </div>
+                            </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-error-toast-close"
+                                    onclick="closeToast('errorToast')">Đóng</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================
+                         Cấu hình phiếu kiểm kê
+                    =================================================== -->
+                    <div class="check-step-card" id="stepConfigCheck">
+
+                        <!-- Thông tin Header read-only -->
+                        <div class="check-info-header mb-4">
+                            <div class="info-header-row">
+                                <div class="info-item">
+                                    <span class="info-label"><i class="bi bi-tag-fill me-1 text-primary"></i>Mã phiếu</span>
+                                    <span class="info-value text-primary fw-bold" th:text="${check.code}">IC-0001</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="bi bi-calendar3 me-1"></i>Ngày tạo</span>
+                                    <span class="info-value" th:text="${#temporals.format(check.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="bi bi-clipboard2-check me-1"></i>Hình thức</span>
+                                    <span class="info-value fw-semibold text-secondary" id="infoCheckType">
+                                        <span th:switch="${check.type?.name()}">
+                                            <span th:case="'PERIODIC'">Kiểm kê theo khu vực</span>
+                                            <span th:case="'CATEGORY'">Kiểm kê theo nhóm sản phẩm</span>
+                                            <span th:case="'AD_HOC'">Kiểm kê theo SKU</span>
+                                            <span th:case="*">—</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="bi bi-person-fill me-1"></i>Người tạo</span>
+                                    <span class="info-value" th:text="${check.createdBy != null ? (check.createdBy.fullName != null ? check.createdBy.fullName : check.createdBy.email) : 'Manager'}">Manager</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Divider -->
+                        <hr class="check-divider">
+
+                        <!-- Ghi chú -->
+                        <div class="notes-row mb-4">
+                            <label for="notesInput" class="form-label fw-semibold">
+                                <i class="bi bi-pencil-square me-1 text-primary"></i>Ghi chú &amp; Lý do kiểm kê
+                            </label>
+                            <textarea class="form-control" id="notesInput" name="notes" rows="2"
+                                placeholder="Nhập ghi chú, lý do hoặc mô tả cho đợt kiểm kê này..." th:text="${check.notes}"></textarea>
+                        </div>
+
+                        <!-- ======================================
+                             Phần 2A: PERIODIC — Chọn phạm vi kiểm kê (Phễu lọc)
+                        ====================================== -->
+                        <div id="panelPeriodic" class="type-panel d-none">
+                            <div class="panel-header">
+                                <h5 class="panel-title"><i class="bi bi-funnel-fill me-2 text-primary"></i>Chọn phạm vi kiểm kê</h5>
+                                <p class="panel-desc">Lọc từ cấp lớn đến nhỏ (Kho → Dãy → Kệ → Tầng). Dừng ở đâu, hệ thống sẽ quét toàn bộ SKU từ đó trở xuống. Bạn có thể thêm nhiều phạm vi khác nhau vào danh sách.</p>
+                            </div>
+
+                            <!-- Cascading Funnel Selects -->
+                            <div class="periodic-funnel-row">
+                                <!-- Cấp 1: Kho (WAREHOUSE) -->
+                                <div class="funnel-step" id="funnelStep0">
+                                    <label class="funnel-label"><i class="bi bi-building me-1"></i>Kho</label>
+                                    <select class="form-select funnel-select" id="funnelSelect0" data-level="0">
+                                        <option value="">Chọn Kho</option>
+                                    </select>
+                                </div>
+
+                                <div class="funnel-arrow" id="funnelArrow1"><i class="bi bi-chevron-right"></i></div>
+
+                                <!-- Cấp 2: Khu vực (ZONE) -->
+                                <div class="funnel-step d-none" id="funnelStep1">
+                                    <label class="funnel-label"><i class="bi bi-map me-1"></i>Khu vực</label>
+                                    <select class="form-select funnel-select" id="funnelSelect1" data-level="1">
+                                        <option value="">Chọn Khu vực</option>
+                                    </select>
+                                </div>
+
+                                <div class="funnel-arrow d-none" id="funnelArrow2"><i class="bi bi-chevron-right"></i></div>
+
+                                <!-- Cấp 3: Dãy (AISLE) -->
+                                <div class="funnel-step d-none" id="funnelStep2">
+                                    <label class="funnel-label"><i class="bi bi-layout-three-columns me-1"></i>Dãy</label>
+                                    <select class="form-select funnel-select" id="funnelSelect2" data-level="2">
+                                        <option value="">Chọn Dãy</option>
+                                    </select>
+                                </div>
+
+                                <div class="funnel-arrow d-none" id="funnelArrow3"><i class="bi bi-chevron-right"></i></div>
+
+                                <!-- Cấp 4: Kệ (SHELF) -->
+                                <div class="funnel-step d-none" id="funnelStep3">
+                                    <label class="funnel-label"><i class="bi bi-bookshelf me-1"></i>Kệ</label>
+                                    <select class="form-select funnel-select" id="funnelSelect3" data-level="3">
+                                        <option value="">Chọn Kệ</option>
+                                    </select>
+                                </div>
+
+                                <div class="funnel-arrow d-none" id="funnelArrow4"><i class="bi bi-chevron-right"></i></div>
+
+                                <!-- Cấp 5: Tầng (LEVEL) -->
+                                <div class="funnel-step d-none" id="funnelStep4">
+                                    <label class="funnel-label"><i class="bi bi-layers me-1"></i>Tầng</label>
+                                    <select class="form-select funnel-select" id="funnelSelect4" data-level="4">
+                                        <option value="">Chọn Tầng</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Nút thêm vào danh sách -->
+                            <div class="periodic-funnel-action mt-3 mb-4">
+                                <div class="periodic-selected-scope" id="periodicScopeDisplay">
+                                    <i class="bi bi-info-circle text-muted me-1"></i>
+                                    <span id="periodicScopeText" class="text-muted">Chưa chọn phạm vi nào</span>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="btnAddPeriodicScope" disabled>
+                                    <i class="bi bi-plus-circle me-1"></i>Thêm vào danh sách
+                                </button>
+                            </div>
+
+                            <!-- Danh sách phạm vi đã chọn -->
+                            <div class="periodic-selected-list">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-semibold text-primary mb-0">
+                                        <i class="bi bi-list-check me-1"></i>Danh sách phạm vi kiểm kê
+                                        <span class="badge bg-primary ms-1" id="periodicScopeCount">0</span>
+                                    </h6>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearAllScopes">
+                                        <i class="bi bi-trash me-1"></i>Xóa tất cả
+                                    </button>
+                                </div>
+                                <div class="table-responsive border rounded bg-white" style="max-height: 280px; overflow-y: auto;">
+                                    <table class="table table-hover mb-0 align-middle">
+                                        <thead class="table-light sticky-top">
+                                            <tr>
+                                                <th>Phạm vi</th>
+                                                <th>Cấp độ</th>
+                                                <th>Đường dẫn</th>
+                                                <th class="text-center" style="width: 80px;">Xóa</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="periodicScopeTableBody">
+                                            <tr id="periodicEmptyRow">
+                                                <td colspan="4" class="text-center py-4 text-muted">
+                                                    <i class="bi bi-info-circle me-1"></i>Chưa có phạm vi nào được thêm vào.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="text-muted small mt-2" id="zoneSelectionCount">Chưa chọn phạm vi nào</p>
+                            </div>
+                        </div>
+
+                        <!-- ======================================
+                             Phần 2B: CATEGORY — Chọn sản phẩm theo nhóm
+                        ====================================== -->
+                        <div id="panelCategory" class="type-panel d-none">
+                            <div class="panel-header">
+                                <h5 class="panel-title">Chọn Sản phẩm theo Nhóm hàng</h5>
+                                <p class="panel-desc">Lọc và chọn sản phẩm theo danh mục và mùa. Hệ thống sẽ đưa vào
+                                    phiếu các SKU thuộc những sản phẩm đã chọn.</p>
+                            </div>
+                            <!-- Bộ lọc -->
+                            <div class="filter-bar row g-2 mb-3">
+                                <div class="col-12 col-md-4">
+                                    <select class="form-select" id="filterCategory">
+                                        <option value="">-- Tất cả danh mục --</option>
+                                        <option th:each="cat : ${categories}" th:value="${cat.id}"
+                                            th:text="${cat.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <select class="form-select" id="filterSeason">
+                                        <option value="">-- Tất cả mùa --</option>
+                                        <option th:each="s : ${seasons}" th:value="${s.id}" th:text="${s.name}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                        <input type="text" class="form-control" id="filterProductSearch"
+                                            placeholder="Tìm tên sản phẩm...">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Bulk actions -->
+                            <div class="panel-bulk-actions mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-warning" id="btnSelectAllProducts">
+                                    <i class="bi bi-check2-all me-1"></i>Chọn tất cả
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearAllProducts">
+                                    <i class="bi bi-x-lg me-1"></i>Bỏ chọn tất cả
+                                </button>
+                                <span class="product-selection-count text-muted ms-2" id="productSelectionCount">Chưa
+                                    chọn sản phẩm nào</span>
+                            </div>
+                            <!-- Product grid -->
+                            <div class="product-grid" id="productGrid">
+                                <div class="product-grid-loading text-center py-4 text-muted">
+                                    <div class="spinner-border spinner-border-sm me-2"></div>Đang tải danh sách...
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ======================================
+                             Phần 2C: AD_HOC — Tìm và chọn SKU cụ thể
+                        ====================================== -->
+                        <div id="panelAdhoc" class="type-panel d-none">
+                            <div class="panel-header">
+                                <h5 class="panel-title">Tìm kiếm &amp; Chọn SKU Kiểm tra</h5>
+                                <p class="panel-desc">Tìm sản phẩm, chọn các mã SKU cụ thể cần kiểm tra khẩn cấp.</p>
+                            </div>
+                            <!-- Tìm kiếm sản phẩm -->
+                            <div class="filter-bar row g-2 mb-3">
+                                <div class="col-12 col-md-4">
+                                    <select class="form-select" id="adhocFilterCategory">
+                                        <option value="">-- Tất cả danh mục --</option>
+                                        <option th:each="cat : ${categories}" th:value="${cat.id}"
+                                            th:text="${cat.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <select class="form-select" id="adhocFilterSeason">
+                                        <option value="">-- Tất cả mùa --</option>
+                                        <option th:each="s : ${seasons}" th:value="${s.id}" th:text="${s.name}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                        <input type="text" class="form-control" id="adhocProductSearch"
+                                            placeholder="Tìm tên sản phẩm...">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Danh sách sản phẩm để chọn ra SKU -->
+                            <div class="adhoc-layout">
+                                <div class="adhoc-product-list" id="adhocProductList">
+                                    <div class="text-center py-4 text-muted">
+                                        <div class="spinner-border spinner-border-sm me-2"></div>Đang tải...
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-column" style="height: 100%; gap: 0.5rem; overflow: hidden;">
+                                    <div class="adhoc-sku-list" id="adhocSkuPanel" style="flex: 1; overflow-y: auto;">
+                                        <div class="sku-panel-placeholder">
+                                            <i class="bi bi-arrow-left-circle fs-2 text-muted"></i>
+                                            <p class="text-muted mt-2">Chọn một sản phẩm để xem các SKU biến thể</p>
+                                        </div>
+                                    </div>
+                                    <!-- Bulk actions SKU -->
+                                    <div class="panel-bulk-actions d-flex justify-content-between align-items-center bg-light p-2 rounded border">
+                                        <div>
+                                            <button type="button" class="btn btn-sm btn-outline-danger me-1"
+                                                id="btnSelectAllSkus">
+                                                <i class="bi bi-check2-all me-1"></i>Chọn tất cả
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                id="btnClearAllSkus">
+                                                <i class="bi bi-x-lg me-1"></i>Bỏ chọn tất cả
+                                            </button>
+                                        </div>
+                                        <span class="text-muted small" id="skuSelectionCount">Chưa chọn SKU nào</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Danh sách SKU đã chọn kiểm kê (Bottom persistent list) -->
+                            <div class="adhoc-selected-section mt-4">
+                                <h6 class="fw-semibold text-danger mb-2">
+                                    <i class="bi bi-list-check me-2"></i>Danh sách SKU đã chọn kiểm kê
+                                </h6>
+                                <div class="table-responsive border rounded bg-white"
+                                    style="max-height: 250px; overflow-y: auto;">
+                                    <table class="table table-hover mb-0 align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Mã SKU</th>
+                                                <th>Sản phẩm / Biến thể</th>
+                                                <th>Kệ kho</th>
+                                                <th class="text-end">Tồn kho hiện tại</th>
+                                                <th class="text-center" style="width: 80px;">Hành động</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="adhocSelectedSkusTableBody">
+                                            <tr>
+                                                <td colspan="5" class="text-center py-4 text-muted">
+                                                    <i class="bi bi-info-circle me-1"></i>Chưa có SKU nào được thêm vào
+                                                    danh sách kiểm kê.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Divider -->
+                        <hr class="check-divider mt-4">
+
+                        <!-- Action buttons -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <!-- Nút xóa phiếu kiểm kê ở góc trái (Chỉ khi status là PENDING) -->
+                            <button type="button" class="btn btn-danger" id="btnDeleteCheck">
+                                <i class="bi bi-trash me-1"></i>Xóa phiếu kiểm kê
+                            </button>
+
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/manager/inventorycheck/detail(code=${check.code})}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle me-1"></i>Hủy
+                                </a>
+                                <button type="button" class="btn btn-primary" id="btnSaveCheck">
+                                    <i class="bi bi-floppy me-1"></i>Lưu thay đổi
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Hidden Form for edit submission -->
+    <form id="submissionForm" th:action="@{/manager/inventorycheck/edit}" method="POST" style="display: none;">
+        <input type="hidden" name="code" th:value="${check.code}">
+    </form>
+
+    <!-- Hidden Form for delete submission -->
+    <form id="deleteForm" th:action="@{/manager/inventorycheck/delete}" method="POST" style="display: none;">
+        <input type="hidden" name="code" th:value="${check.code}">
+    </form>
+
+    <!-- Hidden data from server -->
+    <span id="managerEmail" th:text="${managerEmail}" class="d-none"></span>
+
+    <!-- Javascript pass variables from Thymeleaf to JS -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const serverCheckCode = /*[[${check.code}]]*/ '';
+        const serverCheckType = /*[[${check.type.name()}]]*/ '';
+        const serverNotes = /*[[${check.notes}]]*/ '';
+        const serverSelectedZones = /*[[${selectedZones}]]*/ [];
+        const serverSelectedProducts = /*[[${selectedProducts}]]*/ [];
+        const serverSelectedSkus = /*[[${selectedSkus}]]*/ [];
+        /*]]>*/
+    </script>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/manager-check-edit.js?v=3}"></script>
+
+</body>
+
+</html>

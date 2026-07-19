@@ -87,6 +87,7 @@ public interface InventoryCheckRepository extends JpaRepository<InventoryCheck, 
             "LEFT JOIN FETCH ic.assignedStaff " +
             "LEFT JOIN FETCH ic.items items " +
             "LEFT JOIN FETCH items.sku sku " +
+            "LEFT JOIN FETCH sku.locations " +
             "LEFT JOIN FETCH sku.product " +
             "LEFT JOIN FETCH sku.color " +
             "LEFT JOIN FETCH sku.size " +

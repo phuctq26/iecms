@@ -223,14 +223,12 @@
                                                         </div>
                                                     </td>
 
-                                                    <td class="text-center">
-                                                        <span class="location-badge">
-                                                            <i class="bi bi-geo-alt-fill"></i>
-                                                            <span
-                                                                th:text="${item.storageZone != null ? item.storageZone.name : '—'}">Kệ
-                                                                A</span>
-                                                        </span>
-                                                    </td>
+                                                    <td>
+                                                         <span class="location-badge text-wrap small" style="max-width: 250px; display: inline-block; text-align: left;">
+                                                             <i class="bi bi-geo-alt-fill"></i>
+                                                             <span th:text="${item.getLocationPath()}">Kho > Khu vực > Dãy</span>
+                                                         </span>
+                                                     </td>
 
                                                     <td class="text-center fw-600 font-monospace text-secondary"
                                                         th:text="${item.systemQty}">0</td>

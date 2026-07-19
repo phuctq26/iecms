@@ -1,6 +1,7 @@
 package com.iecms.controller.staff;
 
 import com.iecms.entity.InventoryCheck;
+import com.iecms.entity.InventoryItem;
 import com.iecms.entity.User;
 import com.iecms.repository.InventoryCheckRepository;
 import com.iecms.repository.UserRepository;
@@ -51,33 +52,36 @@ public class StaffCycleCountController {
         List<InventoryCheck.CheckStatus> checkStatuses = List.of(
                 InventoryCheck.CheckStatus.REVIEWING,
                 InventoryCheck.CheckStatus.CANCELED,
-                InventoryCheck.CheckStatus.COMPLETED
-        );
+                InventoryCheck.CheckStatus.COMPLETED);
         if (status != null && !status.isBlank()) {
             try {
                 checkStatuses = List.of(InventoryCheck.CheckStatus.valueOf(status.trim()));
-            } catch (IllegalArgumentException ignored) {}
+            } catch (IllegalArgumentException ignored) {
+            }
         }
 
         InventoryCheck.CheckType checkType = null;
         if (type != null && !type.isBlank()) {
             try {
                 checkType = InventoryCheck.CheckType.valueOf(type.trim());
-            } catch (IllegalArgumentException ignored) {}
+            } catch (IllegalArgumentException ignored) {
+            }
         }
 
         java.time.LocalDateTime startDate = null;
         if (startDateStr != null && !startDateStr.isBlank()) {
             try {
                 startDate = java.time.LocalDate.parse(startDateStr.trim()).atStartOfDay();
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
         }
 
         java.time.LocalDateTime endDate = null;
         if (endDateStr != null && !endDateStr.isBlank()) {
             try {
                 endDate = java.time.LocalDate.parse(endDateStr.trim()).atTime(23, 59, 59);
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
         }
 
         Page<InventoryCheck> checkPage = inventoryCheckRepo.searchChecksForStaff(
@@ -121,7 +125,13 @@ public class StaffCycleCountController {
             return "redirect:/staff/cycle-counts/history";
         }
 
+        // Sắp xếp các SKU theo phân cấp vị trí để nhân viên dễ theo dõi
+        List<InventoryItem> sortedItems = new java.util.ArrayList<>(ic.getItems());
+        sortedItems.sort(java.util.Comparator.comparing(InventoryItem::getLocationPath,
+                java.util.Comparator.nullsLast(String::compareTo)));
+
         model.addAttribute("check", ic);
+        model.addAttribute("items", sortedItems);
         model.addAttribute("activePage", "staff-inventory-history");
         model.addAttribute("pageTitle", "Chi tiết Phiếu Kiểm kê");
 

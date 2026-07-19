@@ -52,7 +52,8 @@ public class TaskPoolController {
         // Load pools & counts
         List<POTaskPoolDTO> poPool = poService.getUnclaimedApprovedPOs();
         List<SOTaskPoolDTO> soPool = soService.getUnclaimedApprovedSOs();
-        List<InventoryCheck> checkPool = inventoryCheckRepo.findAllPendingChecks(List.of(InventoryCheck.CheckStatus.PENDING));
+        List<InventoryCheck> checkPool = inventoryCheckRepo
+                .findAllPendingChecks(List.of(InventoryCheck.CheckStatus.PENDING));
 
         model.addAttribute("poPool", poPool);
         model.addAttribute("soPool", soPool);
@@ -61,9 +62,9 @@ public class TaskPoolController {
         // KPI Counts
         model.addAttribute("pendingPoCount", poPool.size());
         model.addAttribute("pendingSoCount", soPool.size());
-        model.addAttribute("pendingCheckCount", checkPool.size()); 
+        model.addAttribute("pendingCheckCount", checkPool.size());
 
-        //  PO Detail preview
+        // PO Detail preview
         if (poCode != null && !poCode.trim().isEmpty()) {
             try {
                 PODetail poDetail = poService.getPurchaseOrderDetail(poCode.trim());
@@ -78,7 +79,7 @@ public class TaskPoolController {
             }
         }
 
-        //  SO Detail preview
+        // SO Detail preview
         if (soCode != null && !soCode.trim().isEmpty()) {
             try {
                 SODetail soDetail = soService.getSODetail(soCode.trim());
