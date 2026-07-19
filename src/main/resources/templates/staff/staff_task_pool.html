@@ -388,8 +388,7 @@
                                                     <td th:text="${item.sku.product?.name}">Product</td>
                                                     <td th:text="${item.sku.color?.name} + ' / ' + ${item.sku.size?.name}">Color/Size</td>
                                                     <td>
-                                                        <span th:if="${item.storageZone != null}" th:text="${item.storageZone.name}">Kệ A</span>
-                                                        <span th:unless="${item.storageZone != null}" class="text-muted fst-italic">—</span>
+                                                        <span th:text="${item.getLocationPath()}">Kho > Khu vực > Dãy</span>
                                                     </td>
                                                     <td>
                                                         <span th:if="${item.category != null}" th:text="${item.category.name}">Áo</span>

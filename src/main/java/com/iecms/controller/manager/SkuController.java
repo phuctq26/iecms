@@ -7,10 +7,10 @@ import com.iecms.dto.SkuSubForm;
 import com.iecms.entity.*;
 import com.iecms.repository.CategoryRepository;
 import com.iecms.repository.ColorRepository;
+import com.iecms.repository.LocationRepository;
 import com.iecms.repository.ProductRepository;
 import com.iecms.repository.SkuRepository;
 import com.iecms.repository.SizeRepository;
-import com.iecms.repository.StorageZoneRepository;
 import com.iecms.repository.BrandRepository;
 import com.iecms.repository.SeasonRepository;
 import com.iecms.service.CloudinaryService;
@@ -37,7 +37,7 @@ public class SkuController {
 
     private static final int PAGE_SIZE = 10;
     private final SkuService skuService;
-    private final StorageZoneRepository storageZoneRepository;
+    private final LocationRepository locationRepository;
     private final ProductRepository productRepository;
     private final ColorRepository colorRepository;
     private final SkuRepository skuRepository;
@@ -73,21 +73,18 @@ public class SkuController {
         // Lấy danh sách DTO đã được lọc
         Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query, zone, stockStatus, active, velocity, brand, season, category, pageable);
         List<Long> numOfSizeAndColor = skuService.countNumColorAndSize(query, zone, stockStatus, active, velocity, brand, season, category);
-        // Lấy danh sách Zone cung cấp cho bộ lọc chọn vùng
-        List<StorageZone> zones = storageZoneRepository.findAll();
+
+        // Lấy danh sách Zone (cấp ZONE) để cung cấp cho bộ lọc
+        List<Location> zones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
+
         // Lấy danh sách Brand và Season động từ Database
         List<Brand> brands = brandRepository.findAllByOrderByNameAsc();
         List<Season> seasons = seasonRepository.findAllByOrderByIdDesc();
         List<Category> categories = categoryRepository.findAllByOrderByNameAsc();
-//        long numColor = skuService.countColor(skuPage);
-//        long numSize = skuService.countSize(skuPage);
-
-
 
         // Nạp tất cả vào Model để truyền xuống giao diện
         model.addAttribute("skuPage", skuPage);
         model.addAttribute("sizeAndColor", numOfSizeAndColor);
-//        model.addAttribute("numSize", numSize);
         model.addAttribute("zones", zones);
         model.addAttribute("brands", brands);
         model.addAttribute("seasons", seasons);
@@ -136,10 +133,10 @@ public class SkuController {
         // 1. Nạp danh sách tất cả sản phẩm cho ô Dropdown chọn lựa ban đầu
         model.addAttribute("products", productRepository.findAll());
 
-        // Nạp các danh sách bổ trợ (màu sắc, kích cỡ, kệ kho) cho việc thêm SKU mới
+        // Nạp các danh sách bổ trợ (màu sắc, kích cỡ, danh sách Zone)
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
-        model.addAttribute("warehouseZones", storageZoneRepository.findAll());
+        model.addAttribute("warehouseZones", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE));
 
         // 2. Khởi tạo đối tượng Form Binding của Thymeleaf
         SkuCreateForm form = new SkuCreateForm();
@@ -238,8 +235,9 @@ public class SkuController {
                 .collect(Collectors.toSet());
         Set<Integer> sizeIds = form.getSkus().stream().map(SkuSubForm::getSizeId).filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        Set<String> zoneNames = form.getSkus().stream().map(SkuSubForm::getZoneCode)
-                .filter(z -> z != null && !z.isBlank()).collect(Collectors.toSet());
+        // Lấy tập hợp các locationId từ form
+        Set<Integer> locationIds = form.getSkus().stream().map(SkuSubForm::getLocationId)
+                .filter(id -> id != null).collect(Collectors.toSet());
 
         Map<Integer, Color> colorMap = colorRepository.findAllById(colorIds).stream()
                 .collect(Collectors.toMap(Color::getId, java.util.function.Function.identity()));
@@ -247,8 +245,9 @@ public class SkuController {
         Map<Integer, Size> sizeMap = sizeRepository.findAllById(sizeIds).stream()
                 .collect(Collectors.toMap(Size::getId, java.util.function.Function.identity()));
 
-        Map<String, StorageZone> zoneMap = storageZoneRepository.findAllByNameIn(zoneNames).stream()
-                .collect(Collectors.toMap(StorageZone::getName, java.util.function.Function.identity()));
+        // Nạp các Location theo ID
+        Map<Integer, Location> locationMap = locationRepository.findAllById(locationIds).stream()
+                .collect(Collectors.toMap(Location::getId, java.util.function.Function.identity()));
 
         // Tải trước các SKU cũ cần cập nhật từ DB
         Set<Integer> existingSkuIds = existingSkusForm.stream()
@@ -277,14 +276,18 @@ public class SkuController {
                 return "redirect:/manager/skus/add?productId=" + form.getProductId();
             }
 
-            StorageZone zone = zoneMap.get(subForm.getZoneCode());
+            Location location = subForm.getLocationId() != null ? locationMap.get(subForm.getLocationId()) : null;
             String skuImageUrl = skuImagesMap.get(i);
 
             if (subForm.getId() != null) {
                 // Xử lý CẬP NHẬT SKU cũ
                 Sku existingSku = dbSkuMap.get(subForm.getId());
                 if (existingSku != null) {
-                    existingSku.setStorageZone(zone);
+                    // Cập nhật locations: xóa hết và thêm location mới
+                    existingSku.getLocations().clear();
+                    if (location != null) {
+                        existingSku.getLocations().add(location);
+                    }
                     existingSku.setMinimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10);
                     if (skuImageUrl != null) {
                         existingSku.setImageUrl(skuImageUrl);
@@ -293,12 +296,15 @@ public class SkuController {
                 }
             } else {
                 // Xử lý THÊM MỚI SKU
+                Set<Location> locationSet = new HashSet<>();
+                if (location != null) locationSet.add(location);
+
                 Sku newSku = Sku.builder()
                         .code(subForm.getCode())
                         .product(product)
                         .color(color)
                         .size(size)
-                        .storageZone(zone)
+                        .locations(locationSet)
                         .stockQuantity(0)
                         .minimumThreshold(subForm.getMinThreshold() != null ? subForm.getMinThreshold() : 10)
                         .imageUrl(skuImageUrl)
@@ -343,8 +349,27 @@ public class SkuController {
             redirectAttrs.addFlashAttribute("errorMessage", "Không tìm thấy SKU!");
             return "redirect:/manager/skus";
         }
+
+        Location currentZone = null;
+        Location currentWarehouse = null;
+        if (sku.getLocations() != null && !sku.getLocations().isEmpty()) {
+            Location loc = sku.getLocations().iterator().next();
+            if (loc.getLevelType() == Location.LevelType.ZONE) {
+                currentZone = loc;
+                currentWarehouse = loc.getParent();
+            }
+        }
+
+        List<Location> zones = List.of();
+        if (currentWarehouse != null) {
+            zones = locationRepository.findByParentIdOrderByNameAsc(currentWarehouse.getId());
+        }
+
         model.addAttribute("sku", sku);
-        model.addAttribute("warehouseZones", storageZoneRepository.findAll());
+        model.addAttribute("currentZone", currentZone);
+        model.addAttribute("currentWarehouse", currentWarehouse);
+        model.addAttribute("warehouses", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.WAREHOUSE));
+        model.addAttribute("zones", zones);
         model.addAttribute("activePage", "manager-skus-list");
         model.addAttribute("pageTitle", "Chỉnh sửa SKU — " + sku.getCode());
         return "manager/manager_sku_update";
@@ -354,7 +379,7 @@ public class SkuController {
     public String updateSku(
             @PathVariable("id") Integer id,
             @RequestParam("minimumThreshold") Integer minimumThreshold,
-            @RequestParam("zoneCode") String zoneCode,
+            @RequestParam(value = "locationId", required = false) Integer locationId,
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             RedirectAttributes redirectAttrs) {
 
@@ -368,9 +393,11 @@ public class SkuController {
         // 2. Cập nhật ngưỡng tồn kho tối thiểu
         sku.setMinimumThreshold(minimumThreshold != null ? minimumThreshold : sku.getMinimumThreshold());
 
-        // 3. Cập nhật kệ kho
-        StorageZone zone = storageZoneRepository.findByName(zoneCode).orElse(null);
-        sku.setStorageZone(zone);
+        // 3. Cập nhật location (ZONE)
+        sku.getLocations().clear();
+        if (locationId != null) {
+            locationRepository.findById(locationId).ifPresent(loc -> sku.getLocations().add(loc));
+        }
 
         // 4. Xử lý ảnh mới nếu có upload
         if (imageFile != null && !imageFile.isEmpty()) {

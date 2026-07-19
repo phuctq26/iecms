@@ -61,6 +61,10 @@ public class StaffInventoryCheckController {
                     || selectedCheck.getAssignedStaff().getId() == currentUser.getId())) {
                 // Tải chi tiết các dòng hàng (items)
                 List<InventoryItem> items = itemRepo.findByInventoryCheckIdWithDetails(selectedCheck.getId());
+                // Sắp xếp các SKU theo phân cấp vị trí để nhân viên dễ đếm tuần tự
+                items.sort(java.util.Comparator.comparing(InventoryItem::getLocationPath,
+                        java.util.Comparator.nullsLast(String::compareTo)));
+
                 boolean allCounted = items.stream().allMatch(ii -> ii.getActualQty() != null);
                 model.addAttribute("selectedCheck", selectedCheck);
                 model.addAttribute("items", items);
@@ -140,6 +144,6 @@ public class StaffInventoryCheckController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể gửi báo cáo: " + e.getMessage());
         }
-        return "redirect:/staff/cycle-counts/detail?code="+code;
+        return "redirect:/staff/cycle-counts/detail?code=" + code;
     }
 }

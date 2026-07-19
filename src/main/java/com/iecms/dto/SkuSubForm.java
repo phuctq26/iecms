@@ -20,7 +20,8 @@ public class SkuSubForm {
     private Integer colorId;
     private Integer sizeId;
 
-    private String zoneCode;
+    /** ID của Location (cấp ZONE) được gán cho SKU này. */
+    private Integer locationId;
 
     // initialStock đã bị bỏ — controller mặc định stockQuantity = 0 khi tạo mới
 

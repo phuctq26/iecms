@@ -23,7 +23,6 @@ public interface POItemRepository extends JpaRepository<PurchaseOrderItem, Integ
                         "JOIN FETCH s.product " +
                         "JOIN FETCH s.size " +
                         "JOIN FETCH s.color " +
-                        "LEFT JOIN FETCH s.storageZone " +
                         "WHERE poi.purchaseOrder.code = :code")
         List<PurchaseOrderItem> getItemsByPoCodeWithFullSku(@Param("code") String code);
 }

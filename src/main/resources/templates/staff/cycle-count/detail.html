@@ -141,7 +141,7 @@
                                         <tr>
                                             <th class="ps-3">Mã SKU</th>
                                             <th>Sản phẩm / Biến thể</th>
-                                            <th>Kệ kho</th>
+                                            <th>Vị trí chi tiết</th>
                                             <th>Danh mục</th>
                                             <th class="text-end">Tồn hệ thống</th>
                                             <th class="text-end">Tồn thực tế</th>
@@ -151,15 +151,14 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr th:each="item : ${check.items}">
+                                        <tr th:each="item : ${items}">
                                             <td class="font-monospace fw-bold ps-3" th:text="${item.sku.code}">SKU-001</td>
                                             <td>
                                                 <div class="fw-semibold text-dark" th:text="${item.sku.product?.name}">Tên sản phẩm</div>
                                                 <small class="text-muted" th:text="${item.sku.color?.name + ' / ' + item.sku.size?.name}">Đỏ / M</small>
                                             </td>
                                             <td>
-                                                <span th:if="${item.storageZone != null}" th:text="${item.storageZone.name}">Kệ A</span>
-                                                <span th:unless="${item.storageZone != null}" class="text-muted fst-italic">—</span>
+                                                <span class="text-dark small" th:text="${item.getLocationPath()}">Kho > Khu vực > Dãy</span>
                                             </td>
                                             <td>
                                                 <span th:if="${item.category != null}" th:text="${item.category.name}">Áo</span>

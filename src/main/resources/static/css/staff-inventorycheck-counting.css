@@ -264,7 +264,7 @@
 
 /* Table columns */
 .col-location {
-    width: 100px;
+    min-width: 220px;
 }
 
 .col-qty-ordered {

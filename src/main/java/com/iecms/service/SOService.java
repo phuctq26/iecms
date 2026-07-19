@@ -5,6 +5,7 @@ import com.iecms.dto.SOTaskPoolDTO;
 import com.iecms.dto.SOPickingForm;
 import com.iecms.entity.*;
 import com.iecms.repository.*;
+import com.iecms.service.SkuService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -101,7 +102,7 @@ public class SOService {
                 .price(i.getPrice())
                 .note(i.getNote())
                 .storageZoneName(
-                        i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "Chưa cấu hình")
+                        SkuService.buildLocationDisplayName(i.getSku().getLocations()))
                 .skuActive(i.getSku().isActive())
                 .build()).toList();
 
@@ -157,7 +158,7 @@ public class SOService {
                 .orderedQty(i.getOrderedQty())
                 .pickedQty(i.getPickedQty())
                 .storageZoneName(
-                        i.getSku().getStorageZone() != null ? i.getSku().getStorageZone().getName() : "N/A")
+                        SkuService.buildLocationDisplayName(i.getSku().getLocations()))
                 .skuActive(i.getSku().isActive())
                 .build()).sorted((a, b) -> {
                     String zoneA = a.getStorageZoneName();
@@ -366,6 +367,8 @@ public class SOService {
         }
 
         if (so.getPickedBy() != null) {
+
+            
             throw new IllegalStateException("Đơn hàng này đã được nhân viên khác nhận rồi!");
         }
 

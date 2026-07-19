@@ -224,7 +224,7 @@
                                         <tr>
                                             <th>Mã SKU</th>
                                             <th>Sản phẩm / Biến thể</th>
-                                            <th>Kệ kho</th>
+                                            <th>Vị trí chi tiết</th>
                                             <th>Danh mục</th>
                                             <th class="text-end">Tồn hệ thống</th>
                                             <th class="text-end">Tồn thực tế</th>
@@ -234,7 +234,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr th:each="item : ${check.items}">
+                                        <tr th:each="item : ${items}">
                                             <td class="font-monospace fw-bold" th:text="${item.sku.code}">SKU-001</td>
                                             <td>
                                                 <div class="fw-semibold text-dark" th:text="${item.sku.product?.name}">
@@ -245,10 +245,7 @@
                                                     M</small>
                                             </td>
                                             <td>
-                                                <span th:if="${item.storageZone != null}"
-                                                    th:text="${item.storageZone.name}">Kệ A</span>
-                                                <span th:unless="${item.storageZone != null}"
-                                                    class="text-muted fst-italic">—</span>
+                                                <span class="text-dark small" th:text="${item.getLocationPath()}">Kho > Khu vực > Dãy</span>
                                             </td>
                                             <td>
                                                 <span th:if="${item.category != null}"
@@ -305,6 +302,36 @@
                                         <i class="bi bi-check-circle-fill me-2"></i>Duyệt tất cả & Cân tồn kho
                                     </button>
                                 </form>
+                            </div>
+
+                            <!-- Cụm nút Sửa / Xóa / Hủy ở chân trang (Chỉ hiển thị khi Chờ kiểm PENDING) -->
+                            <div class="d-flex justify-content-end gap-3 mt-4 border-top pt-3 d-print-none"
+                                th:if="${check.status?.name() == 'PENDING'}">
+                                <!-- Nút Hủy phiếu -->
+                                <form th:action="@{/manager/inventorycheck/detail/cancel}" method="POST">
+                                    <input type="hidden" name="code" th:value="${check.code}" />
+                                    <button type="submit"
+                                        class="btn btn-outline-danger px-4 py-2.5 fw-bold rounded-pill shadow-sm"
+                                        onclick="return confirm('Bạn có chắc chắn muốn hủy phiếu kiểm kê này?')">
+                                        <i class="bi bi-x-circle me-1"></i>Hủy phiếu
+                                    </button>
+                                </form>
+
+                                <!-- Nút Xóa phiếu -->
+                                <form th:action="@{/manager/inventorycheck/delete}" method="POST">
+                                    <input type="hidden" name="code" th:value="${check.code}" />
+                                    <button type="submit"
+                                        class="btn btn-danger px-4 py-2.5 fw-bold rounded-pill shadow-sm text-white"
+                                        onclick="return confirm('Bạn có chắc chắn muốn XÓA HOÀN TOÀN phiếu kiểm kê này khỏi hệ thống? Thao tác này không thể hoàn tác.')">
+                                        <i class="bi bi-trash-fill me-1"></i>Xóa phiếu
+                                    </button>
+                                </form>
+
+                                <!-- Nút Chỉnh sửa -->
+                                <a th:href="@{/manager/inventorycheck/edit(code=${check.code})}"
+                                    class="btn btn-warning px-5 py-2.5 fw-bold rounded-pill shadow-sm text-dark">
+                                    <i class="bi bi-pencil-fill me-1"></i>Chỉnh sửa phiếu
+                                </a>
                             </div>
 
                             <!-- Phần ký tên theo mẫu (Chỉ hiển thị khi in) -->

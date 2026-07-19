@@ -75,30 +75,227 @@ function showPanel(type) {
 }
 
 // ─────────────────────────────────────────────
-// 2. PERIODIC — Xử lý chọn khu vực kệ kho
+// 2. PERIODIC — Phễu lọc từ trên xuống dưới
 // ─────────────────────────────────────────────
-function initZonePanel() {
-    const zoneCheckboxes = document.querySelectorAll('.zone-checkbox');
 
-    function updateZoneCount() {
-        const count = document.querySelectorAll('.zone-checkbox:checked').length;
-        const countEl = document.getElementById('zoneSelectionCount');
-        countEl.textContent = count > 0 ? `Đã chọn ${count} khu vực` : 'Chưa chọn khu vực nào';
+// Level labels for display
+const LEVEL_LABELS = ['Kho', 'Khu vực', 'Dãy', 'Kệ', 'Tầng'];
+const MAX_FUNNEL_LEVEL = 4; // 0=Warehouse, 1=Zone, 2=Aisle, 3=Shelf, 4=Level
+
+// State
+let funnelState = []; // Array of {id, name, levelLabel} for each selected level
+let periodicScopes = []; // Array of {id, name, path, levelLabel} — list of added scopes
+
+let funnelListenerAttached = false;
+
+function initZonePanel() {
+    // Reset state
+    funnelState = [];
+    periodicScopes = [];
+    renderPeriodicScopeTable();
+    updateFunnelBreadcrumb();
+
+    // Reset all funnel selects and hide deeper levels
+    for (let i = 0; i <= MAX_FUNNEL_LEVEL; i++) {
+        const sel = document.getElementById(`funnelSelect${i}`);
+        const step = document.getElementById(`funnelStep${i}`);
+        const arrow = document.getElementById(`funnelArrow${i}`);
+        if (sel) { sel.innerHTML = `<option value="">Chọn ${LEVEL_LABELS[i]}</option>`; sel.disabled = false; }
+        if (step && i > 0) step.classList.add('d-none');
+        if (arrow && i >= 1) arrow.classList.add('d-none');
     }
 
-    zoneCheckboxes.forEach(cb => cb.addEventListener('change', updateZoneCount));
-    updateZoneCount();
+    // Dùng event delegation trên container — chỉ gắn 1 lần
+    if (!funnelListenerAttached) {
+        const funnelRow = document.getElementById('panelPeriodic');
+        if (funnelRow) {
+            funnelRow.addEventListener('change', (e) => {
+                if (e.target.classList.contains('funnel-select')) {
+                    onFunnelChange(e);
+                }
+            });
+        }
+        funnelListenerAttached = true;
+    }
 
-    document.getElementById('btnSelectAllZones').addEventListener('click', () => {
-        zoneCheckboxes.forEach(cb => { cb.checked = true; });
-        updateZoneCount();
+    // Nút Thêm vào danh sách (chỉ gắn 1 lần)
+    const btnAdd = document.getElementById('btnAddPeriodicScope');
+    if (btnAdd && !btnAdd.dataset.listenerAttached) {
+        btnAdd.addEventListener('click', onAddPeriodicScope);
+        btnAdd.dataset.listenerAttached = '1';
+    }
+
+    // Nút Xóa tất cả (chỉ gắn 1 lần)
+    const btnClear = document.getElementById('btnClearAllScopes');
+    if (btnClear && !btnClear.dataset.listenerAttached) {
+        btnClear.addEventListener('click', () => {
+            periodicScopes = [];
+            renderPeriodicScopeTable();
+            updateFunnelBreadcrumb();
+        });
+        btnClear.dataset.listenerAttached = '1';
+    }
+
+    // Load warehouses (level 0) — gọi sau khi DOM đã sẵn sàng
+    loadFunnelLevel(0, null);
+}
+
+async function loadFunnelLevel(level, parentId) {
+    const sel = document.getElementById(`funnelSelect${level}`);
+    if (!sel) return;
+    sel.innerHTML = `<option value="">-- Đang tải... --</option>`;
+    sel.disabled = true;
+
+    try {
+        let url;
+        if (level === 0) {
+            url = '/manager/inventorycheck/api/locations/roots';
+        } else {
+            url = `/manager/inventorycheck/api/locations/children?parentId=${parentId}`;
+        }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        sel.disabled = false;
+        const placeholder = `Chọn ${LEVEL_LABELS[level]}`;
+        if (data.length === 0) {
+            sel.innerHTML = `<option value="">(Không có dữ liệu)</option>`;
+        } else {
+            sel.innerHTML = `<option value="">${placeholder}</option>` +
+                data.map(loc => `<option value="${loc.id}" data-name="${escHtml(loc.name)}" data-has-children="${loc.hasChildren}">${escHtml(loc.name)}</option>`).join('');
+        }
+    } catch (e) {
+        const sel2 = document.getElementById(`funnelSelect${level}`);
+        if (sel2) {
+            sel2.innerHTML = `<option value="">-- Lỗi tải dữ liệu --</option>`;
+            sel2.disabled = false;
+        }
+        console.error('Funnel load error at level', level, e);
+    }
+}
+
+function onFunnelChange(e) {
+    const sel = e.target;
+    const level = parseInt(sel.dataset.level);
+    const selectedId = sel.value;
+    const selectedOpt = sel.options[sel.selectedIndex];
+    const selectedName = selectedId ? selectedOpt.getAttribute('data-name') : '';
+    const hasChildren = selectedId ? selectedOpt.getAttribute('data-has-children') === 'true' : false;
+
+    // Trim funnelState down to this level
+    funnelState = funnelState.slice(0, level);
+
+    // Hide all deeper levels
+    for (let i = level + 1; i <= MAX_FUNNEL_LEVEL; i++) {
+        const step = document.getElementById(`funnelStep${i}`);
+        const arrow = document.getElementById(`funnelArrow${i}`);
+        if (step) step.classList.add('d-none');
+        if (arrow) arrow.classList.add('d-none');
+        const deepSel = document.getElementById(`funnelSelect${i}`);
+        if (deepSel) deepSel.innerHTML = `<option value="">Chọn ${LEVEL_LABELS[i]}</option>`;
+    }
+
+    if (selectedId) {
+        // Add to state
+        funnelState[level] = { id: selectedId, name: selectedName, levelLabel: LEVEL_LABELS[level] };
+
+        // Show next level if hasChildren
+        if (hasChildren && level < MAX_FUNNEL_LEVEL) {
+            const nextStep = document.getElementById(`funnelStep${level + 1}`);
+            const nextArrow = document.getElementById(`funnelArrow${level + 1}`);
+            if (nextStep) nextStep.classList.remove('d-none');
+            if (nextArrow) nextArrow.classList.remove('d-none');
+            loadFunnelLevel(level + 1, selectedId);
+        }
+    }
+
+    updateFunnelBreadcrumb();
+}
+
+function updateFunnelBreadcrumb() {
+    const scopeText = document.getElementById('periodicScopeText');
+    const btnAdd = document.getElementById('btnAddPeriodicScope');
+    if (!scopeText || !btnAdd) return;
+
+    if (funnelState.length === 0) {
+        scopeText.textContent = 'Chưa chọn phạm vi nào';
+        scopeText.className = 'text-muted';
+        btnAdd.disabled = true;
+    } else {
+        const deepest = funnelState[funnelState.length - 1];
+        const path = funnelState.map(s => s.name).join(' › ');
+        scopeText.innerHTML = `<strong>${deepest.name}</strong> <span class="text-muted small">(${deepest.levelLabel})</span> — <span class="text-muted small">${path}</span>`;
+        scopeText.className = '';
+        btnAdd.disabled = false;
+    }
+}
+
+function onAddPeriodicScope() {
+    if (funnelState.length === 0) return;
+
+    const deepest = funnelState[funnelState.length - 1];
+    const path = funnelState.map(s => s.name).join(' › ');
+
+    // Avoid duplicates
+    const alreadyAdded = periodicScopes.some(s => s.id === deepest.id);
+    if (alreadyAdded) {
+        showToast(`Phạm vi "${deepest.name}" đã có trong danh sách.`, 'warning');
+        return;
+    }
+
+    periodicScopes.push({
+        id: deepest.id,
+        name: deepest.name,
+        path: path,
+        levelLabel: deepest.levelLabel
     });
 
-    document.getElementById('btnClearAllZones').addEventListener('click', () => {
-        zoneCheckboxes.forEach(cb => { cb.checked = false; });
-        updateZoneCount();
+    renderPeriodicScopeTable();
+    updateFunnelBreadcrumb();
+    showToast(`Đã thêm phạm vi "${deepest.name}" vào danh sách kiểm kê!`, 'success');
+}
+
+function renderPeriodicScopeTable() {
+    const tbody = document.getElementById('periodicScopeTableBody');
+    const countBadge = document.getElementById('periodicScopeCount');
+    const selectionCount = document.getElementById('zoneSelectionCount');
+    if (!tbody) return;
+
+    if (countBadge) countBadge.textContent = periodicScopes.length;
+    if (selectionCount) {
+        selectionCount.textContent = periodicScopes.length > 0
+            ? `Đã thêm ${periodicScopes.length} phạm vi kiểm kê`
+            : 'Chưa chọn phạm vi nào';
+    }
+
+    if (periodicScopes.length === 0) {
+        tbody.innerHTML = `<tr id="periodicEmptyRow"><td colspan="4" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Chưa có phạm vi nào được thêm vào.</td></tr>`;
+        return;
+    }
+
+    const levelBadgeClass = { 'Kho': 'bg-dark', 'Khu vực': 'bg-primary', 'Dãy': 'bg-info', 'Kệ': 'bg-warning text-dark', 'Tầng': 'bg-success' };
+
+    tbody.innerHTML = periodicScopes.map((s, idx) => `
+        <tr>
+            <td class="fw-semibold">${escHtml(s.name)}</td>
+            <td><span class="badge ${levelBadgeClass[s.levelLabel] || 'bg-secondary'}">${escHtml(s.levelLabel)}</span></td>
+            <td class="text-muted small">${escHtml(s.path)}</td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-outline-danger btn-remove-scope" data-scope-idx="${idx}">
+                    <i class="bi bi-trash-fill"></i>
+                </button>
+            </td>
+        </tr>`).join('');
+
+    tbody.querySelectorAll('.btn-remove-scope').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.scopeIdx);
+            periodicScopes.splice(idx, 1);
+            renderPeriodicScopeTable();
+        });
     });
 }
+
 
 // ─────────────────────────────────────────────
 // 3. CATEGORY / AD_HOC — Load danh sách sản phẩm
@@ -418,9 +615,8 @@ btnSaveCheck?.addEventListener('click', () => {
 
     // Validate
     if (selectedCheckType === 'PERIODIC') {
-        const checkedZones = document.querySelectorAll('.zone-checkbox:checked');
-        if (checkedZones.length === 0) {
-            showToast('Vui lòng chọn ít nhất 1 khu vực kệ kho!', 'warning');
+        if (periodicScopes.length === 0) {
+            showToast('Vui lòng thêm ít nhất 1 phạm vi kiểm kê!', 'warning');
             return;
         }
     } else if (selectedCheckType === 'CATEGORY') {
@@ -463,7 +659,7 @@ btnSaveCheck?.addEventListener('click', () => {
     appendHidden('notes', notes);
 
     if (selectedCheckType === 'PERIODIC') {
-        document.querySelectorAll('.zone-checkbox:checked').forEach(cb => appendHidden('zoneIds', cb.value));
+        periodicScopes.forEach(s => appendHidden('zoneIds', s.id));
     } else if (selectedCheckType === 'CATEGORY') {
         selectedProductIds.forEach(id => appendHidden('productIds', id));
     } else if (selectedCheckType === 'AD_HOC') {

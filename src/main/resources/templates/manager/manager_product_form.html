@@ -361,24 +361,27 @@
 
                                         <p class="defaults-panel-label">Giá trị mặc định cho các SKU</p>
 
+                                        <!-- Chọn Kho mặc định -->
                                         <div class="mb-3">
-                                            <label for="defaultZone" class="form-label fw-semibold">
-                                                Vị trí kệ kho mặc định
+                                            <label for="defaultWarehouse" class="form-label fw-semibold">
+                                                Kho mặc định
                                             </label>
-                                            <div class="searchable-select-wrapper">
-                                                <input type="text" class="form-control searchable-select-input"
-                                                    placeholder="Tìm kiếm kệ kho..." autocomplete="off">
-                                                <input type="hidden" id="defaultZone" th:value="*{defaultZone}">
-                                                <div class="searchable-select-dropdown d-none">
-                                                    <div th:each="zone : ${warehouseZones}" th:data-value="${zone.name}"
-                                                        th:text="${zone.name}" class="searchable-select-option">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <button class="btn btn-primary px-3 fw-semibold" data-bs-toggle="modal"
-                                                data-bs-target="#addZoneModal" type="button" id="btn-add-custom-zone">
-                                                <i class="bi bi-plus-lg me-1"></i>Thêm mới
-                                            </button>
+                                            <select id="defaultWarehouse" class="form-select">
+                                                <option value=""> Chọn Kho </option>
+                                                <option th:each="wh : ${warehouses}" 
+                                                        th:value="${wh.id}" 
+                                                        th:text="${wh.name}"></option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Chọn Khu vực mặc định -->
+                                        <div class="mb-3">
+                                            <label for="defaultLocationId" class="form-label fw-semibold">
+                                                Khu vực mặc định
+                                            </label>
+                                            <select id="defaultLocationId" th:field="*{defaultLocationId}" class="form-select">
+                                                <option value=""> Chọn Khu vực </option>
+                                            </select>
                                         </div>
 
                                         <div class="row g-3 mb-3">
@@ -494,12 +497,11 @@
         </div>
     </div>
 
-    <!-- Inline script to pass DB colors, sizes and warehouse zones lists to JS -->
+    <!-- Inline script to pass DB colors, sizes lists to JS -->
     <script th:inline="javascript">
         /*<![CDATA[*/
         const rawColors = /*[[${colors}]]*/[];
         const rawSizes = /*[[${sizes}]]*/[];
-        const rawZones = /*[[${warehouseZones}]]*/[];
         const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
         /*]]>*/
     </script>

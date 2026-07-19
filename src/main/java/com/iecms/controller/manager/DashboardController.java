@@ -84,7 +84,10 @@ public class DashboardController {
         model.addAttribute("chartExportData", exportData);
 
         // Lấy TẤT CẢ các sản phẩm đã HẾT HÀNG (Tồn kho = 0)
-        java.util.List<com.iecms.entity.Sku> outOfStockSkus = skuRepository.findByStockQuantity(0);
+        java.util.List<com.iecms.entity.Sku> outOfStockSkus = skuRepository
+                .findAllWithRelations().stream()
+                .filter(s -> s.getStockQuantity() == 0)
+                .collect(java.util.stream.Collectors.toList());
 
         // Vẫn gán vào biến "top5LowStock" để HTML cũ không bị lỗi
         model.addAttribute("top5LowStock", outOfStockSkus);
