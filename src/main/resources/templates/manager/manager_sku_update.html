@@ -158,33 +158,50 @@
                                         <div class="form-text">Định dạng: JPG, PNG, WEBP. Tối đa 5MB.</div>
                                     </div>
 
-                                    <!-- Chọn Kho -->
+                                    <!-- Chọn Vị Trí Phân Tầng -->
                                     <div class="mb-4">
-                                        <label for="warehouse" class="form-label fw-semibold">
-                                            Kho <span class="text-danger">*</span>
+                                        <label class="form-label fw-semibold">
+                                            Vị trí lưu kho <span class="text-danger">*</span>
                                         </label>
-                                        <select id="warehouse" class="form-select" required>
-                                            <option value=""> Chọn Kho </option>
-                                            <option th:each="wh : ${warehouses}"
-                                                    th:value="${wh.id}"
-                                                    th:text="${wh.name}"
-                                                    th:selected="${currentWarehouse != null and currentWarehouse.id == wh.id}"></option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Chọn Khu vực -->
-                                    <div class="mb-4">
-                                        <label for="locationId" class="form-label fw-semibold">
-                                            Khu vực kệ kho <span class="text-danger">*</span>
-                                        </label>
-                                        <select id="locationId" name="locationId" class="form-select" required>
-                                            <option value=""> Chọn Khu vực </option>
-                                            <option th:each="z : ${zones}"
-                                                    th:value="${z.id}"
-                                                    th:text="${z.name}"
-                                                    th:selected="${currentZone != null and currentZone.id == z.id}"></option>
-                                        </select>
-                                        <div class="invalid-feedback">Vui lòng chọn Khu vực kệ kho.</div>
+                                        <div id="skuLocationFunnel" class="border rounded p-3 bg-light">
+                                            <!-- Cấp 1: Khu vực -->
+                                            <div class="mb-2" id="skuFunnelStep0">
+                                                <label class="funnel-inline-label"><i class="bi bi-map me-1"></i>Khu vực</label>
+                                                <select class="form-select form-select-sm sku-update-funnel-select" id="skuFunnelSelect0" data-level="0">
+                                                    <option value="">Chọn Khu vực</option>
+                                                </select>
+                                            </div>
+                                            <!-- Cấp 2: Dãy -->
+                                            <div class="mb-2 d-none" id="skuFunnelStep1">
+                                                <label class="funnel-inline-label"><i class="bi bi-layout-three-columns me-1"></i>Dãy</label>
+                                                <select class="form-select form-select-sm sku-update-funnel-select" id="skuFunnelSelect1" data-level="1">
+                                                    <option value="">Chọn Dãy</option>
+                                                </select>
+                                            </div>
+                                            <!-- Cấp 3: Kệ -->
+                                            <div class="mb-2 d-none" id="skuFunnelStep2">
+                                                <label class="funnel-inline-label"><i class="bi bi-bookshelf me-1"></i>Kệ</label>
+                                                <select class="form-select form-select-sm sku-update-funnel-select" id="skuFunnelSelect2" data-level="2">
+                                                    <option value="">Chọn Kệ</option>
+                                                </select>
+                                            </div>
+                                            <!-- Cấp 4: Tầng -->
+                                            <div class="mb-2 d-none" id="skuFunnelStep3">
+                                                <label class="funnel-inline-label"><i class="bi bi-layers me-1"></i>Tầng</label>
+                                                <select class="form-select form-select-sm sku-update-funnel-select" id="skuFunnelSelect3" data-level="3">
+                                                    <option value="">Chọn Tầng</option>
+                                                </select>
+                                            </div>
+                                            <!-- Cấp 5: Ngăn -->
+                                            <div class="mb-2 d-none" id="skuFunnelStep4">
+                                                <label class="funnel-inline-label"><i class="bi bi-grid me-1"></i>Ngăn</label>
+                                                <select class="form-select form-select-sm sku-update-funnel-select" id="skuFunnelSelect4" data-level="4">
+                                                    <option value="">Chọn Ngăn</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <!-- Input ẩn lưu ID vị trí đã chọn để submit lên controller -->
+                                        <input type="hidden" id="locationId" name="locationId" th:value="${sku.locations != null and !sku.locations.isEmpty() ? sku.locations.iterator().next().id : ''}">
                                     </div>
 
                                     <!-- Ngưỡng tồn kho tối thiểu -->
@@ -217,7 +234,13 @@
 
                 
     
-    <!-- Script cho ô tìm kiếm thời gian thực (Searchable Select) -->
+    <!-- Biến dữ liệu cho script khởi tạo phễu vị trí -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var warehouseZones = [[${warehouseZones}]];
+        var currentLocationPath = [[${currentLocationPath}]];
+        /*]]>*/
+    </script>
     <script th:src="@{/js/manager-sku-update.js}"></script>
 
 </body>
