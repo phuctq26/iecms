@@ -79,8 +79,8 @@ function showPanel(type) {
 // ─────────────────────────────────────────────
 
 // Level labels for display
-const LEVEL_LABELS = ['Kho', 'Khu vực', 'Dãy', 'Kệ', 'Tầng'];
-const MAX_FUNNEL_LEVEL = 4; // 0=Warehouse, 1=Zone, 2=Aisle, 3=Shelf, 4=Level
+const LEVEL_LABELS = ['Khu vực', 'Dãy', 'Kệ', 'Tầng'];
+const MAX_FUNNEL_LEVEL = 3; // 0=Zone, 1=Aisle, 2=Shelf, 3=Level
 
 // State
 let funnelState = []; // Array of {id, name, levelLabel} for each selected level
@@ -143,7 +143,7 @@ function initZonePanel() {
 async function loadFunnelLevel(level, parentId) {
     const sel = document.getElementById(`funnelSelect${level}`);
     if (!sel) return;
-    sel.innerHTML = `<option value="">-- Đang tải... --</option>`;
+    sel.innerHTML = `<option value="">Đang tải...</option>`;
     sel.disabled = true;
 
     try {
@@ -167,7 +167,7 @@ async function loadFunnelLevel(level, parentId) {
     } catch (e) {
         const sel2 = document.getElementById(`funnelSelect${level}`);
         if (sel2) {
-            sel2.innerHTML = `<option value="">-- Lỗi tải dữ liệu --</option>`;
+            sel2.innerHTML = `<option value="">Lỗi tải dữ liệu</option>`;
             sel2.disabled = false;
         }
         console.error('Funnel load error at level', level, e);
