@@ -435,17 +435,15 @@ document.addEventListener("DOMContentLoaded", function () {
             const skuInput = tr.querySelector(".sku-code-input");
             const colorInput = tr.querySelector(".sku-color-id-input");
             const sizeInput = tr.querySelector(".sku-size-id-input");
-            const zoneInput = tr.querySelector(".sku-zone-input");
+            const locationInput = tr.querySelector(".sku-location-id-input");
             const imageInput = tr.querySelector(".sku-image-input");
-            const initialInput = tr.querySelector(".sku-initial-input");
             const minInput = tr.querySelector(".sku-min-input");
 
             if (skuInput) skuInput.name = `skus[${index}].code`;
             if (colorInput) colorInput.name = `skus[${index}].colorId`;
             if (sizeInput) sizeInput.name = `skus[${index}].sizeId`;
-            if (zoneInput) zoneInput.name = `skus[${index}].locationId`;
+            if (locationInput) locationInput.name = `skus[${index}].locationId`;
             if (imageInput) imageInput.name = `skus[${index}].imageFile`;
-            if (initialInput) initialInput.name = `skus[${index}].initialStock`;
             if (minInput) minInput.name = `skus[${index}].minThreshold`;
         });
     }
@@ -470,18 +468,10 @@ document.addEventListener("DOMContentLoaded", function () {
         emptyState.classList.add("d-none");
         if (btnClearAll) btnClearAll.classList.remove("d-none");
 
-        const zoneVal = defaultLocationId ? defaultLocationId.value : "";
+        // Lấy locationId và locationPath từ phễu mặc định
+        const defaultLocId = (document.getElementById('defaultLocationId') || {}).value || '';
+        const defaultLocText = (document.getElementById('defaultLocationSelectedText') || {}).textContent || '';
         const minVal = defaultMin ? defaultMin.value : "10";
-        const initialVal = defaultInitialStock ? defaultInitialStock.value : "0";
-
-        // Generate select options for SKU's location dropdown using currently loaded zones
-        let zoneOptionsHtml = '<option value=""> Chọn Khu vực </option>';
-        if (typeof currentZones !== 'undefined' && Array.isArray(currentZones)) {
-            currentZones.forEach(z => {
-                const selectedAttr = String(z.id) === String(zoneVal) ? 'selected' : '';
-                zoneOptionsHtml += `<option value="${z.id}" ${selectedAttr}>${z.name}</option>`;
-            });
-        }
 
         let prefix = "PROD";
         let skuIndex = 1;
@@ -489,6 +479,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (typeof nextProductCode !== 'undefined' && nextProductCode !== null) {
             prefix = nextProductCode;
         }
+
+        // Các nhãn cấp vị trí
+        const SKU_FUNNEL_LABELS = ['Khu vực', 'Dãy', 'Kệ', 'Tầng', 'Ngăn'];
+        const SKU_FUNNEL_ICONS = ['bi-map', 'bi-layout-three-columns', 'bi-bookshelf', 'bi-layers', 'bi-grid'];
 
         selectedColors.forEach(color => {
             selectedSizes.forEach(size => {
@@ -503,6 +497,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 const tr = document.createElement("tr");
                 tr.classList.add("new-sku-row"); // Thêm class để phân biệt với SKU cũ
 
+                // Xây dựng HTML phễu inline cho hàng SKU này
+                const funnelStepsHtml = SKU_FUNNEL_LABELS.map((label, lvl) => `
+                    <div class="sku-funnel-step ${lvl > 0 ? 'd-none' : ''}" data-funnel-level="${lvl}">
+                        <label class="funnel-inline-label"><i class="bi ${SKU_FUNNEL_ICONS[lvl]} me-1"></i>${label}</label>
+                        <select class="form-select form-select-sm sku-row-funnel-select" data-level="${lvl}">
+                            <option value="">Chọn ${label}</option>
+                        </select>
+                    </div>
+                `).join('');
+
                 tr.innerHTML = `
                     <td>
                         <input type="hidden" class="sku-color-id-input" value="${getColorId(color) || ''}">
@@ -513,13 +517,19 @@ document.addEventListener("DOMContentLoaded", function () {
                     </td>
                     <td>
                         <input type="text" class="form-control sku-code-input"
-                               value="${skuCode}"
-                               placeholder="Mã SKU..." required readonly>
+                               value="${skuCode}" placeholder="Mã SKU..." required readonly>
                     </td>
                     <td>
-                        <select class="form-select sku-zone-input" style="min-width: 140px;">
-                            ${zoneOptionsHtml}
-                        </select>
+                        <div class="sku-location-funnel-wrapper">
+                            ${funnelStepsHtml}
+                            <div class="mt-1 sku-location-selected-display ${defaultLocId ? '' : 'd-none'}">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 sku-location-badge">
+                                    <i class="bi bi-check-circle me-1"></i><span class="sku-location-badge-text">${defaultLocText}</span>
+                                </span>
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-danger btn-clear-row-location"><i class="bi bi-x-circle"></i></button>
+                            </div>
+                            <input type="hidden" class="sku-location-id-input" value="${defaultLocId}">
+                        </div>
                     </td>
                     <td>
                         <input type="file" class="form-control sku-image-input"
@@ -565,10 +575,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
                 variantsTbody.appendChild(tr);
+
+                // Khởi tạo phễu cho hàng vừa tạo và đồng bộ vị trí mặc định ngay lập tức
+                initRowLocationFunnel(tr);
+                syncDefaultLocationToRow(tr);
             });
         });
 
-        initSearchableSelects();
         reindexRows();
     }
 
@@ -654,7 +667,7 @@ document.addEventListener("DOMContentLoaded", function () {
        7. CLEAR ALL
        ============================================================ */
     if (btnClearAll) {
-        btnClearAll.addEventListener("click", function () {
+        btnClearAll.addEventListener('click', function () {
             // Bỏ chọn tất cả màu
             selectedColors = [];
             renderSelectedColors();
@@ -671,77 +684,315 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* ============================================================
-       8. CẬP NHẬT DEFAULT KHI THAY ĐỔI
+       8. FUNNEL CHỌN VỊ TRÍ MẶC ĐỊNH (CỘT PHẢI) & ĐỒNG BỘ
        ============================================================ */
-    let currentZones = []; // To cache the zones of the currently selected warehouse
+    const SKU_FUNNEL_LABELS = ['Khu vực', 'Dãy', 'Kệ', 'Tầng', 'Ngăn'];
+    const MAX_DEFAULT_FUNNEL = 4; // 5 cấp: 0→4
 
-    if (defaultWarehouse && defaultLocationId) {
-        defaultWarehouse.addEventListener("change", function () {
-            const whId = this.value;
-            // Clear existing options
-            defaultLocationId.innerHTML = '<option value=""> Chọn Khu vực </option>';
-            currentZones = [];
+    // state phễu mặc định
+    let defaultFunnelState = []; // [{id, name}]
+    let locationDataCache = {}; // Cache AJAX dữ liệu vị trí
 
-            if (!whId) {
-                syncDefaultsToTable();
-                triggerGeneration();
-                return;
+    // Hàm fetch dữ liệu vị trí sử dụng cache
+    async function fetchLocationDataCached(level, parentId) {
+        const key = level === 0 ? 'zones' : `children_${parentId}`;
+        if (locationDataCache[key]) {
+            return locationDataCache[key];
+        }
+        const url = level === 0
+            ? '/manager/skus/api/locations/zones'
+            : `/manager/skus/api/locations/children?parentId=${parentId}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        locationDataCache[key] = data;
+        return data;
+    }
+
+    function initDefaultLocationFunnel() {
+        // Load cấp 0 (ZONE) từ API
+        loadDefaultFunnelLevel(0, null);
+
+        // Gắn event change delegation trên container phễu
+        const funnelContainer = document.getElementById('defaultLocationFunnel');
+        if (funnelContainer && !funnelContainer.dataset.listenerAttached) {
+            funnelContainer.addEventListener('change', function (e) {
+                if (e.target.classList.contains('default-funnel-select')) {
+                    onDefaultFunnelChange(e.target);
+                }
+            });
+            funnelContainer.dataset.listenerAttached = '1';
+        }
+
+        // Nút xóa chọn mặc định
+        const btnClear = document.getElementById('btnClearDefaultLocation');
+        if (btnClear && !btnClear.dataset.listenerAttached) {
+            btnClear.addEventListener('click', clearDefaultLocation);
+            btnClear.dataset.listenerAttached = '1';
+        }
+    }
+
+    async function loadDefaultFunnelLevel(level, parentId) {
+        const sel = document.getElementById(`defaultFunnelSelect${level}`);
+        if (!sel) return;
+        sel.innerHTML = `<option value=""> Đang tải... </option>`;
+        sel.disabled = true;
+        try {
+            const data = await fetchLocationDataCached(level, parentId);
+            sel.disabled = false;
+            const ph = `Chọn ${SKU_FUNNEL_LABELS[level]}`;
+            sel.innerHTML = data.length === 0
+                ? `<option value="">(Không có dữ liệu)</option>`
+                : `<option value="">${ph}</option>` +
+                data.map(loc => `<option value="${loc.id}" data-name="${escStr(loc.name)}" data-has-children="${loc.hasChildren}">${escStr(loc.name)}</option>`).join('');
+        } catch (err) {
+            const s2 = document.getElementById(`defaultFunnelSelect${level}`);
+            if (s2) { s2.innerHTML = `<option value=""> Lỗi tải dữ liệu </option>`; s2.disabled = false; }
+            console.error('[SKU-FUNNEL] Error loading default funnel level', level, err);
+        }
+    }
+
+    function onDefaultFunnelChange(sel) {
+        const level = parseInt(sel.dataset.level);
+        const selectedId = sel.value;
+        const selectedOpt = sel.options[sel.selectedIndex];
+        const selectedName = selectedId ? selectedOpt.getAttribute('data-name') : '';
+        const hasChildren = selectedId ? selectedOpt.getAttribute('data-has-children') === 'true' : false;
+
+        // Trim state xuống cấp hiện tại
+        defaultFunnelState = defaultFunnelState.slice(0, level);
+
+        // Ẩn tất cả cấp sâu hơn
+        for (let i = level + 1; i <= MAX_DEFAULT_FUNNEL; i++) {
+            const step = document.getElementById(`defaultFunnelStep${i}`);
+            if (step) step.classList.add('d-none');
+            const deepSel = document.getElementById(`defaultFunnelSelect${i}`);
+            if (deepSel) deepSel.innerHTML = `<option value=""> Chọn ${SKU_FUNNEL_LABELS[i]} </option>`;
+        }
+
+        if (selectedId) {
+            defaultFunnelState[level] = { id: selectedId, name: selectedName };
+
+            // Nếu còn con thì hiện cấp tiếp theo
+            if (hasChildren && level < MAX_DEFAULT_FUNNEL) {
+                const nextStep = document.getElementById('defaultFunnelStep' + (level + 1));
+                if (nextStep) nextStep.classList.remove('d-none');
+                loadDefaultFunnelLevel(level + 1, selectedId);
             }
 
-            // Fetch zones for this warehouse using existing children API
-            fetch(`/manager/inventorycheck/api/locations/children?parentId=${whId}`)
-                .then(res => res.json())
-                .then(data => {
-                    currentZones = data; // Cache current zones
-                    data.forEach(zone => {
-                        const opt = document.createElement("option");
-                        opt.value = zone.id;
-                        opt.textContent = zone.name;
-                        defaultLocationId.appendChild(opt);
-                    });
+            // Cập nhật hidden input và hiển thị
+            const deepest = defaultFunnelState[defaultFunnelState.length - 1];
+            const path = defaultFunnelState.map(s => s.name).join(' › ');
+            document.getElementById('defaultLocationId').value = deepest.id;
+            document.getElementById('defaultLocationSelectedText').textContent = path;
+            document.getElementById('defaultLocationSelected').classList.remove('d-none');
+        } else {
+            // Xóa chọn
+            clearDefaultLocation();
+        }
 
-                    // Set default if available
-                    if (data.length > 0) {
-                        defaultLocationId.selectedIndex = 1;
-                    }
-                    syncDefaultsToTable();
-                    triggerGeneration();
-                })
-                .catch(err => {
-                    console.error("Lỗi tải khu vực:", err);
-                });
-        });
+        // Sync xuống các hàng SKU mới
+        syncDefaultLocationToRows();
+    }
 
-        defaultLocationId.addEventListener("change", function () {
-            syncDefaultsToTable();
-            triggerGeneration(); // Re-render table rows to use correct default selected option
+    function clearDefaultLocation() {
+        defaultFunnelState = [];
+        document.getElementById('defaultLocationId').value = '';
+        document.getElementById('defaultLocationSelectedText').textContent = '';
+        document.getElementById('defaultLocationSelected').classList.add('d-none');
+
+        // Reset các select dropdown trên giao diện phễu mặc định ở cột phải
+        for (let i = 0; i <= MAX_DEFAULT_FUNNEL; i++) {
+            const step = document.getElementById(`defaultFunnelStep${i}`);
+            if (step) {
+                if (i > 0) step.classList.add('d-none');
+            }
+            const sel = document.getElementById(`defaultFunnelSelect${i}`);
+            if (sel) {
+                sel.value = '';
+                if (i > 0) {
+                    sel.innerHTML = `<option value="">Chọn ${SKU_FUNNEL_LABELS[i]}</option>`;
+                }
+            }
+        }
+
+        syncDefaultLocationToRows();
+    }
+
+    // Đồng bộ toàn bộ trạng thái phễu mặc định xuống tất cả các hàng
+    function syncDefaultLocationToRows() {
+        const rows = variantsTbody.querySelectorAll('tr.new-sku-row');
+        rows.forEach(tr => {
+            syncDefaultLocationToRow(tr);
         });
     }
 
-    function syncDefaultsToTable() {
-        const minInputs = variantsTbody.querySelectorAll("tr.new-sku-row .sku-min-input");
-        const initialInputs = variantsTbody.querySelectorAll("tr.new-sku-row .sku-initial-input");
+    // Đồng bộ trạng thái phễu mặc định xuống 1 hàng cụ thể
+    async function syncDefaultLocationToRow(tr) {
+        const selects = tr.querySelectorAll('.sku-row-funnel-select');
+        const allSteps = tr.querySelectorAll('.sku-funnel-step');
+        const locInput = tr.querySelector('.sku-location-id-input');
 
-        if (defaultLocationId) {
-            const defaultLocationVal = defaultLocationId.value;
-            const rows = variantsTbody.querySelectorAll("tr.new-sku-row");
-            rows.forEach(tr => {
-                const zoneSelect = tr.querySelector(".sku-zone-input");
-                if (zoneSelect) {
-                    zoneSelect.value = defaultLocationVal;
+        // Reset phễu của hàng về trạng thái ẩn hết từ cấp 1 trở đi
+        allSteps.forEach((step, idx) => {
+            if (idx > 0) step.classList.add('d-none');
+        });
+        selects.forEach((sel, idx) => {
+            sel.value = '';
+            if (idx > 0) sel.innerHTML = `<option value="">Chọn ${SKU_FUNNEL_LABELS[idx]}</option>`;
+        });
+
+        // Điền dữ liệu khớp với defaultFunnelState
+        let currentParentId = null;
+
+        for (let lvl = 0; lvl < SKU_FUNNEL_LABELS.length; lvl++) {
+            const sel = Array.from(selects).find(s => parseInt(s.dataset.level) === lvl);
+            const step = Array.from(allSteps).find(s => parseInt(s.dataset.funnelLevel) === lvl);
+            if (!sel || !step) break;
+
+            try {
+                const data = await fetchLocationDataCached(lvl, currentParentId);
+                const ph = `Chọn ${SKU_FUNNEL_LABELS[lvl]}`;
+                sel.innerHTML = data.length === 0
+                    ? `<option value="">(Không có dữ liệu)</option>`
+                    : `<option value="">${ph}</option>` +
+                    data.map(loc => `<option value="${loc.id}" data-name="${escStr(loc.name)}" data-has-children="${loc.hasChildren}">${escStr(loc.name)}</option>`).join('');
+
+                step.classList.remove('d-none');
+
+                if (lvl < defaultFunnelState.length) {
+                    const stateVal = defaultFunnelState[lvl];
+                    sel.value = stateVal.id;
+                    currentParentId = stateVal.id;
+
+                    const selectedOpt = sel.options[sel.selectedIndex];
+                    const hasChildren = selectedOpt ? selectedOpt.getAttribute('data-has-children') === 'true' : false;
+
+                    if (!hasChildren || lvl === MAX_DEFAULT_FUNNEL) {
+                        break;
+                    }
+                } else {
+                    break;
                 }
-            });
+            } catch (err) {
+                console.error('[SKU-ROW-SYNC-FUNNEL] Error at level', lvl, err);
+                break;
+            }
         }
+
+        const defaultLocId = document.getElementById('defaultLocationId')?.value || '';
+        if (locInput) locInput.value = defaultLocId;
+        reindexRows();
+    }
+
+    /* ============================================================
+       9. PHỄU FUNNEL VỊ TRÍ CHO TỪNG HÀNG SKU MỚI (TƯƠNG TÁC TỰ CHỌN)
+       ============================================================ */
+    function initRowLocationFunnel(tr) {
+        const funnelWrapper = tr.querySelector('.sku-location-funnel-wrapper');
+        if (!funnelWrapper) return;
+
+        // State riêng cho hàng này (để theo dõi tương tác chọn riêng)
+        let rowFunnelState = [];
+
+        // Gắn event change cho các select trong hàng
+        funnelWrapper.addEventListener('change', function (e) {
+            if (e.target.classList.contains('sku-row-funnel-select')) {
+                onRowFunnelChange(tr, e.target, rowFunnelState);
+            }
+        });
+    }
+
+    async function loadRowFunnelLevel(tr, level, parentId) {
+        const selects = tr.querySelectorAll('.sku-row-funnel-select');
+        const sel = Array.from(selects).find(s => parseInt(s.dataset.level) === level);
+        if (!sel) return;
+        sel.innerHTML = `<option value=""> Đang tải... </option>`;
+        sel.disabled = true;
+        try {
+            const data = await fetchLocationDataCached(level, parentId);
+            sel.disabled = false;
+            const ph = `Chọn ${SKU_FUNNEL_LABELS[level]}`;
+            sel.innerHTML = data.length === 0
+                ? `<option value="">(Không có dữ liệu)</option>`
+                : `<option value="">${ph}</option>` +
+                data.map(loc => `<option value="${loc.id}" data-name="${escStr(loc.name)}" data-has-children="${loc.hasChildren}">${escStr(loc.name)}</option>`).join('');
+        } catch (err) {
+            if (sel) { sel.innerHTML = `<option value=""> Lỗi tải </option>`; sel.disabled = false; }
+            console.error('[SKU-ROW-FUNNEL] Error at level', level, err);
+        }
+    }
+
+    function onRowFunnelChange(tr, sel, rowFunnelState) {
+        const level = parseInt(sel.dataset.level);
+        const selectedId = sel.value;
+        const selectedOpt = sel.options[sel.selectedIndex];
+        const selectedName = selectedId ? selectedOpt.getAttribute('data-name') : '';
+        const hasChildren = selectedId ? selectedOpt.getAttribute('data-has-children') === 'true' : false;
+
+        // Đồng bộ state phễu của hàng từ DOM hiện tại lên đến cấp độ hiện tại
+        const selects = tr.querySelectorAll('.sku-row-funnel-select');
+        rowFunnelState.splice(0);
+        for (let i = 0; i <= level; i++) {
+            const currSel = Array.from(selects).find(s => parseInt(s.dataset.level) === i);
+            if (currSel && currSel.value) {
+                const opt = currSel.options[currSel.selectedIndex];
+                rowFunnelState[i] = { id: currSel.value, name: opt.getAttribute('data-name') };
+            }
+        }
+
+        // Ẩn cấp sâu hơn
+        const allSteps = tr.querySelectorAll('.sku-funnel-step');
+        allSteps.forEach(step => {
+            const stepLevel = parseInt(step.dataset.funnelLevel);
+            if (stepLevel > level) step.classList.add('d-none');
+        });
+        const allSelects = tr.querySelectorAll('.sku-row-funnel-select');
+        allSelects.forEach(s => {
+            const sLevel = parseInt(s.dataset.level);
+            if (sLevel > level) s.innerHTML = `<option value=""> Chọn ${SKU_FUNNEL_LABELS[sLevel]} </option>`;
+        });
+
+        const locInput = tr.querySelector('.sku-location-id-input');
+
+        if (selectedId) {
+            // Nếu còn con && chưa tới cấp cuối → hiện cấp tiếp
+            if (hasChildren && level < MAX_DEFAULT_FUNNEL) {
+                const nextStep = Array.from(allSteps).find(s => parseInt(s.dataset.funnelLevel) === level + 1);
+                if (nextStep) nextStep.classList.remove('d-none');
+                loadRowFunnelLevel(tr, level + 1, selectedId);
+            }
+
+            // Cập nhật locationId
+            const deepest = rowFunnelState[rowFunnelState.length - 1];
+            if (locInput) locInput.value = deepest.id;
+        } else {
+            // Nếu chọn trống, giá trị lưu sẽ lùi về cấp cha trước đó
+            const deepestId = rowFunnelState.length > 0 ? rowFunnelState[rowFunnelState.length - 1].id : '';
+            if (locInput) locInput.value = deepestId;
+        }
+
+        reindexRows();
+    }
+
+    // Hàm thoát ký tự đặc biệt cho attribute HTML
+    function escStr(str) {
+        return String(str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // Đồng bộ min threshold xuống bảng
+    function syncMinToTable() {
+        const minInputs = variantsTbody.querySelectorAll('tr.new-sku-row .sku-min-input');
         if (defaultMin) {
             minInputs.forEach(el => { el.value = defaultMin.value; });
         }
-        if (defaultInitialStock) {
-            initialInputs.forEach(el => { el.value = defaultInitialStock.value; });
-        }
     }
 
-    if (defaultMin) defaultMin.addEventListener("input", syncDefaultsToTable);
-    if (defaultInitialStock) defaultInitialStock.addEventListener("input", syncDefaultsToTable);
+    // Khởi tạo phễu mặc định khi load trang
+    initDefaultLocationFunnel();
+
+    if (defaultMin) defaultMin.addEventListener('input', syncMinToTable);
+
 
     /* ============================================================
        XÁC NHẬN THÔNG TIN SẢN PHẨM & FORM VALIDATION

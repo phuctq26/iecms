@@ -15,6 +15,14 @@
         color: #000000 !important;
     }
 
+    /* Giữ màu chữ chênh lệch và hàng lỗi nổi bật khi in */
+    .text-success, span.text-success, td.text-success {
+        color: #146c43 !important; /* Xanh lá cây đậm rõ nét */
+    }
+    .text-danger, span.text-danger, td.text-danger {
+        color: #b02a37 !important; /* Đỏ đậm rõ nét */
+    }
+
     /* Vẽ đường kẻ viền (border) màu xám đậm #cbd5e1 xung quanh các ô bảng */
     th,
     td {

@@ -136,26 +136,59 @@ public class SkuController {
         // Nạp các danh sách bổ trợ (màu sắc, kích cỡ, danh sách Zone)
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
-        model.addAttribute("warehouseZones", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE));
+        
+        List<Location> zones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
+        List<Map<String, Object>> simpleZones = zones.stream().map(z -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", z.getId());
+            map.put("name", z.getName());
+            map.put("code", z.getCode());
+            return map;
+        }).collect(Collectors.toList());
+        model.addAttribute("warehouseZones", simpleZones);
 
         // 2. Khởi tạo đối tượng Form Binding của Thymeleaf
         SkuCreateForm form = new SkuCreateForm();
 
         // 3. Nếu người dùng đã chọn sản phẩm (có productId trên URL)
-        List<Sku> existingSkus = List.of();
+        List<Map<String, Object>> existingSkusDto = new ArrayList<>();
         if (productId != null) {
             Product product = productRepository.findById(productId).orElse(null);
             if (product != null) {
                 model.addAttribute("selectedProduct", product);
 
-                // Tìm và nạp các SKU hiện có của sản phẩm này vào Model để hiển thị
-                existingSkus = skuRepository.findByProductId(productId);
+                // Tìm và nạp các SKU hiện có của sản phẩm này
+                List<Sku> dbSkus = skuRepository.findByProductId(productId);
+                for (Sku sku : dbSkus) {
+                    Map<String, Object> dto = new HashMap<>();
+                    dto.put("id", sku.getId());
+                    dto.put("code", sku.getCode());
+                    dto.put("colorName", sku.getColor() != null ? sku.getColor().getName() : "");
+                    dto.put("colorId", sku.getColor() != null ? sku.getColor().getId() : null);
+                    dto.put("sizeName", sku.getSize() != null ? sku.getSize().getName() : "");
+                    dto.put("sizeId", sku.getSize() != null ? sku.getSize().getId() : null);
+                    dto.put("imageUrl", sku.getImageUrl());
+                    dto.put("minimumThreshold", sku.getMinimumThreshold());
+
+                    Location currentLoc = (sku.getLocations() != null && !sku.getLocations().isEmpty())
+                            ? sku.getLocations().iterator().next()
+                            : null;
+                    List<Integer> pathIds = new ArrayList<>();
+                    Location temp = currentLoc;
+                    while (temp != null) {
+                        pathIds.add(0, temp.getId());
+                        temp = temp.getParent();
+                    }
+                    dto.put("locationPathIds", pathIds.toString()); // sinh ra chuỗi "[1, 2, 3]"
+                    dto.put("locationId", currentLoc != null ? currentLoc.getId() : "");
+                    existingSkusDto.add(dto);
+                }
 
                 // Set ID sản phẩm vào form để khi submit biết đang lưu cho sản phẩm nào
                 form.setProductId(productId);
             }
         }
-        model.addAttribute("existingSkus", existingSkus);
+        model.addAttribute("existingSkus", existingSkusDto);
 
         model.addAttribute("skuCreateForm", form);
         model.addAttribute("pageTitle", "Thêm biến thể SKU vào sản phẩm");
@@ -350,29 +383,77 @@ public class SkuController {
             return "redirect:/manager/skus";
         }
 
-        Location currentZone = null;
-        Location currentWarehouse = null;
-        if (sku.getLocations() != null && !sku.getLocations().isEmpty()) {
-            Location loc = sku.getLocations().iterator().next();
-            if (loc.getLevelType() == Location.LevelType.ZONE) {
-                currentZone = loc;
-                currentWarehouse = loc.getParent();
-            }
+        Location currentLoc = (sku.getLocations() != null && !sku.getLocations().isEmpty())
+                ? sku.getLocations().iterator().next()
+                : null;
+
+        List<Map<String, Object>> pathList = new ArrayList<>();
+        Location temp = currentLoc;
+        while (temp != null) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", temp.getId());
+            map.put("name", temp.getName());
+            map.put("levelType", temp.getLevelType().name());
+            pathList.add(0, map);
+            temp = temp.getParent();
         }
 
-        List<Location> zones = List.of();
-        if (currentWarehouse != null) {
-            zones = locationRepository.findByParentIdOrderByNameAsc(currentWarehouse.getId());
+        List<Location> zones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
+        List<Map<String, Object>> flatZones = new ArrayList<>();
+        for (Location zone : zones) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", zone.getId());
+            map.put("name", zone.getName());
+            map.put("code", zone.getCode());
+            flatZones.add(map);
         }
 
         model.addAttribute("sku", sku);
-        model.addAttribute("currentZone", currentZone);
-        model.addAttribute("currentWarehouse", currentWarehouse);
-        model.addAttribute("warehouses", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.WAREHOUSE));
-        model.addAttribute("zones", zones);
+        model.addAttribute("currentLocationPath", pathList);
+        model.addAttribute("warehouseZones", flatZones);
         model.addAttribute("activePage", "manager-skus-list");
         model.addAttribute("pageTitle", "Chỉnh sửa SKU — " + sku.getCode());
         return "manager/manager_sku_update";
+    }
+
+    /**
+     * API: Lấy danh sách Location cấp ZONE (gốc) để khởi tạo phễu chọn vị trí trong form tạo SKU.
+     */
+    @GetMapping("/api/locations/zones")
+    @ResponseBody
+    public org.springframework.http.ResponseEntity<?> getZoneLocations() {
+        List<Location> zones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Location loc : zones) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("id", loc.getId());
+            item.put("name", loc.getName());
+            item.put("code", loc.getCode());
+            item.put("levelType", loc.getLevelType().name());
+            item.put("hasChildren", locationRepository.existsByParentId(loc.getId()));
+            result.add(item);
+        }
+        return org.springframework.http.ResponseEntity.ok(result);
+    }
+
+    /**
+     * API: Lấy danh sách Location con trực tiếp theo parentId để dùng cho phễu chọn vị trí trong form tạo SKU.
+     */
+    @GetMapping("/api/locations/children")
+    @ResponseBody
+    public org.springframework.http.ResponseEntity<?> getChildLocationsForSku(@RequestParam("parentId") Integer parentId) {
+        List<Location> children = locationRepository.findByParentIdOrderByNameAsc(parentId);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Location loc : children) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("id", loc.getId());
+            item.put("name", loc.getName());
+            item.put("code", loc.getCode());
+            item.put("levelType", loc.getLevelType().name());
+            item.put("hasChildren", locationRepository.existsByParentId(loc.getId()));
+            result.add(item);
+        }
+        return org.springframework.http.ResponseEntity.ok(result);
     }
 
     @PostMapping("/{id}/update")
