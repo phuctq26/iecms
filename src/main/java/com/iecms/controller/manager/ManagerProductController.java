@@ -145,7 +145,16 @@ public class ManagerProductController {
         model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
-        model.addAttribute("warehouses", locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.WAREHOUSE));
+        List<Location> zones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
+        List<Map<String, Object>> simpleZones = zones.stream().map(z -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", z.getId());
+            map.put("name", z.getName());
+            map.put("code", z.getCode());
+            return map;
+        }).collect(Collectors.toList());
+        model.addAttribute("warehouseZones", simpleZones);
+
         model.addAttribute("brands", brandRepository.findAllByOrderByNameAsc());
         model.addAttribute("seasons", seasonRepository.findAllByOrderByNameAsc());
         model.addAttribute("nextProductCode", productService.getNextProductCode());
