@@ -29,11 +29,10 @@
             <div class="page-breadcrumb animate__animated animate__fadeIn">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/staff/task-pool}"><i class="bi bi-house-door me-1"></i> Tổng quan</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Kho việc chung</li>
+                        <li class="breadcrumb-item"><a th:href="@{/staff/task-pool}"><i class="bi bi-house-door me-1"></i> Danh sách công việc chung</a></li>
                     </ol>
                 </nav>
-                <h1 class="page-title">Kho việc chung</h1>
+                <h1 class="page-title">Danh sách công việc chung</h1>
             </div>
 
             <div class="content-body">
@@ -56,7 +55,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="kpi-value text-primary" th:text="${pendingPoCount}">0</div>
-                                    <div class="kpi-label fw-bold text-muted">Đơn nhập kho chờ nhận</div>
+                                    <div class="kpi-label fw-bold text-muted">Đơn nhập kho chờ tiếp nhận</div>
                                 </div>
                                 <div class="kpi-icon text-primary"><i class="fa-solid fa-file-import"></i></div>
                             </div>
@@ -67,7 +66,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="kpi-value text-info" th:text="${pendingSoCount}">0</div>
-                                    <div class="kpi-label fw-bold text-muted">Đơn xuất kho chờ nhận</div>
+                                    <div class="kpi-label fw-bold text-muted">Đơn xuất kho chờ tiếp nhận</div>
                                 </div>
                                 <div class="kpi-icon text-info"><i class="fa-solid fa-file-export"></i></div>
                             </div>
@@ -78,7 +77,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="kpi-value text-warning" th:text="${pendingCheckCount}">0</div>
-                                    <div class="kpi-label fw-bold text-muted">Đợt kiểm kê kho chờ nhận</div>
+                                    <div class="kpi-label fw-bold text-muted">Đợt kiểm kê kho chờ tiếp nhận</div>
                                 </div>
                                 <div class="kpi-icon text-warning"><i class="fa-solid fa-clipboard-check"></i></div>
                             </div>
