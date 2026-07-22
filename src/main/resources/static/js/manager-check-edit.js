@@ -96,8 +96,8 @@ function showPanel(type) {
 // ─────────────────────────────────────────────
 // 2. PERIODIC — Phễu lọc
 // ─────────────────────────────────────────────
-const LEVEL_LABELS = ['Kho', 'Khu vực', 'Dãy', 'Kệ', 'Tầng'];
-const MAX_FUNNEL_LEVEL = 4;
+const LEVEL_LABELS = ['Khu vực', 'Dãy', 'Kệ', 'Tầng'];
+const MAX_FUNNEL_LEVEL = 3;
 let funnelState = [];
 
 function initZonePanel() {
@@ -146,7 +146,7 @@ function initZonePanel() {
 async function loadFunnelLevel(level, parentId) {
     const sel = document.getElementById(`funnelSelect${level}`);
     if (!sel) return;
-    sel.innerHTML = `<option value="">-- Đang tải... --</option>`;
+    sel.innerHTML = `<option value="">Đang tải...</option>`;
     sel.disabled = true;
 
     try {

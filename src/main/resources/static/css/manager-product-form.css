@@ -658,3 +658,87 @@
     background: #dc2626;
     color: #ffffff;
 }
+
+/* =============================================================
+   LOCATION FUNNEL — Phễu chọn vị trí kho trong form SKU
+   ============================================================= */
+
+/* Nhãn nhỏ trên từng cấp phễu */
+.funnel-inline-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.25rem;
+}
+
+/* Wrapper phễu trong phần defaults bên phải */
+#defaultLocationFunnel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+}
+
+/* Wrapper phễu inline trong từng hàng SKU */
+.sku-location-funnel-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+/* Mỗi cấp của phễu trong hàng SKU */
+.sku-funnel-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.sku-funnel-step .form-select {
+    font-size: 0.78rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    border: 1.5px solid #d1d5db;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sku-funnel-step .form-select:focus {
+    border-color: var(--primary, #2563eb);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+
+/* Badge hiển thị vị trí đã chọn trong hàng SKU */
+.sku-location-selected-display {
+    font-size: 0.72rem;
+}
+
+.sku-location-selected-display .badge {
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+/* Vị trí hiện tại của SKU cũ (read-only) */
+.sku-location-display {
+    padding: 0.3rem 0;
+}
+
+/* Badge hiển thị vị trí đã chọn trong phần defaults */
+#defaultLocationSelected {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+}
+
+#defaultLocationSelected .badge {
+    font-size: 0.78rem;
+    white-space: normal;
+    text-align: left;
+    word-break: break-word;
+    display: inline-block;
+    max-width: 100%;
+    line-height: 1.4;
+}

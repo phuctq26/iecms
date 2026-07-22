@@ -128,55 +128,45 @@
                         <div id="panelPeriodic" class="type-panel d-none">
                             <div class="panel-header">
                                 <h5 class="panel-title"><i class="bi bi-funnel-fill me-2 text-primary"></i>Chọn phạm vi kiểm kê</h5>
-                                <p class="panel-desc">Lọc từ cấp lớn đến nhỏ (Kho → Dãy → Kệ → Tầng). Dừng ở đâu, hệ thống sẽ quét toàn bộ SKU từ đó trở xuống. Bạn có thể thêm nhiều phạm vi khác nhau vào danh sách.</p>
+                                <p class="panel-desc">Lọc từ cấp lớn đến nhỏ (Khu vực → Dãy → Kệ → Tầng). Dừng ở đâu, hệ thống sẽ quét toàn bộ SKU từ đó trở xuống. Bạn có thể thêm nhiều phạm vi khác nhau vào danh sách.</p>
                             </div>
 
                             <!-- Cascading Funnel Selects -->
                             <div class="periodic-funnel-row">
-                                <!-- Cấp 1: Kho (WAREHOUSE) -->
+                                <!-- Cấp 1: Khu vực (ZONE) -->
                                 <div class="funnel-step" id="funnelStep0">
-                                    <label class="funnel-label"><i class="bi bi-building me-1"></i>Kho</label>
+                                    <label class="funnel-label"><i class="bi bi-map me-1"></i>Khu vực</label>
                                     <select class="form-select funnel-select" id="funnelSelect0" data-level="0">
-                                        <option value="">Chọn Kho</option>
+                                        <option value="">Chọn Khu vực</option>
                                     </select>
                                 </div>
 
                                 <div class="funnel-arrow" id="funnelArrow1"><i class="bi bi-chevron-right"></i></div>
 
-                                <!-- Cấp 2: Khu vực (ZONE) -->
+                                <!-- Cấp 2: Dãy (AISLE) -->
                                 <div class="funnel-step d-none" id="funnelStep1">
-                                    <label class="funnel-label"><i class="bi bi-map me-1"></i>Khu vực</label>
+                                    <label class="funnel-label"><i class="bi bi-layout-three-columns me-1"></i>Dãy</label>
                                     <select class="form-select funnel-select" id="funnelSelect1" data-level="1">
-                                        <option value="">Chọn Khu vực</option>
+                                        <option value="">Chọn Dãy</option>
                                     </select>
                                 </div>
 
                                 <div class="funnel-arrow d-none" id="funnelArrow2"><i class="bi bi-chevron-right"></i></div>
 
-                                <!-- Cấp 3: Dãy (AISLE) -->
+                                <!-- Cấp 3: Kệ (SHELF) -->
                                 <div class="funnel-step d-none" id="funnelStep2">
-                                    <label class="funnel-label"><i class="bi bi-layout-three-columns me-1"></i>Dãy</label>
+                                    <label class="funnel-label"><i class="bi bi-bookshelf me-1"></i>Kệ</label>
                                     <select class="form-select funnel-select" id="funnelSelect2" data-level="2">
-                                        <option value="">Chọn Dãy</option>
+                                        <option value="">Chọn Kệ</option>
                                     </select>
                                 </div>
 
                                 <div class="funnel-arrow d-none" id="funnelArrow3"><i class="bi bi-chevron-right"></i></div>
 
-                                <!-- Cấp 4: Kệ (SHELF) -->
+                                <!-- Cấp 4: Tầng (LEVEL) -->
                                 <div class="funnel-step d-none" id="funnelStep3">
-                                    <label class="funnel-label"><i class="bi bi-bookshelf me-1"></i>Kệ</label>
-                                    <select class="form-select funnel-select" id="funnelSelect3" data-level="3">
-                                        <option value="">Chọn Kệ</option>
-                                    </select>
-                                </div>
-
-                                <div class="funnel-arrow d-none" id="funnelArrow4"><i class="bi bi-chevron-right"></i></div>
-
-                                <!-- Cấp 5: Tầng (LEVEL) -->
-                                <div class="funnel-step d-none" id="funnelStep4">
                                     <label class="funnel-label"><i class="bi bi-layers me-1"></i>Tầng</label>
-                                    <select class="form-select funnel-select" id="funnelSelect4" data-level="4">
+                                    <select class="form-select funnel-select" id="funnelSelect3" data-level="3">
                                         <option value="">Chọn Tầng</option>
                                     </select>
                                 </div>
@@ -240,14 +230,14 @@
                             <div class="filter-bar row g-2 mb-3">
                                 <div class="col-12 col-md-4">
                                     <select class="form-select" id="filterCategory">
-                                        <option value="">-- Tất cả danh mục --</option>
+                                        <option value="">Tất cả danh mục</option>
                                         <option th:each="cat : ${categories}" th:value="${cat.id}"
                                             th:text="${cat.name}"></option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <select class="form-select" id="filterSeason">
-                                        <option value="">-- Tất cả mùa --</option>
+                                        <option value="">Tất cả mùa</option>
                                         <option th:each="s : ${seasons}" th:value="${s.id}" th:text="${s.name}">
                                         </option>
                                     </select>
@@ -291,14 +281,14 @@
                             <div class="filter-bar row g-2 mb-3">
                                 <div class="col-12 col-md-4">
                                     <select class="form-select" id="adhocFilterCategory">
-                                        <option value="">-- Tất cả danh mục --</option>
+                                        <option value="">Tất cả danh mục</option>
                                         <option th:each="cat : ${categories}" th:value="${cat.id}"
                                             th:text="${cat.name}"></option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <select class="form-select" id="adhocFilterSeason">
-                                        <option value="">-- Tất cả mùa --</option>
+                                        <option value="">Tất cả mùa</option>
                                         <option th:each="s : ${seasons}" th:value="${s.id}" th:text="${s.name}">
                                         </option>
                                     </select>

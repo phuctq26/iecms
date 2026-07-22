@@ -361,28 +361,79 @@
 
                                         <p class="defaults-panel-label">Giá trị mặc định cho các SKU</p>
 
-                                        <!-- Chọn Kho mặc định -->
                                         <div class="mb-3">
-                                            <label for="defaultWarehouse" class="form-label fw-semibold">
-                                                Kho mặc định
+                                            <label class="form-label fw-semibold">
+                                                <i class="bi bi-geo-alt-fill me-1 text-primary"></i>
+                                                Vị trí mặc định cho các SKU
                                             </label>
-                                            <select id="defaultWarehouse" class="form-select">
-                                                <option value=""> Chọn Kho </option>
-                                                <option th:each="wh : ${warehouses}" 
-                                                        th:value="${wh.id}" 
-                                                        th:text="${wh.name}"></option>
-                                            </select>
+                                            <!-- Phễu chọn vị trí mặc định: Khu vực → Dãy → Kệ → Tầng → Ngăn -->
+                                            <div id="defaultLocationFunnel">
+                                                <!-- Cấp 1: Khu vực (ZONE) -->
+                                                <div class="mb-2">
+                                                    <label class="funnel-inline-label">
+                                                        <i class="bi bi-map me-1"></i>Khu vực
+                                                    </label>
+                                                    <select class="form-select form-select-sm default-funnel-select"
+                                                        id="defaultFunnelSelect0" data-level="0">
+                                                        <option value="">Chọn Khu vực</option>
+                                                    </select>
+                                                </div>
+                                                <!-- Cấp 2: Dãy (AISLE) - ẩn ban đầu -->
+                                                <div class="mb-2 d-none" id="defaultFunnelStep1">
+                                                    <label class="funnel-inline-label">
+                                                        <i class="bi bi-layout-three-columns me-1"></i>Dãy
+                                                    </label>
+                                                    <select class="form-select form-select-sm default-funnel-select"
+                                                        id="defaultFunnelSelect1" data-level="1">
+                                                        <option value="">Chọn Dãy</option>
+                                                    </select>
+                                                </div>
+                                                <!-- Cấp 3: Kệ (SHELF) - ẩn ban đầu -->
+                                                <div class="mb-2 d-none" id="defaultFunnelStep2">
+                                                    <label class="funnel-inline-label">
+                                                        <i class="bi bi-bookshelf me-1"></i>Kệ
+                                                    </label>
+                                                    <select class="form-select form-select-sm default-funnel-select"
+                                                        id="defaultFunnelSelect2" data-level="2">
+                                                        <option value="">Chọn Kệ</option>
+                                                    </select>
+                                                </div>
+                                                <!-- Cấp 4: Tầng (LEVEL) - ẩn ban đầu -->
+                                                <div class="mb-2 d-none" id="defaultFunnelStep3">
+                                                    <label class="funnel-inline-label">
+                                                        <i class="bi bi-layers me-1"></i>Tầng
+                                                    </label>
+                                                    <select class="form-select form-select-sm default-funnel-select"
+                                                        id="defaultFunnelSelect3" data-level="3">
+                                                        <option value="">Chọn Tầng</option>
+                                                    </select>
+                                                </div>
+                                                <!-- Cấp 5: Ngăn (BIN) - ẩn ban đầu -->
+                                                <div class="mb-2 d-none" id="defaultFunnelStep4">
+                                                    <label class="funnel-inline-label">
+                                                        <i class="bi bi-grid me-1"></i>Ngăn
+                                                    </label>
+                                                    <select class="form-select form-select-sm default-funnel-select"
+                                                        id="defaultFunnelSelect4" data-level="4">
+                                                        <option value="">Chọn Ngăn</option>
+                                                    </select>
+                                                </div>
+                                                <!-- Hiển thị vị trí đã chọn -->
+                                                <div id="defaultLocationSelected" class="d-none mt-2">
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        <span id="defaultLocationSelectedText"></span>
+                                                    </span>
+                                                    <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-danger"
+                                                        id="btnClearDefaultLocation">
+                                                        <i class="bi bi-x-circle"></i> Xóa chọn
+                                                    </button>
+                                                </div>
+                                                <!-- Input ẩn lưu ID vị trí đã chọn, bind với model -->
+                                                <input type="hidden" id="defaultLocationId" th:field="*{defaultLocationId}">
+                                            </div>
                                         </div>
 
-                                        <!-- Chọn Khu vực mặc định -->
-                                        <div class="mb-3">
-                                            <label for="defaultLocationId" class="form-label fw-semibold">
-                                                Khu vực mặc định
-                                            </label>
-                                            <select id="defaultLocationId" th:field="*{defaultLocationId}" class="form-select">
-                                                <option value=""> Chọn Khu vực </option>
-                                            </select>
-                                        </div>
 
                                         <div class="row g-3 mb-3">
                                             <div class="col-6">
@@ -448,11 +499,11 @@
                                     <table class="variants-table">
                                         <thead>
                                             <tr>
-                                                <th style="width: 15%;">Biến thể</th>
-                                                <th style="width: 20%;">Mã SKU <span class="text-danger">*</span></th>
-                                                <th style="width: 25%;">Kệ kho</th>
-                                                <th style="width: 15%;">Ảnh biến thể</th>
-                                                <th style="width: 15%;">Tồn min</th>
+                                                <th style="width: 14%;">Biến thể</th>
+                                                <th style="width: 18%;">Mã SKU <span class="text-danger">*</span></th>
+                                                <th style="width: 30%;">Vị trí kho</th>
+                                                <th style="width: 14%;">Ảnh biến thể</th>
+                                                <th style="width: 14%;">Tồn min</th>
                                                 <th style="width: 10%; text-align: center;">Xóa</th>
                                             </tr>
                                         </thead>
@@ -502,8 +553,10 @@
         /*<![CDATA[*/
         const rawColors = /*[[${colors}]]*/[];
         const rawSizes = /*[[${sizes}]]*/[];
+        const rawZones = /*[[${warehouseZones}]]*/[];
         const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
         /*]]>*/
+
     </script>
     <script th:src="@{/js/quick-add-size.js}"></script>
     <script th:src="@{/js/quick-add-color.js}"></script>
