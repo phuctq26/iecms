@@ -192,7 +192,7 @@ public class SkuService {
         });
 
         // 5. Build DTO chính — lấy tên vị trí từ locations (Many-to-Many)
-        String locationName = buildLocationDisplayName(sku.getLocations());
+        String locationName = buildZoneDisplayName(sku.getLocations());
         return SkuDetailDTO.builder()
                 .id(sku.getId())
                 .code(sku.getCode())
@@ -223,7 +223,7 @@ public class SkuService {
 
     private SkuListDTO mapToListDTO(Sku sku) {
         String status = sku.getStockQuantity() >= sku.getMinimumThreshold() ? "SAFE" : "LOW";
-        String locationName = buildLocationDisplayName(sku.getLocations());
+        String locationName = buildZoneDisplayName(sku.getLocations());
         return SkuListDTO.builder()
                 .id(sku.getId())
                 .code(sku.getCode())
@@ -264,6 +264,23 @@ public class SkuService {
         return locations.stream()
                 .sorted(Comparator.comparing(l -> l.getLevelType().ordinal()))
                 .map(Location::getName)
+                .collect(Collectors.joining("; "));
+    }
+
+
+    public static String buildZoneDisplayName(Set<Location> locations) {
+        if (locations == null || locations.isEmpty()) {
+            return "Chưa phân khu";
+        }
+        return locations.stream()
+                .map(l -> {
+                    Location temp = l;
+                    while (temp != null && temp.getLevelType() != Location.LevelType.ZONE) {
+                        temp = temp.getParent();
+                    }
+                    return temp != null ? temp.getName() : l.getName();
+                })
+                .distinct()
                 .collect(Collectors.joining("; "));
     }
 }

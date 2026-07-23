@@ -116,7 +116,7 @@ public class POService {
                     .skuCode(i.getSku().getCode())
                     .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
                     .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
-                    .storageZoneName(SkuService.buildLocationDisplayName(sku.getLocations()))
+                    .storageZoneName(SkuService.buildZoneDisplayName(sku.getLocations()))
                     .expectedQty(i.getExpectedQty())
                     .acceptedQty(i.getAcceptedQty())
                     .defectiveQty(i.getDefectiveQty())
@@ -198,22 +198,13 @@ public class POService {
                     .skuCode(sku.getCode())
                     .colorName(sku.getColor() != null ? sku.getColor().getName() : "N/A")
                     .sizeName(sku.getSize() != null ? sku.getSize().getName() : "N/A")
-                    .storageZoneName(SkuService.buildLocationDisplayName(sku.getLocations()))
+                    .storageZoneName(SkuService.buildZoneDisplayName(sku.getLocations()))
                     .expectedQty(i.getExpectedQty())
                     .acceptedQty(i.getAcceptedQty())
                     .defectiveQty(i.getDefectiveQty())
                     .price(i.getPrice())
                     .note(i.getNote())
                     .build();
-        }).sorted((a, b) -> {
-            String zoneA = a.getStorageZoneName();
-            String zoneB = b.getStorageZoneName();
-            boolean isAUnassigned = "N/A".equals(zoneA);
-            boolean isBUnassigned = "N/A".equals(zoneB);
-            if (isAUnassigned || isBUnassigned) {
-                return Boolean.compare(isAUnassigned, isBUnassigned);
-            }
-            return zoneA.compareToIgnoreCase(zoneB);
         }).toList();
 
         int totalExpectedQty = items.stream().mapToInt(PurchaseOrderItem::getExpectedQty).sum();

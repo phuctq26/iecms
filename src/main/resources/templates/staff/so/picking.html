@@ -28,11 +28,11 @@
             <div class="page-breadcrumb animate__animated animate__fadeIn">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/staff/task-pool}"><i class="bi bi-house-door me-1"></i> Kho việc chung</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Xuất hàng (SO)</li>
+                        <li class="breadcrumb-item"><a th:href="@{/staff/task-pool}"><i class="bi bi-house-door me-1"></i> Danh sách công việc chung</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Xuất hàng</li>
                     </ol>
                 </nav>
-                <h1 class="page-title">Bốc & Đóng gói Hàng hóa</h1>
+                <h1 class="page-title">Đóng gói Hàng hóa & Xuất kho</h1>
             </div>
 
             <div class="content-body">
@@ -69,8 +69,8 @@
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span class="po-code" th:text="${so.code}">SO-0001</span>
                                             <span class="badge-status"
-                                                  th:classappend="${so.status == 'APPROVED'} ? 'badge-approved' : (${so.status == 'PICKED'} ? 'bg-warning text-dark' : (${so.status == 'EXCEPTION'} ? 'bg-danger text-white' : 'badge-receiving'))"
-                                                  th:text="${so.status == 'APPROVED'} ? 'Đã duyệt' : (${so.status == 'PICKED'} ? 'Chờ VC' : (${so.status == 'EXCEPTION'} ? 'Ngoại lệ' : 'Đang bốc'))">APPROVED</span>
+                                                  th:classappend="${so.status == 'APPROVED'} ? 'badge-approved' : (${so.status == 'PICKED'} ? 'bg-warning text-dark' :  'badge-receiving')"
+                                                  th:text="${so.status == 'APPROVED'} ? 'Đã duyệt' : (${so.status == 'PICKED'} ? 'Chờ xuất kho' :  'Đang xử lý')">APPROVED</span>
                                         </div>
                                         <div class="po-supplier" th:text="${so.partnerName}">Đối tác A</div>
                                         <div class="po-meta">
@@ -93,7 +93,7 @@
                                 <i class="fa-solid fa-file-export text-primary"></i>
                             </div>
                             <h5 class="fw-700 text-primary mb-2">Chưa chọn đơn hàng</h5>
-                            <p class="text-secondary mb-0 max-w-400">Vui lòng chọn một đơn xuất kho từ danh sách bên trái để tiến hành đi bốc hàng.</p>
+                            <p class="text-secondary mb-0 max-w-400">Vui lòng chọn một đơn xuất kho từ danh sách bên trái để tiến hành xử lý.</p>
                         </div>
 
                         <!-- Case B: Form Display -->
@@ -106,8 +106,8 @@
                                 <div>
                                     <div class="d-flex align-items-center gap-2 mb-1">
                                         <span class="h5 mb-0 fw-700 text-primary" th:text="${selectedSO.code}">SO-001</span>
-                                        <span class="badge-status badge-receiving d-print-none" th:if="${selectedSO.status == 'PICKING'}">Đang bốc hàng</span>
-                                        <span class="badge-status bg-warning text-dark d-print-none" th:if="${selectedSO.status == 'PICKED'}">Chờ vận chuyển</span>
+                                        <span class="badge-status badge-receiving d-print-none" th:if="${selectedSO.status == 'PICKING'}">Đang xử lý</span>
+                                        <span class="badge-status bg-warning text-dark d-print-none" th:if="${selectedSO.status == 'PICKED'}">Chờ xuất kho</span>
                                         <button type="button" class="btn btn-sm btn-outline-primary ms-2 d-print-none" onclick="window.print()" th:if="${selectedSO.status == 'PICKING'}" style="border-radius: 20px;">
                                             <i class="fa-solid fa-print me-1"></i> In hướng dẫn bốc hàng
                                         </button>
@@ -173,7 +173,7 @@
                                                         <input th:if="${item.skuActive}" type="text"
                                                                class="form-control form-control-sm mx-auto d-print-none"
                                                                th:name="'items[' + ${stat.index} + '].note'"
-                                                               placeholder="Nhập lý do" />
+                                                               placeholder="Nhập ghi chú" />
                                                         <span class="d-none d-print-inline-block print-line-placeholder" th:if="${item.skuActive}"></span>
                                                     </td>
                                                 </tr>
