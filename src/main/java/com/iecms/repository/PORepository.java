@@ -144,4 +144,24 @@ List<Object[]> findApprovedPOsWithStats(
                                                          @Param("endDate") LocalDateTime endDate,
                                                          @Param("userId") int id,
                                                          Pageable pageable);
+
+        // Đếm đơn lỗi/hủy (REJECTED hoặc CANCELED) của một user cụ thể — dùng cho thẻ KPI dashboard
+        @Query("SELECT COUNT(po) FROM PurchaseOrder po " +
+               "WHERE po.createdBy.email = :email " +
+               "AND po.status IN (com.iecms.entity.PurchaseOrder.PoStatus.REJECTED, " +
+               "                  com.iecms.entity.PurchaseOrder.PoStatus.CANCELED)")
+        long countErrorOrdersByCreator(@Param("email") String email);
+
+        // Thống kê tổng hàng đã nhập gộp theo supplier (chỉ tính PO đã hoàn tất - COMPLETED)
+        @Query(value =
+               "SELECT po.supplier_id, COUNT(DISTINCT po.id), " +
+               "COALESCE(SUM(poi.accepted_qty), 0), COALESCE(SUM(poi.defective_qty), 0) " +
+               "FROM purchase_orders po " +
+               "LEFT JOIN purchase_order_items poi ON poi.purchase_order_id = po.id " +
+               "WHERE po.status = 'COMPLETED' " +
+               "GROUP BY po.supplier_id",
+               nativeQuery = true)
+        List<Object[]> findCompletedStatsGroupedBySupplier();
 }
+
+

@@ -144,4 +144,11 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     List<Object[]> findApprovedSOsWithStats(
             @Param("staffId") Integer staffId,
             @Param("statuses") List<SalesOrder.SoStatus> statuses);
+
+    // Đếm đơn lỗi/hủy (REJECTED hoặc CANCELED) của một user cụ thể — dùng cho thẻ KPI dashboard
+    @Query("SELECT COUNT(so) FROM SalesOrder so " +
+           "WHERE so.createdBy.email = :email " +
+           "AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED, " +
+           "                  com.iecms.entity.SalesOrder.SoStatus.CANCELED)")
+    long countErrorOrdersByCreator(@Param("email") String email);
 }

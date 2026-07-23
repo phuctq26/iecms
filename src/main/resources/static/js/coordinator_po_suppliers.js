@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 noResultRow.id = 'noResultRow';
                 tableBody.appendChild(noResultRow);
             }
-            noResultRow.innerHTML = `<td colspan="5" class="text-center py-4 text-danger fw-semibold">Không tìm thấy nhà cung cấp nào phù hợp với từ khóa "${searchInput.value}"</td>`;
+            noResultRow.innerHTML = `<td colspan="6" class="text-center py-4 text-danger fw-semibold">Không tìm thấy nhà cung cấp nào phù hợp với từ khóa "${searchInput.value}"</td>`;
             noResultRow.style.display = '';
         } else if (noResultRow) {
             // Nếu có kết quả thì ẩn thông báo đi
