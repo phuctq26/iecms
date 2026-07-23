@@ -240,7 +240,7 @@
                                                     <span class="badge-status badge-pending" th:if="${sku.stockQuantity > sku.minimumThreshold / 2}">Sắp hết hàng</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a th:href="@{/coordinator/purchase-orders/create}" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
+                                                     <a th:href="@{/coordinator/purchase-orders/create(skuId=${sku.id})}" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-plus-circle"></i> Tạo PO
                                                     </a>
                                                 </td>

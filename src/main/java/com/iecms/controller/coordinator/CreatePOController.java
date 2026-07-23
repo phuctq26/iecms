@@ -30,7 +30,8 @@ public class CreatePOController {
 
 
     @RequestMapping
-    public String showCreateForm(Model model, Principal principal) {
+    public String showCreateForm(Model model, Principal principal,
+                                 @RequestParam(required = false) Integer skuId) {
         if (principal == null)
             throw new RuntimeException();
 
@@ -48,6 +49,13 @@ public class CreatePOController {
         model.addAttribute("suppliers", supplierService.getAllSuppliers());
         model.addAttribute("currentUserEmail", principal.getName());
         model.addAttribute("products", products);
+
+        // Nếu được gọi từ nút "Tạo PO" trên danh sách hết hàng, preselect sản phẩm và SKU
+        if (skuId != null) {
+            Sku sku = skuService.getSkuById(skuId);
+            model.addAttribute("preselectSkuId", skuId);
+            model.addAttribute("preselectProductId", sku.getProduct().getId());
+        }
 
         return "coordinator/coordinator_po_create";
     }
