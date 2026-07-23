@@ -109,6 +109,8 @@
                                 <tr>
                                     <th>Mã NCC</th>
                                     <th>Tên nhà cung cấp</th>
+                                    <th>Số lần đã nhập</th>
+                                    <th>tỷ lệ hàng lỗi</th>
                                     <th>Trạng thái</th>
                                     <th class="text-center action-col-custom">Hành động</th>
                                 </tr>
@@ -124,6 +126,10 @@
 
                                     <!-- Tên Nhà Cung Cấp -->
                                     <td class="fw-600 text-dark" th:text="${supplier.name}"></td>
+
+                                    <td class="fw-600 text-dark"></td>
+
+                                    <td class="fw-600 text-dark"></td>
 
                                     <!-- Trạng thái (Hàm Service đã lọc IsActiveTrue nên chắc chắn là Hoạt động) -->
                                     <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
