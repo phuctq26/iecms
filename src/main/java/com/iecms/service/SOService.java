@@ -102,7 +102,7 @@ public class SOService {
                 .price(i.getPrice())
                 .note(i.getNote())
                 .storageZoneName(
-                        SkuService.buildLocationDisplayName(i.getSku().getLocations()))
+                        SkuService.buildZoneDisplayName(i.getSku().getLocations()))
                 .skuActive(i.getSku().isActive())
                 .build()).toList();
 
@@ -158,17 +158,9 @@ public class SOService {
                 .orderedQty(i.getOrderedQty())
                 .pickedQty(i.getPickedQty())
                 .storageZoneName(
-                        SkuService.buildLocationDisplayName(i.getSku().getLocations()))
+                        SkuService.buildZoneDisplayName(i.getSku().getLocations()))
                 .skuActive(i.getSku().isActive())
-                .build()).sorted((a, b) -> {
-                    String zoneA = a.getStorageZoneName();
-                    String zoneB = b.getStorageZoneName();
-                    boolean isAUnassigned = "N/A".equals(zoneA);
-                    boolean isBUnassigned = "N/A".equals(zoneB);
-                    if (isAUnassigned || isBUnassigned)
-                        return Boolean.compare(isAUnassigned,isBUnassigned);
-                    return zoneA.compareToIgnoreCase(zoneB);
-                }).toList();
+                .build()).toList();
 
         int totalOrderedQty = items.stream().mapToInt(SalesOrderItem::getOrderedQty).sum();
 
