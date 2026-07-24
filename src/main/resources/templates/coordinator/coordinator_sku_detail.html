@@ -109,11 +109,7 @@
                                             <span
                                                 class="badge bg-info bg-opacity-10 text-info d-inline-block sku-detail-badge"
                                                 th:text="'Màu: ' + ${sku.colorName}">Màu: Trắng</span>
-                                            <span th:if="${sku.velocityLabel != null}" th:switch="${sku.velocityLabel.name()}">
-                                                <span th:case="'FAST_MOVING'" class="badge-status badge-completed">Bán nhanh</span>
-                                                <span th:case="'SLOW_MOVING'" class="badge-status badge-picking">Bán chậm</span>
-                                                <span th:case="'NON_MOVING'" class="badge-status badge-hold">Tồn đọng</span>
-                                            </span>
+
                                         </div>
                                     </div>
 
@@ -241,11 +237,9 @@
                                                         Chưa liên kết nhà cung cấp nào cho SKU này.
                                                     </td>
                                                 </tr>
-                                                <tr th:each="sup : ${sku.suppliers}" class="position-relative">
+                                                <tr th:each="sup : ${sku.suppliers}">
                                                     <td>
-                                                        <a th:href="@{/coordinator/suppliers/{id}(id=${sup.id})}"
-                                                            class="fw-600 text-primary text-decoration-none stretched-link"
-                                                            th:text="${sup.code}">SUP-001</a>
+                                                        <span class="fw-600 text-primary" th:text="${sup.code}">SUP-001</span>
                                                     </td>
                                                     <td>
                                                         <span class="fw-600 text-dark" th:text="${sup.name}">Tên nhà cung cấp</span>

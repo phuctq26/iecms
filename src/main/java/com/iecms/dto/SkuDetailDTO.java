@@ -27,7 +27,6 @@ public class SkuDetailDTO {
     private String brandName;
     private String seasonName;
     private String categoryName;
-    private com.iecms.dto.SkuListDTO.VelocityLabel velocityLabel;
     private LocalDateTime createdAt;
 
     // ── 3 thẻ KPI ──

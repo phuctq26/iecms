@@ -62,10 +62,6 @@ public class Sku {
     @Column(name = "is_active", nullable = false)
     private boolean isActive;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "velocity_label", length = 20)
-    private com.iecms.dto.SkuListDTO.VelocityLabel velocityLabel;
-
     @Version
     @Column(name = "version", nullable = false)
     private int version;
