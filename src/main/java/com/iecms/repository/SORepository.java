@@ -151,4 +151,15 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
            "AND so.status IN (com.iecms.entity.SalesOrder.SoStatus.REJECTED, " +
            "                  com.iecms.entity.SalesOrder.SoStatus.CANCELED)")
     long countErrorOrdersByCreator(@Param("email") String email);
+
+    // Thống kê SO COMPLETED gộp theo partner — [partnerId, soCount, totalItemsSold]
+    @Query(value =
+           "SELECT so.partner_id, COUNT(DISTINCT so.id), " +
+           "COALESCE(SUM(soi.ordered_qty), 0) " +
+           "FROM sales_orders so " +
+           "LEFT JOIN sales_order_items soi ON soi.sales_order_id = so.id " +
+           "WHERE so.status = 'COMPLETED' " +
+           "GROUP BY so.partner_id",
+           nativeQuery = true)
+    List<Object[]> findCompletedStatsGroupedByPartner();
 }
