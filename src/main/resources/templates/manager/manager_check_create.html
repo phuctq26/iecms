@@ -167,64 +167,121 @@
                         </div>
 
                         <!-- ======================================
-                             Phần 2A: PERIODIC — Chọn phạm vi kiểm kê (Phễu lọc từ trên xuống dưới)
+                             Phần 2A: PERIODIC — Chọn phạm vi kiểm kê
                         ====================================== -->
                         <div id="panelPeriodic" class="type-panel d-none">
-                            <div class="panel-header">
+                            <div class="panel-header mb-3">
                                 <h5 class="panel-title"><i class="bi bi-funnel-fill me-2 text-primary"></i>Chọn phạm vi kiểm kê</h5>
-                                <p class="panel-desc">Lọc từ cấp lớn đến nhỏ (Khu vực → Dãy → Kệ → Tầng). Dừng ở đâu, hệ thống sẽ quét toàn bộ SKU từ đó trở xuống. Bạn có thể thêm nhiều phạm vi khác nhau vào danh sách.</p>
                             </div>
 
-                            <!-- Cascading Funnel Selects -->
-                            <div class="periodic-funnel-row">
-                                <!-- Cấp 1: Khu vực (ZONE) -->
-                                <div class="funnel-step" id="funnelStep0">
-                                    <label class="funnel-label"><i class="bi bi-map me-1"></i>Khu vực</label>
-                                    <select class="form-select funnel-select" id="funnelSelect0" data-level="0">
-                                        <option value="">Chọn Khu vực</option>
-                                    </select>
+                            <div class="row g-3 mb-4 align-items-stretch">
+                                <!-- Cột 1: Phễu chọn cấp vị trí -->
+                                <div class="col-12 col-lg-7 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <!-- Cascading Funnel Selects -->
+                                        <div class="periodic-funnel-row">
+                                            <!-- Cấp 1: Khu vực (ZONE) -->
+                                            <div class="funnel-step" id="funnelStep0">
+                                                <label class="funnel-label"><i class="bi bi-map me-1"></i>Khu vực</label>
+                                                <select class="form-select funnel-select" id="funnelSelect0" data-level="0">
+                                                    <option value="">Chọn Khu vực</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="funnel-arrow" id="funnelArrow1"><i class="bi bi-chevron-right"></i></div>
+
+                                            <!-- Cấp 2: Dãy (AISLE) -->
+                                            <div class="funnel-step d-none" id="funnelStep1">
+                                                <label class="funnel-label"><i class="bi bi-layout-three-columns me-1"></i>Dãy</label>
+                                                <select class="form-select funnel-select" id="funnelSelect1" data-level="1">
+                                                    <option value="">Chọn Dãy</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="funnel-arrow d-none" id="funnelArrow2"><i class="bi bi-chevron-right"></i></div>
+
+                                            <!-- Cấp 3: Kệ (SHELF) -->
+                                            <div class="funnel-step d-none" id="funnelStep2">
+                                                <label class="funnel-label"><i class="bi bi-bookshelf me-1"></i>Kệ</label>
+                                                <select class="form-select funnel-select" id="funnelSelect2" data-level="2">
+                                                    <option value="">Chọn Kệ</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="funnel-arrow d-none" id="funnelArrow3"><i class="bi bi-chevron-right"></i></div>
+
+                                            <!-- Cấp 4: Tầng (LEVEL) -->
+                                            <div class="funnel-step d-none" id="funnelStep3">
+                                                <label class="funnel-label"><i class="bi bi-layers me-1"></i>Tầng</label>
+                                                <select class="form-select funnel-select" id="funnelSelect3" data-level="3">
+                                                    <option value="">Chọn Tầng</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Nút thêm vào danh sách -->
+                                    <div class="periodic-funnel-action mt-3">
+                                        <div class="periodic-selected-scope" id="periodicScopeDisplay">
+                                            <i class="bi bi-info-circle text-muted me-1"></i>
+                                            <span id="periodicScopeText" class="text-muted">Chưa chọn phạm vi nào</span>
+                                        </div>
+                                        <button type="button" class="btn btn-primary" id="btnAddPeriodicScope" disabled>
+                                            <i class="bi bi-plus-circle me-1"></i>Thêm vào danh sách
+                                        </button>
+                                    </div>
                                 </div>
 
-                                <div class="funnel-arrow" id="funnelArrow1"><i class="bi bi-chevron-right"></i></div>
+                                <!-- Cột 2: Panel Thống kê Phạm vi Kho (Summary Panel) -->
+                                <div class="col-12 col-lg-5">
+                                    <div class="card border-primary border-opacity-25 shadow-sm rounded-3 h-100 p-3 bg-body-tertiary" id="scopeSummaryCard">
+                                        <div class="d-flex align-items-center justify-content-between mb-2 border-bottom pb-2">
+                                            <h6 class="fw-bold text-primary mb-0">
+                                                <i class="bi bi-bar-chart-line-fill me-2"></i>Thống kê Phạm vi Kho
+                                            </h6>
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1" id="summaryScopeBadge">Toàn bộ kho</span>
+                                        </div>
+                                        
+                                        <div class="summary-body">
+                                            <div class="text-muted small mb-2">
+                                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>Vị trí đang xem: <strong id="summaryScopeTitle" class="text-dark">Tổng quan kho hàng</strong>
+                                            </div>
+                                            
+                                            <div class="scope-summary-flex-container my-2" id="scopeSummaryCardsRow">
+                                                <div class="scope-card-wrap" id="summaryWrapAisle" data-level="AISLE">
+                                                    <div class="scope-stat-card">
+                                                        <div class="text-muted small" style="font-size: 0.78rem;"><i class="bi bi-layout-three-columns me-1"></i>Số Dãy</div>
+                                                        <div class="fs-6 fw-bold text-dark mt-1 stat-count" id="summaryAisleCount">--</div>
+                                                    </div>
+                                                </div>
+                                                <div class="scope-card-wrap" id="summaryWrapShelf" data-level="SHELF">
+                                                    <div class="scope-stat-card">
+                                                        <div class="text-muted small" style="font-size: 0.78rem;"><i class="bi bi-bookshelf me-1"></i>Số Kệ</div>
+                                                        <div class="fs-6 fw-bold text-dark mt-1 stat-count" id="summaryShelfCount">--</div>
+                                                    </div>
+                                                </div>
+                                                <div class="scope-card-wrap" id="summaryWrapLevel" data-level="LEVEL">
+                                                    <div class="scope-stat-card">
+                                                        <div class="text-muted small" style="font-size: 0.78rem;"><i class="bi bi-layers me-1"></i>Số Tầng</div>
+                                                        <div class="fs-6 fw-bold text-dark mt-1 stat-count" id="summaryLevelCount">--</div>
+                                                    </div>
+                                                </div>
+                                                <div class="scope-card-wrap" id="summaryWrapBin" data-level="BIN">
+                                                    <div class="scope-stat-card">
+                                                        <div class="text-muted small" style="font-size: 0.78rem;"><i class="bi bi-box me-1"></i>Số Ngăn</div>
+                                                        <div class="fs-6 fw-bold text-dark mt-1 stat-count" id="summaryBinCount">--</div>
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                                <!-- Cấp 2: Dãy (AISLE) -->
-                                <div class="funnel-step d-none" id="funnelStep1">
-                                    <label class="funnel-label"><i class="bi bi-layout-three-columns me-1"></i>Dãy</label>
-                                    <select class="form-select funnel-select" id="funnelSelect1" data-level="1">
-                                        <option value="">Chọn Dãy</option>
-                                    </select>
+                                            <div class="p-2 bg-primary bg-opacity-10 rounded border border-primary-subtle text-center mt-2">
+                                                <div class="text-primary fw-semibold small" style="font-size: 0.82rem;"><i class="bi bi-box-seam me-1"></i>Tổng số mặt hàng ước tính</div>
+                                                <div class="fs-5 fw-bolder text-primary" id="summarySkuCount">--</div>
+                                                <div class="text-muted small" style="font-size: 0.75rem;" id="summaryStockQty">--</div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-
-                                <div class="funnel-arrow d-none" id="funnelArrow2"><i class="bi bi-chevron-right"></i></div>
-
-                                <!-- Cấp 3: Kệ (SHELF) -->
-                                <div class="funnel-step d-none" id="funnelStep2">
-                                    <label class="funnel-label"><i class="bi bi-bookshelf me-1"></i>Kệ</label>
-                                    <select class="form-select funnel-select" id="funnelSelect2" data-level="2">
-                                        <option value="">Chọn Kệ</option>
-                                    </select>
-                                </div>
-
-                                <div class="funnel-arrow d-none" id="funnelArrow3"><i class="bi bi-chevron-right"></i></div>
-
-                                <!-- Cấp 4: Tầng (LEVEL) -->
-                                <div class="funnel-step d-none" id="funnelStep3">
-                                    <label class="funnel-label"><i class="bi bi-layers me-1"></i>Tầng</label>
-                                    <select class="form-select funnel-select" id="funnelSelect3" data-level="3">
-                                        <option value="">Chọn Tầng</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Nút thêm vào danh sách -->
-                            <div class="periodic-funnel-action mt-3 mb-4">
-                                <div class="periodic-selected-scope" id="periodicScopeDisplay">
-                                    <i class="bi bi-info-circle text-muted me-1"></i>
-                                    <span id="periodicScopeText" class="text-muted">Chưa chọn phạm vi nào</span>
-                                </div>
-                                <button type="button" class="btn btn-primary" id="btnAddPeriodicScope" disabled>
-                                    <i class="bi bi-plus-circle me-1"></i>Thêm vào danh sách
-                                </button>
                             </div>
 
                             <!-- Danh sách phạm vi đã chọn -->
@@ -244,13 +301,14 @@
                                             <tr>
                                                 <th>Phạm vi</th>
                                                 <th>Cấp độ</th>
-                                                <th>Đường dẫn</th>
+                                                <th>Vị trí chi tiết</th>
+                                                <th class="text-end">Số SKU ước tính</th>
                                                 <th class="text-center" style="width: 80px;">Xóa</th>
                                             </tr>
                                         </thead>
                                         <tbody id="periodicScopeTableBody">
                                             <tr id="periodicEmptyRow">
-                                                <td colspan="4" class="text-center py-4 text-muted">
+                                                <td colspan="5" class="text-center py-4 text-muted">
                                                     <i class="bi bi-info-circle me-1"></i>Chưa có phạm vi nào được thêm vào.
                                                 </td>
                                             </tr>
@@ -433,10 +491,7 @@
         </div>
     </div>
 
-    <!-- Hidden Form for submission (Thymeleaf will automatically generate CSRF input here) -->
     <form id="submissionForm" th:action="@{/manager/inventorycheck/create}" method="POST" style="display: none;"></form>
-
-    <!-- Hidden data from server -->
     <span id="managerEmail" th:text="${managerEmail}" class="d-none"></span>
 
     <!-- Scripts -->

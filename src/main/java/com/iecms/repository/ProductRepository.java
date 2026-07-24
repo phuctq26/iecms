@@ -64,4 +64,11 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
         boolean existsByNameIgnoreCaseAndBrandIdAndSeasonIdAndIdNot(String name, Integer brandId,
                         Integer seasonId, Integer id);
 
+        long countByIsActiveTrue();
+
+        long countByIsActiveFalse();
+
+        @Query("SELECT COUNT(p) FROM Product p WHERE (SELECT COUNT(s) FROM Sku s WHERE s.product = p) = 0")
+        long countProductsWithNoSku();
+
 }

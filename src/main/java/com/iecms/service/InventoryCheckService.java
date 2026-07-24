@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,12 +28,20 @@ public class InventoryCheckService {
                 List.of(InventoryCheck.CheckStatus.COUNTING));
     }
 
+    // ──────────────────────────────────────────────────────────────────────────
+    // Phương thức tiện ích dùng chung: tìm phiếu kiểm kê theo code
+    // ──────────────────────────────────────────────────────────────────────────
+    private InventoryCheck findCheckByCode(String code) {
+        InventoryCheck check = checkRepo.findByCode(code);
+        if (check == null) {
+            throw new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + code);
+        }
+        return check;
+    }
+
     @Transactional
     public void saveDraftCounts(String code, List<com.iecms.dto.SaveDraftRequest.ItemCountDTO> counts, User user) {
-        InventoryCheck check = checkRepo.findAll().stream()
-                .filter(c -> c.getCode().equals(code))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + code));
+        InventoryCheck check = findCheckByCode(code);
 
         if (check.getStatus() != InventoryCheck.CheckStatus.COUNTING) {
             throw new IllegalStateException("Đợt kiểm kê phải ở trạng thái Đang đếm.");
@@ -45,9 +52,12 @@ public class InventoryCheckService {
         }
 
         List<InventoryItem> items = itemRepo.findByInventoryCheckIdWithDetails(check.getId());
-        java.util.Map<Integer, com.iecms.dto.SaveDraftRequest.ItemCountDTO> countMap = counts.stream()
-                .collect(java.util.stream.Collectors.toMap(com.iecms.dto.SaveDraftRequest.ItemCountDTO::getItemId,
-                        c -> c));
+
+        // Chuyển danh sách counts thành Map<itemId, DTO> để tra cứu nhanh
+        Map<Integer, com.iecms.dto.SaveDraftRequest.ItemCountDTO> countMap = new HashMap<>();
+        for (com.iecms.dto.SaveDraftRequest.ItemCountDTO dto : counts) {
+            countMap.put(dto.getItemId(), dto);
+        }
 
         for (InventoryItem item : items) {
             com.iecms.dto.SaveDraftRequest.ItemCountDTO dto = countMap.get(item.getId());
@@ -68,10 +78,7 @@ public class InventoryCheckService {
 
     @Transactional
     public void claimCheck(String code, User user) {
-        InventoryCheck check = checkRepo.findAll().stream()
-                .filter(c -> c.getCode().equals(code))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + code));
+        InventoryCheck check = findCheckByCode(code);
 
         if (check.getStatus() != InventoryCheck.CheckStatus.PENDING) {
             throw new IllegalStateException("Chỉ có thể nhận đợt kiểm kê ở trạng thái Chờ kiểm.");
@@ -88,10 +95,7 @@ public class InventoryCheckService {
 
     @Transactional
     public void submitCheckReport(String code, User user) {
-        InventoryCheck check = checkRepo.findAll().stream()
-                .filter(c -> c.getCode().equals(code))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + code));
+        InventoryCheck check = findCheckByCode(code);
 
         if (check.getStatus() != InventoryCheck.CheckStatus.COUNTING) {
             throw new IllegalStateException("Phiếu kiểm kê phải ở trạng thái Đang đếm.");
@@ -104,10 +108,10 @@ public class InventoryCheckService {
         List<InventoryItem> items = itemRepo.findByInventoryCheckIdWithDetails(check.getId());
 
         // Kiểm tra xem tất cả sản phẩm đã được nhập số tồn thực tế chưa
-        boolean anyNotCounted = items.stream()
-                .anyMatch(ii -> ii.getActualQty() == null);
-        if (anyNotCounted) {
-            throw new IllegalStateException("Vẫn còn sản phẩm chưa nhập số liệu thực đếm.");
+        for (InventoryItem item : items) {
+            if (item.getActualQty() == null) {
+                throw new IllegalStateException("Vẫn còn sản phẩm chưa nhập số liệu thực đếm.");
+            }
         }
 
         check.setStatus(InventoryCheck.CheckStatus.REVIEWING);
@@ -131,23 +135,42 @@ public class InventoryCheckService {
                 .notes(notes)
                 .build();
 
-        List<InventoryItem> items = new java.util.ArrayList<>();
+        List<InventoryItem> items = new ArrayList<>();
 
         if (checkType == InventoryCheck.CheckType.PERIODIC) {
             if (zoneIds == null || zoneIds.isEmpty()) {
                 throw new IllegalArgumentException("Vui lòng chọn ít nhất 1 khu vực kệ kho.");
             }
             for (Integer locationId : zoneIds) {
+                // Lấy danh sách tất cả Location con bên trong
                 List<Location> descendants = locationRepository.findAllDescendants(locationId);
-                List<Integer> locationIds = descendants.stream()
-                        .map(Location::getId).collect(Collectors.toList());
-                if (locationIds.isEmpty())
-                    locationIds = List.of(locationId);
+
+                // Lấy ID các Location con ra danh sách
+                List<Integer> locationIds = new ArrayList<>();
+                for (Location loc : descendants) {
+                    locationIds.add(loc.getId());
+                }
+                if (locationIds.isEmpty()) {
+                    locationIds.add(locationId);
+                }
+
                 List<Sku> skusInLocation = skuRepo.findActiveByLocationIds(locationIds);
                 Location location = locationRepository.findById(locationId).orElse(null);
+
                 for (Sku sku : skusInLocation) {
-                    boolean alreadyAdded = items.stream().anyMatch(it -> it.getSku().getId() == sku.getId());
+                    // Kiểm tra xem SKU đã được thêm vào items chưa (tránh trùng)
+                    boolean alreadyAdded = false;
+                    for (InventoryItem existingItem : items) {
+                        if (existingItem.getSku().getId() == sku.getId()) {
+                            alreadyAdded = true;
+                            break;
+                        }
+                    }
                     if (!alreadyAdded) {
+                        Category category = null;
+                        if (sku.getProduct() != null) {
+                            category = sku.getProduct().getCategory();
+                        }
                         items.add(InventoryItem.builder()
                                 .inventoryCheck(header)
                                 .sku(sku)
@@ -155,7 +178,7 @@ public class InventoryCheckService {
                                 .defectiveQty(0)
                                 .isAdjusted(false)
                                 .location(location)
-                                .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
+                                .category(category)
                                 .build());
                     }
                 }
@@ -169,10 +192,15 @@ public class InventoryCheckService {
             }
             for (Integer productId : productIds) {
                 Product product = productRepository.findById(productId).orElse(null);
-                if (product == null)
+                if (product == null) {
                     continue;
+                }
                 List<Sku> skus = skuRepo.findActiveByProductId(productId);
                 for (Sku sku : skus) {
+                    Category category = null;
+                    if (sku.getProduct() != null) {
+                        category = sku.getProduct().getCategory();
+                    }
                     items.add(InventoryItem.builder()
                             .inventoryCheck(header)
                             .sku(sku)
@@ -180,7 +208,7 @@ public class InventoryCheckService {
                             .defectiveQty(0)
                             .isAdjusted(false)
                             .location(null)
-                            .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
+                            .category(category)
                             .build());
                 }
             }
@@ -193,8 +221,13 @@ public class InventoryCheckService {
             }
             for (Integer skuId : skuIds) {
                 Sku sku = skuRepo.findById(skuId).orElse(null);
-                if (sku == null)
+                if (sku == null) {
                     continue;
+                }
+                Category category = null;
+                if (sku.getProduct() != null) {
+                    category = sku.getProduct().getCategory();
+                }
                 items.add(InventoryItem.builder()
                         .inventoryCheck(header)
                         .sku(sku)
@@ -202,7 +235,7 @@ public class InventoryCheckService {
                         .defectiveQty(0)
                         .isAdjusted(false)
                         .location(null)
-                        .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
+                        .category(category)
                         .build());
             }
             if (items.isEmpty()) {
@@ -217,10 +250,7 @@ public class InventoryCheckService {
 
     @Transactional
     public void approveAdjustments(String checkCode, User currentUser) {
-        InventoryCheck check = checkRepo.findAll().stream()
-                .filter(c -> c.getCode().equals(checkCode))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode));
+        InventoryCheck check = findCheckByCode(checkCode);
 
         if (check.getStatus() != InventoryCheck.CheckStatus.REVIEWING) {
             throw new IllegalStateException("Phiếu kiểm kê phải ở trạng thái Chờ duyệt.");
@@ -229,7 +259,7 @@ public class InventoryCheckService {
         List<InventoryItem> items = itemRepo.findByInventoryCheckIdWithDetails(check.getId());
 
         // 1. Kiểm tra xem tất cả các dòng hàng đã đếm xong chưa
-        for (var item : items) {
+        for (InventoryItem item : items) {
             if (item.getActualQty() == null) {
                 throw new IllegalStateException("Vẫn còn dòng hàng chưa hoàn thành kiểm đếm.");
             }
@@ -247,9 +277,12 @@ public class InventoryCheckService {
                 skuRepo.save(sku);
 
                 // Ghi log thay đổi kho
-                InventoryLog.ChangeType changeType = (stockAfter > stockBefore)
-                        ? InventoryLog.ChangeType.INCREASE
-                        : InventoryLog.ChangeType.DECREASE;
+                InventoryLog.ChangeType changeType;
+                if (stockAfter > stockBefore) {
+                    changeType = InventoryLog.ChangeType.INCREASE;
+                } else {
+                    changeType = InventoryLog.ChangeType.DECREASE;
+                }
 
                 inventoryLogRepository.save(InventoryLog.builder()
                         .sku(sku)
@@ -276,10 +309,7 @@ public class InventoryCheckService {
 
     @Transactional
     public void updateCheck(String checkCode, String notes, List<Integer> zoneIds, List<Integer> productIds, List<Integer> skuIds, User manager) {
-        InventoryCheck header = checkRepo.findAll().stream()
-                .filter(c -> c.getCode().equals(checkCode))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode));
+        InventoryCheck header = findCheckByCode(checkCode);
 
         if (header.getStatus() != InventoryCheck.CheckStatus.PENDING) {
             throw new IllegalStateException("Chỉ được chỉnh sửa phiếu kiểm kê ở trạng thái Chờ kiểm.");
@@ -298,15 +328,33 @@ public class InventoryCheckService {
             }
             for (Integer locationId : zoneIds) {
                 List<Location> descendants = locationRepository.findAllDescendants(locationId);
-                List<Integer> locationIds = descendants.stream()
-                        .map(Location::getId).collect(Collectors.toList());
-                if (locationIds.isEmpty())
-                    locationIds = List.of(locationId);
+
+                // Lấy ID các Location con ra danh sách
+                List<Integer> locationIds = new ArrayList<>();
+                for (Location loc : descendants) {
+                    locationIds.add(loc.getId());
+                }
+                if (locationIds.isEmpty()) {
+                    locationIds.add(locationId);
+                }
+
                 List<Sku> skusInLocation = skuRepo.findActiveByLocationIds(locationIds);
                 Location location = locationRepository.findById(locationId).orElse(null);
+
                 for (Sku sku : skusInLocation) {
-                    boolean alreadyAdded = header.getItems().stream().anyMatch(it -> it.getSku().getId() == sku.getId());
+                    // Kiểm tra SKU đã được thêm vào chưa (tránh trùng lặp)
+                    boolean alreadyAdded = false;
+                    for (InventoryItem existingItem : header.getItems()) {
+                        if (existingItem.getSku().getId() == sku.getId()) {
+                            alreadyAdded = true;
+                            break;
+                        }
+                    }
                     if (!alreadyAdded) {
+                        Category category = null;
+                        if (sku.getProduct() != null) {
+                            category = sku.getProduct().getCategory();
+                        }
                         header.getItems().add(InventoryItem.builder()
                                 .inventoryCheck(header)
                                 .sku(sku)
@@ -314,7 +362,7 @@ public class InventoryCheckService {
                                 .defectiveQty(0)
                                 .isAdjusted(false)
                                 .location(location)
-                                .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
+                                .category(category)
                                 .build());
                     }
                 }
@@ -328,10 +376,15 @@ public class InventoryCheckService {
             }
             for (Integer productId : productIds) {
                 Product product = productRepository.findById(productId).orElse(null);
-                if (product == null)
+                if (product == null) {
                     continue;
+                }
                 List<Sku> skus = skuRepo.findActiveByProductId(productId);
                 for (Sku sku : skus) {
+                    Category category = null;
+                    if (sku.getProduct() != null) {
+                        category = sku.getProduct().getCategory();
+                    }
                     header.getItems().add(InventoryItem.builder()
                             .inventoryCheck(header)
                             .sku(sku)
@@ -339,7 +392,7 @@ public class InventoryCheckService {
                             .defectiveQty(0)
                             .isAdjusted(false)
                             .location(null)
-                            .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
+                            .category(category)
                             .build());
                 }
             }
@@ -352,8 +405,13 @@ public class InventoryCheckService {
             }
             for (Integer skuId : skuIds) {
                 Sku sku = skuRepo.findById(skuId).orElse(null);
-                if (sku == null)
+                if (sku == null) {
                     continue;
+                }
+                Category category = null;
+                if (sku.getProduct() != null) {
+                    category = sku.getProduct().getCategory();
+                }
                 header.getItems().add(InventoryItem.builder()
                         .inventoryCheck(header)
                         .sku(sku)
@@ -361,7 +419,7 @@ public class InventoryCheckService {
                         .defectiveQty(0)
                         .isAdjusted(false)
                         .location(null)
-                        .category(sku.getProduct() != null ? sku.getProduct().getCategory() : null)
+                        .category(category)
                         .build());
             }
             if (header.getItems().isEmpty()) {
@@ -374,10 +432,7 @@ public class InventoryCheckService {
 
     @Transactional
     public void deleteCheck(String checkCode) {
-        InventoryCheck header = checkRepo.findAll().stream()
-                .filter(c -> c.getCode().equals(checkCode))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode));
+        InventoryCheck header = findCheckByCode(checkCode);
 
         if (header.getStatus() != InventoryCheck.CheckStatus.PENDING) {
             throw new IllegalStateException("Chỉ được xóa phiếu kiểm kê ở trạng thái Chờ kiểm.");

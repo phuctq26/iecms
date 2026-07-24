@@ -161,32 +161,6 @@
         </div>
     </div>
 
-    <script>
-        function closeToast(toastId) {
-            const toast = document.getElementById(toastId);
-            if (toast) {
-                toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
-                toast.style.opacity = "0";
-                toast.style.transform = "translateX(100px)";
-                setTimeout(() => {
-                    if (toast.parentNode) {
-                        toast.parentNode.removeChild(toast);
-                    }
-                }, 300);
-            }
-        }
-
-        document.addEventListener("DOMContentLoaded", function () {
-            // Tự động đóng Toast sau 8 giây
-            const toasts = document.querySelectorAll(".toast-custom");
-            toasts.forEach(toast => {
-                setTimeout(() => {
-                    if (document.getElementById(toast.id)) {
-                        closeToast(toast.id);
-                    }
-                }, 8000);
-            });
-        });
-    </script>
+    <script th:src="@{/js/manager-product-detail.js}"></script>
 </body>
 </html>

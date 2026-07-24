@@ -1,0 +1,103 @@
+/* ==========================================================
+   IECMS WMS — Manager Inventory Check List CSS
+   Dedicated styling for Manager Inventory Check List page
+   ========================================================== */
+
+/* ── Table Columns ── */
+.ic-col-code { width: 18%; }
+.ic-col-type { width: 13%; }
+.ic-col-items { width: 12%; }
+.ic-col-creator { width: 17%; }
+.ic-col-date { width: 17%; }
+.ic-col-status { width: 13%; }
+.ic-col-action { width: 10%; }
+
+/* ── Status Badges ── */
+.ic-badge-counting {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+    border: 1px solid rgba(13, 110, 253, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-reviewing {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-canceled {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: #e67c7c;
+    color: #212529;
+    border: 1px solid rgba(108, 117, 125, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(234, 179, 8, 0.12);
+    color: #854d0e;
+    border: 1px solid rgba(234, 179, 8, 0.35);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-counted {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(59, 130, 246, 0.12);
+    color: #1d4ed8;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-badge-completed {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(25, 135, 84, 0.12);
+    color: #15803d;
+    border: 1px solid rgba(25, 135, 84, 0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+.ic-empty-icon {
+    font-size: 2.5rem;
+    color: #cbd5e1;
+}

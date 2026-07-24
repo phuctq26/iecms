@@ -84,9 +84,10 @@ const MAX_FUNNEL_LEVEL = 3; // 0=Zone, 1=Aisle, 2=Shelf, 3=Level
 
 // State
 let funnelState = []; // Array of {id, name, levelLabel} for each selected level
-let periodicScopes = []; // Array of {id, name, path, levelLabel} — list of added scopes
+let periodicScopes = []; // Array of {id, name, path, levelLabel, skuCount, totalStock} — list of added scopes
 
 let funnelListenerAttached = false;
+let currentScopeSummary = null;
 
 function initZonePanel() {
     // Reset state
@@ -136,8 +137,125 @@ function initZonePanel() {
         btnClear.dataset.listenerAttached = '1';
     }
 
-    // Load warehouses (level 0) — gọi sau khi DOM đã sẵn sàng
+    // Load warehouses (level 0) & initial whole warehouse summary
     loadFunnelLevel(0, null);
+    fetchScopeSummary(null);
+}
+
+async function fetchScopeSummary(locationId) {
+    const badgeEl = document.getElementById('summaryScopeBadge');
+    const titleEl = document.getElementById('summaryScopeTitle');
+    const aisleEl = document.getElementById('summaryAisleCount');
+    const shelfEl = document.getElementById('summaryShelfCount');
+    const levelEl = document.getElementById('summaryLevelCount');
+    const binEl = document.getElementById('summaryBinCount');
+    const skuEl = document.getElementById('summarySkuCount');
+    const stockEl = document.getElementById('summaryStockQty');
+
+    if (aisleEl) aisleEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+    if (shelfEl) shelfEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+    if (levelEl) levelEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+    if (binEl) binEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+    if (skuEl) skuEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+
+    try {
+        const url = locationId
+            ? `/manager/inventorycheck/api/locations/scope-summary?locationId=${locationId}`
+            : '/manager/inventorycheck/api/locations/scope-summary';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        currentScopeSummary = data;
+
+        if (badgeEl) badgeEl.textContent = data.levelLabel || 'Toàn bộ kho';
+        if (titleEl) titleEl.textContent = data.locationName || 'Tổng quan kho hàng';
+        if (aisleEl) aisleEl.textContent = `${data.aislesCount || 0} Dãy`;
+        if (shelfEl) shelfEl.textContent = `${data.shelvesCount || 0} Kệ`;
+        if (levelEl) levelEl.textContent = `${data.levelsCount || 0} Tầng`;
+        if (binEl) binEl.textContent = `${data.binsCount || 0} Ngăn`;
+        if (skuEl) skuEl.textContent = `${(data.skuCount || 0).toLocaleString('vi-VN')} SKU`;
+        if (stockEl) stockEl.textContent = `Tổng tồn kho: ${(data.totalStock || 0).toLocaleString('vi-VN')} SP`;
+
+        // Cập nhật trạng thái làm mờ (locked) và highlight (active-sublevel) cho các thẻ vị trí
+        updateScopeCardStyles(data);
+
+        return data;
+    } catch (e) {
+        console.error('Failed to fetch scope summary:', e);
+        if (badgeEl) badgeEl.textContent = 'Lỗi';
+        if (titleEl) titleEl.textContent = 'Không tải được dữ liệu';
+        if (aisleEl) aisleEl.textContent = '--';
+        if (shelfEl) shelfEl.textContent = '--';
+        if (levelEl) levelEl.textContent = '--';
+        if (binEl) binEl.textContent = '--';
+        if (skuEl) skuEl.textContent = '--';
+        if (stockEl) stockEl.textContent = '--';
+        return null;
+    }
+}
+
+/**
+ * Cập nhật hiển thị/ẩn thẻ cấu trúc vị trí dựa theo cấp độ vị trí được chọn.
+ * Chỉ hiển thị các thành phần nằm bên trong phạm vi được chọn, không đếm lại chính nó.
+ * Ẩn Tầng khi ở góc nhìn vĩ mô (Zone/Aisle) để tránh cộng dồn tầng bừa bãi.
+ * Sử dụng switch/if thuần tuý, không dùng stream.
+ */
+function updateScopeCardStyles(data) {
+    const selectedLevel = data.selectedLevel || 'WAREHOUSE';
+
+    const wrapAisle = document.getElementById('summaryWrapAisle');
+    const wrapShelf = document.getElementById('summaryWrapShelf');
+    const wrapLevel = document.getElementById('summaryWrapLevel');
+    const wrapBin   = document.getElementById('summaryWrapBin');
+
+    const aisleEl = document.getElementById('summaryAisleCount');
+    const shelfEl = document.getElementById('summaryShelfCount');
+    const levelEl = document.getElementById('summaryLevelCount');
+    const binEl   = document.getElementById('summaryBinCount');
+
+    // Mặc định hiển thị tất cả các thẻ
+    if (wrapAisle) wrapAisle.classList.remove('d-none');
+    if (wrapShelf) wrapShelf.classList.remove('d-none');
+    if (wrapLevel) wrapLevel.classList.remove('d-none');
+    if (wrapBin)   wrapBin.classList.remove('d-none');
+
+    if (selectedLevel === 'WAREHOUSE') {
+        // Toàn kho: Hiển thị Dãy, Kệ, Ngăn (3 ô). Ẩn Tầng (không tổng hợp tầng vĩ mô)
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (aisleEl) aisleEl.textContent = `${data.aislesCount || 0} Dãy`;
+        if (shelfEl) shelfEl.textContent = `${data.shelvesCount || 0} Kệ`;
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'ZONE') {
+        // Cấp Khu vực: Hiển thị Dãy, Kệ, Ngăn (3 ô). Ẩn Tầng (không tính tổng tầng vĩ mô)
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (aisleEl) aisleEl.textContent = `${data.aislesCount || 0} Dãy`;
+        if (shelfEl) shelfEl.textContent = `${data.shelvesCount || 0} Kệ`;
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'AISLE') {
+        // Cấp Dãy: Hiển thị Kệ, Ngăn (2 ô). Ẩn Dãy và Tầng
+        if (wrapAisle) wrapAisle.classList.add('d-none');
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (shelfEl) shelfEl.textContent = `${data.shelvesCount || 0} Kệ`;
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'SHELF') {
+        // Cấp Kệ: Hiển thị Tầng, Ngăn (2 ô thuộc kệ này). Ẩn Dãy và Kệ
+        if (wrapAisle) wrapAisle.classList.add('d-none');
+        if (wrapShelf) wrapShelf.classList.add('d-none');
+        if (levelEl) levelEl.textContent = `${data.levelsCount || 0} Tầng`;
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'LEVEL') {
+        // Cấp Tầng: Hiển thị Ngăn (1 ô). Ẩn Dãy, Kệ, Tầng
+        if (wrapAisle) wrapAisle.classList.add('d-none');
+        if (wrapShelf) wrapShelf.classList.add('d-none');
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'BIN') {
+        // Cấp Ngăn: Ẩn toàn bộ thẻ cấu trúc (0 ô). Chỉ hiển thị box SKU & Tồn kho bên dưới
+        if (wrapAisle) wrapAisle.classList.add('d-none');
+        if (wrapShelf) wrapShelf.classList.add('d-none');
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (wrapBin)   wrapBin.classList.add('d-none');
+    }
 }
 
 async function loadFunnelLevel(level, parentId) {
@@ -210,6 +328,10 @@ function onFunnelChange(e) {
     }
 
     updateFunnelBreadcrumb();
+
+    // Fetch summary for the deepest selected location (or root/null if clear)
+    const deepestId = funnelState.length > 0 ? funnelState[funnelState.length - 1].id : null;
+    fetchScopeSummary(deepestId);
 }
 
 function updateFunnelBreadcrumb() {
@@ -230,7 +352,7 @@ function updateFunnelBreadcrumb() {
     }
 }
 
-function onAddPeriodicScope() {
+async function onAddPeriodicScope() {
     if (funnelState.length === 0) return;
 
     const deepest = funnelState[funnelState.length - 1];
@@ -243,16 +365,27 @@ function onAddPeriodicScope() {
         return;
     }
 
+    // Ensure we have current summary SKU count
+    let summaryData = currentScopeSummary;
+    if (!summaryData || summaryData.locationId !== parseInt(deepest.id)) {
+        summaryData = await fetchScopeSummary(deepest.id);
+    }
+
+    const skuCount = summaryData ? summaryData.skuCount : 0;
+    const totalStock = summaryData ? summaryData.totalStock : 0;
+
     periodicScopes.push({
         id: deepest.id,
         name: deepest.name,
         path: path,
-        levelLabel: deepest.levelLabel
+        levelLabel: deepest.levelLabel,
+        skuCount: skuCount,
+        totalStock: totalStock
     });
 
     renderPeriodicScopeTable();
     updateFunnelBreadcrumb();
-    showToast(`Đã thêm phạm vi "${deepest.name}" vào danh sách kiểm kê!`, 'success');
+    showToast(`Đã thêm phạm vi "${deepest.name}" (${skuCount} SKU) vào danh sách!`, 'success');
 }
 
 function renderPeriodicScopeTable() {
@@ -261,15 +394,17 @@ function renderPeriodicScopeTable() {
     const selectionCount = document.getElementById('zoneSelectionCount');
     if (!tbody) return;
 
+    const totalSkus = periodicScopes.reduce((sum, s) => sum + (s.skuCount || 0), 0);
+
     if (countBadge) countBadge.textContent = periodicScopes.length;
     if (selectionCount) {
         selectionCount.textContent = periodicScopes.length > 0
-            ? `Đã thêm ${periodicScopes.length} phạm vi kiểm kê`
+            ? `Tổng cộng: ${periodicScopes.length} phạm vi được chọn | Ước tính kiểm tra: ~${totalSkus.toLocaleString('vi-VN')} SKU`
             : 'Chưa chọn phạm vi nào';
     }
 
     if (periodicScopes.length === 0) {
-        tbody.innerHTML = `<tr id="periodicEmptyRow"><td colspan="4" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Chưa có phạm vi nào được thêm vào.</td></tr>`;
+        tbody.innerHTML = `<tr id="periodicEmptyRow"><td colspan="5" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Chưa có phạm vi nào được thêm vào.</td></tr>`;
         return;
     }
 
@@ -280,6 +415,7 @@ function renderPeriodicScopeTable() {
             <td class="fw-semibold">${escHtml(s.name)}</td>
             <td><span class="badge ${levelBadgeClass[s.levelLabel] || 'bg-secondary'}">${escHtml(s.levelLabel)}</span></td>
             <td class="text-muted small">${escHtml(s.path)}</td>
+            <td class="text-end fw-semibold text-primary">${(s.skuCount || 0).toLocaleString('vi-VN')} SKU <span class="text-muted small font-normal">(${(s.totalStock || 0).toLocaleString('vi-VN')} SP)</span></td>
             <td class="text-center">
                 <button type="button" class="btn btn-sm btn-outline-danger btn-remove-scope" data-scope-idx="${idx}">
                     <i class="bi bi-trash-fill"></i>

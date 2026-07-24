@@ -33,7 +33,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Tự động load và gán giá trị theo đường đi vị trí hiện tại của SKU (currentLocationPath)
         let currentParentId = null;
-        const pathLen = (typeof currentLocationPath !== 'undefined' && Array.isArray(currentLocationPath)) ? currentLocationPath.length : 0;
+        let currentLocationPath = [];
+        const pathAttr = funnelContainer ? funnelContainer.getAttribute('data-path') : null;
+        if (pathAttr) {
+            try {
+                currentLocationPath = JSON.parse(pathAttr);
+            } catch (err) {
+                console.error("Parse data-path error:", err);
+            }
+        }
+        const pathLen = Array.isArray(currentLocationPath) ? currentLocationPath.length : 0;
 
         for (let lvl = 0; lvl <= MAX_DEFAULT_FUNNEL; lvl++) {
             const step = document.getElementById(`skuFunnelStep${lvl}`);
