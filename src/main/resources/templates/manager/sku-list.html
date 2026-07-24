@@ -176,7 +176,7 @@
                                 </div>
 
                                 <!-- Hàng 2: Bộ lọc cấp SKU -->
-                                <div class="col-12 col-sm-6 col-md-4 col-lg">
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="stockStatus" class="form-label">Trạng thái tồn kho</label>
                                     <select class="form-select" id="stockStatus" name="stockStatus">
                                         <option value=""
@@ -189,7 +189,7 @@
                                     </select>
                                 </div>
 
-                                <div class="col-12 col-sm-6 col-md-4 col-lg">
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="zoneFilter" class="form-label">Khu vực</label>
                                     <select class="form-select" id="zoneFilter" name="zone">
                                         <option value="" th:selected="${selectedZone == null}">Tất cả phân khu</option>
@@ -199,7 +199,7 @@
                                     </select>
                                 </div>
 
-                                <div class="col-12 col-sm-6 col-md-4 col-lg">
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="activeFilter" class="form-label">Trạng thái hoạt động</label>
                                     <select class="form-select" id="activeFilter" name="active">
                                         <option value="" th:selected="${selectedActive == null}">Tất cả trạng thái
@@ -213,19 +213,7 @@
                                     </select>
                                 </div>
 
-                                <div class="col-12 col-sm-6 col-md-4 col-lg">
-                                    <label for="velocityFilter" class="form-label">Tốc độ bán</label>
-                                    <select class="form-select" id="velocityFilter" name="velocity">
-                                        <option value=""
-                                            th:selected="${selectedVelocity == null or selectedVelocity == ''}">Tất cả tốc độ</option>
-                                        <option value="FAST_MOVING" th:selected="${selectedVelocity == 'FAST_MOVING'}">Bán nhanh</option>
-                                        <option value="SLOW_MOVING" th:selected="${selectedVelocity == 'SLOW_MOVING'}">Bán chậm</option>
-                                        <option value="NON_MOVING" th:selected="${selectedVelocity == 'NON_MOVING'}">Tồn đọng</option>
-                                        <option value="NOT_SOLD" th:selected="${selectedVelocity == 'NOT_SOLD'}">Chưa phân loại</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-12 col-md-8 col-lg d-flex gap-2">
+                                <div class="col-12 col-sm-6 col-md-3 d-flex gap-2">
                                     <a th:href="@{/manager/skus}" class="btn btn-outline-secondary flex-fill">
                                         <i class="bi bi-arrow-counterclockwise"></i> Reset
                                     </a>
@@ -251,7 +239,6 @@
                                             <th class="text-end text-nowrap sku-col-stock-threshold">Tồn kho / Tối thiểu
                                             </th>
                                             <th class="text-nowrap sku-col-zone">Khu vực </th>
-                                            <th class="text-nowrap sku-col-velocity">Tốc độ bán</th>
                                             <th class="text-nowrap sku-col-status">Hoạt động</th>
                                             <th class="text-center text-nowrap sku-col-action">Hành động</th>
                                         </tr>
@@ -330,18 +317,7 @@
 
                                             <!-- Phân khu -->
                                             <td class="text-nowrap" th:text="${sku.zoneName}">Khu A</td>
-                                            <td class="text-nowrap">
-                                                <span th:switch="${sku.velocityLabel?.name()}">
-                                                    <span th:case="'FAST_MOVING'"
-                                                        class="badge-status badge-completed">Bán nhanh</span>
-                                                    <span th:case="'SLOW_MOVING'"
-                                                        class="badge-status badge-picking">Bán chậm</span>
-                                                    <span th:case="'NON_MOVING'"
-                                                        class="badge-status badge-pending">Tồn đọng</span>
-                                                    <span th:case="'NOT_SOLD'" class="text-muted">—</span>
-                                                    <span th:case="*" class="text-muted">—</span>
-                                                </span>
-                                            </td>
+
 
                                             <!-- Trạng thái hoạt động -->
                                             <td class="text-nowrap">
@@ -398,7 +374,7 @@
                                 <!-- Trang đầu -->
                                 <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=0)}"
+                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=0)}"
                                         aria-label="Trang đầu">
                                         <i class="bi bi-chevron-double-left"></i>
                                     </a>
@@ -407,7 +383,7 @@
                                 <!-- Trang trước -->
                                 <li class="page-item" th:classappend="${skuPage.first} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=${skuPage.number - 1})}"
+                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=${skuPage.number - 1})}"
                                         aria-label="Trang trước">
                                         <i class="bi bi-chevron-left"></i>
                                     </a>
@@ -417,14 +393,14 @@
                                 <li class="page-item" th:each="i : ${#numbers.sequence(0, skuPage.totalPages - 1)}"
                                     th:classappend="${i == skuPage.number} ? 'active'">
                                     <a class="page-link"
-                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=${i})}"
+                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=${i})}"
                                         th:text="${i + 1}">1</a>
                                 </li>
 
                                 <!-- Trang sau -->
                                 <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=${skuPage.number + 1})}"
+                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=${skuPage.number + 1})}"
                                         aria-label="Trang sau">
                                         <i class="bi bi-chevron-right"></i>
                                     </a>
@@ -433,7 +409,7 @@
                                 <!-- Trang cuối -->
                                 <li class="page-item" th:classappend="${skuPage.last} ? 'disabled'">
                                     <a class="page-link"
-                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, velocity=${selectedVelocity}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=${skuPage.totalPages - 1})}"
+                                        th:href="@{/manager/skus(query=${query}, zone=${selectedZone}, stockStatus=${selectedStockStatus}, active=${selectedActive}, brand=${selectedBrand}, season=${selectedSeason}, category=${selectedCategory}, page=${skuPage.totalPages - 1})}"
                                         aria-label="Trang cuối">
                                         <i class="bi bi-chevron-double-right"></i>
                                     </a>

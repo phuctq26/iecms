@@ -143,7 +143,7 @@ public class InventoryCheckController {
             long totalSkus = skuRepo.countByIsActiveTrue();
 
             // Cộng dồn tổng tồn kho bằng vòng lặp for
-            List<Sku> activeSkus = skuRepo.findAllActiveForVelocityUpdate();
+            List<Sku> activeSkus = skuRepo.findByIsActiveTrue();
             long totalStock = 0;
             for (Sku sku : activeSkus) {
                 totalStock += sku.getStockQuantity();

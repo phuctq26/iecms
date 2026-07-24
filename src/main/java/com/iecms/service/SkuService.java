@@ -30,20 +30,13 @@ public class SkuService {
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
 
     public Page<SkuListDTO> findSkusFiltered(String keyword, Integer zoneId, String stockStatus, Boolean active,
-            String velocity, Integer brandId, Integer seasonId, Integer categoryId, Pageable pageable) {
+            Integer brandId, Integer seasonId, Integer categoryId, Pageable pageable) {
 
         String normalizedKeyword = (keyword != null && keyword.isBlank()) ? null : keyword;
         String normalizedStock = (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus;
-        SkuListDTO.VelocityLabel velocityEnum = null;
-        if (velocity != null && !velocity.isBlank()) {
-            try {
-                velocityEnum = SkuListDTO.VelocityLabel.valueOf(velocity);
-            } catch (IllegalArgumentException e) {
-                log.warn("Giá trị velocity filter gửi lên không hợp lệ: '{}'", velocity);
-            }
-        }
+
         Page<Sku> skuPage = skuRepository.findSkusFiltered(normalizedKeyword, zoneId, normalizedStock, active,
-                velocityEnum, brandId, seasonId, categoryId, pageable);
+                brandId, seasonId, categoryId, pageable);
         List<Integer> skuIds = skuPage.getContent().stream()
                 .map(Sku::getId)
                 .collect(Collectors.toList());
@@ -61,7 +54,6 @@ public class SkuService {
 
             SkuListDTO dto = mapToListDTO(sku);
             dto.setCommittedQty(committed);
-            dto.setVelocityLabel(sku.getVelocityLabel());
             return dto;
         });
     }
@@ -79,19 +71,12 @@ public class SkuService {
     }
 
     public List<Long> countNumColorAndSize(String keyword, Integer zoneId, String stockStatus, Boolean active,
-            String velocity, Integer brandId, Integer seasonId, Integer categoryId) {
+            Integer brandId, Integer seasonId, Integer categoryId) {
         String normalizedKeyword = (keyword != null && keyword.isBlank()) ? null : keyword;
         String normalizedStock = (stockStatus != null && stockStatus.isBlank()) ? null : stockStatus;
-        SkuListDTO.VelocityLabel velocityEnum = null;
-        if (velocity != null && !velocity.isBlank()) {
-            try {
-                velocityEnum = SkuListDTO.VelocityLabel.valueOf(velocity);
-            } catch (IllegalArgumentException e) {
-                log.warn("Giá trị velocity filter gửi lên không hợp lệ: '{}'", velocity);
-            }
-        }
+
         List<Integer> SkusId = skuRepository.findSkusIdFiltered(normalizedKeyword, zoneId, normalizedStock, active,
-                velocityEnum, brandId, seasonId, categoryId);
+                brandId, seasonId, categoryId);
         long numOfColor = skuRepository.findNumberOfColor(SkusId);
         long numOfSize = skuRepository.findNumberOfSize(SkusId);
         return List.of(numOfColor, numOfSize);
@@ -208,7 +193,6 @@ public class SkuService {
                 .brandName(sku.getProduct().getBrand() != null ? sku.getProduct().getBrand().getName() : null)
                 .seasonName(sku.getProduct().getSeason() != null ? sku.getProduct().getSeason().getName() : null)
                 .categoryName(sku.getProduct().getCategory() != null ? sku.getProduct().getCategory().getName() : null)
-                .velocityLabel(sku.getVelocityLabel())
                 .createdAt(sku.getCreatedAt())
                 .stockQuantity(sku.getStockQuantity())
                 .committedQty(committedQty)
