@@ -37,7 +37,6 @@ public class ManagerProductController {
     private final ProductService productService;
     private final CategoryRepository categoryRepository;
     private final ColorRepository colorRepository;
-    private final StorageZoneRepository storageZoneRepository; // @Deprecated - maps to LocationRepository
     private final LocationRepository locationRepository;
     private final SizeRepository sizeRepository;
     private final SkuRepository skuRepository;
