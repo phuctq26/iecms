@@ -148,9 +148,8 @@ List<Object[]> findApprovedPOsWithStats(
         // Đếm đơn lỗi/hủy (REJECTED hoặc CANCELED) của một user cụ thể — dùng cho thẻ KPI dashboard
         @Query("SELECT COUNT(po) FROM PurchaseOrder po " +
                "WHERE po.createdBy.email = :email " +
-               "AND po.status IN (com.iecms.entity.PurchaseOrder.PoStatus.REJECTED, " +
-               "                  com.iecms.entity.PurchaseOrder.PoStatus.CANCELED)")
-        long countErrorOrdersByCreator(@Param("email") String email);
+               "AND po.status IN :statuses")
+        long countErrorOrdersByCreator(@Param("email") String email, @Param("statuses") List<PurchaseOrder.PoStatus> statuses);
 
         // Thống kê tổng hàng đã nhập gộp theo supplier (chỉ tính PO đã hoàn tất - COMPLETED)
         @Query(value =
@@ -162,6 +161,12 @@ List<Object[]> findApprovedPOsWithStats(
                "GROUP BY po.supplier_id",
                nativeQuery = true)
         List<Object[]> findCompletedStatsGroupedBySupplier();
+
+        // Kiểm tra tài khoản có PO đang chạy (chưa hoàn tất / hủy) — dùng để chặn thay đổi role
+        @Query("SELECT COUNT(po) FROM PurchaseOrder po " +
+               "WHERE po.createdBy.id = :userId " +
+               "AND po.status NOT IN :statuses")
+        long countActivePosByCreatorId(@Param("userId") int userId, @Param("statuses") List<PurchaseOrder.PoStatus> statuses);
 }
 
 

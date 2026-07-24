@@ -79,9 +79,14 @@ public class DashboardController {
             exportData.add(qtyArr[1]);
         }
 
-        model.addAttribute("chartLabels", labels);
-        model.addAttribute("chartImportData", importData);
-        model.addAttribute("chartExportData", exportData);
+        // Format lists to JSON array strings
+        String labelsJson = "[" + labels.stream().map(l -> "\"" + l + "\"").collect(java.util.stream.Collectors.joining(",")) + "]";
+        String importJson = importData.toString();
+        String exportJson = exportData.toString();
+
+        model.addAttribute("chartLabels", labelsJson);
+        model.addAttribute("chartImportData", importJson);
+        model.addAttribute("chartExportData", exportJson);
 
         // Lấy TẤT CẢ các sản phẩm đã HẾT HÀNG (Tồn kho = 0)
         java.util.List<com.iecms.entity.Sku> outOfStockSkus = skuRepository
