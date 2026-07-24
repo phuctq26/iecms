@@ -68,6 +68,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (role) role.value = '';
         if (status) status.value = '';
         const form = keyword ? keyword.form : document.querySelector('form');
+        if (form) form.submit();
+    };
+
     /* ============================================================
        TOAST AUTOMATIC CLOSE
        ============================================================ */

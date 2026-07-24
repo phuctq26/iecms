@@ -45,7 +45,7 @@ public class DashboardController {
         model.addAttribute("poCompletedToday", poCompletedToday);
         model.addAttribute("soCompletedToday", soCompletedToday);
 
-        // 2. Đếm đơn lỗi
+        // 2. Đếm đơn lỗi (toàn hệ thống, chỉ REJECTED)
         long errorOrders = poRepository.countByStatus(PurchaseOrder.PoStatus.REJECTED)
                 + soRepository.countByStatus(SalesOrder.SoStatus.REJECTED);
 
@@ -83,41 +83,15 @@ public class DashboardController {
         }
         model.addAttribute("recentOrders", recentOrders);
 
-        // 5. TồN KHO THEO KHU VỰC (lấy theo Location cấp ZONE)
+        // 5. TỒN KHO THEO KHU VỰC — lấy động toàn bộ Zone từ DB
         List<Object[]> zoneStocks = locationRepository.getZoneStockQuantities();
-        long stockA = 0, stockB = 0, stockC = 0;
-
-        for (Object[] row : zoneStocks) {
-            String zoneName = (String) row[0];
-            long currentStock = ((Number) row[1]).longValue();
-            if (zoneName != null) {
-                if (zoneName.toUpperCase().contains("A")) {
-                    stockA += currentStock;
-                } else if (zoneName.toUpperCase().contains("B")) {
-                    stockB += currentStock;
-                } else if (zoneName.toUpperCase().contains("C")) {
-                    stockC += currentStock;
-                }
-            }
-        }
-
         List<Map<String, Object>> zoneCapacities = new ArrayList<>();
-
-        Map<String, Object> zoneA = new HashMap<>();
-        zoneA.put("name", "Khu A (Thời trang Nam)");
-        zoneA.put("stock", stockA);
-        zoneCapacities.add(zoneA);
-
-        Map<String, Object> zoneB = new HashMap<>();
-        zoneB.put("name", "Khu B (Thời trang Nữ)");
-        zoneB.put("stock", stockB);
-        zoneCapacities.add(zoneB);
-
-        Map<String, Object> zoneC = new HashMap<>();
-        zoneC.put("name", "Khu C (Phụ kiện & Giày dép)");
-        zoneC.put("stock", stockC);
-        zoneCapacities.add(zoneC);
-
+        for (Object[] row : zoneStocks) {
+            Map<String, Object> zone = new HashMap<>();
+            zone.put("name", row[0]);
+            zone.put("stock", ((Number) row[1]).longValue());
+            zoneCapacities.add(zone);
+        }
         model.addAttribute("zoneCapacities", zoneCapacities);
 
         // Lấy TOÀN BỘ danh sách SKU hết hoặc sắp hết hàng

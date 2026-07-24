@@ -18,8 +18,8 @@ public class CoordinatorSupplierController {
     public String showSuppliersPage(Model model) {
         model.addAttribute("activePage", "coordinator-po-suppliers");
 
-        // Gọi service lấy danh sách các Supplier đang hoạt động và truyền sang view
-        model.addAttribute("suppliers", supplierService.getAllSuppliers());
+        // Gọi service lấy danh sách NCC đang hoạt động kèm thống kê và truyền sang view
+        model.addAttribute("suppliers", supplierService.getAllSupplierSummaries());
 
         return "coordinator/coordinator_po_suppliers";
     }

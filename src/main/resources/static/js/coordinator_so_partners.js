@@ -1,63 +1,115 @@
-document.addEventListener("DOMContentLoaded", function() {
-    // ==========================================
-    // 1. LOGIC TÌM KIẾM ĐỐI TÁC
-    // ==========================================
-    const searchQuery = document.getElementById("searchQuery");
-    const btnFilter = document.getElementById("btnFilter");
-    const btnResetFilter = document.getElementById("btnResetFilter");
-    const partnerRows = document.querySelectorAll(".partner-row");
+document.addEventListener('DOMContentLoaded', function () {
+    const PAGE_SIZE = 5;
+    let currentPage = 1;
+    let matchingRows = [];
 
+    const searchQuery    = document.getElementById('searchQuery');
+    const btnFilter      = document.getElementById('btnFilter');
+    const btnResetFilter = document.getElementById('btnResetFilter');
+    const allRows        = Array.from(document.querySelectorAll('.partner-row'));
+    const tableBody      = document.querySelector('#partnersTable tbody');
+    const paginationUl   = document.getElementById('partnerPaginationUl');
+
+    // ── 1. LỌC & PHÂN TRANG ─────────────────────────────────────────────
     function applyFilters() {
         const query = searchQuery.value.trim().toLowerCase();
-        let hasVisibleRow = false;
-
-        partnerRows.forEach(row => {
-            // Lấy dữ liệu an toàn tránh lỗi
-            const dataSearch = row.getAttribute("data-search");
-            const rowSearch = dataSearch ? dataSearch.toLowerCase() : "";
-            const matchesQuery = query === "" || rowSearch.includes(query);
-
-            if (matchesQuery) {
-                row.style.display = "";
-                hasVisibleRow = true; // Đánh dấu có ít nhất 1 dòng hiển thị
-            } else {
-                row.style.display = "none";
-            }
+        matchingRows = allRows.filter(row => {
+            const dataSearch = (row.getAttribute('data-search') || '').toLowerCase();
+            return dataSearch.includes(query);
         });
+        currentPage = 1;
+        renderPage();
+    }
 
-        // Xử lý thông báo "Không tìm thấy" chuyên nghiệp
-        let noResultRow = document.getElementById('noResultRow');
-        const tableBody = document.querySelector('#partnersTable tbody');
+    function renderPage() {
+        // Ẩn tất cả
+        allRows.forEach(r => r.style.display = 'none');
 
-        if (!hasVisibleRow && tableBody) {
-            if (!noResultRow) {
-                noResultRow = document.createElement('tr');
-                noResultRow.id = 'noResultRow';
-                tableBody.appendChild(noResultRow);
-            }
-            noResultRow.innerHTML = `<td colspan="6" class="text-center py-4 text-danger fw-semibold">Không tìm thấy đối tác nào phù hợp với từ khóa "${searchQuery.value}"</td>`;
-            noResultRow.style.display = '';
-        } else if (noResultRow) {
-            noResultRow.style.display = 'none';
+        // Xóa dòng "không tìm thấy" cũ
+        const noResultRow = document.getElementById('noResultRow');
+        if (noResultRow) noResultRow.remove();
+
+        if (matchingRows.length === 0) {
+            const tr = document.createElement('tr');
+            tr.id = 'noResultRow';
+            tr.innerHTML = `<td colspan="8" class="text-center py-4 text-danger fw-semibold">
+                Không tìm thấy đối tác nào phù hợp với từ khóa "${searchQuery.value}"
+            </td>`;
+            tableBody.appendChild(tr);
+        } else {
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const end   = start + PAGE_SIZE;
+            matchingRows.slice(start, end).forEach(r => r.style.display = '');
         }
+
+        renderPagination();
     }
 
-    if (btnFilter) btnFilter.addEventListener("click", applyFilters);
+    // ── 2. PHÂN TRANG UI ────────────────────────────────────────────────
+    function renderPagination() {
+        if (!paginationUl) return;
+        const totalPages = Math.max(1, Math.ceil(matchingRows.length / PAGE_SIZE));
+        paginationUl.innerHTML = '';
 
-    if (btnResetFilter) {
-        btnResetFilter.addEventListener("click", function(e) {
-            // Ngăn chặn trình duyệt tự động xóa form ngay lập tức gây lỗi logic
-            e.preventDefault();
-            searchQuery.value = "";
-            applyFilters();
+        // Nút «« đầu
+        paginationUl.appendChild(makeBtn('&laquo;', 1, currentPage === 1));
+        // Nút ‹ trước
+        paginationUl.appendChild(makeBtn('&lsaquo;', currentPage - 1, currentPage === 1));
+
+        // Số trang
+        const range = pageRange(currentPage, totalPages);
+        range.forEach(p => {
+            const li = document.createElement('li');
+            li.className = 'page-item' + (p === currentPage ? ' active' : '');
+            li.innerHTML = `<button class="page-link" type="button">${p}</button>`;
+            li.querySelector('button').addEventListener('click', () => goTo(p));
+            paginationUl.appendChild(li);
         });
+
+        // Nút › sau
+        paginationUl.appendChild(makeBtn('&rsaquo;', currentPage + 1, currentPage === totalPages));
+        // Nút »» cuối
+        paginationUl.appendChild(makeBtn('&raquo;', totalPages, currentPage === totalPages));
+
+        // Hiện/ẩn khu phân trang
+        paginationUl.closest('.pagination-wrapper').style.display =
+            matchingRows.length > PAGE_SIZE ? '' : 'none';
     }
 
-    if (searchQuery) {
-        searchQuery.addEventListener("keyup", function(event) {
-            if (event.key === "Enter") {
-                applyFilters();
-            }
-        });
+    function makeBtn(label, targetPage, disabled) {
+        const li = document.createElement('li');
+        li.className = 'page-item' + (disabled ? ' disabled' : '');
+        li.innerHTML = `<button class="page-link" type="button">${label}</button>`;
+        if (!disabled) li.querySelector('button').addEventListener('click', () => goTo(targetPage));
+        return li;
     }
+
+    function goTo(page) {
+        const totalPages = Math.ceil(matchingRows.length / PAGE_SIZE);
+        currentPage = Math.max(1, Math.min(page, totalPages));
+        renderPage();
+    }
+
+    function pageRange(current, total) {
+        const delta = 2;
+        const left  = Math.max(1, current - delta);
+        const right = Math.min(total, current + delta);
+        const pages = [];
+        for (let i = left; i <= right; i++) pages.push(i);
+        return pages;
+    }
+
+    // ── 3. EVENT LISTENERS ──────────────────────────────────────────────
+    if (btnFilter)      btnFilter.addEventListener('click', applyFilters);
+    if (btnResetFilter) btnResetFilter.addEventListener('click', e => {
+        e.preventDefault();
+        searchQuery.value = '';
+        applyFilters();
+    });
+    if (searchQuery)    searchQuery.addEventListener('keyup', e => {
+        if (e.key === 'Enter') applyFilters();
+    });
+
+    // Khởi tạo lần đầu
+    applyFilters();
 });

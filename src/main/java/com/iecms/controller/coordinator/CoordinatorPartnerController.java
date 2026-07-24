@@ -1,5 +1,6 @@
 package com.iecms.controller.coordinator;
 
+import com.iecms.dto.PartnerSummaryDTO;
 import com.iecms.entity.Partner;
 import com.iecms.service.PartnerService;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +21,8 @@ public class CoordinatorPartnerController {
 
     @GetMapping("/partners")
     public String showPartnersPage(Model model) {
-        // 1. Lấy danh sách đối tác đang hoạt động từ DB
-        List<Partner> partners = partnerService.getAllPartners();
+        // 1. Lấy danh sách đối tác đang hoạt động kèm thống kê từ DB
+        List<PartnerSummaryDTO> partners = partnerService.getAllPartnerSummaries();
 
         // 2. Gửi danh sách này sang giao diện HTML với tên biến là "partners"
         model.addAttribute("partners", partners);

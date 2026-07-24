@@ -3,6 +3,8 @@ package com.iecms.controller.admin;
 import com.iecms.entity.SystemAction;
 import com.iecms.entity.SystemLog;
 import com.iecms.entity.User;
+import com.iecms.repository.PORepository;
+import com.iecms.repository.SORepository;
 import com.iecms.repository.RoleRepository;
 import com.iecms.repository.UserRepository;
 import com.iecms.service.SystemLogService;
@@ -23,6 +25,8 @@ public class UserManagerController {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final SystemLogService systemLogService;
+    private final PORepository poRepository;
+    private final SORepository soRepository;
 
     // ============================================================
     // USER LIST
@@ -120,6 +124,7 @@ public class UserManagerController {
         model.addAttribute("editId", id); // Biến này dùng để báo cho giao diện biết là đang ở chế độ Edit
         model.addAttribute("roles", roleRepository.findAll()); // Phải truyền list roles ra để đổ vào Select box
         model.addAttribute("activePage", "admin-users-list");
+        model.addAttribute("targetUserRole", user.getRole() != null ? user.getRole().getName() : "");
 
         return "admin/admin_user_form";
     }
@@ -186,7 +191,39 @@ public class UserManagerController {
             return "redirect:/admin/users";
         }
 
-        // 2. Chỉ cập nhật những trường được phép (Họ tên và SĐT)
+        // 2. Kiểm tra logic đổi role
+        boolean isRoleChanged = userDTO.getRoleId() != null &&
+                (existingUser.getRole() == null || existingUser.getRole().getId() != userDTO.getRoleId());
+
+        if (isRoleChanged) {
+            // Admin không được đổi role của chính mình và của admin khác
+            if (existingUser.getRole() != null && "ADMIN".equals(existingUser.getRole().getName())) {
+                ra.addFlashAttribute("errorMessage", "Không thể thay đổi vai trò của tài khoản Admin.");
+                return "redirect:/admin/users";
+            }
+
+            boolean isManager = existingUser.getRole() != null && "MANAGER".equals(existingUser.getRole().getName());
+
+            if (!isManager) {
+                // Kiểm tra xem người dùng có nhiệm vụ đang dang dở không
+                long activePos = poRepository.countActivePosByCreatorId(id, 
+                    java.util.List.of(com.iecms.entity.PurchaseOrder.PoStatus.COMPLETED, com.iecms.entity.PurchaseOrder.PoStatus.REJECTED, com.iecms.entity.PurchaseOrder.PoStatus.CANCELED));
+                long activeSosCreator = soRepository.countActiveSosByCreatorId(id, 
+                    java.util.List.of(com.iecms.entity.SalesOrder.SoStatus.COMPLETED, com.iecms.entity.SalesOrder.SoStatus.REJECTED, com.iecms.entity.SalesOrder.SoStatus.CANCELED));
+                long activeSosPicker = soRepository.countActiveSosByPickerId(id, 
+                    java.util.List.of(com.iecms.entity.SalesOrder.SoStatus.PICKING, com.iecms.entity.SalesOrder.SoStatus.PICKED));
+
+                if (activePos > 0 || activeSosCreator > 0 || activeSosPicker > 0) {
+                    ra.addFlashAttribute("errorMessage", "Người dùng đang có nhiệm vụ chưa hoàn thành. Không thể đổi vai trò.");
+                    return "redirect:/admin/users";
+                }
+            }
+
+            // Cho phép đổi role
+            existingUser.setRole(roleRepository.findById(userDTO.getRoleId()).orElse(existingUser.getRole()));
+        }
+
+        // 3. Cập nhật những trường khác
         existingUser.setFullName(userDTO.getFullName());
         existingUser.setPhone(userDTO.getPhone());
 

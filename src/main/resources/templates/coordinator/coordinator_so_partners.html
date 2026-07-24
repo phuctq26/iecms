@@ -85,6 +85,8 @@
                                     <th>Tên đối tác / Kênh bán</th>
                                     <th>Phân loại</th>
                                     <th>Người đại diện</th>
+                                    <th class="text-center">Số lần giao dịch</th>
+                                    <th class="text-center">Tổng SP đã xuất</th>
                                     <th>Trạng thái</th>
                                     <th class="text-center action-col-partner">Hành động</th>
                                 </tr>
@@ -101,17 +103,23 @@
                                         <small class="text-muted" th:text="${partner.address != null ? partner.address : 'Chưa cập nhật địa chỉ'}">Địa chỉ</small>
                                     </td>
                                     <td>
-                                                <span th:if="${partner.type != null and partner.type.name() == 'COMPANY'}"
-                                                      class="badge bg-primary text-white">Công ty hoặc cửa hàng</span>
+                                        <span th:if="${partner.type != null and partner.type.name() == 'COMPANY'}"
+                                              class="badge bg-primary text-white">Công ty hoặc cửa hàng</span>
                                         <span th:if="${partner.type != null and partner.type.name() == 'INDIVIDUAL'}"
                                               class="badge bg-info text-dark">Khách lẻ</span>
                                     </td>
 
                                     <td th:text="${partner.contactName != null ? partner.contactName : 'N/A'}">Người đại diện</td>
 
+                                    <!-- Số lần giao dịch thành công -->
+                                    <td class="text-center fw-600" th:text="${partner.completedSoCount}">0</td>
+
+                                    <!-- Tổng sản phẩm đã xuất thành công -->
+                                    <td class="text-center fw-600" th:text="${partner.totalItemsSold}">0</td>
+
                                     <td>
-                                        <span th:if="${partner.isActive}" class="badge bg-success-light text-success fw-600">Hoạt động</span>
-                                        <span th:unless="${partner.isActive}" class="badge bg-danger-light text-danger fw-600">Ngừng hoạt động</span>
+                                        <span th:if="${partner.active}" class="badge bg-success-light text-success fw-600">Hoạt động</span>
+                                        <span th:unless="${partner.active}" class="badge bg-danger-light text-danger fw-600">Ngừng hoạt động</span>
                                     </td>
 
                                     <td class="text-center">
@@ -124,6 +132,13 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                    <!-- Phân trang -->
+                    <div class="pagination-wrapper d-flex justify-content-between align-items-center px-3 py-2 border-top">
+                        <small class="text-muted" id="partnerPageInfo"></small>
+                        <nav aria-label="Phân trang đối tác">
+                            <ul class="pagination pagination-sm mb-0" id="partnerPaginationUl"></ul>
+                        </nav>
                     </div>
                 </div>
             </div>

@@ -168,31 +168,37 @@
                     </div>
 
                     <!-- Khu vực Phân trang Đối tác-->
-                    <div class="card-footer bg-white border-0 py-3" th:if="${totalPages > 1}">
-                        <nav aria-label="Page navigation">
-                            <ul class="pagination justify-content-end mb-0">
+                    <div class="card-footer bg-white border-0 py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                Trang <strong th:text="${currentPage}">1</strong> /
+                                <strong th:text="${totalPages}">1</strong>
+                            </small>
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination justify-content-end mb-0">
 
-                                <!-- Nút Lùi lại-->
-                                <li class="page-item" th:classappend="${currentPage == 1 ? 'disabled' : ''}">
-                                    <a class="page-link" th:href="@{/manager/partners(page=${currentPage - 1}, query=${currentQuery}, type=${currentType}, status=${currentStatus})}">
-                                        <i class="fa-solid fa-angle-left"></i>
-                                    </a>
-                                </li>
+                                    <!-- Nút Lùi lại-->
+                                    <li class="page-item" th:classappend="${currentPage == 1 ? 'disabled' : ''}">
+                                        <a class="page-link" th:href="@{/manager/partners(page=${currentPage - 1}, query=${currentQuery}, type=${currentType}, status=${currentStatus})}">
+                                            <i class="fa-solid fa-angle-left"></i>
+                                        </a>
+                                    </li>
 
-                                <!-- Các trang số-->
-                                <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
-                                    th:classappend="${currentPage == i ? 'active' : ''}">
-                                    <a class="page-link" th:href="@{/manager/partners(page=${i}, query=${currentQuery}, type=${currentType}, status=${currentStatus})}" th:text="${i}">1</a>
-                                </li>
+                                    <!-- Các trang số-->
+                                    <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
+                                        th:classappend="${currentPage == i ? 'active' : ''}">
+                                        <a class="page-link" th:href="@{/manager/partners(page=${i}, query=${currentQuery}, type=${currentType}, status=${currentStatus})}" th:text="${i}">1</a>
+                                    </li>
 
-                                <!-- Nút Tiến lên-->
-                                <li class="page-item" th:classappend="${currentPage == totalPages ? 'disabled' : ''}">
-                                    <a class="page-link" th:href="@{/manager/partners(page=${currentPage + 1}, query=${currentQuery}, type=${currentType}, status=${currentStatus})}">
-                                        <i class="fa-solid fa-angle-right"></i>
-                                    </a>
-                                </li>
-                            </ul>
-                        </nav>
+                                    <!-- Nút Tiến lên-->
+                                    <li class="page-item" th:classappend="${currentPage == totalPages ? 'disabled' : ''}">
+                                        <a class="page-link" th:href="@{/manager/partners(page=${currentPage + 1}, query=${currentQuery}, type=${currentType}, status=${currentStatus})}">
+                                            <i class="fa-solid fa-angle-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
                     </div>
                 </div>
             </div>
