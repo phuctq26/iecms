@@ -1,17 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const configEl = document.getElementById('dashboardConfig');
-    if (configEl) {
-        try {
-            window.dashboardData = {
-                importData: JSON.parse(configEl.getAttribute('data-import') || '[]'),
-                exportData: JSON.parse(configEl.getAttribute('data-export') || '[]'),
-                labelsData: JSON.parse(configEl.getAttribute('data-labels') || '[]')
-            };
-        } catch (e) {
-            console.error("Parse dashboardConfig error:", e);
-        }
-    }
-
+    // window.dashboardData được inject trực tiếp từ Thymeleaf inline script trong HTML
     if (!window.dashboardData) return;
 
     const importData = window.dashboardData.importData || [];
