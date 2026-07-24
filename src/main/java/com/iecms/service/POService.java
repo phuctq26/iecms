@@ -275,11 +275,12 @@ public class POService {
                         + totalReceived + ") không được vượt quá số lượng đặt hàng (" + dbItem.getExpectedQty() + ")!");
             }
 
-            // 4. Validate khi cả hai bằng 0 thì phải có ghi chú lý do
-            if (acceptedQty == 0 && defectiveQty == 0
+            // 4. Validate: Nếu số thực nhận khác số đặt ban đầu thì bắt buộc phải nhập ghi chú lý do
+            if (acceptedQty != dbItem.getExpectedQty()
                     && (formItem.getNote() == null || formItem.getNote().trim().isEmpty())) {
                 throw new IllegalArgumentException("Mã " + formItem.getSkuCode()
-                        + ": Khi số lượng nhận và lỗi đều là 0, vui lòng nhập ghi chú lý do!");
+                        + ": Số lượng thực nhận (" + acceptedQty + ") khác số lượng đặt (" + dbItem.getExpectedQty()
+                        + "), vui lòng nhập ghi chú lý do sai lệch!");
             }
 
             // Cập nhật số lượng kiểm đếm vào POItem

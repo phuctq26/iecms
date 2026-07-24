@@ -33,7 +33,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                         "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
                         "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                        "AND (:zoneId IS NULL OR loc.id = :zoneId) " +
+                        "AND (:zoneId IS NULL OR (loc.id = :zoneId OR loc.parent.id = :zoneId OR loc.parent.parent.id = :zoneId OR loc.parent.parent.parent.id = :zoneId OR loc.parent.parent.parent.parent.id = :zoneId)) " +
                         "AND (:active IS NULL OR s.isActive = :active) " +
                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
@@ -59,7 +59,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                         "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
                         "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                        "AND (:zoneId IS NULL OR loc.id = :zoneId) " +
+                        "AND (:zoneId IS NULL OR (loc.id = :zoneId OR loc.parent.id = :zoneId OR loc.parent.parent.id = :zoneId OR loc.parent.parent.parent.id = :zoneId OR loc.parent.parent.parent.parent.id = :zoneId)) " +
                         "AND (:active IS NULL OR s.isActive = :active) " +
                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
