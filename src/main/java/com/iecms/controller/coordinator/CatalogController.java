@@ -38,7 +38,6 @@ public class CatalogController {
     public String listSkus(@RequestParam(required = false, defaultValue = "") String query,
             @RequestParam(required = false, defaultValue = "") String stockStatus,
             @RequestParam(required = false) Boolean active,
-            @RequestParam(required = false, defaultValue = "") String velocity,
             @RequestParam(required = false) Integer brand,
             @RequestParam(required = false) Integer season,
             @RequestParam(required = false) Integer category,
@@ -60,13 +59,12 @@ public class CatalogController {
                 null,
                 stockStatus,
                 active,
-                velocity.isBlank() ? null : velocity,
                 brand,
                 season,
                 category,
                 pageable);
 
-        List<Long> numOfSizeAndColor = skuService.countNumColorAndSize(query, null, stockStatus, active, velocity, brand, season, category);
+        List<Long> numOfSizeAndColor = skuService.countNumColorAndSize(query, null, stockStatus, active, brand, season, category);
         List<Brand> brands = brandRepository.findAllByOrderByNameAsc();
         List<Season> seasons = seasonRepository.findAllByOrderByIdDesc();
         List<Category> categories = categoryRepository.findAllByOrderByNameAsc();
@@ -79,7 +77,6 @@ public class CatalogController {
         model.addAttribute("query", query);
         model.addAttribute("selectedStockStatus", stockStatus);
         model.addAttribute("selectedActive", active);
-        model.addAttribute("selectedVelocity", velocity);
         model.addAttribute("selectedBrand", brand);
         model.addAttribute("selectedSeason", season);
         model.addAttribute("selectedCategory", category);

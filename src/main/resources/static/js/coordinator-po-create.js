@@ -58,7 +58,7 @@
 
         const username = createdByInput.value.trim().toLowerCase();
         const timestamp = createdDateInput.value.trim();
-        const rawData = `${username}-${timestamp}`;
+        const rawData = `${username}-${timestamp}-${Math.random()}`;
         poCodeInput.value = await generate20CharHash(rawData);
     }
     await applyGeneratedPoCode();

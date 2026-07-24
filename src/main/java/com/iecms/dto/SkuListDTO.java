@@ -29,7 +29,6 @@ public class SkuListDTO {
     private String stockStatus;
 
     private boolean active;
-    private VelocityLabel velocityLabel;
 
     public int getAvailableStock() {
         return Math.max(0, stockQuantity - committedQty);
@@ -38,9 +37,5 @@ public class SkuListDTO {
     /** Tiện ích: trả về text hiển thị tiếng Việt */
     public String getStockStatusLabel() {
         return "LOW".equals(stockStatus) ? "Dưới định mức" : "An toàn";
-    }
-
-    public enum VelocityLabel {
-        FAST_MOVING, SLOW_MOVING, NON_MOVING, NOT_SOLD
     }
 }

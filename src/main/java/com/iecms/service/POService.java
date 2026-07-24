@@ -40,17 +40,18 @@ public class POService {
         return poRepo.findAllPaged(pageable);
     }
 
-    public Page<PurchaseOrder> getPOByCreatedByIdPaged(int userId, int page, int size){
+    public Page<PurchaseOrder> getPOByCreatedByIdPaged(int userId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         return poRepo.findAllByCreatedByIdPaged(userId, pageable);
     }
 
-    public Page<PurchaseOrder> getPOByReceivedByIdPaged(int userId, int page, int size){
+    public Page<PurchaseOrder> getPOByReceivedByIdPaged(int userId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         return poRepo.findAllByReceivedByIdPaged(userId, pageable);
     }
 
-    public Page<PurchaseOrder> getPurchaseOrdersFiltered(String query, String statusStr, LocalDate startDate, LocalDate endDate, int page, int size) {
+    public Page<PurchaseOrder> getPurchaseOrdersFiltered(String query, String statusStr, LocalDate startDate,
+            LocalDate endDate, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
@@ -64,7 +65,8 @@ public class POService {
         return poRepo.findByFilters(query, status, startDateTime, endDateTime, pageable);
     }
 
-    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, LocalDate startDate, LocalDate endDate, int userId, int page, int size){
+    public Page<PurchaseOrder> getPOFilteredWithCreatedById(String query, String statusStr, LocalDate startDate,
+            LocalDate endDate, int userId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;
@@ -169,7 +171,8 @@ public class POService {
         PurchaseOrder po = poRepo.findByCodeWithSupplierAndReceiver(poCode)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng: " + poCode));
 
-        // 1. Kiểm tra nếu PO chưa được gán cho ai HOẶC ID của người được gán khác ID của User đang đăng nhập
+        // 1. Kiểm tra nếu PO chưa được gán cho ai HOẶC ID của người được gán khác ID
+        // của User đang đăng nhập
         if (po.getReceivedBy() == null || po.getReceivedBy().getId() != user.getId()) {
             throw new IllegalStateException("Đơn hàng này không được gán cho bạn!");
         }
@@ -177,13 +180,6 @@ public class POService {
         // 2. Kiểm tra nếu trạng thái PO khác RECEIVING
         if (!PurchaseOrder.PoStatus.RECEIVING.equals(po.getStatus())) {
             throw new IllegalStateException("Đơn hàng không ở trạng thái sẵn sàng tiếp nhận!");
-        }
-
-        // 3. Nếu trạng thái PO đang là APPROVED, hãy đổi sang trạng thái RECEIVING và
-        // lưu lại
-        if (PurchaseOrder.PoStatus.APPROVED.equals(po.getStatus())) {
-            po.setStatus(PurchaseOrder.PoStatus.RECEIVING);
-            poRepo.save(po);
         }
 
         // 4. Lấy danh sách sản phẩm của PO kèm thông tin SKU đầy đủ
@@ -336,7 +332,8 @@ public class POService {
         User user = userRepo.findByEmail(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
 
-        // 2. Gọi Repository lấy danh sách PO của riêng Staff này (chỉ lấy trạng thái RECEIVING)
+        // 2. Gọi Repository lấy danh sách PO của riêng Staff này (chỉ lấy trạng thái
+        // RECEIVING)
         List<Object[]> rows = poRepo.findApprovedPOsWithStats(
                 user.getId(),
                 List.of(PurchaseOrder.PoStatus.RECEIVING));
@@ -420,7 +417,8 @@ public class POService {
 
     }
 
-    public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {
+    public Page<PurchaseOrder> getPOFilteredWithReceivedById(String searchQuery, String statusFilter,
+            LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         PurchaseOrder.PoStatus status = null;

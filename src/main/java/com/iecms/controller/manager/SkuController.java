@@ -53,7 +53,6 @@ public class SkuController {
             @RequestParam(required = false) Integer zone,
             @RequestParam(required = false, defaultValue = "") String stockStatus,
             @RequestParam(required = false) Boolean active,
-            @RequestParam(required = false, defaultValue = "") String velocity,
             @RequestParam(required = false) Integer brand,
             @RequestParam(required = false) Integer season,
             @RequestParam(required = false) Integer category,
@@ -71,8 +70,8 @@ public class SkuController {
         }
         PageRequest pageable = PageRequest.of(validatedPage, PAGE_SIZE, Sort.by("code").ascending());
         // Lấy danh sách DTO đã được lọc
-        Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query, zone, stockStatus, active, velocity, brand, season, category, pageable);
-        List<Long> numOfSizeAndColor = skuService.countNumColorAndSize(query, zone, stockStatus, active, velocity, brand, season, category);
+        Page<SkuListDTO> skuPage = skuService.findSkusFiltered(query, zone, stockStatus, active, brand, season, category, pageable);
+        List<Long> numOfSizeAndColor = skuService.countNumColorAndSize(query, zone, stockStatus, active, brand, season, category);
 
         // Lấy danh sách Zone (cấp ZONE) để cung cấp cho bộ lọc
         List<Location> zones = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE);
@@ -93,7 +92,6 @@ public class SkuController {
         model.addAttribute("selectedZone", zone);
         model.addAttribute("selectedStockStatus", stockStatus);
         model.addAttribute("selectedActive", active);
-        model.addAttribute("selectedVelocity", velocity);
         model.addAttribute("selectedBrand", brand);
         model.addAttribute("selectedSeason", season);
         model.addAttribute("selectedCategory", category);

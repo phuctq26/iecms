@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SOService {
     private final SORepository soRepo;
-    private final SalesOrderItemRepository soItemRepo;
     private final SalesOrderItemRepository soItemRepository;
     private final UserRepository userRepository;
     private final InventoryLogRepository inventoryLogRepository;
@@ -39,7 +38,8 @@ public class SOService {
 
     }
 
-    public Page<SalesOrder> getAllSOFiltered(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int page, int pageSize) {
+    public Page<SalesOrder> getAllSOFiltered(String searchQuery, String statusFilter, LocalDate startDate,
+            LocalDate endDate, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;
@@ -209,7 +209,7 @@ public class SOService {
             // Kiểm tra tồn kho của SKU
             Sku sku = dbItem.getSku();
             if (sku.getStockQuantity() - pickedQty < 0) {
-                throw new IllegalArgumentException("Tồn kho hiện tại của SKU " + sku.getCode() 
+                throw new IllegalArgumentException("Tồn kho hiện tại của SKU " + sku.getCode()
                         + " không đủ để bốc (Hiện tại: " + sku.getStockQuantity() + ", Yêu cầu: " + pickedQty + ")!");
             }
 
@@ -282,7 +282,8 @@ public class SOService {
         return soRepo.findAllByCreatedByIdPaged(id, pageable);
     }
 
-    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page,
+    public Page<SalesOrder> getSOFilteredWithCreatedById(String searchQuery, String statusFilter, LocalDate startDate,
+            LocalDate endDate, int id, int page,
             int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
@@ -360,7 +361,6 @@ public class SOService {
 
         if (so.getPickedBy() != null) {
 
-            
             throw new IllegalStateException("Đơn hàng này đã được nhân viên khác nhận rồi!");
         }
 
@@ -374,7 +374,8 @@ public class SOService {
         return soRepo.findAllByPickedByIdPaged(id, pageable);
     }
 
-    public Page<SalesOrder> getSOFilteredWithPickedById(String searchQuery, String statusFilter, LocalDate startDate, LocalDate endDate, int id, int page, int pageSize) {
+    public Page<SalesOrder> getSOFilteredWithPickedById(String searchQuery, String statusFilter, LocalDate startDate,
+            LocalDate endDate, int id, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         SalesOrder.SoStatus status = null;
@@ -396,7 +397,7 @@ public class SOService {
 
             item.setPickedQty(0);
 
-            soItemRepo.save(item);
+            soItemRepository.save(item);
         }
     }
 
