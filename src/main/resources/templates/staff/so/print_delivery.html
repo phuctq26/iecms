@@ -26,7 +26,7 @@
     <!-- Tiêu đề chính -->
     <div class="title-area">
         <h1 class="title-main">PHIẾU XUẤT KHO</h1>
-        <div class="fst-italic" id="receiptDate">Ngày...... tháng...... năm......</div>
+        <div class="fst-italic" id="receiptDate" th:text="${soDetail.createdDate != null ? 'Ngày ' + #temporals.format(soDetail.createdDate, 'dd') + ' tháng ' + #temporals.format(soDetail.createdDate, 'MM') + ' năm ' + #temporals.format(soDetail.createdDate, 'yyyy') : 'Ngày...... tháng...... năm......'}">Ngày...... tháng...... năm......</div>
     </div>
     
     <div style="height: 25px;"></div>
@@ -97,7 +97,7 @@
     </div>
 
     <!-- Khối chữ ký bàn giao -->
-    <div class="text-end fst-italic pe-5 mb-2" id="signDate" style="font-size: 13px;">Ngày...... tháng...... năm......</div>
+    <div class="text-end fst-italic pe-5 mb-2" id="signDate" style="font-size: 13px;" th:text="${soDetail.createdDate != null ? 'Ngày ' + #temporals.format(soDetail.createdDate, 'dd') + ' tháng ' + #temporals.format(soDetail.createdDate, 'MM') + ' năm ' + #temporals.format(soDetail.createdDate, 'yyyy') : 'Ngày...... tháng...... năm......'}">Ngày...... tháng...... năm......</div>
     <div class="sign-area">
         <div class="sign-box">
             <div class="fw-bold">Người lập phiếu</div>
@@ -122,18 +122,6 @@
     </div>
 </div>
 
-<script th:inline="javascript">
-    // Parse ngày tạo đơn sang ngày tiếng Việt ở phần Tiêu đề và phần ký Giám đốc
-    const rawDateStr = /*[[${#temporals.format(soDetail.createdDate, 'dd/MM/yyyy HH:mm')}]]*/ '';
-    if (rawDateStr) {
-        const parts = rawDateStr.split(' ')[0].split('/');
-        if (parts.length === 3) {
-            const dateStr = `Ngày ${parts[0]} tháng ${parts[1]} năm ${parts[2]}`;
-            document.getElementById('receiptDate').innerText = dateStr;
-            document.getElementById('signDate').innerText = dateStr;
-        }
-    }
-</script>
 <script th:src="@{/js/warehouse-ops.js}"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ package com.iecms.controller.staff;
 
 import com.iecms.entity.InventoryCheck;
 import com.iecms.entity.InventoryItem;
+import com.iecms.entity.Location;
 import com.iecms.entity.User;
 import com.iecms.repository.InventoryCheckRepository;
 import com.iecms.repository.InventoryItemRepository;
@@ -17,7 +18,9 @@ import org.springframework.web.bind.annotation.*;
 
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -59,15 +62,47 @@ public class StaffInventoryCheckController {
 
             if (selectedCheck != null && (selectedCheck.getAssignedStaff() == null
                     || selectedCheck.getAssignedStaff().getId() == currentUser.getId())) {
+
                 // Tải chi tiết các dòng hàng (items)
                 List<InventoryItem> items = itemRepo.findByInventoryCheckIdWithDetails(selectedCheck.getId());
+
                 // Sắp xếp các SKU theo phân cấp vị trí để nhân viên dễ đếm tuần tự
-                items.sort(java.util.Comparator.comparing(InventoryItem::getLocationPath,
+                items.sort(java.util.Comparator.comparing(
+                        InventoryItem::getLocationPath,
                         java.util.Comparator.nullsLast(String::compareTo)));
 
-                boolean allCounted = items.stream().allMatch(ii -> ii.getActualQty() != null);
+                // Gom nhóm 2 tầng: Dãy (outer) -> Kệ/Tầng/Ngăn (inner) -> Danh sách SKU
+                // Dùng vòng lặp for thay cho stream groupingBy lồng nhau
+                Map<String, Map<String, List<InventoryItem>>> itemsByAisleMap = new LinkedHashMap<>();
+                for (InventoryItem item : items) {
+                    String aislePath = item.getAislePath();
+                    String shelfBinPath = item.getShelfBinPath();
+
+                    // Nếu chưa có key Dãy thì tạo mới
+                    if (!itemsByAisleMap.containsKey(aislePath)) {
+                        itemsByAisleMap.put(aislePath, new LinkedHashMap<>());
+                    }
+                    Map<String, List<InventoryItem>> innerMap = itemsByAisleMap.get(aislePath);
+
+                    // Nếu chưa có key Kệ/Tầng/Ngăn thì tạo mới
+                    if (!innerMap.containsKey(shelfBinPath)) {
+                        innerMap.put(shelfBinPath, new ArrayList<>());
+                    }
+                    innerMap.get(shelfBinPath).add(item);
+                }
+
+                // Kiểm tra xem toàn bộ items đã được đếm xong chưa
+                boolean allCounted = true;
+                for (InventoryItem item : items) {
+                    if (item.getActualQty() == null) {
+                        allCounted = false;
+                        break;
+                    }
+                }
+
                 model.addAttribute("selectedCheck", selectedCheck);
                 model.addAttribute("items", items);
+                model.addAttribute("itemsByAisleMap", itemsByAisleMap);
                 model.addAttribute("allCounted", allCounted);
             } else {
                 model.addAttribute("errorMessage",

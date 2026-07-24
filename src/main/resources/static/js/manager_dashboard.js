@@ -1,5 +1,17 @@
 document.addEventListener("DOMContentLoaded", function () {
-    // 1. Lấy dữ liệu từ "Trạm trung chuyển" (được nhúng sẵn ở HTML)
+    const configEl = document.getElementById('dashboardConfig');
+    if (configEl) {
+        try {
+            window.dashboardData = {
+                importData: JSON.parse(configEl.getAttribute('data-import') || '[]'),
+                exportData: JSON.parse(configEl.getAttribute('data-export') || '[]'),
+                labelsData: JSON.parse(configEl.getAttribute('data-labels') || '[]')
+            };
+        } catch (e) {
+            console.error("Parse dashboardConfig error:", e);
+        }
+    }
+
     if (!window.dashboardData) return;
 
     const importData = window.dashboardData.importData || [];

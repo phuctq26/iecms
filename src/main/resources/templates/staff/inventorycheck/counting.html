@@ -94,17 +94,22 @@
                                         </div>
                                     </th:block>
                                     <th:block th:unless="${#lists.isEmpty(activeChecks)}">
-                                        <a th:each="c : ${activeChecks}"
+                                        <a th:each="c, stat : ${activeChecks}"
                                             th:href="@{/staff/inventorycheck/counting(code=${c.code})}"
                                             class="po-card-item"
                                             th:classappend="${selectedCheck != null and selectedCheck.code == c.code} ? 'active'">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <span class="po-code" th:text="${c.code}">IC-0001</span>
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <span class="po-code fw-bold text-primary"
+                                                    th:text="${'Đợt #' + stat.count}">Đợt #1</span>
                                                 <span class="badge-status"
                                                     th:classappend="${c.status?.name() == 'PENDING'} ? 'badge-approved' : 'badge-receiving'"
                                                     th:text="${c.status?.name() == 'PENDING'} ? 'Chờ kiểm' : 'Đang kiểm'">PENDING</span>
                                             </div>
-                                            <div class="po-supplier">
+                                            <div class="fw-semibold text-dark small text-truncate mb-1"
+                                                th:text="${c.notes != null && !c.notes.isEmpty() ? c.notes : 'Kiểm kê kho vật lý'}">
+                                                Ghi chú đợt kiểm
+                                            </div>
+                                            <div class="po-supplier text-muted small mb-1">
                                                 <span th:switch="${c.type?.name()}">
                                                     <span th:case="'PERIODIC'"><i
                                                             class="bi bi-clock-history me-1"></i>Theo khu vực</span>
@@ -115,8 +120,10 @@
                                                         SKU</span>
                                                 </span>
                                             </div>
-                                            <div class="po-meta">
-                                                <span>Mã đợt: <strong th:text="${c.code}">0</strong></span>
+                                            <div class="po-meta text-xs text-muted d-flex justify-content-between">
+                                                <span><i class="bi bi-box-seam me-1"></i><strong
+                                                        th:text="${c.items != null ? c.items.size() : 0}">0</strong>
+                                                    SKU</span>
                                                 <span
                                                     th:text="${#temporals.format(c.createdAt, 'dd/MM/yyyy')}">01/01/2026</span>
                                             </div>
@@ -148,7 +155,8 @@
                                     <div>
                                         <div class="d-flex align-items-center gap-2 mb-1">
                                             <span class="h5 mb-0 fw-700 text-primary"
-                                                th:text="${selectedCheck.code}">IC-001</span>
+                                                th:text="${selectedCheck.notes != null && !selectedCheck.notes.isEmpty() ? selectedCheck.notes : 'Đợt kiểm kê kho vật lý'}">Đợt
+                                                kiểm kê kho</span>
                                             <span class="badge-status badge-receiving"
                                                 th:text="${selectedCheck.status?.name() == 'PENDING'} ? 'Mới khởi tạo' : 'Đang thực hiện kiểm đếm'">Status</span>
                                             <!-- Nút in phiếu kiểm kê (Chỉ in được sau khi nhận phiếu) -->
@@ -195,74 +203,145 @@
                                         </div>
                                     </div>
 
-                                    <div class="table-responsive border rounded mb-3 shadow-sm">
-                                        <table class="table table-hover table-receiving align-middle mb-0"
-                                            id="skuTable">
-                                            <thead>
-                                                <tr>
-                                                    <th>Sản phẩm / SKU</th>
-                                                    <th class="col-location text-center">Vị trí</th>
-                                                    <th class="text-center col-qty-ordered">Tồn hệ thống</th>
-                                                    <th class="text-center col-qty-actual">Thực đếm</th>
-                                                    <th class="text-center col-qty-defective">Lỗi</th>
-                                                    <th class="col-note">Nguyên nhân</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr th:each="item, stat : ${items}" th:id="'row-' + ${item.id}">
-                                                    <td>
-                                                        <div class="fw-600 text-primary mb-1 productName"
-                                                            th:text="${item.sku.product?.name}">Tên sản phẩm</div>
-                                                        <div class="font-monospace text-secondary mb-1 text-xs skuCode"
-                                                            th:text="${item.sku.code}">SKU-123</div>
-                                                        <div>
-                                                            <span class="product-meta-badge d-inline-block"
-                                                                th:text="'Màu: ' + ${item.sku.color?.name}">Màu</span>
-                                                            <span class="product-meta-badge d-inline-block"
-                                                                th:text="'Size: ' + ${item.sku.size?.name}">Size</span>
+                                    <!-- Danh sách gom nhóm theo Dãy -> Kệ / Tầng / Ngăn -->
+                                    <div id="locationGroupsContainer">
+                                        <!-- Outer Loop: Gom theo Dãy (Aisle Card) -->
+                                        <div th:each="aisleEntry : ${itemsByAisleMap}"
+                                            class="card mb-4 shadow-sm border-0 rounded-3 aisle-group-card">
+                                            <!-- Banner Dãy lớn -->
+                                            <div
+                                                class="card-header bg-primary text-white p-3 d-flex align-items-center justify-content-between flex-wrap gap-2 rounded-top-3">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="fs-6 fw-bold">
+                                                        <i class="bi bi-layout-three-columns me-2"></i>Dãy: <span
+                                                            class="aisle-title-name" th:text="${aisleEntry.key}">Khu vực
+                                                            > Dãy A</span>
+                                                    </span>
+                                                </div>
+                                                <span
+                                                    class="badge bg-white text-primary border rounded-pill px-3 py-1.5 fw-bold text-xs">
+                                                    <i class="bi bi-geo-alt me-1"></i><strong
+                                                        th:text="${aisleEntry.value.size()}">0</strong> vị trí chi tiết
+                                                </span>
+                                            </div>
+
+                                            <!-- Inner Body: Danh sách các Kệ / Tầng / Ngăn trong Dãy này -->
+                                            <div class="card-body p-3 bg-light-subtle">
+                                                <div th:each="binEntry : ${aisleEntry.value}"
+                                                    class="card mb-3 border shadow-sm rounded-3 bin-subcard">
+                                                    <!-- Header vị trí chi tiết (Kệ - Tầng - Ngăn) -->
+                                                    <div
+                                                        class="card-header bg-white border-bottom p-2.5 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <span
+                                                                class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1 rounded fw-semibold">
+                                                                Vị trí:
+                                                            </span>
+                                                            <strong class="text-dark fs-6 bin-title-name"
+                                                                th:text="${binEntry.key}">Kệ 1 > Tầng 1 > Ngăn
+                                                                A</strong>
                                                         </div>
-                                                    </td>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <span
+                                                                class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-2.5 py-1">
+                                                                <strong th:text="${binEntry.value.size()}">0</strong>
+                                                                SKU
+                                                            </span>
+                                                            <button type="button"
+                                                                th:if="${(selectedCheck.status?.name() == 'PENDING' || selectedCheck.status?.name() == 'COUNTING') && selectedCheck.assignedStaff != null}"
+                                                                class="btn btn-sm btn-outline-success rounded-pill px-3 btn-save-location-draft"
+                                                                th:data-code="${selectedCheck.code}"
+                                                                onclick="saveDraft(this.getAttribute('data-code'))">
+                                                                <i class="bi bi-floppy-fill me-1"></i>Lưu vị trí này
+                                                            </button>
+                                                        </div>
+                                                    </div>
 
-                                                    <td>
-                                                         <span class="location-badge text-wrap small" style="max-width: 250px; display: inline-block; text-align: left;">
-                                                             <i class="bi bi-geo-alt-fill"></i>
-                                                             <span th:text="${item.getLocationPath()}">Kho > Khu vực > Dãy</span>
-                                                         </span>
-                                                     </td>
+                                                    <!-- Table các SKU tại Kệ - Tầng - Ngăn này -->
+                                                    <div class="card-body p-0">
+                                                        <div class="table-responsive">
+                                                            <table class="table table-hover align-middle mb-0">
+                                                                <thead class="table-light">
+                                                                    <tr>
+                                                                        <th class="ps-3" style="width: 150px;">Mã SKU
+                                                                        </th>
+                                                                        <th>Sản phẩm / Biến thể</th>
+                                                                        <th class="text-center" style="width: 120px;">
+                                                                            Tồn hệ thống</th>
+                                                                        <th class="text-center" style="width: 140px;">
+                                                                            Thực đếm</th>
+                                                                        <th class="text-center" style="width: 120px;">
+                                                                            Hàng lỗi</th>
+                                                                        <th style="min-width: 180px;">Nguyên nhân lệch
+                                                                        </th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr th:each="item : ${binEntry.value}"
+                                                                        th:id="'row-' + ${item.id}">
+                                                                        <td class="ps-3 font-monospace fw-bold text-primary skuCode"
+                                                                            th:text="${item.sku.code}">SKU-001</td>
+                                                                        <td>
+                                                                            <div class="fw-bold text-dark mb-1 productName"
+                                                                                th:text="${item.sku.product?.name}">Tên
+                                                                                sản phẩm</div>
+                                                                            <div class="d-flex gap-1">
+                                                                                <span
+                                                                                    class="badge bg-light text-secondary border fw-normal"
+                                                                                    th:text="'Màu: ' + ${(item.sku.color != null ? item.sku.color.name : '—')}">Màu</span>
+                                                                                <span
+                                                                                    class="badge bg-light text-secondary border fw-normal"
+                                                                                    th:text="'Size: ' + ${(item.sku.size != null ? item.sku.size.name : '—')}">Size</span>
+                                                                            </div>
+                                                                        </td>
 
-                                                    <td class="text-center fw-600 font-monospace text-secondary"
-                                                        th:text="${item.systemQty}">0</td>
+                                                                        <td class="text-center fw-bold font-monospace text-secondary fs-6"
+                                                                            th:text="${item.systemQty}">0</td>
 
-                                                    <!-- Thực đếm -->
-                                                    <td class="text-center">
-                                                        <input type="number" th:id="'actual-qty-input-' + ${item.id}"
-                                                            class="form-control form-control-sm text-center input-qty font-monospace fw-bold actual-qty-input d-print-none"
-                                                            th:value="${item.actualQty}" placeholder="Chưa đếm"
-                                                            th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}"
-                                                            min="0" />
-                                                        <span class="print-dotted-line print-qty-line"></span>
-                                                    </td>
+                                                                        <!-- Thực đếm -->
+                                                                        <td class="text-center">
+                                                                            <input type="number"
+                                                                                th:id="'actual-qty-input-' + ${item.id}"
+                                                                                class="form-control form-control-sm text-center input-qty font-monospace fw-bold actual-qty-input d-print-none"
+                                                                                th:value="${item.actualQty}"
+                                                                                placeholder="Chưa đếm"
+                                                                                th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}"
+                                                                                min="0" />
+                                                                            <span
+                                                                                class="print-dotted-line print-qty-line"></span>
+                                                                        </td>
 
-                                                    <!-- Số lượng hàng lỗi -->
-                                                    <td class="text-center">
-                                                        <input type="number" th:id="'defective-qty-input-' + ${item.id}"
-                                                            class="form-control form-control-sm text-center input-qty font-monospace text-danger fw-bold defective-qty-input d-print-none"
-                                                            th:value="${item.defectiveQty}" placeholder="0" min="0"
-                                                            th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}" />
-                                                        <span class="print-dotted-line print-qty-line"></span>
-                                                    </td>
+                                                                        <!-- Số lượng hàng lỗi -->
+                                                                        <td class="text-center">
+                                                                            <input type="number"
+                                                                                th:id="'defective-qty-input-' + ${item.id}"
+                                                                                class="form-control form-control-sm text-center input-qty font-monospace text-danger fw-bold defective-qty-input d-print-none"
+                                                                                th:value="${item.defectiveQty}"
+                                                                                placeholder="0" min="0"
+                                                                                th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}" />
+                                                                            <span
+                                                                                class="print-dotted-line print-qty-line"></span>
+                                                                        </td>
 
-                                                    <!-- Nguyên nhân -->
-                                                    <td>
-                                                        <input type="text" th:id="'reason-input-' + ${item.id}"
-                                                            class="form-control form-control-sm text-xs reason-input d-print-none"
-                                                            th:value="${item.reason}" placeholder="Lý do lệch..."
-                                                            th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}" />
-                                                        <span class="print-dotted-line print-reason-line"></span>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                                                        <!-- Nguyên nhân -->
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                th:id="'reason-input-' + ${item.id}"
+                                                                                class="form-control form-control-sm text-xs reason-input d-print-none"
+                                                                                th:value="${item.reason}"
+                                                                                placeholder="Lý do lệch..."
+                                                                                th:disabled="${(selectedCheck.status?.name() != 'PENDING' && selectedCheck.status?.name() != 'COUNTING') || selectedCheck.assignedStaff == null}" />
+                                                                            <span
+                                                                                class="print-dotted-line print-reason-line"></span>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <!-- Cụm nút ở chân bảng chi tiết -->

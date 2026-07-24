@@ -515,4 +515,41 @@
     .funnel-step {
         min-width: unset;
     }
-}
+}
+
+/* ──────────────────────────────────────────────────────────────
+   SCOPE STAT CARDS — Flexbox tự động giãn đều & Hài hòa
+   ────────────────────────────────────────────────────────────── */
+.scope-summary-flex-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.scope-card-wrap {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 100px;
+    display: flex;
+    transition: all 0.25s ease;
+}
+
+.scope-card-wrap.d-none {
+    display: none !important;
+}
+
+.scope-stat-card {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.06);
+    transition: all 0.25s ease;
+}
+
+.scope-stat-card .stat-count {
+    color: #1d4ed8 !important;
+    font-weight: 700 !important;
+}

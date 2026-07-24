@@ -83,12 +83,33 @@ public class ManagerProductController {
                 page,
                 8);
 
-        // --- ĐẾM SKU ---
+        // --- ĐẾM SKU VÀ TÍNH TỔNG TỒN KHO CHO MỖI SẢN PHẨM ---
         Map<Integer, Integer> skuCounts = new HashMap<>();
+        Map<Integer, Long> productStockMap = new HashMap<>();
         for (Product product : productPage.getContent()) {
             skuCounts.put(product.getId(), skuRepository.countByProductId(product.getId()));
+            productStockMap.put(product.getId(), skuRepository.sumStockQuantityByProductId(product.getId()));
         }
         model.addAttribute("skuCounts", skuCounts);
+        model.addAttribute("productStockMap", productStockMap);
+
+        // --- THỐNG KÊ CHO 4 THẺ KPI LỌC NHANH ---
+        long totalProductsCount = productRepository.count();
+        long activeProductsCount = productRepository.countByIsActiveTrue();
+        long inactiveProductsCount = productRepository.countByIsActiveFalse();
+        long noSkuProductsCount = productRepository.countProductsWithNoSku();
+
+        model.addAttribute("totalProductsCount", totalProductsCount);
+        model.addAttribute("activeProductsCount", activeProductsCount);
+        model.addAttribute("inactiveProductsCount", inactiveProductsCount);
+        model.addAttribute("noSkuProductsCount", noSkuProductsCount);
+
+        // Kiểm tra xem người dùng có đang áp dụng bộ lọc nâng cao hay không
+        boolean isAdvancedFilterOpen = (categoryId != null || brandId != null
+                || (seasonIds != null && !seasonIds.isEmpty())
+                || hasImage != null || startDate != null || endDate != null
+                || minSkuCount != null || (maxSkuCount != null && maxSkuCount != 0));
+        model.addAttribute("isAdvancedFilterOpen", isAdvancedFilterOpen);
 
         // Đẩy dữ liệu ra giao diện
         model.addAttribute("productPage", productPage);
@@ -181,7 +202,8 @@ public class ManagerProductController {
                 form.getBrand(),
                 form.getSeason());
         if (isDuplicate) {
-            bindingResult.rejectValue("productName", "error.product", "Tên sản phẩm đã tồn tại trong tổ hợp Thương hiệu và Mùa này!");
+            bindingResult.rejectValue("productName", "error.product",
+                    "Tên sản phẩm đã tồn tại trong tổ hợp Thương hiệu và Mùa này!");
         }
 
         if (bindingResult.hasErrors()) {
@@ -267,10 +289,11 @@ public class ManagerProductController {
             }
             // Nạp Location theo ID (defaultLocationId hoặc locationId từng SKU)
             Set<Integer> locationIds = new java.util.HashSet<>();
-            if (form.getDefaultLocationId() != null) locationIds.add(form.getDefaultLocationId());
+            if (form.getDefaultLocationId() != null)
+                locationIds.add(form.getDefaultLocationId());
             form.getSkus().stream()
-                .map(SkuSubForm::getLocationId).filter(Objects::nonNull)
-                .forEach(locationIds::add);
+                    .map(SkuSubForm::getLocationId).filter(Objects::nonNull)
+                    .forEach(locationIds::add);
             if (!locationIds.isEmpty()) {
                 locationMap = locationRepository.findAllById(locationIds).stream()
                         .collect(Collectors.toMap(Location::getId, java.util.function.Function.identity()));
@@ -307,7 +330,8 @@ public class ManagerProductController {
                         ? locationMap.get(subForm.getLocationId())
                         : (form.getDefaultLocationId() != null ? locationMap.get(form.getDefaultLocationId()) : null);
                 Set<Location> locationSet = new java.util.HashSet<>();
-                if (location != null) locationSet.add(location);
+                if (location != null)
+                    locationSet.add(location);
 
                 String skuImageUrl = skuImagesMap.get(i);
                 String generatedSkuCode = nextProductCode + "-SKU" + String.format("%03d", skuIndex++);
@@ -571,7 +595,8 @@ public class ManagerProductController {
     }
 
     public static String cleanProductName(String name) {
-        if (name == null) return "";
+        if (name == null)
+            return "";
         String cleaned = name.replaceAll("[-_\\/]", " ");
         return cleaned.replaceAll("\\s+", " ").trim();
     }
@@ -583,7 +608,7 @@ public class ManagerProductController {
             @RequestParam("brandId") Integer brandId,
             @RequestParam("seasonId") Integer seasonId,
             @RequestParam(value = "excludeId", required = false) Integer excludeId) {
-        
+
         String cleaned = cleanProductName(name);
         boolean isDuplicate;
         if (excludeId != null) {

@@ -569,22 +569,11 @@
         </div>
     </div>
 
-    <!-- Inline script to pass DB colors, sizes and warehouse zones lists to JS -->
-    <script th:inline="javascript">
-        /*<![CDATA[*/
-        const rawColors = /*[[${colors}]]*/[];
-        const rawSizes = /*[[${sizes}]]*/[];
-        const rawZones = /*[[${warehouseZones}]]*/[];
-        const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
-        const existingColors = /*[[${existingSkus.![colorName]}]]*/[];
-        const existingSizes = /*[[${existingSkus.![sizeName]}]]*/[];
-
-        // Cung cấp số lượng SKU hiện có của sản phẩm để JS sinh mã tiếp nối chính xác
-        const skuCounts = {
-            [[${ selectedProduct != null ? selectedProduct.id : 0}]]: [[${ existingSkus != null ? existingSkus.size() : 0}]]
-        };
-        /*]]>*/
-    </script>
+    <!-- Cấu hình dữ liệu cho JS (Không dùng inline script) -->
+    <div id="skuFormConfig" class="d-none"
+         th:data-colors="${colors}"
+         th:data-sizes="${sizes}"
+         th:data-zones="${warehouseZones}"></div>
     <script th:src="@{/js/quick-add-size.js}"></script>
     <script th:src="@{/js/quick-add-color.js}"></script>
     <script th:src="@{/js/quick-add-zone.js}"></script>

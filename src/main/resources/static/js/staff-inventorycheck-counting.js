@@ -14,21 +14,51 @@ function closeToast(toastId) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-    // ── 1. SKU Search Filter ──
+    // ── 1. SKU Search Filter (Search rows across 2-tier Aisle -> Bin Cards) ──
     const searchInput = document.getElementById("skuSearchInput");
     if (searchInput) {
         searchInput.addEventListener("input", function () {
             const filterVal = this.value.toLowerCase().trim();
-            const rows = document.querySelectorAll("#skuTable tbody tr");
+            const aisleCards = document.querySelectorAll(".aisle-group-card");
 
-            rows.forEach(function (row) {
-                const productName = row.querySelector(".productName").textContent.toLowerCase();
-                const skuCode = row.querySelector(".skuCode").textContent.toLowerCase();
+            aisleCards.forEach(function (aisleCard) {
+                const aisleTitleEl = aisleCard.querySelector(".aisle-title-name");
+                const aisleTitle = aisleTitleEl ? aisleTitleEl.textContent.toLowerCase() : "";
+                const binCards = aisleCard.querySelectorAll(".bin-subcard");
+                let hasVisibleBinInAisle = false;
 
-                if (productName.includes(filterVal) || skuCode.includes(filterVal)) {
-                    row.classList.remove("d-none");
+                binCards.forEach(function (binCard) {
+                    const binTitleEl = binCard.querySelector(".bin-title-name");
+                    const binTitle = binTitleEl ? binTitleEl.textContent.toLowerCase() : "";
+                    const rows = binCard.querySelectorAll("tbody tr");
+                    let hasVisibleRowInBin = false;
+
+                    rows.forEach(function (row) {
+                        const productNameEl = row.querySelector(".productName");
+                        const skuCodeEl = row.querySelector(".skuCode");
+                        const productName = productNameEl ? productNameEl.textContent.toLowerCase() : "";
+                        const skuCode = skuCodeEl ? skuCodeEl.textContent.toLowerCase() : "";
+
+                        if (filterVal === "" || productName.includes(filterVal) || skuCode.includes(filterVal) || binTitle.includes(filterVal) || aisleTitle.includes(filterVal)) {
+                            row.classList.remove("d-none");
+                            hasVisibleRowInBin = true;
+                        } else {
+                            row.classList.add("d-none");
+                        }
+                    });
+
+                    if (hasVisibleRowInBin) {
+                        binCard.classList.remove("d-none");
+                        hasVisibleBinInAisle = true;
+                    } else {
+                        binCard.classList.add("d-none");
+                    }
+                });
+
+                if (hasVisibleBinInAisle) {
+                    aisleCard.classList.remove("d-none");
                 } else {
-                    row.classList.add("d-none");
+                    aisleCard.classList.add("d-none");
                 }
             });
         });
@@ -106,7 +136,7 @@ function showAlert(message, type = "success") {
 
 // Helper: Thu thập và validate số liệu từ giao diện bảng kiểm kho
 function collectAndValidateCounts() {
-    const rows = document.querySelectorAll("#skuTable tbody tr");
+    const rows = document.querySelectorAll("#locationGroupsContainer tbody tr, tr[id^='row-']");
     const counts = [];
 
     for (const row of rows) {
@@ -114,6 +144,8 @@ function collectAndValidateCounts() {
         const actualQtyInput = row.querySelector(".actual-qty-input");
         const defectiveQtyInput = row.querySelector(".defective-qty-input");
         const reasonInput = row.querySelector(".reason-input");
+
+        if (!actualQtyInput || !defectiveQtyInput || !reasonInput) continue;
 
         const actualQtyVal = actualQtyInput.value.trim() !== "" ? parseInt(actualQtyInput.value) : null;
         const defectiveQtyVal = defectiveQtyInput.value.trim() !== "" ? parseInt(defectiveQtyInput.value) : 0;
@@ -142,6 +174,14 @@ function collectAndValidateCounts() {
 
 // ── Bulk Save Draft ──
 function saveDraft(code) {
+    const checkCode = code || document.querySelector('#submitReportForm input[name="code"]')?.value
+        || document.querySelector('.btn-save-location-draft')?.getAttribute('data-code');
+
+    if (!checkCode) {
+        showAlert("Không xác định được mã phiếu kiểm kê.", "danger");
+        return;
+    }
+
     const counts = collectAndValidateCounts();
     if (counts === null) return; // Validation thất bại
 
@@ -154,7 +194,7 @@ function saveDraft(code) {
             "X-CSRF-TOKEN": csrfToken
         },
         body: JSON.stringify({
-            code: code,
+            code: checkCode,
             counts: counts
         })
     })
@@ -175,18 +215,25 @@ function saveDraft(code) {
 
 // ── Submit Report Verification ──
 function submitReportCheck() {
-    const rows = document.querySelectorAll("#skuTable tbody tr");
+    const rows = document.querySelectorAll("#locationGroupsContainer tbody tr, tr[id^='row-']");
     for (const row of rows) {
         const actualQtyInput = row.querySelector(".actual-qty-input");
-        if (actualQtyInput.value.trim() === "") {
+        if (actualQtyInput && actualQtyInput.value.trim() === "") {
             showAlert("Vui lòng điền đầy đủ số lượng thực đếm cho tất cả SKU trước khi gửi báo cáo.", "warning");
             actualQtyInput.focus();
             return;
         }
     }
+
     if (confirm("Bạn có chắc chắn muốn gửi báo cáo đợt kiểm kê này lên Quản lý duyệt?")) {
-        const saveDraftBtn = document.getElementById("saveDraftBtn");
-        const code = saveDraftBtn.getAttribute("data-code");
+        const code = document.querySelector('#submitReportForm input[name="code"]')?.value
+            || document.querySelector('.btn-save-location-draft')?.getAttribute('data-code')
+            || document.getElementById('saveDraftBtn')?.getAttribute('data-code');
+
+        if (!code) {
+            showAlert("Không xác định được mã phiếu kiểm kê.", "danger");
+            return;
+        }
 
         const counts = collectAndValidateCounts();
         if (counts === null) return; // Validation thất bại
@@ -222,7 +269,7 @@ function submitReportCheck() {
 
 // ── Update Submit Button Enabling State ──
 function updateSubmitButtonState() {
-    const rows = document.querySelectorAll("#skuTable tbody tr");
+    const rows = document.querySelectorAll("#locationGroupsContainer tbody tr, tr[id^='row-']");
     let allFilled = true;
     for (const row of rows) {
         const actualQtyInput = row.querySelector(".actual-qty-input");

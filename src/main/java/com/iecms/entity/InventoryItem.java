@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.util.List;
 import java.util.ArrayList;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "inventory_items")
@@ -73,5 +72,77 @@ public class InventoryItem {
             current = current.getParent();
         }
         return String.join(" > ", parts);
+    }
+
+    /**
+     * Lấy đường dẫn cấp Dãy (Zone > Aisle) để gom nhóm Thẻ Dãy lớn
+     */
+    public String getAislePath() {
+        if (sku == null || sku.getLocations() == null || sku.getLocations().isEmpty()) {
+            return "Chưa phân khu vực";
+        }
+        Location loc = sku.getLocations().iterator().next();
+        List<Location> chain = new ArrayList<>();
+        Location current = loc;
+        while (current != null) {
+            if (current.getLevelType() != Location.LevelType.WAREHOUSE) {
+                chain.add(0, current);
+            }
+            current = current.getParent();
+        }
+        if (chain.isEmpty()) return "Kho tổng";
+
+        List<String> aisleParts = new ArrayList<>();
+        for (Location l : chain) {
+            aisleParts.add(l.getName());
+            if (l.getLevelType() == Location.LevelType.AISLE) {
+                break;
+            }
+        }
+        return String.join(" > ", aisleParts);
+    }
+
+    /**
+     * Lấy đường dẫn vị trí từ Kệ trở xuống (Kệ > Tầng > Ngăn) để gom nhóm thẻ con
+     */
+    public String getShelfBinPath() {
+        if (sku == null || sku.getLocations() == null || sku.getLocations().isEmpty()) {
+            return "Chưa phân vị trí chi tiết";
+        }
+        Location loc = sku.getLocations().iterator().next();
+        List<Location> chain = new ArrayList<>();
+        Location current = loc;
+        while (current != null) {
+            if (current.getLevelType() != Location.LevelType.WAREHOUSE) {
+                chain.add(0, current);
+            }
+            current = current.getParent();
+        }
+        if (chain.isEmpty()) return "Toàn kho";
+
+        boolean pastAisle = false;
+        List<String> binParts = new ArrayList<>();
+        for (Location l : chain) {
+            if (pastAisle) {
+                binParts.add(l.getName());
+            }
+            if (l.getLevelType() == Location.LevelType.AISLE) {
+                pastAisle = true;
+            }
+        }
+
+        if (binParts.isEmpty()) {
+            if (!pastAisle) {
+                // Nếu không có cấp AISLE, ghép toàn bộ chuỗi
+                List<String> allNames = new ArrayList<>();
+                for (Location l : chain) {
+                    allNames.add(l.getName());
+                }
+                return String.join(" > ", allNames);
+            } else {
+                return "Toàn bộ dãy";
+            }
+        }
+        return String.join(" > ", binParts);
     }
 }

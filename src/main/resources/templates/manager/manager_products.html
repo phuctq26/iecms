@@ -76,122 +76,208 @@
                 </div>
 
                 <div class="content-body">
-                    <!-- Bộ lọc -->
-                    <div class="card mb-4 slide-up">
-                        <div class="card-body">
-                            <form method="GET" class="row g-3 align-items-end" th:action="@{/manager/products}">
-                                <!-- Row 1 -->
-                                <div class="col-12 col-md-4">
-                                    <label for="searchQuery" class="form-label fw-semibold">Tìm kiếm sản phẩm</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-transparent border-end-0 text-muted">
-                                            <i class="bi bi-search"></i>
-                                        </span>
-                                        <input type="text" class="form-control border-start-0" id="searchQuery"
-                                            name="query" placeholder="Nhập tên, mã sản phẩm, hoặc mã SKU con..." th:value="${query}">
+                    <!-- ── 1. Thẻ lọc nhanh (Clickable KPI Cards) ── -->
+                    <div class="row g-3 mb-4 slide-up">
+                        <!-- Thẻ 1: Tổng sản phẩm -->
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <a th:href="@{/manager/products}"
+                               class="card border-0 shadow-sm p-3 kpi-card bg-white"
+                               th:classappend="${(status == null or status == '') and maxSkuCount == null ? 'kpi-active border border-primary border-2' : ''}">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="text-muted small fw-semibold">Tổng sản phẩm</div>
+                                        <div class="fs-4 fw-bold text-dark mt-1" th:text="${totalProductsCount}">0</div>
+                                    </div>
+                                    <div class="kpi-icon-wrapper bg-primary bg-opacity-10 text-primary">
+                                        <i class="bi bi-box-seam-fill"></i>
                                     </div>
                                 </div>
+                            </a>
+                        </div>
 
-                                <div class="col-12 col-sm-6 col-md-4">
-                                    <label for="statusFilter" class="form-label fw-semibold">Trạng thái kinh doanh</label>
-                                    <select class="form-select" id="statusFilter" name="status">
-                                        <option value="" th:selected="${status == null or status == ''}">Tất cả trạng thái</option>
-                                        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Đang kinh doanh</option>
-                                        <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Ngừng kinh doanh</option>
-                                    </select>
+                        <!-- Thẻ 2: Đang kinh doanh -->
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <a th:href="@{/manager/products(status='ACTIVE')}"
+                               class="card border-0 shadow-sm p-3 kpi-card bg-white"
+                               th:classappend="${status == 'ACTIVE' ? 'kpi-active border border-success border-2 bg-success bg-opacity-10' : ''}">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="text-muted small fw-semibold">Đang kinh doanh</div>
+                                        <div class="fs-4 fw-bold text-success mt-1" th:text="${activeProductsCount}">0</div>
+                                    </div>
+                                    <div class="kpi-icon-wrapper bg-success bg-opacity-10 text-success">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </div>
                                 </div>
+                            </a>
+                        </div>
 
-                                <div class="col-12 col-sm-6 col-md-4">
-                                    <label for="categoryFilter" class="form-label fw-semibold">Danh mục</label>
-                                    <select class="form-select" id="categoryFilter" name="categoryId">
-                                        <option value="">Tất cả danh mục</option>
-                                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId == cat.id}"></option>
-                                    </select>
+                        <!-- Thẻ 3: Ngừng kinh doanh -->
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <a th:href="@{/manager/products(status='INACTIVE')}"
+                               class="card border-0 shadow-sm p-3 kpi-card bg-white"
+                               th:classappend="${status == 'INACTIVE' ? 'kpi-active border border-danger border-2 bg-danger bg-opacity-10' : ''}">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="text-muted small fw-semibold">Ngừng kinh doanh</div>
+                                        <div class="fs-4 fw-bold text-danger mt-1" th:text="${inactiveProductsCount}">0</div>
+                                    </div>
+                                    <div class="kpi-icon-wrapper bg-danger bg-opacity-10 text-danger">
+                                        <i class="bi bi-slash-circle-fill"></i>
+                                    </div>
                                 </div>
+                            </a>
+                        </div>
 
-                                <!-- Row 2 -->
-                                <div class="col-12 col-md-4">
-                                    <label class="form-label fw-semibold text-secondary">Mùa vụ</label>
-                                    <div class="dropdown">
-                                        <button class="btn btn-white border w-100 text-start dropdown-toggle d-flex justify-content-between align-items-center" type="button" id="seasonDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                                            <span id="seasonDropdownText" style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 90%;">Chọn mùa vụ...</span>
+                        <!-- Thẻ 4: Chưa có SKU -->
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <a th:href="@{/manager/products(maxSkuCount=0)}"
+                               class="card border-0 shadow-sm p-3 kpi-card bg-white"
+                               th:classappend="${maxSkuCount == 0 ? 'kpi-active border border-warning border-2 bg-warning bg-opacity-10' : ''}">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="text-muted small fw-semibold">Chưa có SKU</div>
+                                        <div class="fs-4 fw-bold text-warning mt-1" th:text="${noSkuProductsCount}">0</div>
+                                    </div>
+                                    <div class="kpi-icon-wrapper bg-warning bg-opacity-10 text-warning">
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ── 2. Tối ưu không gian Bộ lọc (Compact Filter Area) ── -->
+                    <div class="card mb-4 slide-up shadow-sm border-0">
+                        <div class="card-body p-3">
+                            <form method="GET" class="g-3" th:action="@{/manager/products}">
+                                <!-- Thanh Tìm kiếm chính + Nút Lọc nâng cao -->
+                                <div class="row align-items-center g-2">
+                                    <div class="col-12 col-md-6 col-lg-7">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white border-end-0 text-muted ps-3">
+                                                <i class="bi bi-search"></i>
+                                            </span>
+                                            <input type="text" class="form-control border-start-0 py-2" id="searchQuery"
+                                                name="query" placeholder="Nhập tên, mã sản phẩm, hoặc mã SKU con..." th:value="${query}">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6 col-lg-5 text-md-end d-flex justify-content-md-end gap-2">
+                                        <button class="btn btn-outline-secondary d-flex align-items-center px-3" type="button"
+                                                data-bs-toggle="collapse" data-bs-target="#advancedFilterCollapse" aria-expanded="false">
+                                            <i class="bi bi-sliders me-1"></i> Bộ lọc nâng cao
+                                            <span th:if="${isAdvancedFilterOpen}" class="badge bg-primary rounded-pill ms-2">Đang bật</span>
                                         </button>
-                                        <ul class="dropdown-menu p-3 w-100" aria-labelledby="seasonDropdown" style="max-height: 250px; overflow-y: auto; box-shadow: var(--shadow-md);">
-                                            <li th:each="sea : ${seasons}">
-                                                <div class="form-check py-1">
-                                                    <input class="form-check-input season-checkbox" type="checkbox" name="seasonIds" th:value="${sea.id}" th:id="'sea-' + ${sea.id}"
-                                                           th:checked="${seasonIds != null and seasonIds.contains(sea.id)}">
-                                                    <label class="form-check-label ms-1" th:for="'sea-' + ${sea.id}" th:text="${sea.name}">Mùa vụ</label>
-                                                </div>
-                                            </li>
-                                        </ul>
+                                        <a th:href="@{/manager/products}" class="btn btn-light border px-3" title="Đặt lại bộ lọc">
+                                            <i class="bi bi-x-circle"></i>
+                                        </a>
+                                        <button type="submit" class="btn btn-primary px-4">
+                                            <i class="bi bi-funnel-fill me-1"></i> Áp dụng
+                                        </button>
                                     </div>
                                 </div>
 
-                                <div class="col-12 col-sm-6 col-md-4">
-                                    <label for="brandFilter" class="form-label fw-semibold text-secondary">Thương hiệu</label>
-                                    <select class="form-select" id="brandFilter" name="brandId">
-                                        <option value="">Tất cả thương hiệu</option>
-                                        <option th:each="br : ${brands}" th:value="${br.id}" th:text="${br.name}" th:selected="${brandId == br.id}"></option>
-                                    </select>
-                                </div>
+                                <!-- Khối Bộ lọc nâng cao (Xổ xuống khi click) -->
+                                <div class="collapse mt-3 pt-3 border-top" id="advancedFilterCollapse"
+                                     th:classappend="${isAdvancedFilterOpen ? 'show' : ''}">
+                                    <div class="row g-3">
+                                        <!-- Row 1: Trạng thái, Danh mục, Thương hiệu, Mùa vụ -->
+                                        <div class="col-12 col-sm-6 col-md-3">
+                                            <label for="statusFilter" class="form-label fw-semibold text-secondary small">Trạng thái kinh doanh</label>
+                                            <select class="form-select form-select-sm" id="statusFilter" name="status">
+                                                <option value="" th:selected="${status == null or status == ''}">Tất cả trạng thái</option>
+                                                <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Đang kinh doanh</option>
+                                                <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Ngừng kinh doanh</option>
+                                            </select>
+                                        </div>
 
-                                <div class="col-12 col-sm-6 col-md-4">
-                                    <label for="hasImageFilter" class="form-label fw-semibold text-secondary">Trạng thái ảnh</label>
-                                    <select class="form-select" id="hasImageFilter" name="hasImage">
-                                        <option value="" th:selected="${hasImage == null}">Tất cả hình ảnh</option>
-                                        <option value="true" th:selected="${hasImage == true}">Có hình ảnh</option>
-                                        <option value="false" th:selected="${hasImage == false}">Chưa có hình ảnh</option>
-                                    </select>
-                                </div>
+                                        <div class="col-12 col-sm-6 col-md-3">
+                                            <label for="categoryFilter" class="form-label fw-semibold text-secondary small">Danh mục</label>
+                                            <select class="form-select form-select-sm" id="categoryFilter" name="categoryId">
+                                                <option value="">Tất cả danh mục</option>
+                                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId == cat.id}"></option>
+                                            </select>
+                                        </div>
 
-                                <!-- Row 3 -->
-                                <div class="col-12 col-sm-6 col-md-3">
-                                    <label for="startDate" class="form-label fw-semibold text-secondary">Từ ngày tạo</label>
-                                    <input type="date" class="form-control" id="startDate" name="startDate" th:value="${startDate}">
-                                </div>
+                                        <div class="col-12 col-sm-6 col-md-3">
+                                            <label for="brandFilter" class="form-label fw-semibold text-secondary small">Thương hiệu</label>
+                                            <select class="form-select form-select-sm" id="brandFilter" name="brandId">
+                                                <option value="">Tất cả thương hiệu</option>
+                                                <option th:each="br : ${brands}" th:value="${br.id}" th:text="${br.name}" th:selected="${brandId == br.id}"></option>
+                                            </select>
+                                        </div>
 
-                                <div class="col-12 col-sm-6 col-md-3">
-                                    <label for="endDate" class="form-label fw-semibold text-secondary">Đến ngày tạo</label>
-                                    <input type="date" class="form-control" id="endDate" name="endDate" th:value="${endDate}">
-                                </div>
+                                        <div class="col-12 col-sm-6 col-md-3">
+                                            <label class="form-label fw-semibold text-secondary small">Mùa vụ</label>
+                                            <div class="dropdown">
+                                                <button class="btn btn-white btn-sm border w-100 text-start dropdown-toggle d-flex justify-content-between align-items-center" type="button" id="seasonDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                                    <span id="seasonDropdownText" style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 90%;">Chọn mùa vụ...</span>
+                                                </button>
+                                                <ul class="dropdown-menu p-3 w-100" aria-labelledby="seasonDropdown" style="max-height: 250px; overflow-y: auto; box-shadow: var(--shadow-md);">
+                                                    <li th:each="sea : ${seasons}">
+                                                        <div class="form-check py-1">
+                                                            <input class="form-check-input season-checkbox" type="checkbox" name="seasonIds" th:value="${sea.id}" th:id="'sea-' + ${sea.id}"
+                                                                   th:checked="${seasonIds != null and seasonIds.contains(sea.id)}">
+                                                            <label class="form-check-label ms-1" th:for="'sea-' + ${sea.id}" th:text="${sea.name}">Mùa vụ</label>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
 
-                                <div class="col-6 col-sm-3 col-md-3">
-                                    <label for="minSkuCount" class="form-label fw-semibold text-secondary">Số SKU tối thiểu</label>
-                                    <input type="number" class="form-control" id="minSkuCount" name="minSkuCount" min="0" placeholder="Từ..." th:value="${minSkuCount}">
-                                </div>
+                                        <!-- Row 2: Ảnh, Ngày tạo, SKU count -->
+                                        <div class="col-12 col-sm-6 col-md-3">
+                                            <label for="hasImageFilter" class="form-label fw-semibold text-secondary small">Trạng thái ảnh</label>
+                                            <select class="form-select form-select-sm" id="hasImageFilter" name="hasImage">
+                                                <option value="" th:selected="${hasImage == null}">Tất cả hình ảnh</option>
+                                                <option value="true" th:selected="${hasImage == true}">Có hình ảnh</option>
+                                                <option value="false" th:selected="${hasImage == false}">Chưa có hình ảnh</option>
+                                            </select>
+                                        </div>
 
-                                <div class="col-6 col-sm-3 col-md-3">
-                                    <label for="maxSkuCount" class="form-label fw-semibold text-secondary">Số SKU tối đa</label>
-                                    <input type="number" class="form-control" id="maxSkuCount" name="maxSkuCount" min="0" placeholder="Đến..." th:value="${maxSkuCount}">
-                                </div>
+                                        <div class="col-12 col-sm-6 col-md-3">
+                                            <label for="startDate" class="form-label fw-semibold text-secondary small">Từ ngày tạo</label>
+                                            <input type="date" class="form-control form-control-sm" id="startDate" name="startDate" th:value="${startDate}">
+                                        </div>
 
-                                <!-- Action Buttons -->
-                                <div class="col-12 text-end mt-4 d-flex justify-content-end gap-2">
-                                    <a th:href="@{/manager/products}" class="btn btn-light border px-4">
-                                        <i class="bi bi-x-circle me-1"></i> Đặt lại
-                                    </a>
-                                    <button type="submit" class="btn btn-primary px-4">
-                                        <i class="bi bi-funnel-fill me-1"></i> Áp dụng
-                                    </button>
+                                        <div class="col-12 col-sm-6 col-md-3">
+                                            <label for="endDate" class="form-label fw-semibold text-secondary small">Đến ngày tạo</label>
+                                            <input type="date" class="form-control form-control-sm" id="endDate" name="endDate" th:value="${endDate}">
+                                        </div>
+
+                                        <div class="col-12 col-sm-6 col-md-3">
+                                            <div class="row g-1">
+                                                <div class="col-6">
+                                                    <label for="minSkuCount" class="form-label fw-semibold text-secondary small">SKU từ</label>
+                                                    <input type="number" class="form-control form-control-sm" id="minSkuCount" name="minSkuCount" min="0" placeholder="0" th:value="${minSkuCount}">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label for="maxSkuCount" class="form-label fw-semibold text-secondary small">Đến</label>
+                                                    <input type="number" class="form-control form-control-sm" id="maxSkuCount" name="maxSkuCount" min="0" placeholder="100" th:value="${maxSkuCount}">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </form>
                         </div>
                     </div>
 
-                    <!-- Bảng danh sách sản phẩm -->
-                    <div class="card table-card slide-up table-card-delay">
+                    <!-- ── 3. Bảng danh sách sản phẩm (Bổ sung Cột "Tổng tồn kho") ── -->
+                    <div class="card table-card slide-up table-card-delay shadow-sm border-0">
                         <div class="card-body p-0">
                             <div class="table-responsive">
-                                <table class="table table-hover mb-0">
-                                    <thead>
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead class="table-light">
                                         <tr>
                                             <th class="col-id">ID</th>
                                             <th>Mã sản phẩm</th>
                                             <th>Tên sản phẩm</th>
                                             <th>Danh mục</th>
                                             <th class="text-center">Số SKU con</th>
-                                            <th>Hoạt động</th>
+                                            <th class="text-center">Tổng tồn kho</th>
+                                            <th>Trạng thái</th>
                                             <th>Ngày tạo</th>
                                             <th class="text-center col-action">Hành động</th>
                                         </tr>
@@ -202,23 +288,25 @@
                                             <td class="fw-600 text-primary" th:text="${product.code}">PROD-001</td>
                                             <td>
                                                 <a th:href="@{/manager/products/{id}/detail(id=${product.id})}"
-                                                    class="fw-600 text-dark hover-primary" th:text="${product.name}">Tên
-                                                    sản phẩm</a>
+                                                    class="fw-600 text-dark hover-primary" th:text="${product.name}">Tên sản phẩm</a>
                                             </td>
-                                            <td
-                                                th:text="${product.category != null ? product.category.name : 'Không có'}">
-                                                Thời trang</td>
+                                            <td th:text="${product.category != null ? product.category.name : 'Không có'}">Thời trang</td>
                                             <td class="text-center fw-600"
-                                                th:text="${skuCounts.get(product.id) != null ? skuCounts.get(product.id) : 0}">
-                                                0</td>
+                                                th:text="${skuCounts.get(product.id) != null ? skuCounts.get(product.id) : 0}">0</td>
+                                            <td class="text-center fw-semibold">
+                                                <span th:with="stock=${productStockMap.get(product.id) != null ? productStockMap.get(product.id) : 0}"
+                                                      th:class="${stock == 0 ? 'badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1' : 'text-dark fw-bold'}"
+                                                      th:text="${#numbers.formatInteger(stock, 0, 'POINT')} + ' SP'">
+                                                    0 SP
+                                                </span>
+                                            </td>
                                             <td>
                                                 <span th:if="${product.active}"
                                                     class="badge-status badge-completed">Đang kinh doanh</span>
                                                 <span th:unless="${product.active}"
                                                     class="badge-status badge-rejected">Ngừng kinh doanh</span>
                                             </td>
-                                            <td th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy')}">
-                                                15/05/2026</td>
+                                            <td th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy')}">15/05/2026</td>
                                             <td>
                                                 <div class="d-flex justify-content-center gap-2">
                                                     <a th:href="@{/manager/products/{id}/detail(id=${product.id})}"
@@ -244,7 +332,7 @@
 
                                         <!-- Dòng thông báo khi tìm kiếm không ra kết quả nào -->
                                         <tr th:if="${productPage.isEmpty()}">
-                                            <td colspan="8" class="text-center py-5 text-muted">
+                                            <td colspan="9" class="text-center py-5 text-muted">
                                                 <i class="bi bi-box-seam d-block mb-2 icon-lg"></i>
                                                 Không tìm thấy sản phẩm nào phù hợp!
                                             </td>
