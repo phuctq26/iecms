@@ -27,6 +27,15 @@ document.addEventListener("DOMContentLoaded", function () {
 function initPrintReceipt() {
     let total = 0;
 
+    const receiptDateEl = document.getElementById('receiptDate');
+    if (receiptDateEl && receiptDateEl.dataset.rawDate) {
+        const raw = receiptDateEl.dataset.rawDate.trim();
+        const parts = raw.split(' ')[0].split('/');
+        if (parts.length === 3) {
+            receiptDateEl.innerText = `Ngày ${parts[0]} tháng ${parts[1]} năm ${parts[2]}`;
+        }
+    }
+
     // Tính toán thành tiền của từng dòng và cộng dồn tổng tiền
     document.querySelectorAll('.item-row').forEach(row => {
         // Hỗ trợ cả hai class của cột thực tế (qty-actual-cell hoặc td thứ 6)

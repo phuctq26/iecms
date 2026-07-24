@@ -260,11 +260,16 @@ public class SkuService {
         if (locations == null || locations.isEmpty()) {
             return "Chưa phân khu";
         }
-        // Ưu tiên lấy Location cấp ZONE để hiển thị
-        return locations.stream()
-                .sorted(Comparator.comparing(l -> l.getLevelType().ordinal()))
-                .map(Location::getName)
-                .collect(Collectors.joining("; "));
+        // Chuyển Set thành List để sắp xếp
+        List<Location> locationList = new ArrayList<>(locations);
+        // Sắp xếp theo thứ tự cấp (ZONE trước, BIN sau)
+        locationList.sort(Comparator.comparingInt(l -> l.getLevelType().ordinal()));
+        // Ghép tên các cấp lại bằng dấu "; "
+        List<String> nameList = new ArrayList<>();
+        for (Location loc : locationList) {
+            nameList.add(loc.getName());
+        }
+        return String.join("; ", nameList);
     }
 
 

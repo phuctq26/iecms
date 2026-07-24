@@ -11,7 +11,24 @@ const notesInput = document.getElementById('notesInput');
 const btnSaveCheck = document.getElementById('btnSaveCheck');
 const btnDeleteCheck = document.getElementById('btnDeleteCheck');
 
-// State của các loại kiểm kê
+// State đọc từ thẻ #checkEditConfig (Không phụ thuộc script inline)
+const editConfigEl = document.getElementById('checkEditConfig');
+let serverCheckCode = '';
+let serverCheckType = '';
+let serverNotes = '';
+let serverSelectedZones = [];
+let serverSelectedProducts = [];
+let serverSelectedSkus = [];
+
+if (editConfigEl) {
+    serverCheckCode = editConfigEl.getAttribute('data-check-code') || '';
+    serverCheckType = editConfigEl.getAttribute('data-check-type') || '';
+    serverNotes = editConfigEl.getAttribute('data-notes') || '';
+    try { serverSelectedZones = JSON.parse(editConfigEl.getAttribute('data-zones') || '[]'); } catch(e){}
+    try { serverSelectedProducts = JSON.parse(editConfigEl.getAttribute('data-products') || '[]'); } catch(e){}
+    try { serverSelectedSkus = JSON.parse(editConfigEl.getAttribute('data-skus') || '[]'); } catch(e){}
+}
+
 let periodicScopes = []; // PERIODIC scopes
 let selectedProductIds = new Set(); // CATEGORY products
 let selectedSkuIds = new Set(); // AD_HOC SKU ids
@@ -36,9 +53,24 @@ document.addEventListener('DOMContentLoaded', () => {
             id: z.id,
             name: z.name,
             levelLabel: z.levelLabel,
-            path: z.path
+            path: z.path,
+            skuCount: z.skuCount !== undefined ? z.skuCount : undefined
         }));
         renderPeriodicScopeTable();
+
+        // Tự động tải ước tính SKU cho các phạm vi đã có sẵn từ server
+        periodicScopes.forEach(async (scope) => {
+            if (scope.skuCount === undefined) {
+                try {
+                    const res = await fetch(`/manager/inventorycheck/api/locations/scope-summary?locationId=${scope.id}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        scope.skuCount = data.skuCount || 0;
+                        renderPeriodicScopeTable();
+                    }
+                } catch (e) { console.error(e); }
+            }
+        });
     } else if (serverCheckType === 'CATEGORY') {
         (serverSelectedProducts || []).forEach(p => {
             selectedProductIds.add(p.id);
@@ -99,6 +131,7 @@ function showPanel(type) {
 const LEVEL_LABELS = ['Khu vực', 'Dãy', 'Kệ', 'Tầng'];
 const MAX_FUNNEL_LEVEL = 3;
 let funnelState = [];
+let currentScopeSummary = null;
 
 function initZonePanel() {
     funnelState = [];
@@ -141,6 +174,110 @@ function initZonePanel() {
     }
 
     loadFunnelLevel(0, null);
+    fetchScopeSummary(null);
+}
+
+async function fetchScopeSummary(locationId) {
+    const badgeEl = document.getElementById('summaryScopeBadge');
+    const titleEl = document.getElementById('summaryScopeTitle');
+    const aisleEl = document.getElementById('summaryAisleCount');
+    const shelfEl = document.getElementById('summaryShelfCount');
+    const levelEl = document.getElementById('summaryLevelCount');
+    const binEl = document.getElementById('summaryBinCount');
+    const skuEl = document.getElementById('summarySkuCount');
+    const stockEl = document.getElementById('summaryStockQty');
+
+    if (aisleEl) aisleEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+    if (shelfEl) shelfEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+    if (levelEl) levelEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+    if (binEl) binEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+    if (skuEl) skuEl.innerHTML = `<div class="spinner-border spinner-border-sm text-primary"></div>`;
+
+    try {
+        const url = locationId
+            ? `/manager/inventorycheck/api/locations/scope-summary?locationId=${locationId}`
+            : '/manager/inventorycheck/api/locations/scope-summary';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        currentScopeSummary = data;
+
+        if (badgeEl) badgeEl.textContent = data.levelLabel || 'Toàn bộ kho';
+        if (titleEl) titleEl.textContent = data.locationName || 'Tổng quan kho hàng';
+        if (aisleEl) aisleEl.textContent = `${data.aislesCount || 0} Dãy`;
+        if (shelfEl) shelfEl.textContent = `${data.shelvesCount || 0} Kệ`;
+        if (levelEl) levelEl.textContent = `${data.levelsCount || 0} Tầng`;
+        if (binEl) binEl.textContent = `${data.binsCount || 0} Ngăn`;
+        if (skuEl) skuEl.textContent = `${(data.skuCount || 0).toLocaleString('vi-VN')} SKU`;
+        if (stockEl) stockEl.textContent = `Tổng tồn kho: ${(data.totalStock || 0).toLocaleString('vi-VN')} SP`;
+
+        updateScopeCardStyles(data);
+
+        return data;
+    } catch (e) {
+        console.error('Failed to fetch scope summary:', e);
+        if (badgeEl) badgeEl.textContent = 'Lỗi';
+        if (titleEl) titleEl.textContent = 'Không tải được dữ liệu';
+        if (aisleEl) aisleEl.textContent = '--';
+        if (shelfEl) shelfEl.textContent = '--';
+        if (levelEl) levelEl.textContent = '--';
+        if (binEl) binEl.textContent = '--';
+        if (skuEl) skuEl.textContent = '--';
+        if (stockEl) stockEl.textContent = '--';
+        return null;
+    }
+}
+
+function updateScopeCardStyles(data) {
+    const selectedLevel = data.selectedLevel || 'WAREHOUSE';
+
+    const wrapAisle = document.getElementById('summaryWrapAisle');
+    const wrapShelf = document.getElementById('summaryWrapShelf');
+    const wrapLevel = document.getElementById('summaryWrapLevel');
+    const wrapBin   = document.getElementById('summaryWrapBin');
+
+    const aisleEl = document.getElementById('summaryAisleCount');
+    const shelfEl = document.getElementById('summaryShelfCount');
+    const levelEl = document.getElementById('summaryLevelCount');
+    const binEl   = document.getElementById('summaryBinCount');
+
+    // Mặc định hiển thị tất cả các thẻ
+    if (wrapAisle) wrapAisle.classList.remove('d-none');
+    if (wrapShelf) wrapShelf.classList.remove('d-none');
+    if (wrapLevel) wrapLevel.classList.remove('d-none');
+    if (wrapBin)   wrapBin.classList.remove('d-none');
+
+    if (selectedLevel === 'WAREHOUSE') {
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (aisleEl) aisleEl.textContent = `${data.aislesCount || 0} Dãy`;
+        if (shelfEl) shelfEl.textContent = `${data.shelvesCount || 0} Kệ`;
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'ZONE') {
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (aisleEl) aisleEl.textContent = `${data.aislesCount || 0} Dãy`;
+        if (shelfEl) shelfEl.textContent = `${data.shelvesCount || 0} Kệ`;
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'AISLE') {
+        if (wrapAisle) wrapAisle.classList.add('d-none');
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (shelfEl) shelfEl.textContent = `${data.shelvesCount || 0} Kệ`;
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'SHELF') {
+        if (wrapAisle) wrapAisle.classList.add('d-none');
+        if (wrapShelf) wrapShelf.classList.add('d-none');
+        if (levelEl) levelEl.textContent = `${data.levelsCount || 0} Tầng`;
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'LEVEL') {
+        if (wrapAisle) wrapAisle.classList.add('d-none');
+        if (wrapShelf) wrapShelf.classList.add('d-none');
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (binEl)   binEl.textContent   = `${data.binsCount || 0} Ngăn`;
+    } else if (selectedLevel === 'BIN') {
+        if (wrapAisle) wrapAisle.classList.add('d-none');
+        if (wrapShelf) wrapShelf.classList.add('d-none');
+        if (wrapLevel) wrapLevel.classList.add('d-none');
+        if (wrapBin)   wrapBin.classList.add('d-none');
+    }
 }
 
 async function loadFunnelLevel(level, parentId) {
@@ -209,6 +346,9 @@ function onFunnelChange(e) {
     }
 
     updateFunnelBreadcrumb();
+
+    const deepestId = funnelState.length > 0 ? funnelState[funnelState.length - 1].id : null;
+    fetchScopeSummary(deepestId);
 }
 
 function updateFunnelBreadcrumb() {
@@ -246,7 +386,9 @@ function onAddPeriodicScope() {
         id: deepest.id,
         name: deepest.name,
         levelLabel: deepest.levelLabel,
-        path: pathStr
+        path: pathStr,
+        skuCount: currentScopeSummary ? (currentScopeSummary.skuCount || 0) : 0,
+        totalStock: currentScopeSummary ? (currentScopeSummary.totalStock || 0) : 0
     });
 
     renderPeriodicScopeTable();
@@ -263,7 +405,7 @@ function renderPeriodicScopeTable() {
     if (periodicScopes.length === 0) {
         tbody.innerHTML = `
             <tr id="periodicEmptyRow">
-                <td colspan="4" class="text-center py-4 text-muted">
+                <td colspan="5" class="text-center py-4 text-muted">
                     <i class="bi bi-info-circle me-1"></i>Chưa có phạm vi nào được thêm vào.
                 </td>
             </tr>`;
@@ -273,11 +415,15 @@ function renderPeriodicScopeTable() {
 
     let html = '';
     periodicScopes.forEach((s, idx) => {
+        const skuBadge = s.skuCount !== undefined
+            ? `<span class="badge bg-info-subtle text-info border border-info-subtle">~${s.skuCount.toLocaleString('vi-VN')} SKU</span>`
+            : `<span class="badge bg-light text-muted border">-- SKU</span>`;
         html += `
             <tr data-id="${s.id}">
                 <td class="fw-semibold text-dark">${escHtml(s.name)}</td>
                 <td><span class="badge bg-light text-dark border">${escHtml(s.levelLabel)}</span></td>
                 <td class="text-secondary small">${escHtml(s.path)}</td>
+                <td class="text-end">${skuBadge}</td>
                 <td class="text-center">
                     <button type="button" class="btn btn-sm btn-outline-danger btn-remove-scope" data-idx="${idx}">
                         <i class="bi bi-trash"></i>

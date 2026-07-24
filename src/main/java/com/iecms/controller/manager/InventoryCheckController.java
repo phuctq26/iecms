@@ -31,7 +31,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
+
 
 @Controller
 @RequestMapping("/manager/inventorycheck")
@@ -57,10 +57,16 @@ public class InventoryCheckController {
     public ResponseEntity<?> getSkusByZone(@RequestParam("locationId") Integer locationId) {
         // Lấy tất cả Location con (bao gồm chính nó) rồi tìm SKU
         List<Location> allDescendants = locationRepository.findAllDescendants(locationId);
-        List<Integer> locationIds = allDescendants.stream().map(Location::getId)
-                .collect(java.util.stream.Collectors.toList());
-        if (locationIds.isEmpty())
-            locationIds = List.of(locationId);
+
+        // Lấy danh sách ID từ các Location con
+        List<Integer> locationIds = new ArrayList<>();
+        for (Location loc : allDescendants) {
+            locationIds.add(loc.getId());
+        }
+        if (locationIds.isEmpty()) {
+            locationIds.add(locationId);
+        }
+
         List<Sku> skus = skuRepo.findActiveByLocationIds(locationIds);
         List<Map<String, Object>> result = new ArrayList<>();
         for (Sku sku : skus) {
@@ -113,6 +119,110 @@ public class InventoryCheckController {
             item.put("hasChildren", locationRepository.existsByParentId(loc.getId()));
             result.add(item);
         }
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * API: Thống kê phạm vi kho cho Summary Panel trong Form tạo đợt kiểm kê.
+     * Nếu locationId == null: thống kê toàn bộ kho.
+     * Nếu locationId != null: thống kê theo location đó và tất cả các vị trí con.
+     */
+    @GetMapping("/api/locations/scope-summary")
+    @ResponseBody
+    public ResponseEntity<?> getScopeSummary(@RequestParam(value = "locationId", required = false) Integer locationId) {
+        Map<String, Object> result = new HashMap<>();
+
+        if (locationId == null) {
+            // Thống kê toàn kho — đếm từng loại location bằng size() của list
+            long zonesCount   = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.ZONE).size();
+            long aislesCount  = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.AISLE).size();
+            long shelvesCount = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.SHELF).size();
+            long levelsCount  = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.LEVEL).size();
+            long binsCount    = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.BIN).size();
+
+            long totalSkus = skuRepo.countByIsActiveTrue();
+
+            // Cộng dồn tổng tồn kho bằng vòng lặp for
+            List<Sku> activeSkus = skuRepo.findAllActiveForVelocityUpdate();
+            long totalStock = 0;
+            for (Sku sku : activeSkus) {
+                totalStock += sku.getStockQuantity();
+            }
+
+            result.put("locationId", null);
+            result.put("locationName", "Toàn bộ Kho hàng");
+            result.put("path", "Tổng quan toàn kho");
+            result.put("levelLabel", "Kho hàng");
+            result.put("zonesCount", zonesCount);
+            result.put("aislesCount", aislesCount);
+            result.put("shelvesCount", shelvesCount);
+            result.put("levelsCount", levelsCount);
+            result.put("binsCount", binsCount);
+            result.put("skuCount", totalSkus);
+            result.put("totalStock", totalStock);
+        } else {
+            Optional<Location> locOpt = locationRepository.findById(locationId);
+            if (locOpt.isEmpty()) {
+                return ResponseEntity.badRequest().body("Location not found");
+            }
+            Location targetLoc = locOpt.get();
+
+            List<Location> descendants = locationRepository.findAllDescendants(locationId);
+
+            int selectedLevelOrdinal = targetLoc.getLevelType().ordinal();
+
+            long zonesCount = 0, aislesCount = 0, shelvesCount = 0, levelsCount = 0, binsCount = 0;
+
+            // Đếm số lượng các cấp con nằm STRICTLY bên dưới cấp được chọn (bằng 1 vòng lặp for thuần tuý)
+            for (Location loc : descendants) {
+                if (loc.getLevelType().ordinal() > selectedLevelOrdinal) {
+                    if (loc.getLevelType() == Location.LevelType.ZONE)        zonesCount++;
+                    else if (loc.getLevelType() == Location.LevelType.AISLE)   aislesCount++;
+                    else if (loc.getLevelType() == Location.LevelType.SHELF)   shelvesCount++;
+                    else if (loc.getLevelType() == Location.LevelType.LEVEL)   levelsCount++;
+                    else if (loc.getLevelType() == Location.LevelType.BIN)     binsCount++;
+                }
+            }
+
+            // Lấy danh sách ID của các location con (bao gồm cả chính nó để tìm SKU)
+            List<Integer> locationIds = new ArrayList<>();
+            locationIds.add(locationId); // Bao gồm chính location được chọn
+            for (Location loc : descendants) {
+                locationIds.add(loc.getId());
+            }
+            List<Sku> skus = skuRepo.findActiveByLocationIds(locationIds);
+
+            long skuCount = skus.size();
+
+            // Cộng dồn tổng tồn kho bằng vòng lặp for
+            long totalStock = 0;
+            for (Sku sku : skus) {
+                totalStock += sku.getStockQuantity();
+            }
+
+            // Xác định nhãn cấp vị trí
+            String levelLabelMap;
+            if (targetLoc.getLevelType() == Location.LevelType.ZONE)       levelLabelMap = "Khu vực";
+            else if (targetLoc.getLevelType() == Location.LevelType.AISLE)  levelLabelMap = "Dãy";
+            else if (targetLoc.getLevelType() == Location.LevelType.SHELF)  levelLabelMap = "Kệ";
+            else if (targetLoc.getLevelType() == Location.LevelType.LEVEL)  levelLabelMap = "Tầng";
+            else if (targetLoc.getLevelType() == Location.LevelType.BIN)    levelLabelMap = "Ngăn";
+            else                                                             levelLabelMap = targetLoc.getLevelType().name();
+
+            result.put("locationId", targetLoc.getId());
+            result.put("locationName", targetLoc.getName());
+            result.put("path", targetLoc.getName());
+            result.put("levelLabel", levelLabelMap);
+            result.put("selectedLevel", targetLoc.getLevelType().name());
+            result.put("zonesCount", zonesCount);
+            result.put("aislesCount", aislesCount);
+            result.put("shelvesCount", shelvesCount);
+            result.put("levelsCount", levelsCount);
+            result.put("binsCount", binsCount);
+            result.put("skuCount", skuCount);
+            result.put("totalStock", totalStock);
+        }
+
         return ResponseEntity.ok(result);
     }
 
@@ -343,8 +453,29 @@ public class InventoryCheckController {
         List<InventoryItem> sortedItems = new ArrayList<>(ic.getItems());
         sortedItems.sort(Comparator.comparing(InventoryItem::getLocationPath, Comparator.nullsLast(String::compareTo)));
 
+        // Gom nhóm 2 tầng: Dãy (outer key) -> Kệ/Tầng/Ngăn (inner key) -> Danh sách SKU
+        // Dùng vòng lặp for thay cho stream groupingBy lồng nhau
+        Map<String, Map<String, List<InventoryItem>>> itemsByAisleMap = new LinkedHashMap<>();
+        for (InventoryItem item : sortedItems) {
+            String aislePath    = item.getAislePath();
+            String shelfBinPath = item.getShelfBinPath();
+
+            // Nếu chưa có key Dãy thì tạo mới
+            if (!itemsByAisleMap.containsKey(aislePath)) {
+                itemsByAisleMap.put(aislePath, new LinkedHashMap<>());
+            }
+            Map<String, List<InventoryItem>> innerMap = itemsByAisleMap.get(aislePath);
+
+            // Nếu chưa có key Kệ/Tầng/Ngăn thì tạo mới
+            if (!innerMap.containsKey(shelfBinPath)) {
+                innerMap.put(shelfBinPath, new ArrayList<>());
+            }
+            innerMap.get(shelfBinPath).add(item);
+        }
+
         model.addAttribute("check", ic);
         model.addAttribute("items", sortedItems);
+        model.addAttribute("itemsByAisleMap", itemsByAisleMap);
         return "manager/manager_inventorycheckdetail";
     }
 
@@ -453,7 +584,8 @@ public class InventoryCheckController {
     }
 
     private String getFullLocationPath(Location loc) {
-        if (loc == null) return "—";
+        if (loc == null)
+            return "—";
         List<String> parts = new ArrayList<>();
         Location current = loc;
         while (current != null) {
@@ -465,7 +597,8 @@ public class InventoryCheckController {
 
     @GetMapping("/edit")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
-    public String showEditForm(@RequestParam("code") String code, Authentication authentication, Model model, RedirectAttributes redirectAttributes) {
+    public String showEditForm(@RequestParam("code") String code, Authentication authentication, Model model,
+            RedirectAttributes redirectAttributes) {
         // Tìm phiếu kiểm kê bằng code
         InventoryCheck ic = null;
         for (InventoryCheck x : inventoryCheckRepo.findAll()) {
@@ -481,7 +614,8 @@ public class InventoryCheckController {
         }
 
         if (ic.getStatus() != InventoryCheck.CheckStatus.PENDING) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Chỉ có thể chỉnh sửa phiếu kiểm kê ở trạng thái Chờ kiểm.");
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Chỉ có thể chỉnh sửa phiếu kiểm kê ở trạng thái Chờ kiểm.");
             return "redirect:/manager/inventorycheck/detail?code=" + code;
         }
 
@@ -520,56 +654,63 @@ public class InventoryCheckController {
 
         // Build danh sách đã chọn cũ dựa trên hình thức kiểm
         if (ic.getType() == InventoryCheck.CheckType.PERIODIC) {
-            List<Map<String, Object>> selectedZones = ic.getItems().stream()
-                    .map(InventoryItem::getLocation)
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .map(loc -> {
-                        Map<String, Object> map = new HashMap<>();
-                        map.put("id", loc.getId());
-                        map.put("name", loc.getName());
-                        map.put("levelLabel", loc.getLevelType().name());
-                        map.put("path", getFullLocationPath(loc));
-                        return map;
-                    })
-                    .collect(Collectors.toList());
+            // Dùng Set để tránh trùng Location (distinct)
+            Set<Integer> seenLocationIds = new HashSet<>();
+            List<Map<String, Object>> selectedZones = new ArrayList<>();
+            for (InventoryItem item : ic.getItems()) {
+                Location loc = item.getLocation();
+                if (loc == null) continue;
+                if (seenLocationIds.contains(loc.getId())) continue;
+                seenLocationIds.add(loc.getId());
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", loc.getId());
+                map.put("name", loc.getName());
+                map.put("levelLabel", loc.getLevelType().name());
+                map.put("path", getFullLocationPath(loc));
+                selectedZones.add(map);
+            }
             model.addAttribute("selectedZones", selectedZones);
         } else if (ic.getType() == InventoryCheck.CheckType.CATEGORY) {
-            List<Map<String, Object>> selectedProducts = ic.getItems().stream()
-                    .map(InventoryItem::getSku)
-                    .filter(Objects::nonNull)
-                    .map(Sku::getProduct)
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .map(prod -> {
-                        Map<String, Object> map = new HashMap<>();
-                        map.put("id", prod.getId());
-                        map.put("name", prod.getName());
-                        map.put("code", prod.getCode());
-                        return map;
-                    })
-                    .collect(Collectors.toList());
+            // Dùng Set để tránh trùng Product (distinct)
+            Set<Integer> seenProductIds = new HashSet<>();
+            List<Map<String, Object>> selectedProducts = new ArrayList<>();
+            for (InventoryItem item : ic.getItems()) {
+                Sku sku = item.getSku();
+                if (sku == null) continue;
+                Product prod = sku.getProduct();
+                if (prod == null) continue;
+                if (seenProductIds.contains(prod.getId())) continue;
+                seenProductIds.add(prod.getId());
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", prod.getId());
+                map.put("name", prod.getName());
+                map.put("code", prod.getCode());
+                selectedProducts.add(map);
+            }
             model.addAttribute("selectedProducts", selectedProducts);
         } else if (ic.getType() == InventoryCheck.CheckType.AD_HOC) {
-            List<Map<String, Object>> selectedSkus = ic.getItems().stream()
-                    .map(InventoryItem::getSku)
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .map(sku -> {
-                        Map<String, Object> map = new HashMap<>();
-                        map.put("id", sku.getId());
-                        map.put("code", sku.getCode());
-                        map.put("name", sku.getProduct().getName() + " - " + sku.getColor().getName() + " / " + sku.getSize().getName());
-                        map.put("stockQuantity", sku.getStockQuantity());
-                        // Lấy location của SKU
-                        String locPath = "Chưa phân khu";
-                        if (sku.getLocations() != null && !sku.getLocations().isEmpty()) {
-                            locPath = getFullLocationPath(sku.getLocations().iterator().next());
-                        }
-                        map.put("locationPath", locPath);
-                        return map;
-                    })
-                    .collect(Collectors.toList());
+            // Dùng Set để tránh trùng SKU (distinct)
+            Set<Integer> seenSkuIds = new HashSet<>();
+            List<Map<String, Object>> selectedSkus = new ArrayList<>();
+            for (InventoryItem item : ic.getItems()) {
+                Sku sku = item.getSku();
+                if (sku == null) continue;
+                if (seenSkuIds.contains(sku.getId())) continue;
+                seenSkuIds.add(sku.getId());
+                // Lấy đường dẫn location của SKU
+                String locPath = "Chưa phân khu";
+                if (sku.getLocations() != null && !sku.getLocations().isEmpty()) {
+                    locPath = getFullLocationPath(sku.getLocations().iterator().next());
+                }
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", sku.getId());
+                map.put("code", sku.getCode());
+                map.put("name", sku.getProduct().getName() + " - " + sku.getColor().getName() + " / "
+                        + sku.getSize().getName());
+                map.put("stockQuantity", sku.getStockQuantity());
+                map.put("locationPath", locPath);
+                selectedSkus.add(map);
+            }
             model.addAttribute("selectedSkus", selectedSkus);
         }
 

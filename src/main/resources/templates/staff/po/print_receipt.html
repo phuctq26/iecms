@@ -26,7 +26,7 @@
     <!-- Tiêu đề chính -->
     <div class="title-area">
         <h1 class="title-main">PHIẾU NHẬP KHO</h1>
-        <div class="fst-italic" id="receiptDate">Ngày...... tháng...... năm......</div>
+        <div class="fst-italic" id="receiptDate" th:data-raw-date="${poDetail.createdAt}">Ngày...... tháng...... năm......</div>
     </div>
 
     <!-- Thông tin chung -->
@@ -119,17 +119,6 @@
     </div>
 </div>
 
-<script th:inline="javascript">
-    // Parse ngày tạo đơn sang ngày tiếng Việt
-    const rawDateStr = /*[[${poDetail.createdAt}]]*/ '';
-    if (rawDateStr) {
-        // format expected: dd/MM/yyyy HH:mm
-        const parts = rawDateStr.split(' ')[0].split('/');
-        if (parts.length === 3) {
-            document.getElementById('receiptDate').innerText = `Ngày ${parts[0]} tháng ${parts[1]} năm ${parts[2]}`;
-        }
-    }
-</script>
 <script th:src="@{/js/warehouse-ops.js}"></script>
 </body>
 </html>

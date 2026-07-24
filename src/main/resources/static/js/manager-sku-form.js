@@ -8,9 +8,20 @@ document.addEventListener("DOMContentLoaded", function () {
     /* ============================================================
        DATA
        ============================================================ */
+    const configEl = document.getElementById('skuFormConfig');
+    let rawColors = [];
+    let rawSizes = [];
+    let rawZones = [];
+
+    if (configEl) {
+        try { rawColors = JSON.parse(configEl.getAttribute('data-colors') || '[]'); } catch(e){}
+        try { rawSizes = JSON.parse(configEl.getAttribute('data-sizes') || '[]'); } catch(e){}
+        try { rawZones = JSON.parse(configEl.getAttribute('data-zones') || '[]'); } catch(e){}
+    }
+
     let dbColors = [];
-    if (typeof rawColors !== 'undefined' && Array.isArray(rawColors)) {
-        dbColors = rawColors.map(c => c.name);
+    if (Array.isArray(rawColors) && rawColors.length > 0) {
+        dbColors = rawColors.map(c => typeof c === 'object' ? c.name : c);
     } else {
         dbColors = [
             "Đen", "Trắng", "Xám", "Xanh Navy", "Đỏ", "Kem",

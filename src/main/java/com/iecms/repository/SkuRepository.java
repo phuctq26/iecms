@@ -191,4 +191,10 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "JOIN s.locations loc " +
                         "WHERE loc.id IN :locationIds AND s.isActive = true")
         List<Sku> findActiveByLocationIds(@Param("locationIds") List<Integer> locationIds);
+
+        /**
+         * Tính tổng tồn kho của tất cả SKU thuộc về một sản phẩm (Product).
+         */
+        @Query("SELECT COALESCE(SUM(s.stockQuantity), 0) FROM Sku s WHERE s.product.id = :productId")
+        long sumStockQuantityByProductId(@Param("productId") int productId);
 }
