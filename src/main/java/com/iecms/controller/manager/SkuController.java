@@ -131,7 +131,7 @@ public class SkuController {
         // 1. Nạp danh sách tất cả sản phẩm cho ô Dropdown chọn lựa ban đầu
         model.addAttribute("products", productRepository.findAll());
 
-        // Nạp các danh sách bổ trợ (màu sắc, kích cỡ, danh sách Zone)
+        // Nạp danh sách bổ trợ (màu sắc, kích cỡ, danh sách Zone, số lượng SKU của từng SP)
         model.addAttribute("colors", colorRepository.findAllByOrderByNameAsc());
         model.addAttribute("sizes", sizeRepository.findAll());
         
@@ -144,6 +144,28 @@ public class SkuController {
             return map;
         }).collect(Collectors.toList());
         model.addAttribute("warehouseZones", simpleZones);
+
+        // Tính chỉ số SKU cao nhất của từng sản phẩm để tự động sinh mã không trùng
+        Map<Integer, Integer> skuCounts = new HashMap<>();
+        List<Product> allProducts = productRepository.findAll();
+        for (Product p : allProducts) {
+            List<Sku> pSkus = skuRepository.findByProductId(p.getId());
+            int maxIdx = 0;
+            for (Sku s : pSkus) {
+                if (s.getCode() != null) {
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("-SKU(\\d+)").matcher(s.getCode());
+                    if (m.find()) {
+                        try {
+                            int idx = Integer.parseInt(m.group(1));
+                            if (idx > maxIdx) maxIdx = idx;
+                        } catch (Exception ignored) {}
+                    }
+                }
+            }
+            if (maxIdx < pSkus.size()) maxIdx = pSkus.size();
+            skuCounts.put(p.getId(), maxIdx);
+        }
+        model.addAttribute("skuCounts", skuCounts);
 
         // 2. Khởi tạo đối tượng Form Binding của Thymeleaf
         SkuCreateForm form = new SkuCreateForm();
@@ -211,25 +233,7 @@ public class SkuController {
                 .collect(Collectors.toList());
 
         // ============================================================
-        // 2. KIỂM TRA TRÙNG MÃ SKU HÀNG LOẠT (CHỈ CHO SKU THÊM MỚI)
-        // ============================================================
-        if (!newSkusForm.isEmpty()) {
-            List<String> newSkuCodes = newSkusForm.stream()
-                    .map(SkuSubForm::getCode)
-                    .filter(c -> c != null && !c.isBlank())
-                    .collect(Collectors.toList());
-
-            List<Sku> duplicateSkus = skuRepository.findByCodeIn(newSkuCodes);
-            if (!duplicateSkus.isEmpty()) {
-                String duplicateCodes = duplicateSkus.stream().map(Sku::getCode).collect(Collectors.joining(", "));
-                redirectAttrs.addFlashAttribute("errorMessage",
-                        "Mã SKU sau đã tồn tại trong hệ thống: " + duplicateCodes);
-                return "redirect:/manager/skus/add?productId=" + form.getProductId();
-            }
-        }
-
-        // ============================================================
-        // 3. TẢI ẢNH LÊN CLOUDINARY SONG SONG (CẢ SKU MỚI VÀ CŨ NẾU CÓ UPLOAD)
+        // 2. TẢI ẢNH LÊN CLOUDINARY SONG SONG (CẢ SKU MỚI VÀ CŨ NẾU CÓ UPLOAD)
         // ============================================================
         List<CompletableFuture<Void>> uploadFutures = new ArrayList<>();
         Map<Integer, String> skuImagesMap = new java.util.concurrent.ConcurrentHashMap<>();
@@ -326,12 +330,32 @@ public class SkuController {
                     skusToUpdate.add(existingSku);
                 }
             } else {
-                // Xử lý THÊM MỚI SKU
+                // Xử lý THÊM MỚI SKU (tự động điều chỉnh mã nếu rỗng hoặc đã tồn tại)
                 Set<Location> locationSet = new HashSet<>();
                 if (location != null) locationSet.add(location);
 
+                String skuCode = subForm.getCode();
+                if (skuCode == null || skuCode.isBlank() || skuRepository.existsByCode(skuCode)) {
+                    int nextIdx = 1;
+                    List<Sku> pSkus = skuRepository.findByProductId(product.getId());
+                    for (Sku s : pSkus) {
+                        if (s.getCode() != null) {
+                            java.util.regex.Matcher m = java.util.regex.Pattern.compile("-SKU(\\d+)").matcher(s.getCode());
+                            if (m.find()) {
+                                try {
+                                    int idx = Integer.parseInt(m.group(1));
+                                    if (idx >= nextIdx) nextIdx = idx + 1;
+                                } catch (Exception ignored) {}
+                            }
+                        }
+                    }
+                    do {
+                        skuCode = product.getCode() + "-SKU" + String.format("%03d", nextIdx++);
+                    } while (skuRepository.existsByCode(skuCode));
+                }
+
                 Sku newSku = Sku.builder()
-                        .code(subForm.getCode())
+                        .code(skuCode)
                         .product(product)
                         .color(color)
                         .size(size)

@@ -191,9 +191,9 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             const productId = productSelect.value; // Lấy ra ID sản phẩm hiện tại (ví dụ: "12")
             console.log("[JS-SKU] updateAllSkuCodes - Product ID:", productId);
-            console.log("[JS-SKU] updateAllSkuCodes - skuCounts object:", typeof skuCounts !== 'undefined' ? skuCounts : 'undefined');
-            if (typeof skuCounts !== 'undefined' && skuCounts[productId] !== undefined) {
-                skuIndex = parseInt(skuCounts[productId]) + 1;
+            const skuCountsObj = (typeof window.skuCounts !== 'undefined' && window.skuCounts !== null) ? window.skuCounts : (typeof skuCounts !== 'undefined' ? skuCounts : {});
+            if (skuCountsObj && productId && skuCountsObj[productId] !== undefined) {
+                skuIndex = parseInt(skuCountsObj[productId]) + 1;
             }
             console.log("[JS-SKU] updateAllSkuCodes - Target start index:", skuIndex);
         }
@@ -499,9 +499,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (code) prefix = code.trim().toUpperCase();
             const productId = productSelect.value;
             console.log('[JS-SKU] triggerGeneration - Product ID:', productId);
-            console.log('[JS-SKU] triggerGeneration - skuCounts object:', typeof skuCounts !== 'undefined' ? skuCounts : 'undefined');
-            if (typeof skuCounts !== 'undefined' && skuCounts[productId] !== undefined) {
-                skuIndex = parseInt(skuCounts[productId]) + 1;
+            const skuCountsObj = (typeof window.skuCounts !== 'undefined' && window.skuCounts !== null) ? window.skuCounts : (typeof skuCounts !== 'undefined' ? skuCounts : {});
+            if (skuCountsObj && productId && skuCountsObj[productId] !== undefined) {
+                skuIndex = parseInt(skuCountsObj[productId]) + 1;
             }
             console.log('[JS-SKU] triggerGeneration - Target start index:', skuIndex);
         }
