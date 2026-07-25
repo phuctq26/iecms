@@ -10,6 +10,7 @@ import com.iecms.repository.SeasonRepository;
 import com.iecms.repository.SkuRepository;
 import com.iecms.repository.LocationRepository;
 import com.iecms.repository.UserRepository;
+import com.iecms.service.InventoryCheckService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,7 +26,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.iecms.service.InventoryCheckService;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -654,7 +654,6 @@ public class InventoryCheckController {
 
         // Build danh sách đã chọn cũ dựa trên hình thức kiểm
         if (ic.getType() == InventoryCheck.CheckType.PERIODIC) {
-            // Dùng Set để tránh trùng Location (distinct)
             Set<Integer> seenLocationIds = new HashSet<>();
             List<Map<String, Object>> selectedZones = new ArrayList<>();
             for (InventoryItem item : ic.getItems()) {
@@ -670,8 +669,9 @@ public class InventoryCheckController {
                 selectedZones.add(map);
             }
             model.addAttribute("selectedZones", selectedZones);
+            model.addAttribute("selectedProducts", Collections.emptyList());
+            model.addAttribute("selectedSkus", Collections.emptyList());
         } else if (ic.getType() == InventoryCheck.CheckType.CATEGORY) {
-            // Dùng Set để tránh trùng Product (distinct)
             Set<Integer> seenProductIds = new HashSet<>();
             List<Map<String, Object>> selectedProducts = new ArrayList<>();
             for (InventoryItem item : ic.getItems()) {
@@ -687,9 +687,10 @@ public class InventoryCheckController {
                 map.put("code", prod.getCode());
                 selectedProducts.add(map);
             }
+            model.addAttribute("selectedZones", Collections.emptyList());
             model.addAttribute("selectedProducts", selectedProducts);
+            model.addAttribute("selectedSkus", Collections.emptyList());
         } else if (ic.getType() == InventoryCheck.CheckType.AD_HOC) {
-            // Dùng Set để tránh trùng SKU (distinct)
             Set<Integer> seenSkuIds = new HashSet<>();
             List<Map<String, Object>> selectedSkus = new ArrayList<>();
             for (InventoryItem item : ic.getItems()) {
@@ -697,7 +698,6 @@ public class InventoryCheckController {
                 if (sku == null) continue;
                 if (seenSkuIds.contains(sku.getId())) continue;
                 seenSkuIds.add(sku.getId());
-                // Lấy đường dẫn location của SKU
                 String locPath = "Chưa phân khu";
                 if (sku.getLocations() != null && !sku.getLocations().isEmpty()) {
                     locPath = getFullLocationPath(sku.getLocations().iterator().next());
@@ -705,12 +705,18 @@ public class InventoryCheckController {
                 Map<String, Object> map = new HashMap<>();
                 map.put("id", sku.getId());
                 map.put("code", sku.getCode());
-                map.put("name", sku.getProduct().getName() + " - " + sku.getColor().getName() + " / "
-                        + sku.getSize().getName());
+                map.put("productName", sku.getProduct() != null ? sku.getProduct().getName() : "");
+                map.put("colorName", sku.getColor() != null ? sku.getColor().getName() : "");
+                map.put("sizeName", sku.getSize() != null ? sku.getSize().getName() : "");
+                map.put("name", (sku.getProduct() != null ? sku.getProduct().getName() : "") + " - " + 
+                               (sku.getColor() != null ? sku.getColor().getName() : "") + " / " + 
+                               (sku.getSize() != null ? sku.getSize().getName() : ""));
                 map.put("stockQuantity", sku.getStockQuantity());
                 map.put("locationPath", locPath);
                 selectedSkus.add(map);
             }
+            model.addAttribute("selectedZones", Collections.emptyList());
+            model.addAttribute("selectedProducts", Collections.emptyList());
             model.addAttribute("selectedSkus", selectedSkus);
         }
 

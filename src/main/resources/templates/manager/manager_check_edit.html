@@ -431,7 +431,7 @@
                             </button>
 
                             <div class="d-flex gap-2">
-                                <a th:href="@{/manager/inventorycheck/detail(code=${check.code})}" class="btn btn-outline-secondary">
+                                <a th:href="@{/manager/inventorycheck/list}" class="btn btn-outline-secondary">
                                     <i class="bi bi-x-circle me-1"></i>Hủy
                                 </a>
                                 <button type="button" class="btn btn-primary" id="btnSaveCheck">
@@ -460,17 +460,19 @@
     <!-- Hidden data from server -->
     <span id="managerEmail" th:text="${managerEmail}" class="d-none"></span>
 
-    <!-- Thẻ dữ liệu từ server cho JS (Không dùng inline script) -->
-    <div id="checkEditConfig" class="d-none"
-         th:data-check-code="${check.code}"
-         th:data-check-type="${check.type.name()}"
-         th:data-notes="${check.notes}"
-         th:data-zones="${selectedZones}"
-         th:data-products="${selectedProducts}"
-         th:data-skus="${selectedSkus}"></div>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var serverCheckCode = /*[[${check.code}]]*/ '';
+        var serverCheckType = /*[[${check.type.name()}]]*/ '';
+        var serverNotes = /*[[${check.notes}]]*/ '';
+        var serverSelectedZones = /*[[${selectedZones}]]*/ [];
+        var serverSelectedProducts = /*[[${selectedProducts}]]*/ [];
+        var serverSelectedSkus = /*[[${selectedSkus}]]*/ [];
+        /*]]>*/
+    </script>
 
     <!-- Scripts -->
-    <script th:src="@{/js/manager-check-edit.js?v=3}"></script>
+    <script th:src="@{/js/manager-check-edit.js?v=4}"></script>
 
 </body>
 
