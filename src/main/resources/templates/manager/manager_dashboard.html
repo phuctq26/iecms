@@ -198,11 +198,14 @@
     <!-- 1. Thư viện ChartJS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- 2. Thẻ dữ liệu cho JS (Không dùng inline script) -->
-    <div id="dashboardConfig" class="d-none"
-         th:data-import="${chartImportData}"
-         th:data-export="${chartExportData}"
-         th:data-labels="${chartLabels}"></div>
+    <!-- 2. Truyền dữ liệu từ Java sang JS qua Thymeleaf inline (chuẩn, tự JSON serialize) -->
+    <script th:inline="javascript">
+        window.dashboardData = {
+            importData: /*[[${chartImportData}]]*/ [],
+            exportData: /*[[${chartExportData}]]*/ [],
+            labelsData: /*[[${chartLabels}]]*/ []
+        };
+    </script>
 
     <!-- 3. Liên kết file JS chứa thuật toán vẽ biểu đồ -->
     <script th:src="@{/js/manager_dashboard.js}"></script>

@@ -9,14 +9,14 @@ document.addEventListener("DOMContentLoaded", function () {
        DATA
        ============================================================ */
     const configEl = document.getElementById('skuFormConfig');
-    let rawColors = [];
-    let rawSizes = [];
-    let rawZones = [];
+    if (typeof window.rawColors !== 'undefined' && Array.isArray(window.rawColors)) rawColors = window.rawColors;
+    if (typeof window.rawSizes !== 'undefined' && Array.isArray(window.rawSizes)) rawSizes = window.rawSizes;
+    if (typeof window.rawZones !== 'undefined' && Array.isArray(window.rawZones)) rawZones = window.rawZones;
 
     if (configEl) {
-        try { rawColors = JSON.parse(configEl.getAttribute('data-colors') || '[]'); } catch(e){}
-        try { rawSizes = JSON.parse(configEl.getAttribute('data-sizes') || '[]'); } catch(e){}
-        try { rawZones = JSON.parse(configEl.getAttribute('data-zones') || '[]'); } catch(e){}
+        if (!rawColors || !rawColors.length) try { rawColors = JSON.parse(configEl.getAttribute('data-colors') || '[]'); } catch(e){}
+        if (!rawSizes || !rawSizes.length) try { rawSizes = JSON.parse(configEl.getAttribute('data-sizes') || '[]'); } catch(e){}
+        if (!rawZones || !rawZones.length) try { rawZones = JSON.parse(configEl.getAttribute('data-zones') || '[]'); } catch(e){}
     }
 
     let dbColors = [];
@@ -31,15 +31,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let letterSizes = [];
     let numberSizes = [];
-    if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
+    if (Array.isArray(rawSizes) && rawSizes.length > 0) {
         rawSizes.forEach(s => {
-            if (s.type === 'LETTER') {
-                letterSizes.push(s.name);
-            } else if (s.type === 'NUMBER') {
-                numberSizes.push(s.name);
+            const type = (typeof s === 'object' && s !== null && s.type) ? (typeof s.type === 'string' ? s.type : (s.type.name || '')) : '';
+            const name = (typeof s === 'object' && s !== null && s.name) ? s.name : String(s);
+            if (type === 'LETTER') {
+                letterSizes.push(name);
+            } else if (type === 'NUMBER') {
+                numberSizes.push(name);
+            } else {
+                if (/^\d+$/.test(name)) numberSizes.push(name);
+                else letterSizes.push(name);
             }
         });
-    } else {
+    }
+
+    if (letterSizes.length === 0 && numberSizes.length === 0) {
         letterSizes = ["S", "M", "L", "XL", "XXL"];
         numberSizes = ["28", "29", "30", "31", "32", "33"];
     }
@@ -50,16 +57,18 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function getColorId(name) {
+        if (!name) return null;
         if (typeof rawColors !== 'undefined' && Array.isArray(rawColors)) {
-            const found = rawColors.find(c => c.name.toLowerCase() === name.toLowerCase());
+            const found = rawColors.find(c => typeof c === 'object' && c !== null && c.name && String(c.name).trim().toLowerCase() === String(name).trim().toLowerCase());
             return found ? found.id : null;
         }
         return null;
     }
 
     function getSizeId(name) {
+        if (!name) return null;
         if (typeof rawSizes !== 'undefined' && Array.isArray(rawSizes)) {
-            const found = rawSizes.find(s => s.name.toUpperCase() === name.toUpperCase());
+            const found = rawSizes.find(s => typeof s === 'object' && s !== null && s.name && String(s.name).trim().toUpperCase() === String(name).trim().toUpperCase());
             return found ? found.id : null;
         }
         return null;
@@ -182,9 +191,9 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             const productId = productSelect.value; // Lấy ra ID sản phẩm hiện tại (ví dụ: "12")
             console.log("[JS-SKU] updateAllSkuCodes - Product ID:", productId);
-            console.log("[JS-SKU] updateAllSkuCodes - skuCounts object:", typeof skuCounts !== 'undefined' ? skuCounts : 'undefined');
-            if (typeof skuCounts !== 'undefined' && skuCounts[productId] !== undefined) {
-                skuIndex = parseInt(skuCounts[productId]) + 1;
+            const skuCountsObj = (typeof window.skuCounts !== 'undefined' && window.skuCounts !== null) ? window.skuCounts : (typeof skuCounts !== 'undefined' ? skuCounts : {});
+            if (skuCountsObj && productId && skuCountsObj[productId] !== undefined) {
+                skuIndex = parseInt(skuCountsObj[productId]) + 1;
             }
             console.log("[JS-SKU] updateAllSkuCodes - Target start index:", skuIndex);
         }
@@ -490,9 +499,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (code) prefix = code.trim().toUpperCase();
             const productId = productSelect.value;
             console.log('[JS-SKU] triggerGeneration - Product ID:', productId);
-            console.log('[JS-SKU] triggerGeneration - skuCounts object:', typeof skuCounts !== 'undefined' ? skuCounts : 'undefined');
-            if (typeof skuCounts !== 'undefined' && skuCounts[productId] !== undefined) {
-                skuIndex = parseInt(skuCounts[productId]) + 1;
+            const skuCountsObj = (typeof window.skuCounts !== 'undefined' && window.skuCounts !== null) ? window.skuCounts : (typeof skuCounts !== 'undefined' ? skuCounts : {});
+            if (skuCountsObj && productId && skuCountsObj[productId] !== undefined) {
+                skuIndex = parseInt(skuCountsObj[productId]) + 1;
             }
             console.log('[JS-SKU] triggerGeneration - Target start index:', skuIndex);
         }

@@ -135,12 +135,18 @@
                                         </div>
                                     </div>
 
-                                    <!-- Vị trí phân khu -->
+                                    <!-- Vị trí phân khu & Đường dẫn phân tầng đầy đủ -->
                                     <div class="mb-3 border-bottom pb-2">
-                                        <label class="form-label text-muted mb-0 sku-field-label">Vị trí</label>
-                                        <div class="sku-field-value">
+                                        <label class="form-label text-muted mb-1 sku-field-label">Vị trí kho hiện tại</label>
+                                        <div class="sku-field-value mb-2">
                                             <i class="bi bi-geo-alt-fill text-danger me-1"></i>
-                                            <span th:text="${sku.zoneName}">Khu A</span>
+                                            <span class="fw-bold text-dark" th:text="${sku.fullLocationPath}">Khu A > Dãy A1 > Kệ 2</span>
+                                        </div>
+                                        <div th:if="${sku.locationSteps != null and !sku.locationSteps.isEmpty()}" class="d-flex flex-wrap gap-1">
+                                            <span th:each="step : ${sku.locationSteps}" class="badge bg-light text-dark border">
+                                                <i class="bi bi-diagram-3 text-primary me-1"></i>
+                                                <span th:text="${step.name}">Khu A</span>
+                                            </span>
                                         </div>
                                     </div>
 
@@ -224,6 +230,103 @@
                                 </div>
                             </div>
 
+                            <!-- ══════════════════════════════════════════════════
+                             Card Chỉnh sửa Vị trí Lưu kho Phân tầng 5 Cấp
+                             ══════════════════════════════════════════════════ -->
+                            <div class="card slide-up mb-4 border">
+                                <div class="card-header bg-light border-bottom d-flex align-items-center justify-content-between">
+                                    <h5 class="mb-0 fw-bold text-dark">
+                                        <i class="bi bi-geo-alt-fill text-primary me-2"></i>Vị trí Lưu Kho Phân Tầng (5 Cấp) & Cấu Hình
+                                    </h5>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">Tự động nạp vị trí ban đầu</span>
+                                </div>
+                                <div class="card-body p-3">
+                                    <form method="POST" th:action="@{/manager/skus/{id}/update(id=${sku.id})}" enctype="multipart/form-data">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <label class="form-label fw-semibold text-dark mb-2">
+                                                    <i class="bi bi-diagram-3 me-1 text-primary"></i>Chọn vị trí lưu kho mới (Phân tầng từ Khu vực đến Ngăn):
+                                                </label>
+
+                                                <!-- Phễu vị trí 5 cấp tương tác -->
+                                                <div class="sku-location-funnel-wrapper border p-3 rounded bg-light" th:data-path="${sku.locationPathIds}">
+                                                    <div class="row g-2">
+                                                        <!-- Cấp 0: Khu vực (ZONE) -->
+                                                        <div class="col-12 col-md-6 col-lg-4 sku-funnel-step" data-funnel-level="0">
+                                                            <label class="form-label text-muted small fw-medium mb-1"><i class="bi bi-map me-1 text-primary"></i>1. Khu vực (Zone)</label>
+                                                            <select class="form-select form-select-sm sku-row-funnel-select" data-level="0">
+                                                                <option value="">Chọn Khu vực</option>
+                                                            </select>
+                                                        </div>
+                                                        <!-- Cấp 1: Dãy (ROW) -->
+                                                        <div class="col-12 col-md-6 col-lg-4 sku-funnel-step d-none" data-funnel-level="1">
+                                                            <label class="form-label text-muted small fw-medium mb-1"><i class="bi bi-layout-three-columns me-1 text-primary"></i>2. Dãy (Row)</label>
+                                                            <select class="form-select form-select-sm sku-row-funnel-select" data-level="1">
+                                                                <option value="">Chọn Dãy</option>
+                                                            </select>
+                                                        </div>
+                                                        <!-- Cấp 2: Kệ (SHELF) -->
+                                                        <div class="col-12 col-md-6 col-lg-4 sku-funnel-step d-none" data-funnel-level="2">
+                                                            <label class="form-label text-muted small fw-medium mb-1"><i class="bi bi-bookshelf me-1 text-primary"></i>3. Kệ (Shelf)</label>
+                                                            <select class="form-select form-select-sm sku-row-funnel-select" data-level="2">
+                                                                <option value="">Chọn Kệ</option>
+                                                            </select>
+                                                        </div>
+                                                        <!-- Cấp 3: Tầng (TIER) -->
+                                                        <div class="col-12 col-md-6 col-lg-4 sku-funnel-step d-none" data-funnel-level="3">
+                                                            <label class="form-label text-muted small fw-medium mb-1"><i class="bi bi-layers me-1 text-primary"></i>4. Tầng (Tier)</label>
+                                                            <select class="form-select form-select-sm sku-row-funnel-select" data-level="3">
+                                                                <option value="">Chọn Tầng</option>
+                                                            </select>
+                                                        </div>
+                                                        <!-- Cấp 4: Ngăn (BIN) -->
+                                                        <div class="col-12 col-md-6 col-lg-4 sku-funnel-step d-none" data-funnel-level="4">
+                                                            <label class="form-label text-muted small fw-medium mb-1"><i class="bi bi-grid me-1 text-primary"></i>5. Ngăn (Bin)</label>
+                                                            <select class="form-select form-select-sm sku-row-funnel-select" data-level="4">
+                                                                <option value="">Chọn Ngăn</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Đường dẫn vị trí đang được chọn -->
+                                                    <div class="mt-3 pt-2 border-top d-flex align-items-center gap-2">
+                                                        <span class="text-muted small">Vị trí sẽ gán:</span>
+                                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                                            <i class="bi bi-check-circle me-1"></i>
+                                                            <span class="sku-location-badge-text" th:text="${sku.fullLocationPath}">Chưa chọn</span>
+                                                        </span>
+                                                    </div>
+                                                    <input type="hidden" class="sku-location-id-input" name="locationId" th:value="${sku.locationId}">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 col-md-6">
+                                                <label for="minimumThreshold" class="form-label fw-semibold text-dark">
+                                                    <i class="bi bi-bell me-1 text-warning"></i>Ngưỡng cảnh báo tồn tối thiểu
+                                                </label>
+                                                <input type="number" class="form-control" id="minimumThreshold" name="minimumThreshold"
+                                                       min="0" th:value="${sku.minimumThreshold}" required>
+                                            </div>
+
+                                            <div class="col-12 col-md-6">
+                                                <label for="imageFile" class="form-label fw-semibold text-dark">
+                                                    <i class="bi bi-image me-1 text-info"></i>Đổi ảnh biến thể SKU (nếu có)
+                                                </label>
+                                                <input type="file" class="form-control" id="imageFile" name="imageFile" accept="image/*">
+                                            </div>
+
+                                            <div class="col-12 text-end mt-2">
+                                                <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                                                    <i class="bi bi-save me-1"></i>Lưu Vị Trí & Cấu Hình Mới
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
                             <!-- Nhà cung cấp -->
                             <div class="card slide-up">
                                 <div class="card-header d-flex justify-content-between align-items-center bg-light border-bottom">
@@ -304,6 +407,7 @@
         </div>
     </div>
 
+    <script th:src="@{/js/manager-sku-detail.js}"></script>
 </body>
 
 </html>
