@@ -548,12 +548,15 @@
         </div>
     </div>
 
-    <!-- Cấu hình dữ liệu cho JS (Không dùng inline script) -->
-    <div id="productFormConfig" class="d-none"
-         th:data-colors="${colors}"
-         th:data-sizes="${sizes}"
-         th:data-zones="${warehouseZones}"
-         th:data-next-code="${nextProductCode}"></div>
+    <!-- Cấu hình dữ liệu cho JS -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const rawColors = /*[[${colors}]]*/ [];
+        const rawSizes = /*[[${sizes}]]*/ [];
+        const rawZones = /*[[${warehouseZones}]]*/ [];
+        const nextProductCode = /*[[${nextProductCode}]]*/ 'PROD001';
+        /*]]>*/
+    </script>
     <script th:src="@{/js/quick-add-size.js}"></script>
     <script th:src="@{/js/quick-add-color.js}"></script>
     <script th:src="@{/js/quick-add-category.js}"></script>

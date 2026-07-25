@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
 
-        // Tự động load và gán giá trị theo đường đi vị trí hiện tại của SKU (currentLocationPath)
+        // Tự động load và gán giá trị theo đường đi vị trí hiện tại của SKU (locationPathIds)
         let currentParentId = null;
         let currentLocationPath = [];
         const pathAttr = funnelContainer ? funnelContainer.getAttribute('data-path') : null;
@@ -62,8 +62,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 // Nếu cấp này nằm trong đường đi hiện tại của SKU
                 if (lvl < pathLen) {
                     const currentPathNode = currentLocationPath[lvl];
-                    sel.value = currentPathNode.id;
-                    currentParentId = currentPathNode.id;
+                    const targetId = (typeof currentPathNode === 'object' && currentPathNode !== null) ? currentPathNode.id : currentPathNode;
+                    sel.value = targetId;
+                    currentParentId = targetId;
 
                     const selectedOpt = sel.options[sel.selectedIndex];
                     const hasChildren = selectedOpt ? selectedOpt.getAttribute('data-has-children') === 'true' : false;
@@ -81,6 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 break;
             }
         }
+        updateHiddenLocationId();
     }
 
     async function onFunnelSelectChange(sel) {
