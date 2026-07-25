@@ -22,6 +22,10 @@ public class SkuDetailDTO {
     private String sizeName;
     private String colorName;
     private String zoneName;
+    private Integer locationId;
+    private String locationPathIds;
+    private String fullLocationPath;
+    private List<LocationStepDTO> locationSteps;
     private int minimumThreshold;
     private boolean active;
     private String brandName;
@@ -64,6 +68,17 @@ public class SkuDetailDTO {
         // Thống kê chất lượng nhập hàng từ PO
         private java.math.BigDecimal latestImportPrice;
         private long totalImportedBatches;
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class LocationStepDTO {
+        private int id;
+        private String name;
+        private String levelType;
     }
 }
 

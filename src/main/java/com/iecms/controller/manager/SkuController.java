@@ -385,14 +385,10 @@ public class SkuController {
                 ? sku.getLocations().iterator().next()
                 : null;
 
-        List<Map<String, Object>> pathList = new ArrayList<>();
+        List<Integer> pathIds = new ArrayList<>();
         Location temp = currentLoc;
         while (temp != null) {
-            Map<String, Object> map = new HashMap<>();
-            map.put("id", temp.getId());
-            map.put("name", temp.getName());
-            map.put("levelType", temp.getLevelType().name());
-            pathList.add(0, map);
+            pathIds.add(0, temp.getId());
             temp = temp.getParent();
         }
 
@@ -407,7 +403,7 @@ public class SkuController {
         }
 
         model.addAttribute("sku", sku);
-        model.addAttribute("currentLocationPath", pathList);
+        model.addAttribute("locationPathIds", pathIds.toString());
         model.addAttribute("warehouseZones", flatZones);
         model.addAttribute("activePage", "manager-skus-list");
         model.addAttribute("pageTitle", "Chỉnh sửa SKU — " + sku.getCode());

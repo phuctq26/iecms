@@ -2,9 +2,19 @@ document.addEventListener("DOMContentLoaded", function () {
     // window.dashboardData được inject trực tiếp từ Thymeleaf inline script trong HTML
     if (!window.dashboardData) return;
 
-    const importData = window.dashboardData.importData || [];
-    const exportData = window.dashboardData.exportData || [];
-    const labelsData = window.dashboardData.labelsData || [];
+    let importData = window.dashboardData.importData || [];
+    let exportData = window.dashboardData.exportData || [];
+    let labelsData = window.dashboardData.labelsData || [];
+
+    if (typeof importData === 'string') {
+        try { importData = JSON.parse(importData); } catch (e) { importData = []; }
+    }
+    if (typeof exportData === 'string') {
+        try { exportData = JSON.parse(exportData); } catch (e) { exportData = []; }
+    }
+    if (typeof labelsData === 'string') {
+        try { labelsData = JSON.parse(labelsData); } catch (e) { labelsData = []; }
+    }
 
     // 2. Thuật toán tìm giá trị lớn nhất để đồng bộ trục Y
     const maxImport = importData.length > 0 ? Math.max(...importData) : 0;

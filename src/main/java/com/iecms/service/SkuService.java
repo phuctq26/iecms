@@ -176,7 +176,30 @@ public class SkuService {
             return p1.compareTo(p2);
         });
 
-        // 5. Build DTO chính — lấy tên vị trí từ locations (Many-to-Many)
+        // 5. Build DTO chính — lấy tên vị trí và phân tầng vị trí đầy đủ
+        Location currentLoc = (sku.getLocations() != null && !sku.getLocations().isEmpty())
+                ? sku.getLocations().iterator().next()
+                : null;
+
+        List<Integer> pathIds = new ArrayList<>();
+        List<String> pathNames = new ArrayList<>();
+        List<SkuDetailDTO.LocationStepDTO> locationSteps = new ArrayList<>();
+        Location temp = currentLoc;
+        while (temp != null) {
+            pathIds.add(0, temp.getId());
+            pathNames.add(0, temp.getName());
+            locationSteps.add(0, SkuDetailDTO.LocationStepDTO.builder()
+                    .id(temp.getId())
+                    .name(temp.getName())
+                    .levelType(temp.getLevelType() != null ? temp.getLevelType().name() : "")
+                    .build());
+            temp = temp.getParent();
+        }
+
+        String fullLocationPath = pathNames.isEmpty() ? "Chưa phân vị trí" : String.join(" > ", pathNames);
+        Integer locationId = currentLoc != null ? currentLoc.getId() : null;
+        String locationPathIds = pathIds.toString();
+
         String locationName = buildZoneDisplayName(sku.getLocations());
         return SkuDetailDTO.builder()
                 .id(sku.getId())
@@ -188,6 +211,10 @@ public class SkuService {
                 .sizeName(sku.getSize().getName())
                 .colorName(sku.getColor().getName())
                 .zoneName(locationName)
+                .locationId(locationId)
+                .locationPathIds(locationPathIds)
+                .fullLocationPath(fullLocationPath)
+                .locationSteps(locationSteps)
                 .minimumThreshold(sku.getMinimumThreshold())
                 .active(sku.isActive())
                 .brandName(sku.getProduct().getBrand() != null ? sku.getProduct().getBrand().getName() : null)
