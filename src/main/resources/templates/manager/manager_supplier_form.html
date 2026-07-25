@@ -77,6 +77,7 @@
                                                         <label for="name" class="form-label">Tên nhà cung cấp <span class="text-danger">*</span></label>
                                                         <input type="text" class="form-control" id="name" th:field="*{name}"
                                                                pattern="^[\p{L}\s]+$"
+                                                               maxlength="200"
                                                                placeholder="Nhập tên nhà cung cấp..."
                                                                th:readonly="${supplier.id != 0}"
                                                                th:classappend="${supplier.id != 0 ? 'bg-light' : ''}"
@@ -87,6 +88,7 @@
                                                     <div class="mb-3">
                                                         <label for="code" class="form-label">Mã nhà cung cấp</label>
                                                         <input type="text" class="form-control text-uppercase" id="code" th:field="*{code}"
+                                                               maxlength="50"
                                                                placeholder="Hệ thống tự sinh nếu bỏ trống"
                                                                th:readonly="${supplier.id != 0}"
                                                                th:classappend="${supplier.id != 0 ? 'bg-light' : ''}">
@@ -94,7 +96,7 @@
 
                                                     <div class="mb-3">
                                                         <label for="address" class="form-label">Địa chỉ <span class="text-danger">*</span></label>
-                                                        <input type="text" class="form-control" id="address" th:field="*{address}" placeholder="Nhập địa chỉ nhà cung cấp..." required>
+                                                        <input type="text" class="form-control" id="address" th:field="*{address}" maxlength="300" placeholder="Nhập địa chỉ nhà cung cấp..." required>
                                                         <div class="invalid-feedback">Vui lòng nhập địa chỉ của nhà cung cấp.</div>
                                                     </div>
 
@@ -106,6 +108,7 @@
                                                             <label for="contactName" class="form-label">Người liên hệ <span class="text-danger">*</span></label>
                                                             <input type="text" class="form-control" id="contactName" th:field="*{contactName}"
                                                                    pattern="^[\p{L}\s]+$"
+                                                                   maxlength="100"
                                                                    placeholder="Nhập tên người đại diện..." required>
                                                             <div class="invalid-feedback">Tên người đại diện chỉ được chứa chữ cái, không được chứa số hoặc ký tự đặc biệt.</div>
                                                         </div>
@@ -139,7 +142,7 @@
 
                                                     <div class="mb-3">
                                                         <label for="notes" class="form-label">Ghi chú hoạt động</label>
-                                                        <textarea class="form-control" id="notes" th:field="*{notes}" rows="4" placeholder="Nhập ghi chú..."></textarea>
+                                                        <textarea class="form-control" id="notes" th:field="*{notes}" maxlength="500" rows="4" placeholder="Nhập ghi chú..."></textarea>
                                                     </div>
                                                 </div>
                                             </div>

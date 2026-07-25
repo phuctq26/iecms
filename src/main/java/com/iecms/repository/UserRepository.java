@@ -17,6 +17,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
         Optional<User> findByEmail(String email);
 
+        boolean existsByPhone(String phone);
+
         /**
          * Tìm user theo email, JOIN FETCH role trong cùng 1 SQL.
          * Dùng ở những chỗ ngoài @Transactional (login handler, filter...)

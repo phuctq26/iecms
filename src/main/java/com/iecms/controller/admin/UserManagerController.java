@@ -191,7 +191,18 @@ public class UserManagerController {
             return "redirect:/admin/users";
         }
 
-        // 2. Kiểm tra logic đổi role
+        // 2. Kiểm tra trùng lặp số điện thoại
+        if (userDTO.getPhone() != null && !userDTO.getPhone().isBlank()
+                && !userDTO.getPhone().equals(existingUser.getPhone())
+                && userService.existsByPhone(userDTO.getPhone())) {
+            result.rejectValue("phone", "error.userDTO", "Số điện thoại này đã tồn tại trong hệ thống!");
+            model.addAttribute("editId", id);
+            model.addAttribute("roles", roleRepository.findAll());
+            model.addAttribute("activePage", "admin-users-list");
+            return "admin/admin_user_form";
+        }
+
+        // 3. Kiểm tra logic đổi role
         boolean isRoleChanged = userDTO.getRoleId() != null &&
                 (existingUser.getRole() == null || existingUser.getRole().getId() != userDTO.getRoleId());
 

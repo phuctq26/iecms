@@ -56,6 +56,7 @@
                                             <label for="name" class="form-label">Tên đối tác / Kênh bán <span class="text-danger">*</span></label>
                                             <input type="text" class="form-control" id="name" th:field="*{name}"
                                                    pattern="^[\p{L}\s]+$"
+                                                   maxlength="200"
                                                    placeholder="Nhập tên đối tác hoặc tên kênh bán..."
                                                    th:readonly="${partner.id != 0}"
                                                    th:classappend="${partner.id != 0 ? 'bg-light' : ''}"
@@ -104,7 +105,7 @@
                                             <label for="address" class="form-label">Địa chỉ bàn giao hàng <span class="text-danger">*</span></label>
                                             <!-- Nếu có lỗi từ Controller gửi sang, ô input tự động đổi màu viền thành đỏ -->
                                             <input type="text" class="form-control" th:classappend="${errorAddress != null ? 'is-invalid' : ''}"
-                                                   id="address" th:field="*{address}" placeholder="Nhập địa chỉ nhận hàng chính thức..." required>
+                                                   id="address" th:field="*{address}" maxlength="300" placeholder="Nhập địa chỉ nhận hàng chính thức..." required>
 
                                             <div class="invalid-feedback" th:if="${errorAddress == null}">Vui lòng nhập địa chỉ bàn giao hàng.</div>
                                             <div class="invalid-feedback fw-bold" th:if="${errorAddress != null}" th:text="${errorAddress}"></div>
