@@ -106,7 +106,7 @@
                                         </div>
 
                                         <div class="col-12 col-md-6">
-                                            <label for="phone" class="form-label">Số điện thoại</label>
+                                            <label for="phone" class="form-label">Số điện thoại <span class="text-danger">*</span></label>
                                             <input type="tel" class="form-control" th:field="*{phone}" placeholder="Ví dụ: 0912345678" required>
                                             <div class="text-danger" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
                                         </div>
@@ -114,12 +114,13 @@
                                         <div class="col-12 col-md-6">
                                             <label for="roleId" class="form-label">Vai trò hệ thống <span class="text-danger">*</span></label>
 
-                                            <select class="form-select" th:field="*{roleId}" th:disabled="${editId != null}">
+                                            <select class="form-select" th:field="*{roleId}" th:disabled="${editId != null and targetUserRole == 'ADMIN'}">
                                                 <option value="">-- Chọn vai trò --</option>
                                                 <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.name}"></option>
                                             </select>
-                                            <input type="hidden" th:field="*{roleId}" th:if="${editId != null}">
-                                            <small class="text-muted d-block mt-1" th:if="${editId != null}">Vai trò không được thay đổi sau khi tạo.</small>
+                                            <input type="hidden" th:field="*{roleId}" th:if="${editId != null and targetUserRole == 'ADMIN'}">
+                                            <small class="text-muted d-block mt-1" th:if="${editId != null and targetUserRole == 'ADMIN'}">Không thể thay đổi vai trò của tài khoản Admin.</small>
+                                            <small class="text-muted d-block mt-1" th:if="${editId != null and targetUserRole != 'ADMIN'}">Lưu ý: Không thể đổi vai trò nếu nhân viên đang có nhiệm vụ.</small>
                                             <div class="text-danger" th:if="${#fields.hasErrors('roleId')}" th:errors="*{roleId}"></div>
                                         </div>
 

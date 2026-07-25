@@ -28,7 +28,6 @@ public interface PartnerRepository extends JpaRepository<Partner, Integer> {
 
     boolean existsByAddress(String address);
 
-    // Dùng cho form Chỉnh sửa (Kiểm tra xem sđt/địa chỉ đã có ai dùng chưa)
     boolean existsByPhoneAndIdNot(String phone, int id);
 
     boolean existsByAddressAndIdNot(String address, int id);

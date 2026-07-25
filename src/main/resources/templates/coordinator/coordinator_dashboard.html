@@ -86,7 +86,7 @@
                                 <div class="card-header d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="bi bi-list-stars text-primary-custom"></i>
-                                        <span>Trạng thái đơn hàng gần đây của tôi</span>
+                                        <span>Trạng thái đơn hàng của tôi</span>
                                     </div>
                                     <div class="filter-dropdown">
 
@@ -194,7 +194,7 @@
                                         <div class="card-body">
                                             <div th:each="zone : ${zoneCapacities}" class="mb-3 border-bottom pb-2">
                                                 <div class="d-flex justify-content-between align-items-center text-sm">
-                                                    <span class="fw-500" th:text="${zone.name}">Tên phân khu</span>
+                                                    <span class="fw-500" th:text="${zone.name}"></span>
                                                     <span class="fw-700 text-primary-custom" th:text="${#numbers.formatDecimal(zone.stock, 0, 'COMMA', 0, 'POINT')} + ' Sản phẩm'">1,500 Sản phẩm</span>
                                                 </div>
                                             </div>
@@ -240,13 +240,13 @@
                                                     <span class="badge-status badge-pending" th:if="${sku.stockQuantity > sku.minimumThreshold / 2}">Sắp hết hàng</span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a th:href="@{/coordinator/purchase-orders/create}" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
+                                                     <a th:href="@{/coordinator/purchase-orders/create(skuId=${sku.id})}" class="btn btn-outline-primary btn-sm py-1 px-2 text-xs">
                                                         <i class="bi bi-plus-circle"></i> Tạo PO
                                                     </a>
                                                 </td>
                                             </tr>
                                             <tr th:if="${#lists.isEmpty(lowStockSkus)}">
-                                                <td colspan="7" class="text-center py-4 text-muted">Kho đang an toàn, không có sản phẩm nào sắp hết hàng.</td>
+                                                <td colspan="7" class="text-center py-4 text-muted">Kho đang an toàn, không có sản phẩm nào hết hàng.</td>
                                             </tr>
                                             </tbody>
                                         </table>

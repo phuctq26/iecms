@@ -33,12 +33,11 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                         "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
                         "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                        "AND (:zoneId IS NULL OR loc.id = :zoneId) " +
+                        "AND (:zoneId IS NULL OR (loc.id = :zoneId OR loc.parent.id = :zoneId OR loc.parent.parent.id = :zoneId OR loc.parent.parent.parent.id = :zoneId OR loc.parent.parent.parent.parent.id = :zoneId)) " +
                         "AND (:active IS NULL OR s.isActive = :active) " +
                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
                         "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold)) " +
-                        "AND (:velocityLabel IS NULL OR s.velocityLabel = :velocityLabel) " +
                         "AND (:brandId IS NULL OR b.id = :brandId) " +
                         "AND (:seasonId IS NULL OR se.id = :seasonId) " +
                         "AND (:categoryId IS NULL OR c.id = :categoryId)")
@@ -46,7 +45,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         @Param("zoneId") Integer zoneId,
                         @Param("stockStatus") String stockStatus,
                         @Param("active") Boolean active,
-                        @Param("velocityLabel") SkuListDTO.VelocityLabel velocityLabel,
                         @Param("brandId") Integer brandId,
                         @Param("seasonId") Integer seasonId,
                         @Param("categoryId") Integer categoryId,
@@ -61,12 +59,11 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE (:keyword IS NULL OR :keyword = '' " +
                         "  OR LOWER(s.code) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
                         "  OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-                        "AND (:zoneId IS NULL OR loc.id = :zoneId) " +
+                        "AND (:zoneId IS NULL OR (loc.id = :zoneId OR loc.parent.id = :zoneId OR loc.parent.parent.id = :zoneId OR loc.parent.parent.parent.id = :zoneId OR loc.parent.parent.parent.parent.id = :zoneId)) " +
                         "AND (:active IS NULL OR s.isActive = :active) " +
                         "AND (:stockStatus IS NULL OR :stockStatus = '' " +
                         "  OR (:stockStatus = 'SAFE' AND s.stockQuantity >= s.minimumThreshold) " +
                         "  OR (:stockStatus = 'LOW'  AND s.stockQuantity <  s.minimumThreshold)) " +
-                        "AND (:velocityLabel IS NULL OR s.velocityLabel = :velocityLabel) " +
                         "AND (:brandId IS NULL OR b.id = :brandId) " +
                         "AND (:seasonId IS NULL OR se.id = :seasonId) " +
                         "AND (:categoryId IS NULL OR c.id = :categoryId)")
@@ -74,7 +71,6 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         @Param("zoneId") Integer zoneId,
                         @Param("stockStatus") String stockStatus,
                         @Param("active") Boolean active,
-                        @Param("velocityLabel") SkuListDTO.VelocityLabel velocityLabel,
                         @Param("brandId") Integer brandId,
                         @Param("seasonId") Integer seasonId,
                         @Param("categoryId") Integer categoryId);
@@ -133,14 +129,13 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "WHERE p.id = :productId AND s.isActive = true")
         List<Sku> findActiveByProductId(@Param("productId") int productId);
 
-        @Query("SELECT s FROM Sku s WHERE s.isActive = true")
-        List<Sku> findAllActiveForVelocityUpdate();
-
         @Query("SELECT COUNT(s) FROM Sku s WHERE s.product.id = :productId")
         int countByProductId(@Param("productId") int productId);
 
         // Đếm số SKU đang hoạt động
         long countByIsActiveTrue();
+
+        List<Sku> findByIsActiveTrue();
 
         // Đếm số SKU có tồn kho dưới ngưỡng tối thiểu
         @Query("SELECT COUNT(s) FROM Sku s WHERE s.stockQuantity < s.minimumThreshold")
@@ -173,6 +168,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
          */
         @Query("SELECT DISTINCT s FROM Sku s " +
                         "JOIN FETCH s.product p " +
+                        "LEFT JOIN FETCH p.category " +
                         "JOIN FETCH s.size sz " +
                         "JOIN FETCH s.color c " +
                         "LEFT JOIN FETCH s.locations loc " +
@@ -186,6 +182,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
          */
         @Query("SELECT DISTINCT s FROM Sku s " +
                         "JOIN FETCH s.product p " +
+                        "LEFT JOIN FETCH p.category " +
                         "JOIN FETCH s.size sz " +
                         "JOIN FETCH s.color c " +
                         "JOIN s.locations loc " +

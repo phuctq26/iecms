@@ -115,7 +115,7 @@ public class ManagerSupplierController {
 
         // Sinh mã nếu người dùng bỏ trống
         if (supplier.getCode() == null || supplier.getCode().trim().isEmpty()) {
-            supplier.setCode("SUP-" + (System.currentTimeMillis() % 500));
+            supplier.setCode("SUP-" + (System.currentTimeMillis() % 1000));
         }
 
         String errorMessage = null;

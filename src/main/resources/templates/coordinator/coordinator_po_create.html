@@ -48,6 +48,12 @@
                                 <form method="POST" id="createPoForm" class="needs-validation"
                                       th:action="@{/coordinator/purchase-orders/create/submit}">
 
+                                    <!-- Preselect data từ dashboard (nếu có) -->
+                                    <input type="hidden" id="preselectSkuId"
+                                           th:value="${preselectSkuId != null ? preselectSkuId : ''}">
+                                    <input type="hidden" id="preselectProductId"
+                                           th:value="${preselectProductId != null ? preselectProductId : ''}">
+
                                     <div class="row g-3 mb-4 bg-light p-3 border-0" style="border-radius: 10px;">
                                         <h6 class="fw-bold text-dark mb-1">
                                             <i class="fa-solid fa-file-invoice text-primary me-2"></i> Thông tin chung

@@ -144,4 +144,33 @@ public interface SORepository extends JpaRepository<SalesOrder, Integer> {
     List<Object[]> findApprovedSOsWithStats(
             @Param("staffId") Integer staffId,
             @Param("statuses") List<SalesOrder.SoStatus> statuses);
+
+    // Đếm đơn lỗi/hủy (REJECTED hoặc CANCELED) của một user cụ thể — dùng cho thẻ KPI dashboard
+    @Query("SELECT COUNT(so) FROM SalesOrder so " +
+           "WHERE so.createdBy.email = :email " +
+           "AND so.status IN :statuses")
+    long countErrorOrdersByCreator(@Param("email") String email, @Param("statuses") List<SalesOrder.SoStatus> statuses);
+
+    // Kiểm tra tài khoản có SO đang chạy với tư cách người tạo — dùng để chặn thay đổi role
+    @Query("SELECT COUNT(so) FROM SalesOrder so " +
+           "WHERE so.createdBy.id = :userId " +
+           "AND so.status NOT IN :statuses")
+    long countActiveSosByCreatorId(@Param("userId") int userId, @Param("statuses") List<SalesOrder.SoStatus> statuses);
+
+    // Kiểm tra tài khoản có SO đang nhặt hàng — dùng để chặn thay đổi role (warehouse staff)
+    @Query("SELECT COUNT(so) FROM SalesOrder so " +
+           "WHERE so.pickedBy.id = :userId " +
+           "AND so.status IN :statuses")
+    long countActiveSosByPickerId(@Param("userId") int userId, @Param("statuses") List<SalesOrder.SoStatus> statuses);
+
+    // Thống kê SO COMPLETED gộp theo partner — [partnerId, soCount, totalItemsSold]
+    @Query(value =
+           "SELECT so.partner_id, COUNT(DISTINCT so.id), " +
+           "COALESCE(SUM(soi.ordered_qty), 0) " +
+           "FROM sales_orders so " +
+           "LEFT JOIN sales_order_items soi ON soi.sales_order_id = so.id " +
+           "WHERE so.status = 'COMPLETED' " +
+           "GROUP BY so.partner_id",
+           nativeQuery = true)
+    List<Object[]> findCompletedStatsGroupedByPartner();
 }

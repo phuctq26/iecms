@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", async function () {
+document.addEventListener("DOMContentLoaded", async function () {
     // === CONTAINER & TRIGGER CỦA NHÀ CUNG CẤP ===
     const supplierContainer = document.getElementById("supplierDropdownContainer");
     const supplierTrigger = document.getElementById("supplierSelectTrigger");
@@ -58,10 +58,26 @@
 
         const username = createdByInput.value.trim().toLowerCase();
         const timestamp = createdDateInput.value.trim();
-        const rawData = `${username}-${timestamp}`;
+        const rawData = `${username}-${timestamp}-${Math.random()}`;
         poCodeInput.value = await generate20CharHash(rawData);
     }
     await applyGeneratedPoCode();
+
+    // === AUTO-PRESELECT sản phẩm + SKU nếu đến từ nút "Tạo PO" trên dashboard ===
+    const preselectSkuId   = document.getElementById('preselectSkuId')?.value;
+    const preselectProdId  = document.getElementById('preselectProductId')?.value;
+    if (preselectProdId) {
+        // 1. Tìm option product tương ứng và set giá trị
+        const productOption = productOptionsUl.querySelector(`.custom-select-option[data-value="${preselectProdId}"]`);
+        if (productOption) {
+            const productName = productOption.querySelector('.fw-semibold')?.textContent?.trim() || '';
+            productHiddenInput.value = preselectProdId;
+            productTrigger.querySelector('.selected-text').textContent = productName;
+            productTrigger.querySelector('.selected-text').classList.remove('text-muted');
+        }
+        // 2. Load danh sách SKU và tự động chọn SKU tương ứng
+        fetchSkusByProduct(preselectProdId, preselectSkuId || null);
+    }
 
     triggerToggleDropdown(supplierTrigger, supplierContainer, supplierSearchInput, [productContainer, skuDropdownContainer]);
     triggerToggleDropdown(productTrigger, productContainer, productSearchInput, [supplierContainer, skuDropdownContainer]);
@@ -158,7 +174,8 @@
         });
     }
 
-    function fetchSkusByProduct(productId) {
+    // preselectSkuId: nếu khác null, tự động click vào SKU đó sau khi load xong
+    function fetchSkusByProduct(productId, preselectSkuId = null) {
         skuTrigger.querySelector(".selected-text").textContent = "Đang tải danh sách biến thể...";
 
         fetch(`/coordinator/purchase-orders/create/api/skus?productId=${productId}`)
@@ -219,7 +236,7 @@
                             code: this.getAttribute("data-code"),
                             name: this.getAttribute("data-name"),
                             variant: this.getAttribute("data-variant"),
-                            stock: stockQty // Lưu lại trong object tạm thời
+                            stock: stockQty
                         };
 
                         quantityInput.value = "1";
@@ -234,6 +251,12 @@
                 });
 
                 skuDropdownContainer.classList.remove("pe-none", "opacity-50");
+
+                // Tự động chọn SKU nếu được gọi từ preselect
+                if (preselectSkuId) {
+                    const targetLi = skuOptionsUl.querySelector(`.custom-select-option[data-value="${preselectSkuId}"]`);
+                    if (targetLi) targetLi.click();
+                }
             })
             .catch(error => {
                 console.error("Lỗi:", error);

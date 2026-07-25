@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 
-<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,141 +19,173 @@
 
     <th:block></th:block>
 </head>
+
 <body>
 
-<div class="app-wrapper" id="appWrapper">
+    <div class="app-wrapper" id="appWrapper">
 
-    <!-- Sidebar -->
-    <div th:replace="~{fragments/sidebar-coordinator :: sidebar-coordinator}"></div>
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/sidebar-coordinator :: sidebar-coordinator}"></div>
 
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-    <div class="main-panel">
-        <!-- Header -->
-        <div th:replace="~{fragments/header-coordinator :: header-coordinator}"></div>
+        <div class="main-panel">
+            <!-- Header -->
+            <div th:replace="~{fragments/header-coordinator :: header-coordinator}"></div>
 
-        <main class="content-area fade-in">
-            <div class="page-breadcrumb animate__animated animate__fadeIn">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item">
-                            <a th:href="@{/coordinator/dashboard}"><i class="bi bi-house-door me-1"></i> Tổng quan</a>
-                        </li>
-                        <li class="breadcrumb-item active" aria-current="page">Danh mục Nhà cung cấp</li>
-                    </ol>
-                </nav>
-                <h1 class="page-title">Danh mục Nhà cung cấp</h1>
-            </div>
-
-            <div class="content-body">
-
-                <div class="alert alert-success alert-dismissible fade show slide-up border-0 shadow-sm mb-4 alert-demo-success" role="alert" id="demoSuccessAlert" style="display: none;">
-                    <div class="d-flex align-items-center">
-                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 demo-icon-container">
-                            <i class="bi bi-check-lg demo-icon"></i>
-                        </div>
-                        <div>
-                            <h5 class="alert-heading mb-1 fw-700 text-success demo-heading">Thành công (Giả lập Preview)!</h5>
-                            <p class="mb-0 text-dark demo-text" id="demoAlertText">Tạo đơn PO chờ duyệt thành công!</p>
-                        </div>
-                    </div>
-                    <button type="button" class="btn-close" onclick="document.getElementById('demoSuccessAlert').style.display='none'"></button>
+            <main class="content-area fade-in">
+                <div class="page-breadcrumb animate__animated animate__fadeIn">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a th:href="@{/coordinator/dashboard}"><i class="bi bi-house-door me-1"></i> Tổng
+                                    quan</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Danh mục Nhà cung cấp</li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title">Danh mục Nhà cung cấp</h1>
                 </div>
 
+                <div class="content-body">
 
-                <div class="alert alert-warning alert-dismissible fade show slide-up border-0 shadow-sm mb-4 alert-demo-warning" role="alert" id="demoWarningAlert" style="display: none;">
-                    <div class="d-flex align-items-center">
-                        <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3 demo-warning-icon-container">
-                            <i class="bi bi-exclamation-triangle-fill demo-icon"></i>
+                    <div class="alert alert-success alert-dismissible fade show slide-up border-0 shadow-sm mb-4 alert-demo-success"
+                        role="alert" id="demoSuccessAlert" style="display: none;">
+                        <div class="d-flex align-items-center">
+                            <div
+                                class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 demo-icon-container">
+                                <i class="bi bi-check-lg demo-icon"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0 text-dark demo-text" id="demoAlertText">Tạo đơn PO chờ duyệt thành công!
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h5 class="alert-heading mb-1 fw-700 text-warning demo-warning-heading">Cảnh báo (Giả lập Preview)!</h5>
-                            <p class="mb-0 text-dark demo-text" id="demoWarningText">Cảnh báo rủi ro chất lượng.</p>
-                        </div>
+                        <button type="button" class="btn-close"
+                            onclick="document.getElementById('demoSuccessAlert').style.display='none'"></button>
                     </div>
-                    <button type="button" class="btn-close" onclick="document.getElementById('demoWarningAlert').style.display='none'"></button>
-                </div>
 
 
-                <div class="card mb-4 shadow-sm slide-up search-card-custom">
-                    <div class="card-body p-4">
-                        <form id="supplierSearchForm" class="row g-3 align-items-end">
-                            <div class="col-12 col-md-9">
-                                <label for="searchQuery" class="form-label fw-600">Tìm kiếm nhà cung cấp</label>
-                                <div class="input-group">
-                            <span class="input-group-text bg-transparent border-end-0 text-muted">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                            </span>
-                                    <input type="text" class="form-control border-start-0 search-input-custom" id="searchQuery" placeholder="Nhập mã nhà cung cấp hoặc tên nhà cung cấp...">
+                    <div class="alert alert-warning alert-dismissible fade show slide-up border-0 shadow-sm mb-4 alert-demo-warning"
+                        role="alert" id="demoWarningAlert" style="display: none;">
+                        <div class="d-flex align-items-center">
+                            <div
+                                class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3 demo-warning-icon-container">
+                                <i class="bi bi-exclamation-triangle-fill demo-icon"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0 text-dark demo-text" id="demoWarningText">Cảnh báo rủi ro chất lượng.</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close"
+                            onclick="document.getElementById('demoWarningAlert').style.display='none'"></button>
+                    </div>
+
+
+                    <div class="card mb-4 shadow-sm slide-up search-card-custom">
+                        <div class="card-body p-4">
+                            <form id="supplierSearchForm" class="row g-3 align-items-end">
+                                <div class="col-12 col-md-9">
+                                    <label for="searchQuery" class="form-label fw-600">Tìm kiếm nhà cung cấp</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-start-0 search-input-custom"
+                                            id="searchQuery"
+                                            placeholder="Nhập mã nhà cung cấp hoặc tên nhà cung cấp...">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-12 col-md-3 d-flex gap-2">
-                                <button type="button" class="btn btn-primary flex-grow-1 btn-filter-custom" id="btnFilter">
-                                    <i class="fa-solid fa-filter me-1"></i> Tìm kiếm
-                                </button>
-                                <button type="reset" class="btn btn-light border btn-reset-custom" id="btnResetFilter">
-                                    <i class="fa-solid fa-rotate-left"></i>
-                                </button>
-                            </div>
-                        </form>
+                                <div class="col-12 col-md-3 d-flex gap-2">
+                                    <button type="button" class="btn btn-primary flex-grow-1 btn-filter-custom"
+                                        id="btnFilter">
+                                        <i class="fa-solid fa-filter me-1"></i> Tìm kiếm
+                                    </button>
+                                    <button type="reset" class="btn btn-light border btn-reset-custom"
+                                        id="btnResetFilter">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-                </div>
 
 
-                <div class="card table-card slide-up mb-4 table-card-custom">
-                    <div class="card-header d-flex align-items-center justify-content-between">
-                        <span class="fw-700 text-dark"><i class="bi bi-building-fill-check text-primary me-1"></i>Danh sách Nhà cung cấp hoạt động</span>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0" id="suppliersTable">
-                                <thead>
-                                <tr>
-                                    <th>Mã NCC</th>
-                                    <th>Tên nhà cung cấp</th>
-                                    <th>Trạng thái</th>
-                                    <th class="text-center action-col-custom">Hành động</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <!-- Dòng lặp lấy dữ liệu từ database -->
-                                <tr th:each="supplier : ${suppliers}"
-                                    th:data-search="${supplier.code + ' ' + supplier.name}"
-                                    class="supplier-row">
+                    <div class="card table-card slide-up mb-4 table-card-custom">
+                        <div class="card-header d-flex align-items-center justify-content-between">
+                            <span class="fw-700 text-dark"><i
+                                    class="bi bi-building-fill-check text-primary me-1"></i>Danh sách Nhà cung cấp hoạt
+                                động</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0" id="suppliersTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Mã NCC</th>
+                                            <th>Tên nhà cung cấp</th>
+                                            <th class="text-center">Số lần đã nhập</th>
+                                            <th class="text-center">Tỷ lệ hàng lỗi</th>
+                                            <th>Trạng thái</th>
+                                            <th class="text-center action-col-custom">Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dòng lặp lấy dữ liệu từ database -->
+                                        <tr th:each="supplier : ${suppliers}"
+                                            th:data-search="${supplier.code + ' ' + supplier.name}"
+                                            class="supplier-row">
 
-                                    <!-- Mã Nhà Cung Cấp -->
-                                    <td class="fw-700 text-primary" th:text="${supplier.code}"></td>
+                                            <!-- Mã Nhà Cung Cấp -->
+                                            <td class="fw-700 text-primary" th:text="${supplier.code}"></td>
 
-                                    <!-- Tên Nhà Cung Cấp -->
-                                    <td class="fw-600 text-dark" th:text="${supplier.name}"></td>
+                                            <!-- Tên Nhà Cung Cấp -->
+                                            <td class="fw-600 text-dark" th:text="${supplier.name}"></td>
 
-                                    <!-- Trạng thái (Hàm Service đã lọc IsActiveTrue nên chắc chắn là Hoạt động) -->
-                                    <td><span class="badge bg-success-light text-success fw-600">Hoạt động</span></td>
+                                            <!-- số lần nhập (PO COMPLETED) -->
+                                            <td class="fw-600 text-dark text-center" th:text="${supplier.completedPoCount}"></td>
 
-                                    <!-- Nút Đặt Hàng -->
-                                    <td class="text-center">
-                                        <a th:href="@{/coordinator/purchase-orders/create(supplierId=${supplier.id})}"
-                                           class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-custom">
-                                            <i class="bi bi-cart-plus me-1"></i> Đặt hàng
-                                        </a>
-                                    </td>
-                                </tr>
+                                            <!-- Tỷ lệ hàng lỗi (%) -->
+                                            <td class="fw-600 text-center"
+                                                th:text="${#numbers.formatDecimal(supplier.defectRate, 1, 1) + '%'}"></td>
 
-                                <!-- Hiển thị thông báo nếu không có nhà cung cấp nào -->
-                                <tr th:if="${#lists.isEmpty(suppliers)}">
-                                    <td colspan="5" class="text-center text-muted py-4">Hiện không có nhà cung cấp nào đang hoạt động.</td>
-                                </tr>
-                                </tbody>
-                            </table>
+                                            <!-- Trạng thái (Hàm Service đã lọc IsActiveTrue nên chắc chắn là Hoạt động) -->
+                                            <td><span class="badge bg-success-light text-success fw-600">Hoạt
+                                                    động</span></td>
+
+                                            <!-- Nút Đặt Hàng -->
+                                            <td class="text-center">
+                                                <a th:href="@{/coordinator/purchase-orders/create(supplierId=${supplier.id})}"
+                                                    class="btn btn-sm btn-outline-primary px-3 fw-600 btn-action-custom">
+                                                    <i class="bi bi-cart-plus me-1"></i> Đặt hàng
+                                                </a>
+                                            </td>
+                                        </tr>
+
+                                        <!-- Hiển thị thông báo nếu không có nhà cung cấp nào -->
+                                        <tr th:if="${#lists.isEmpty(suppliers)}">
+                                            <td colspan="6" class="text-center text-muted py-4">Hiện không có nhà cung
+                                                cấp nào đang hoạt động.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Phân trang -->
+                        <div class="pagination-wrapper d-flex justify-content-between align-items-center px-3 py-2 border-top">
+                            <small class="text-muted" id="supplierPageInfo"></small>
+                            <nav aria-label="Phân trang nhà cung cấp">
+                                <ul class="pagination pagination-sm mb-0" id="supplierPaginationUl"></ul>
+                            </nav>
                         </div>
                     </div>
                 </div>
-            </div>
-        </main>
+            </main>
+        </div>
     </div>
-</div>
 
-<script th:src="@{/js/coordinator_po_suppliers.js}"></script>
+    <script th:src="@{/js/coordinator_po_suppliers.js}"></script>
 
 </body>
+
 </html>
