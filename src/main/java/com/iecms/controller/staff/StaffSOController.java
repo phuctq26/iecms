@@ -9,7 +9,6 @@ import com.iecms.repository.UserRepository;
 import com.iecms.service.SOService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -202,9 +201,6 @@ public class StaffSOController {
             soService.confirmSOCompleted(soCode, username);
             redirectAttributes.addFlashAttribute("successMessage", "Xác nhận xuất hàng thành công!");
             return "redirect:/staff/sale-orders/detail?soCode=" + soCode;
-        } catch (ObjectOptimisticLockingFailureException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Tồn kho vừa bị thay đổi bởi giao dịch khác. Vui lòng thử lại.");
-            return "redirect:/staff/sale-orders/picking?soCode=" + soCode;
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/staff/sale-orders/picking?soCode=" + soCode;

@@ -9,7 +9,6 @@ import com.iecms.repository.UserRepository;
 import com.iecms.service.POService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -197,11 +196,6 @@ public class StaffPOController {
                     "Xác nhận nhập kho thành công");
             return "redirect:/staff/purchase-orders/detail?poCode=" + result.getCode();
 
-        } catch (ObjectOptimisticLockingFailureException e) {
-            redirectAttributes.addFlashAttribute("errorMessage",
-                    "Tồn kho vừa bị thay đổi bởi giao dịch khác. Vui lòng xác nhận lại.");
-            redirectAttributes.addFlashAttribute("submittedForm", form);
-            return "redirect:/staff/purchase-orders/receiving?poCode=" + form.getPoCode();
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             redirectAttributes.addFlashAttribute("submittedForm", form);

@@ -297,16 +297,6 @@ public class POService {
             sku.setStockQuantity(stockAfter);
             skuRepo.save(sku); // Kích hoạt @Version
 
-            // Test Locking
-            if ("Test-Lock-1".equals(po.getCode())) {
-                try {
-                    Thread.sleep(5000); // Sleep 5 seconds to give user time to submit
-
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-
             // 5. Ghi log thay đổi kho và trạng thai
             inventoryLogRepository.save(InventoryLog.builder()
                     .sku(sku)
