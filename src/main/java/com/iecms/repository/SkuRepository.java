@@ -116,7 +116,7 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "JOIN FETCH s.color c " +
                         "JOIN FETCH s.size sz " +
                         "LEFT JOIN FETCH s.locations " +
-                        "WHERE p.id = :productId " +
+                        "WHERE p.id = :productId AND s.isActive = true " +
                         "ORDER BY s.code ASC, s.id ASC")
         List<Sku> findByProductId(@Param("productId") int productId);
 
