@@ -152,18 +152,9 @@ public class InventoryCheckService {
                     locationIdsSet.add(loc.getId());
                 }
 
-                Location locObj = locationRepository.findById(locationId).orElse(null);
-                if (locObj != null) {
-                    Location p = locObj.getParent();
-                    while (p != null) {
-                        locationIdsSet.add(p.getId());
-                        p = p.getParent();
-                    }
-                }
-
                 List<Integer> locationIds = new ArrayList<>(locationIdsSet);
                 List<Sku> skusInLocation = skuRepo.findActiveByLocationIds(locationIds);
-                Location location = locObj;
+                Location location = locationRepository.findById(locationId).orElse(null);
 
                 for (Sku sku : skusInLocation) {
                     // Kiểm tra xem SKU đã được thêm vào items chưa (tránh trùng)
@@ -344,18 +335,9 @@ public class InventoryCheckService {
                     locationIdsSet.add(loc.getId());
                 }
 
-                Location locObj = locationRepository.findById(locationId).orElse(null);
-                if (locObj != null) {
-                    Location p = locObj.getParent();
-                    while (p != null) {
-                        locationIdsSet.add(p.getId());
-                        p = p.getParent();
-                    }
-                }
-
                 List<Integer> locationIds = new ArrayList<>(locationIdsSet);
                 List<Sku> skusInLocation = skuRepo.findActiveByLocationIds(locationIds);
-                Location location = locObj;
+                Location location = locationRepository.findById(locationId).orElse(null);
 
                 for (Sku sku : skusInLocation) {
                     // Kiểm tra SKU đã được thêm vào chưa (tránh trùng lặp)

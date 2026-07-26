@@ -64,15 +64,6 @@ public class InventoryCheckController {
             locationIdsSet.add(loc.getId());
         }
 
-        Location locObj = locationRepository.findById(locationId).orElse(null);
-        if (locObj != null) {
-            Location p = locObj.getParent();
-            while (p != null) {
-                locationIdsSet.add(p.getId());
-                p = p.getParent();
-            }
-        }
-
         List<Integer> locationIds = new ArrayList<>(locationIdsSet);
         List<Sku> skus = skuRepo.findActiveByLocationIds(locationIds);
         List<Map<String, Object>> result = new ArrayList<>();
@@ -197,12 +188,6 @@ public class InventoryCheckController {
             locationIdsSet.add(locationId);
             for (Location loc : descendants) {
                 locationIdsSet.add(loc.getId());
-            }
-
-            Location parentLoc = targetLoc.getParent();
-            while (parentLoc != null) {
-                locationIdsSet.add(parentLoc.getId());
-                parentLoc = parentLoc.getParent();
             }
 
             List<Integer> locationIds = new ArrayList<>(locationIdsSet);
@@ -516,8 +501,9 @@ public class InventoryCheckController {
                 throw new IllegalArgumentException("Không tìm thấy phiếu kiểm kê: " + checkCode);
             }
 
-            if (check.getStatus() != InventoryCheck.CheckStatus.PENDING) {
-                throw new IllegalStateException("Chỉ có thể hủy phiếu kiểm kê ở trạng thái Chờ kiểm.");
+            if (check.getStatus() == InventoryCheck.CheckStatus.COMPLETED
+                    || check.getStatus() == InventoryCheck.CheckStatus.CANCELED) {
+                throw new IllegalStateException("Không thể hủy phiếu kiểm kê đã hoàn thành hoặc đã hủy.");
             }
 
             check.setStatus(InventoryCheck.CheckStatus.CANCELED);
@@ -569,7 +555,7 @@ public class InventoryCheckController {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy phiếu: " + e.getMessage());
         }
 
-        return "redirect:/manager/inventorycheck/detail?code=" + checkCode;
+        return "redirect:/manager/inventorycheck/list";
     }
 
     @PostMapping("/detail/approve-adjustments")
