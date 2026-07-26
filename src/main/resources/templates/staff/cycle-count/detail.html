@@ -63,6 +63,10 @@
                                     <p class="toast-message" th:text="${successMessage}"></p>
                                 </div>
                             </div>
+                            <div class="toast-action-bar">
+                                <button type="button" class="btn-success-toast-close"
+                                    onclick="closeToast('successToast')">Đóng</button>
+                            </div>
                         </div>
                     </div>
                     <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
@@ -192,5 +196,28 @@
             </main>
         </div>
     </div>
+    <script>
+        function closeToast(toastId) {
+            const toast = (typeof toastId === 'string') ? document.getElementById(toastId) : toastId;
+            if (toast) {
+                toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-20px)";
+                setTimeout(() => {
+                    if (toast && toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }
+        }
+        document.addEventListener("DOMContentLoaded", function () {
+            const toasts = document.querySelectorAll(".toast-custom");
+            toasts.forEach(function (toast) {
+                setTimeout(function () {
+                    closeToast(toast);
+                }, 4000);
+            });
+        });
+    </script>
 </body>
 </html>

@@ -177,6 +177,7 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center text-nowrap" style="width: 60px;">STT</th>
+                                            <th class="text-nowrap">Mã phiếu</th>
                                             <th class="text-nowrap ic-col-type">Hình thức</th>
                                             <th class="text-end text-nowrap ic-col-items">Số lượng SKU</th>
                                             <th class="text-nowrap ic-col-creator">Người tạo</th>
@@ -189,7 +190,7 @@
 
                                         <!-- Không có dữ liệu -->
                                         <tr th:if="${checkPage.totalElements == 0}">
-                                            <td colspan="7" class="text-center text-muted py-5">
+                                            <td colspan="8" class="text-center text-muted py-5">
                                                 <i class="bi bi-clipboard2-x ic-empty-icon d-block mb-2"></i>
                                                 Không tìm thấy phiếu kiểm kê nào phù hợp với bộ lọc.
                                             </td>
@@ -200,6 +201,13 @@
 
                                             <!-- STT -->
                                             <td class="text-center font-monospace fw-bold text-secondary" th:text="${stat.count}">1</td>
+
+                                            <!-- Mã phiếu -->
+                                            <td class="text-nowrap fw-bold text-primary">
+                                                <a th:href="@{/manager/inventorycheck/detail(code=${ic.code})}"
+                                                   class="text-primary hover-primary font-monospace"
+                                                   th:text="${ic.code}">IC00001</a>
+                                            </td>
 
                                             <!-- Hình thức -->
                                             <td class="text-nowrap">

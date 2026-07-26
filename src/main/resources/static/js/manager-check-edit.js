@@ -11,23 +11,13 @@ const notesInput = document.getElementById('notesInput');
 const btnSaveCheck = document.getElementById('btnSaveCheck');
 const btnDeleteCheck = document.getElementById('btnDeleteCheck');
 
-// State đọc từ thẻ #checkEditConfig (Không phụ thuộc script inline)
-const editConfigEl = document.getElementById('checkEditConfig');
-let serverCheckCode = '';
-let serverCheckType = '';
-let serverNotes = '';
-let serverSelectedZones = [];
-let serverSelectedProducts = [];
-let serverSelectedSkus = [];
-
-if (editConfigEl) {
-    serverCheckCode = editConfigEl.getAttribute('data-check-code') || '';
-    serverCheckType = editConfigEl.getAttribute('data-check-type') || '';
-    serverNotes = editConfigEl.getAttribute('data-notes') || '';
-    try { serverSelectedZones = JSON.parse(editConfigEl.getAttribute('data-zones') || '[]'); } catch(e){}
-    try { serverSelectedProducts = JSON.parse(editConfigEl.getAttribute('data-products') || '[]'); } catch(e){}
-    try { serverSelectedSkus = JSON.parse(editConfigEl.getAttribute('data-skus') || '[]'); } catch(e){}
-}
+// State nạp từ Thymeleaf inline script
+if (typeof serverCheckCode === 'undefined') window.serverCheckCode = '';
+if (typeof serverCheckType === 'undefined') window.serverCheckType = '';
+if (typeof serverNotes === 'undefined') window.serverNotes = '';
+if (typeof serverSelectedZones === 'undefined' || !Array.isArray(serverSelectedZones)) window.serverSelectedZones = [];
+if (typeof serverSelectedProducts === 'undefined' || !Array.isArray(serverSelectedProducts)) window.serverSelectedProducts = [];
+if (typeof serverSelectedSkus === 'undefined' || !Array.isArray(serverSelectedSkus)) window.serverSelectedSkus = [];
 
 let periodicScopes = []; // PERIODIC scopes
 let selectedProductIds = new Set(); // CATEGORY products
@@ -79,21 +69,14 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (serverCheckType === 'AD_HOC') {
         (serverSelectedSkus || []).forEach(s => {
             selectedSkuIds.add(s.id);
-            // Dựng lại Object SKU từ name
-            let parts = s.name.split(' - ');
-            let prodName = parts[0] || '';
-            let variantParts = parts[1] ? parts[1].split(' / ') : [];
-            let color = variantParts[0] || '';
-            let size = variantParts[1] || '';
-
             selectedSkusMap.set(s.id, {
                 id: s.id,
                 code: s.code,
-                productName: prodName,
-                colorName: color,
-                sizeName: size,
-                zoneName: s.locationPath,
-                stockQuantity: s.stockQuantity
+                productName: s.productName || s.name || '',
+                colorName: s.colorName || '',
+                sizeName: s.sizeName || '',
+                zoneName: s.locationPath || 'Chưa phân khu',
+                stockQuantity: s.stockQuantity || 0
             });
         });
         updateSkuCount();
@@ -526,9 +509,9 @@ function updateProductCount() {
 }
 
 ['filterCategory', 'filterSeason'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', renderProductGrid);
+    document.getElementById(id)?.addEventListener('change', () => renderProductGrid());
 });
-document.getElementById('filterProductSearch')?.addEventListener('input', renderProductGrid);
+document.getElementById('filterProductSearch')?.addEventListener('input', () => renderProductGrid());
 
 document.getElementById('btnSelectAllProducts')?.addEventListener('click', () => {
     allProducts.forEach(p => selectedProductIds.add(p.id));
@@ -691,9 +674,9 @@ function renderSelectedSkusTable() {
 }
 
 ['adhocFilterCategory', 'adhocFilterSeason'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', renderAdhocProductList);
+    document.getElementById(id)?.addEventListener('change', () => renderAdhocProductList());
 });
-document.getElementById('adhocProductSearch')?.addEventListener('input', renderAdhocProductList);
+document.getElementById('adhocProductSearch')?.addEventListener('input', () => renderAdhocProductList());
 
 document.getElementById('btnSelectAllSkus')?.addEventListener('click', () => {
     document.querySelectorAll('#adhocSkuPanel .sku-checkbox').forEach(cb => {
