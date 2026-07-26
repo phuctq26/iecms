@@ -64,6 +64,10 @@ public class UserFormController {
             bindingResult.rejectValue("email", "error.userDTO", "Email này đã tồn tại trong hệ thống!");
         }
 
+        if (user.getPhone() != null && !user.getPhone().isBlank() && userService.existsByPhone(user.getPhone())) {
+            bindingResult.rejectValue("phone", "error.userDTO", "Số điện thoại này đã tồn tại trong hệ thống!");
+        }
+
         if (bindingResult.hasErrors()) {
             model.addAttribute("roles", roleService.getAllActiveRoles());
             model.addAttribute("activePage", "admin-users-create");

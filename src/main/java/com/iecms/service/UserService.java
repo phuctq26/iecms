@@ -214,6 +214,10 @@ public class UserService {
         return userRepo.findByEmail(email).isPresent();
     }
 
+    public boolean existsByPhone(String phone) {
+        return userRepo.existsByPhone(phone);
+    }
+
     @Transactional
     public void createNewInternalAccount(com.iecms.dto.UserCreate userDTO) {
         // 1. Tạo entity User mới
