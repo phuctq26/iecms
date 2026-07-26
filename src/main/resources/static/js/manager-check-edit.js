@@ -259,7 +259,7 @@ function updateScopeCardStyles(data) {
         if (wrapAisle) wrapAisle.classList.add('d-none');
         if (wrapShelf) wrapShelf.classList.add('d-none');
         if (wrapLevel) wrapLevel.classList.add('d-none');
-        if (wrapBin)   wrapBin.classList.add('d-none');
+        if (binEl)   binEl.textContent   = `1 Ngăn`;
     }
 }
 

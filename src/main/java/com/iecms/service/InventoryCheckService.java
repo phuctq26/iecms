@@ -145,17 +145,25 @@ public class InventoryCheckService {
                 // Lấy danh sách tất cả Location con bên trong
                 List<Location> descendants = locationRepository.findAllDescendants(locationId);
 
-                // Lấy ID các Location con ra danh sách
-                List<Integer> locationIds = new ArrayList<>();
+                // Lấy ID các Location con và tổ tiên vào Set độc bản
+                Set<Integer> locationIdsSet = new HashSet<>();
+                locationIdsSet.add(locationId);
                 for (Location loc : descendants) {
-                    locationIds.add(loc.getId());
-                }
-                if (locationIds.isEmpty()) {
-                    locationIds.add(locationId);
+                    locationIdsSet.add(loc.getId());
                 }
 
+                Location locObj = locationRepository.findById(locationId).orElse(null);
+                if (locObj != null) {
+                    Location p = locObj.getParent();
+                    while (p != null) {
+                        locationIdsSet.add(p.getId());
+                        p = p.getParent();
+                    }
+                }
+
+                List<Integer> locationIds = new ArrayList<>(locationIdsSet);
                 List<Sku> skusInLocation = skuRepo.findActiveByLocationIds(locationIds);
-                Location location = locationRepository.findById(locationId).orElse(null);
+                Location location = locObj;
 
                 for (Sku sku : skusInLocation) {
                     // Kiểm tra xem SKU đã được thêm vào items chưa (tránh trùng)
@@ -329,17 +337,25 @@ public class InventoryCheckService {
             for (Integer locationId : zoneIds) {
                 List<Location> descendants = locationRepository.findAllDescendants(locationId);
 
-                // Lấy ID các Location con ra danh sách
-                List<Integer> locationIds = new ArrayList<>();
+                // Lấy ID các Location con và tổ tiên vào Set độc bản
+                Set<Integer> locationIdsSet = new HashSet<>();
+                locationIdsSet.add(locationId);
                 for (Location loc : descendants) {
-                    locationIds.add(loc.getId());
-                }
-                if (locationIds.isEmpty()) {
-                    locationIds.add(locationId);
+                    locationIdsSet.add(loc.getId());
                 }
 
+                Location locObj = locationRepository.findById(locationId).orElse(null);
+                if (locObj != null) {
+                    Location p = locObj.getParent();
+                    while (p != null) {
+                        locationIdsSet.add(p.getId());
+                        p = p.getParent();
+                    }
+                }
+
+                List<Integer> locationIds = new ArrayList<>(locationIdsSet);
                 List<Sku> skusInLocation = skuRepo.findActiveByLocationIds(locationIds);
-                Location location = locationRepository.findById(locationId).orElse(null);
+                Location location = locObj;
 
                 for (Sku sku : skusInLocation) {
                     // Kiểm tra SKU đã được thêm vào chưa (tránh trùng lặp)
