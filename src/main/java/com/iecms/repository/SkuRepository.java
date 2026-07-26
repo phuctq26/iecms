@@ -188,7 +188,12 @@ public interface SkuRepository extends JpaRepository<Sku, Integer> {
                         "JOIN FETCH s.size sz " +
                         "JOIN FETCH s.color c " +
                         "JOIN s.locations loc " +
-                        "WHERE loc.id IN :locationIds AND s.isActive = true")
+                        "WHERE (loc.id IN :locationIds " +
+                        "   OR loc.parent.id IN :locationIds " +
+                        "   OR loc.parent.parent.id IN :locationIds " +
+                        "   OR loc.parent.parent.parent.id IN :locationIds " +
+                        "   OR loc.parent.parent.parent.parent.id IN :locationIds " +
+                        "   OR loc.parent.parent.parent.parent.parent.id IN :locationIds)")
         List<Sku> findActiveByLocationIds(@Param("locationIds") List<Integer> locationIds);
 
         /**

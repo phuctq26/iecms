@@ -55,18 +55,25 @@ public class InventoryCheckController {
     @GetMapping("/get-skus-by-zone")
     @ResponseBody
     public ResponseEntity<?> getSkusByZone(@RequestParam("locationId") Integer locationId) {
-        // Lấy tất cả Location con (bao gồm chính nó) rồi tìm SKU
+        // Lấy tất cả Location con (bao gồm chính nó và các location tổ tiên) rồi tìm SKU
         List<Location> allDescendants = locationRepository.findAllDescendants(locationId);
 
-        // Lấy danh sách ID từ các Location con
-        List<Integer> locationIds = new ArrayList<>();
+        Set<Integer> locationIdsSet = new HashSet<>();
+        locationIdsSet.add(locationId);
         for (Location loc : allDescendants) {
-            locationIds.add(loc.getId());
-        }
-        if (locationIds.isEmpty()) {
-            locationIds.add(locationId);
+            locationIdsSet.add(loc.getId());
         }
 
+        Location locObj = locationRepository.findById(locationId).orElse(null);
+        if (locObj != null) {
+            Location p = locObj.getParent();
+            while (p != null) {
+                locationIdsSet.add(p.getId());
+                p = p.getParent();
+            }
+        }
+
+        List<Integer> locationIds = new ArrayList<>(locationIdsSet);
         List<Sku> skus = skuRepo.findActiveByLocationIds(locationIds);
         List<Map<String, Object>> result = new ArrayList<>();
         for (Sku sku : skus) {
@@ -140,10 +147,10 @@ public class InventoryCheckController {
             long levelsCount  = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.LEVEL).size();
             long binsCount    = locationRepository.findByLevelTypeOrderByNameAsc(Location.LevelType.BIN).size();
 
-            long totalSkus = skuRepo.countByIsActiveTrue();
+            long totalSkus = skuRepo.count();
 
             // Cộng dồn tổng tồn kho bằng vòng lặp for
-            List<Sku> activeSkus = skuRepo.findByIsActiveTrue();
+            List<Sku> activeSkus = skuRepo.findAll();
             long totalStock = 0;
             for (Sku sku : activeSkus) {
                 totalStock += sku.getStockQuantity();
@@ -153,6 +160,7 @@ public class InventoryCheckController {
             result.put("locationName", "Toàn bộ Kho hàng");
             result.put("path", "Tổng quan toàn kho");
             result.put("levelLabel", "Kho hàng");
+            result.put("selectedLevel", "WAREHOUSE");
             result.put("zonesCount", zonesCount);
             result.put("aislesCount", aislesCount);
             result.put("shelvesCount", shelvesCount);
@@ -184,12 +192,20 @@ public class InventoryCheckController {
                 }
             }
 
-            // Lấy danh sách ID của các location con (bao gồm cả chính nó để tìm SKU)
-            List<Integer> locationIds = new ArrayList<>();
-            locationIds.add(locationId); // Bao gồm chính location được chọn
+            // Lấy danh sách ID độc bản từ descendants, chính nó và ancestors để tìm SKU chuẩn xác
+            Set<Integer> locationIdsSet = new HashSet<>();
+            locationIdsSet.add(locationId);
             for (Location loc : descendants) {
-                locationIds.add(loc.getId());
+                locationIdsSet.add(loc.getId());
             }
+
+            Location parentLoc = targetLoc.getParent();
+            while (parentLoc != null) {
+                locationIdsSet.add(parentLoc.getId());
+                parentLoc = parentLoc.getParent();
+            }
+
+            List<Integer> locationIds = new ArrayList<>(locationIdsSet);
             List<Sku> skus = skuRepo.findActiveByLocationIds(locationIds);
 
             long skuCount = skus.size();
@@ -211,7 +227,7 @@ public class InventoryCheckController {
 
             result.put("locationId", targetLoc.getId());
             result.put("locationName", targetLoc.getName());
-            result.put("path", targetLoc.getName());
+            result.put("path", getFullLocationPath(targetLoc));
             result.put("levelLabel", levelLabelMap);
             result.put("selectedLevel", targetLoc.getLevelType().name());
             result.put("zonesCount", zonesCount);
@@ -222,7 +238,6 @@ public class InventoryCheckController {
             result.put("skuCount", skuCount);
             result.put("totalStock", totalStock);
         }
-
         return ResponseEntity.ok(result);
     }
 
