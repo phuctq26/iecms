@@ -41,10 +41,29 @@ public interface LocationRepository extends JpaRepository<Location, Integer> {
      * Tổng hợp tồn kho theo Location cấp ZONE (dùng cho Dashboard).
      * Tính tổng stockQuantity của tất cả SKU có ít nhất 1 location thuộc ZONE này.
      */
-    @Query("SELECT l.name, COALESCE(SUM(s.stockQuantity), 0) " +
-           "FROM Location l LEFT JOIN l.skus s " +
-           "WHERE l.levelType = com.iecms.entity.Location$LevelType.ZONE " +
-           "GROUP BY l.id, l.name")
+    @Query(value = """
+        WITH RECURSIVE loc_tree AS (
+            SELECT id AS root_zone_id, id AS current_id
+            FROM locations 
+            WHERE level_type = 'ZONE'
+            
+            UNION ALL
+            
+            SELECT lt.root_zone_id, l.id AS current_id
+            FROM locations l
+            INNER JOIN loc_tree lt ON l.parent_id = lt.current_id
+        )
+        SELECT z.name, COALESCE(SUM(s.stock_quantity), 0)
+        FROM locations z
+        LEFT JOIN (
+            SELECT DISTINCT lt.root_zone_id, sl.sku_id
+            FROM loc_tree lt
+            JOIN sku_locations sl ON sl.location_id = lt.current_id
+        ) unique_skus ON unique_skus.root_zone_id = z.id
+        LEFT JOIN skus s ON s.id = unique_skus.sku_id
+        WHERE z.level_type = 'ZONE'
+        GROUP BY z.id, z.name
+        """, nativeQuery = true)
     List<Object[]> getZoneStockQuantities();
 
     /**
